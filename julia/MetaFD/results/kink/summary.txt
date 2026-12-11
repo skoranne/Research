@@ -1,0 +1,56 @@
+variants: RescaledKink(2.33, 1.0, 0.58, 0.0, 0.58, false, :ode)
+          RescaledKink(2.3333333333333335, 0.5163977794943222, 0.2581988897471611, 0.0, 0.5163977794943222, true, :corrected)
+          RescaledKink(2.3333333333333335, 1.0, 0.5163977794943222, 0.5163977794943222, 0.0, false, :paper)
+
+== XPPAUT (RK4, dt=1e-3) vs OrdinaryDiffEq Vern9 (reltol 1e-12) on aut_optics.ode ==
+case          v       E0       W0 |  xpp_tend   jl_tend |    max|dE| note
+orig     0.5659   0.0000   0.0100 |    20.000    20.000 |   1.00e-08 full range
+v040     0.4000   0.0000   0.0100 |    20.000    20.000 |   1.00e-08 full range
+v050     0.5000   0.0000   0.0100 |    20.000    20.000 |   1.00e-08 full range
+v060     0.6000   0.0000   0.0100 |    20.000    20.000 |   1.01e-08 full range
+v0665a   0.6650   0.0000   0.0010 |    13.767    13.766 |   3.32e-08 singular (D->0) at xi~13.767
+v0665c   0.6650   0.0000   0.0072 |     8.371     8.370 |   4.99e-07 singular (D->0) at xi~8.371
+v050e    0.5000   2.1800   0.0000 |     1.098     1.098 |   3.24e-07 singular (D->0) at xi~1.098
+v070e    0.7000   1.5000   0.0000 |     0.702     0.702 |   1.48e-07 singular (D->0) at xi~0.702
+
+== analytic bifurcation points (rescaled, W=0 equilibria) ==
+ode        s=2.3300 cq=0.5800 : BP (E=0 transcritical) v=0.655122   LP (fold) v=0.693759
+paper      s=2.3333 cq=0.5164 : BP (E=0 transcritical) v=0.654654   LP (fold) v=0.684653
+corrected  s=2.3333 cq=0.2582 : BP (E=0 transcritical) v=0.654654   LP (fold) v=0.661783
+paper figure V6937587.png corresponds to the :ode LP (0.6937589)
+kink.mac uses v=0.6545 ~ :ode BP (0.655122)
+
+== BifurcationKit (ode) ==
+  trivial E=0  bp   v=0.656829 E= 0.00000  D= 5.69e-01  -> transcritical BP (analytic 0.655122)
+  nontrivial   bp   v=0.578078 E= 0.78658  D= 2.85e-03  -> eigenvalue through infinity: equilibrium crosses singular line D=0
+  nontrivial   bp   v=0.655596 E=-0.00583  D= 5.74e-01  -> transcritical BP (analytic 0.655122)
+  nontrivial   bp   v=0.693758 E=-0.87366  D= 6.58e-01  -> fold LP (analytic 0.693759)
+  nontrivial   bp   v=0.578360 E=-2.52393  D=-1.47e-03  -> eigenvalue through infinity: equilibrium crosses singular line D=0
+  nontrivial   bp   v=0.480966 E=-3.46529  D= 7.06e-04  -> eigenvalue through infinity: equilibrium crosses singular line D=0
+
+== BifurcationKit (corrected) ==
+  trivial E=0  bp   v=0.656829 E= 0.00000  D= 5.69e-01  -> transcritical BP (analytic 0.654654)
+  nontrivial   bp   v=0.562996 E= 1.22973  D= 2.43e-03  -> eigenvalue through infinity: equilibrium crosses singular line D=0
+  nontrivial   bp   v=0.654765 E=-0.00308  D= 5.72e-01  -> transcritical BP (analytic 0.654654)
+  nontrivial   bp   v=0.661783 E=-0.38791  D= 5.84e-01  -> fold LP (analytic 0.661783)
+  nontrivial   bp   v=0.598363 E=-1.62382  D=-1.88e-03  -> eigenvalue through infinity: equilibrium crosses singular line D=0
+(BifurcationKit 'stable' = no eigenvalue with Re>0: reversible system -> centres are 'stable', saddles red)
+Lyapunov r: IC (0.00,0.01): r(0)=1.000e-04  r range over xi in [0,30]: [8.533e-05, 1.000e-04]
+Lyapunov r: IC (0.00,0.10): r(0)=1.000e-02  r range over xi in [0,30]: [8.199e-03, 1.014e-02]
+  IC (-0.60,0.00) reaches the singular line D=0 at xi=2.3133
+Lyapunov r: IC (-0.60,0.00): r(0)=3.600e-01  r range over xi in [0,30]: [3.600e-01, 3.580e+03]
+Lyapunov r: IC (0.50,0.00): r(0)=2.500e-01  r range over xi in [0,30]: [1.384e-01, 2.611e-01]
+NOTE: the kink ODE is reversible (only W^2 appears) -> equilibria are centres/saddles; r(xi) oscillates,
+      it does not decay, so 'asymptotically stable / inward spiral' in the paper is a numerical artefact
+      of low-order integration (RK4/Euler with large dt); Vern9 at 1e-12 shows closed orbits.
+
+Case I: c/sqrt(eps_s) = 0.43644 (lambda^2 sign change), c/sqrt(eps_inf) = 0.66667 (pole)
+Case II (gnuplot form, -1): sign change of Re lambda^2 near v=0.431837  (paper quotes 0.4318335 / 0.437)
+kink.mac: D(E=5, v=0.6545) = -1.8915  (D(0)=0.0362): the IC already lies beyond the singular line
+kink.mac port (beta=0, v=0.6545, IC (5,0.01)): integrated to xi=1.1751, E=0.69428 W=-4526.44691 (stops at D=0 / blow-up)
+
+== corrected kink ODE (xpp/kink_corrected.ode) XPPAUT vs Julia, and first integral I = D^2 W^2 - 2 int_0^E D N0 ==
+  c_v040    v=0.4000 IC=(0.00,0.05): XPP t_end=20.000 Julia t_end=20.000 max|dE|=5.00e-08 ; first integral rel. drift 3.78e-12
+  c_v05659  v=0.5659 IC=(0.00,0.01): XPP t_end=20.000 Julia t_end=20.000 max|dE|=1.00e-08 ; first integral rel. drift 6.33e-12
+  c_v060    v=0.6000 IC=(0.00,0.10): XPP t_end=20.000 Julia t_end=20.000 max|dE|=1.01e-07 ; first integral rel. drift 5.10e-13
+  c_v065    v=0.6500 IC=(0.30,0.00): XPP t_end=3.061 Julia t_end=3.059 max|dE|=1.46e-07 ; first integral rel. drift 6.72e-11

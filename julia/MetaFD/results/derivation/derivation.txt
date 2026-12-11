@@ -1,0 +1,43 @@
+== Step 1: travelling wave xi = z - v t ==
+  E_zz = (1/c^2) D_tt  ->  E'' = (v^2/c^2) D''  ->  D = c^2 E / v^2  (decay/zero-mean at infinity)
+  H = -(1/v) E (from dH/dt = dE/dz) ; this is the paper's eq. (Deqn), correct.
+
+== Step 2: single Lorentz pole (delta = 0) ==
+  derived  W' = (-(-((E*(c^2)) / (v^2)) + E*εinf + E*χ + (E^2)*β + (E^3)*γ)*(ω0^2) + (-2β - 6E*γ)*(W^2)*(v^2)) / (-((c^2) / (v^2) - εinf - 2E*β - 3(E^2)*γ)*(v^2))
+  derived - paper(mykink, eps_s = eps_inf + chi)  simplifies to: 0
+  numerical spot check of the difference: 2.220446049250313e-16
+  VERDICT 2: the dimensional equation (mykink) is EXACT for ONE Lorentz resonance with w0 the
+             resonance frequency and eps_s = eps_inf + chi the static permittivity.
+
+== Step 3: two Lorentz poles (paper's Sellmeier model) ==
+  The constraint D = c^2E/v^2 fixes only the SUM alpha_a F + alpha_b G = Phi(E).
+  The paper sets alpha_a F = Phi AND alpha_b G = Phi (double counting) and then defines
+  w0^2 = wa^2 + wb^2, eps_s = eps_inf + chi_d (alpha_a wa^2 + alpha_b wb^2)/w0^2.
+  Check wa = wb = w (then the model IS a single pole with chi = chi_d, w0 = w):
+    exact:  w0^2 = w^2,   eps_s = eps_inf + chi_d
+    paper:  w0^2 = 2 w^2, eps_s = eps_inf + chi_d/2   -> both wrong (factor 2).
+  For wa != wb the exact reduction is a 4-D system (E, W, F, F'), with G eliminated through the
+  constraint; there is no planar (E,W) reduction. Script 00b integrates it.
+  VERDICT 3: the two-pole parameters w0^2 = wa^2+wb^2 and eps_s(...) used in the paper are invalid.
+
+== Step 4: rescaling (paper Sec. 'Phase Plot Analysis') ==
+  at (E,W,v)=(0.43,0.27,0.52): exact rescaled -0.7836657128 | 'corrected' -0.7836657128 | paper printed -2.6240235846 | .ode -0.9714662534
+  exact rescaling of (mykink) vs 'corrected', 20 random parameter/state points: max rel diff = 1.3451262410741394e-15
+  with b = 2 beta / sqrt(3 gamma eps_inf) = 0.5163977794943222 for beta=0.15, gamma=0.05, eps_inf=2.25
+  Correct rescaled ODE:
+    W' = [2 E v^2 W^2 + b v^2 W^2 - E (1/v^2 - eps_s/eps_inf - (b/2) E - E^2/3)] / [1 - v^2 - b v^2 E - v^2 E^2]
+  Errors in the paper's printed eq. (numeric-eqn): W^2 coefficient 1 (should be b), E^2 coefficient b
+    (should be b/2), denominator constant -b (should be -b v^2 E).
+  Errors in Simulation/aut_optics.ode: W^2 coefficient 1 (b=0.5164), E^2 coefficient 0.58 (b/2=0.2582),
+    denominator -0.58 E (should be -0.5164 v^2 E), eps_s/eps_inf rounded to 2.33 (2.3333);
+    its option line '@ total = 2, dt=0.001' is not parsed by XPPAUT 8 (runs to the default t=20).
+
+== Step 5: first integral (no Hopf, no asymptotic stability) ==
+  N2 + dDn/dE = 0  (=> integrating factor Dn^2)
+  I(E,W) = Dn(E)^2 W^2 - 2 * integral_0^E Dn(s) N0(s) ds  is conserved along every orbit.
+  => the planar system is reversible/integrable: equilibria are centres (closed orbits) or saddles;
+     the paper's 'inward spiral / asymptotically stable' and Hopf discussion are numerical artefacts.
+  Equilibria: E=0 and gamma E^2 + beta E - K = 0, K = c^2/v^2 - eps_s (paper Thm, correct).
+  Paper's closed forms for g_E at the nonzero equilibria drop beta^2/(2 gamma) (=0.225 here, not small);
+    exact: E(2 gamma E + beta) = 2K + beta^2/(2 gamma) -/+ (beta/(2 gamma)) sqrt(beta^2 + 4 gamma K).
+  case2.gnu/case3.gnu use '-1' where the paper has '-2c^2' and w0 = 1.

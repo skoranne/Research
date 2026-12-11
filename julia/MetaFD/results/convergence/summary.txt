@@ -1,0 +1,23 @@
+== (a) 1D operator truncation error, f = sin 2pi x + 0.5 cos 6pi x on [0,1) ==
+  yee2      errors 5.59e-01 1.44e-01 3.62e-02 9.06e-03 2.26e-03  rates 1.96 1.99 2.00 2.00
+  exp4      errors 7.74e-02 5.22e-03 3.33e-04 2.09e-05 1.31e-06  rates 3.89 3.97 3.99 4.00
+  compact4  errors 5.29e-02 3.36e-03 2.11e-04 1.32e-05 8.23e-07  rates 3.98 4.00 4.00 4.00
+  compact6  errors 4.53e-03 6.80e-05 1.05e-06 1.64e-08 2.56e-10  rates 6.06 6.02 6.00 6.00
+  c2        errors 1.96e+01 5.09e+00 1.30e+00 3.27e-01 8.19e-02  rates 1.95 1.97 1.99 2.00
+  e4        errors 3.36e+00 2.30e-01 1.47e-02 9.28e-04 5.81e-05  rates 3.87 3.97 3.99 4.00
+  p4        errors 1.50e+00 9.03e-02 5.59e-03 3.49e-04 2.18e-05  rates 4.05 4.01 4.00 4.00
+  p6        errors 1.56e-01 2.31e-03 3.55e-05 5.52e-07 8.65e-09  rates 6.08 6.02 6.01 6.00
+
+== (b) phase error |k'/k-1| at 10 and 20 points per wavelength, stability factor rho ==
+  yee2      ppw=10: 1.64e-02  ppw=20: 4.11e-03  rho=1.0000  max 2D Courant=0.7071
+  exp4      ppw=10: 7.14e-04  ppw=20: 4.54e-05  rho=1.1667  max 2D Courant=0.6061
+  compact4  ppw=10: 4.60e-04  ppw=20: 2.88e-05  rho=1.2000  max 2D Courant=0.5893
+  compact6  ppw=10: 1.07e-05  ppw=20: 1.65e-07  rho=1.3030  max 2D Courant=0.5427
+
+== (c) 2D TM FDTD, periodic box, plane wave k=(2pi,2pi), one period, Yoshida-6 in time ==
+backend: CUDABackend(false, false, false, false) (NVIDIA GB10)
+  yee2      errors 4.03e-02 1.01e-02 2.52e-03 6.31e-04  rates 2.00 2.00 2.00
+  exp4      errors 6.94e-04 4.37e-05 2.73e-06 1.71e-07  rates 3.99 4.00 4.00
+  compact4  errors 4.41e-04 2.76e-05 1.73e-06 1.09e-07  rates 4.00 4.00 3.99
+  compact6  errors 3.95e-06 6.23e-08 1.43e-09 2.41e-10  rates 5.99 5.45 2.57
+  CPU vs GPU, compact6 N=32: 6.232e-08 vs 6.232e-08 (rel diff 3.5e-08)

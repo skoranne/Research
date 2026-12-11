@@ -1,0 +1,14 @@
+(A) single Lorentz pole: eps_inf=2.25 chi=3 (eps_s=5.25) w0=1 beta=0.15 gamma=0.05, v=0.40
+    closed orbit from (E,W)=(0,0.6): period Lambda=5.053589, max|E|=0.5016 (strongly nonlinear: beta E=0.08, gamma E^2=0.01)
+    N=  32  rel. max error after translating one period (t=Lambda/v) = 1.079e-04
+    N=  64  rel. max error after translating one period (t=Lambda/v) = 3.196e-05
+    N= 128  rel. max error after translating one period (t=Lambda/v) = 8.263e-06
+    N= 256  rel. max error after translating one period (t=Lambda/v) = 2.086e-06
+    observed orders: 1.75 1.95 1.99   (2nd order: leapfrog/CN time stepping limits; space is O(h^4))
+
+(B) paper two-pole model: alpha=(0.15,0.85) w=(3.65,4.65) chi_d=5.1446, merged w0=5.9114 eps_s=5.25, v=0.40, Lambda=0.85488
+    N=  32  rel. max error = 1.537e+00
+    N=  64  rel. max error = 1.538e+00
+    N= 128  rel. max error = 1.538e+00
+    N= 256  rel. max error = 1.538e+00
+    -> does not converge: the merged planar ODE is not a travelling wave of the two-pole PDE.

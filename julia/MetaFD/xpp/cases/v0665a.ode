@@ -1,0 +1,8 @@
+# Nonlinear OPTICS ODE (copy of Simulation/aut_optics.ode, case v0665a)
+param v=0.665
+dE/dt = W
+dW/dt = (2*E*v^2*W^2 + v^2*W^2 - ((1/v^2-2.33)*E - 0.58*E^2 - E^3/3))/(1-v^2-0.58*E-v^2*E^2)
+E(0)=0.0
+W(0)=0.001
+@ total=40,dt=0.001,maxstor=1000000,bounds=1e6
+done
