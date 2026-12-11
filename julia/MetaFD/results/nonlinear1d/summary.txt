@@ -1,0 +1,45 @@
+== A. legacy forcing vs laser forcing (LiNbO3 e-axis, d33 = 25 pm/V, n2 = 1.8e-19 m^2/W) ==
+  Nd:YAG 1064 nm: f = 0.9398 (normalised) = 281.8 THz, omega = 1.7703e+15 rad/s, n_e = 2.1555; grid h = 10 nm -> 49 ppw (pump), 24 ppw (SH in LN)
+  legacy Simulation/fdtd.jl: dz = 1 mm grid for a 1.55 um wavelength (6e-4 points per wavelength), source =
+    carrier-free Gaussian exp(-((n-30)/10)^2) in *time steps* (dt = 1.67 ps -> spectrum centred at f = 0,
+    no optical carrier; 'frequency = 1.5 eV/hbar' is computed but never used), amplitude 1 in arbitrary units,
+    and the nonlinearity multiplied the H update. legacy first_order/kozul/nlcv use spatial-only initial pulses.
+  intensity scan (output spectrum peaks at f, 2f, 3f):
+    I = 1e+09 W/cm^2: |E(f)| 6.905e+01  |E(2f)|/|E(f)| 3.262e-03  |E(3f)|/|E(f)| 5.466e-06
+    I = 3e+09 W/cm^2: |E(f)| 1.196e+02  |E(2f)|/|E(f)| 5.642e-03  |E(3f)|/|E(f)| 1.637e-05
+    I = 1e+10 W/cm^2: |E(f)| 2.184e+02  |E(2f)|/|E(f)| 1.025e-02  |E(3f)|/|E(f)| 5.423e-05
+    I = 3e+10 W/cm^2: |E(f)| 3.782e+02  |E(2f)|/|E(f)| 1.747e-02  |E(3f)|/|E(f)| 1.596e-04
+    I = 1e+11 W/cm^2: |E(f)| 6.902e+02  |E(2f)|/|E(f)| 3.009e-02  |E(3f)|/|E(f)| 4.943e-04
+  power-law slopes vs intensity (field amplitudes): fundamental 0.500 (theory 0.5), SH 0.984 (theory 1.0), TH 1.480 (theory 1.5)
+  legacy spatial-only pulse: spectral weight above 0.5 f_pump = 9.67e-07 of total (no carrier -> no harmonics at 2f, 3f)
+
+== B. SHG 1064 -> 532 nm in LiNbO3 (d33), CW pump 1 GW/cm^2: Maker fringes and QPM ==
+  n(1064) = 2.15554, n(532) = 2.23357, coherence length Lc = lambda/(4 dn) = 3.4089 um
+  (fields split into forward/backward waves with E and H: total |E(2w)| max 6.139e-04 includes the SH reflected at the exit face, r = 0.381)
+  pump amplitude in LN |A1| = 5.4999e-02 (normalised, 1 = 1 V/nm) -> 5.500e+07 V/m (target 5.502e+07 V/m incl. Fresnel t = 0.634)
+  Maker fringe: FDTD max|A2| = 4.5755e-04, analytic 2K/dk = 4.3388e-04 (ratio 1.055);
+  fringe period (FDTD) 6.5920 um vs 2 Lc = 6.8178 um (rel. err 3.31e-02)
+  QPM (period 2Lc): SH grows monotonically; mean growth 1.2812e-04 /um vs analytic (2/pi) K = 1.2715e-04 /um (ratio 1.008); |A2(L)| = 3.032e-03
+  SH conversion after 24 um: phase-mismatched 6.16e-05, QPM 3.15e-03 (intensity ratio |A2|^2 n2/|A1|^2 n1)
+
+== C. discrete energy (periodic, compact4, lossless single Lorentz pole + strong Kerr) ==
+  energy-conserving Kerr law: max |W^n - W^0|/W^0 over 2e4 steps = 3.19e-15  (round-off)
+  pointwise Kerr law (D = D(E)):                                  = 3.48e-05
+  with chi2 = 0.15 added (energy law for chi3, pointwise chi2):    = 4.95e-03  (O(dt^2) defect, cubic energy)
+  damped pole (delta = 0.05): W monotone non-increasing: true, W_end/W_0 = 0.1060
+
+== D. dynamical-systems prediction of the nonlinear phase velocity (single-pole kink model) ==
+  medium: eps_inf 2.25, Lorentz chi=3 w0=1, chi2(beta)=0.15, chi3(gamma)=0.05; drive w = 0.50; linear v = 1/n(w) = 0.400000
+    drive amp 0.02 -> wave amplitude 0.0200: PDE phase velocity 0.399997 | kink-orbit prediction 0.399999 | linear 0.400000 | (v-vlin): PDE -3.07e-06, ODE -7.68e-07
+    drive amp 0.15 -> wave amplitude 0.1500: PDE phase velocity 0.399971 | kink-orbit prediction 0.399957 | linear 0.400000 | (v-vlin): PDE -2.89e-05, ODE -4.32e-05
+    drive amp 0.30 -> wave amplitude 0.2999: PDE phase velocity 0.399892 | kink-orbit prediction 0.399827 | linear 0.400000 | (v-vlin): PDE -1.08e-04, ODE -1.73e-04
+    drive amp 0.45 -> wave amplitude 0.4497: PDE phase velocity 0.399761 | kink-orbit prediction 0.399610 | linear 0.400000 | (v-vlin): PDE -2.39e-04, ODE -3.90e-04
+  weakly-nonlinear check (eps(w)=6.25; 2w = w0 is on the Lorentz resonance so the 2w cascade vanishes):
+    driven wave keeps <D>=0 -> DC field E0 = -chi2 a^2/(2 eps_s), d_eps = 3/4 chi3 a^2 - chi2^2 a^2/eps_s;
+    K=0 kink orbits have D = E/v^2 (no integration constant) and so carry the opposite DC/rectified part.
+    a=0.020  weakly-nonlinear dv=-4.25e-07   PDE -3.07e-06   K=0 orbit -7.68e-07
+    a=0.150  weakly-nonlinear dv=-2.39e-05   PDE -2.89e-05   K=0 orbit -4.32e-05
+    a=0.300  weakly-nonlinear dv=-9.57e-05   PDE -1.08e-04   K=0 orbit -1.73e-04
+    a=0.450  weakly-nonlinear dv=-2.15e-04   PDE -2.39e-04   K=0 orbit -3.90e-04
+  -> the PDE agrees with the zero-mean-D theory (to O(a^4)); the reduced ODE predicts the right sign and a^2 scaling but
+     needs the integration constant D = E/v^2 + C with C fixed by <D>=0 (the paper sets C = 0) to be quantitative.

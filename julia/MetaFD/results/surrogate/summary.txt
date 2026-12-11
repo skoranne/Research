@@ -1,0 +1,10 @@
+train points 8400 (400 LHS geometries x 21 wavelengths), test points 2100
+epoch  500  train RMSE 0.0507  test RMSE 0.0579
+epoch 1000  train RMSE 0.0425  test RMSE 0.0562
+epoch 1500  train RMSE 0.0358  test RMSE 0.0569
+epoch 2000  train RMSE 0.0285  test RMSE 0.0537
+epoch 2500  train RMSE 0.0262  test RMSE 0.0539
+epoch 3000  train RMSE 0.0245  test RMSE 0.0541
+training time 48.8 s (CPU)
+hold-out (Sobol, 100 geometries): |t_pred - t_FDTD| mean 0.0271  median 0.0097  95% 0.1092  max 0.9338
+hold-out phase error (|t|>0.3): mean 0.023 rad  95% 0.078 rad;  amplitude error mean 0.0140

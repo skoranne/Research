@@ -14,6 +14,7 @@ module MetaFD
 using LinearAlgebra, Printf, Statistics
 using KernelAbstractions
 using Adapt
+using FFTW
 
 include("kink.jl")
 include("materials.jl")
@@ -21,7 +22,7 @@ include("compact.jl")
 include("nlmaxwell1d.jl")
 include("fdtd2d.jl")
 include("unitcell.jl")
-#include("metalens.jl")
+include("metalens.jl")
 
 export KinkParams, RescaledKink, kink_rhs, kink_rhs!, kink_dim_rhs!, kink_equilibria, kink_lambda2,
        kink_bp, kink_lp, caseI, caseII_III, refractive_index2, omega0, bcoef
@@ -31,6 +32,7 @@ export Pole2, lorentz, drude, critical_point, Debye, Material, epsilon, epsilon_
        freq_norm, field_from_intensity, chi2_norm, chi3_norm, LaserLine, LASERS, LaserSource, envelope, waveform,
        lithium_niobate, sellmeier_LN, water_debye, susceptibility
 export NLMaxwell1D, set_state!, electric_energy, magnetic_cross
+export LensLayout, lens_phase, lens_geometry, run_lens, focal_metrics, angular_spectrum
 export CellLayout, cell_eps, run_cells, tmm_film, slab_trel, rect_eps!, layered_bg
 export dft_accumulate!, record_line_avg!
 export FDTD2D, step!, step_composed!, update_H!, update_E!, add_line_source!, YOSHIDA4, YOSHIDA6, todev
