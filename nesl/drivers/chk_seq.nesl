@@ -1,0 +1,8 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+let lens = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_ab_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_ab_f.txt");
+    h = pf[0]; al = pf[1]; ca = pf[2] / h; cb = pf[3] / 3.0 / h;
+    offs = plus_scan(lens);
+    lines = {{hrand(o + i, 1) : i in index(n)} : o in offs; n in lens};
+    facs = {cyc_factor(n, al) : n in lens}
+in flatten({cyc_solve_seq(rhs_fwd(x, ca, cb), fac) : x in lines; fac in facs});

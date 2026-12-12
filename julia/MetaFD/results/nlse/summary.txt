@@ -1,0 +1,128 @@
+==== MetaFD NLSE / SHG split-step solver validation (src/nlse.jl) — CPU part ====
+Er fibre: beta2 = -0.0217 ps^2/m, gamma = 1.30e-03 /(W m), T0 = 56.73 fs (FWHM 100 fs sech^2), L_D = 0.1483 m
+  N=1 soliton peak power P0 = 5.186 kW  -> peak intensity 6.48 GW/cm^2 (A_eff = 80 um^2)
+
+== (a) N=1 soliton over 10 L_D ==
+  [PASS] ssfm dz=L_D/200  max||A|-|A0||/sqrt(P0)                    = 8.685e-07  (tol < 1.0e-04)
+  [PASS] ssfm energy drift |E(10L_D)/E0 - 1|                        = 2.820e-13  (tol < 1.0e-10)
+  [PASS] rk4ip dz=L_D/200  max||A|-|A0||/sqrt(P0)                   = 5.183e-11  (tol < 1.0e-08)
+  [PASS] rk4ip energy drift |E(10L_D)/E0 - 1|                       = 8.551e-13  (tol < 1.0e-10)
+
+== (b) N=2, N=3 solitons: recurrence at z0 = pi/2 L_D ==
+  [PASS] N=2 ssfm dz=z0/4000  max||A(z0)|-|A0||/max|A0|             = 2.169e-06  (tol < 1.0e-03)
+  [PASS] N=2 rk4ip dz=z0/2000  max||A(z0)|-|A0||/max|A0|            = 2.174e-09  (tol < 1.0e-06)
+  [PASS] N=3 ssfm dz=z0/4000  max||A(z0)|-|A0||/max|A0|             = 3.711e-05  (tol < 1.0e-03)
+  [PASS] N=3 rk4ip dz=z0/2000  max||A(z0)|-|A0||/max|A0|            = 4.657e-07  (tol < 1.0e-06)
+
+== (c) pure SPM (beta = 0), Gaussian 100 fs pulse, P0 = 5 kW: phi_max = gamma P0 L, peak count M ~ phi/pi + 1/2 ==
+  [PASS] phi=0.5pi: |phi_num - gamma P0 L|/phi                      = 1.838e-15  (tol < 1.0e-10)
+  [PASS] phi=0.5pi: |#peaks - (phi/pi+1/2)| (found 1, expect 1)     = 0.000e+00  (tol < 5.0e-01)
+  [PASS] phi=1.5pi: |phi_num - gamma P0 L|/phi                      = 2.827e-15  (tol < 1.0e-10)
+  [PASS] phi=1.5pi: |#peaks - (phi/pi+1/2)| (found 2, expect 2)     = 0.000e+00  (tol < 5.0e-01)
+  [PASS] phi=2.5pi: |phi_num - gamma P0 L|/phi                      = 0.000e+00  (tol < 1.0e-10)
+  [PASS] phi=2.5pi: |#peaks - (phi/pi+1/2)| (found 3, expect 3)     = 0.000e+00  (tol < 5.0e-01)
+  [PASS] phi=3.5pi: |phi_num - gamma P0 L|/phi                      = 2.100e-15  (tol < 1.0e-10)
+  [PASS] phi=3.5pi: |#peaks - (phi/pi+1/2)| (found 4, expect 4)     = 0.000e+00  (tol < 5.0e-01)
+  [PASS] phi=4.5pi: |phi_num - gamma P0 L|/phi                      = 1.382e-15  (tol < 1.0e-10)
+  [PASS] phi=4.5pi: |#peaks - (phi/pi+1/2)| (found 5, expect 5)     = 0.000e+00  (tol < 5.0e-01)
+
+== (d) convergence order vs dz (N=2 soliton to z0; reference RK4IP dz = z0/8192) ==
+  SSFM Kerr (exact NL substep)             dz=z0/64,128,256,512,1024 errs 4.31e-02 1.13e-02 2.86e-03 7.17e-04 1.79e-04  local rates 1.93 1.98 1.99 2.00
+  [PASS] SSFM Kerr (exact NL substep) observed order (expect 2)     = 3.346e-03  (tol < 1.5e-01)
+  RK4IP Kerr                               dz=z0/64,128,256,512,1024 errs 4.64e-03 3.88e-04 2.87e-05 1.96e-06 1.27e-07  local rates 3.58 3.76 3.87 3.95
+  [PASS] RK4IP Kerr observed order (expect 4)                       = 9.128e-02  (tol < 1.5e-01)
+  SSFM GNLSE ss+Raman (RK4 NL substep)     dz=z0/64,128,256,512,1024 errs 4.68e-02 1.14e-02 2.82e-03 7.03e-04 1.76e-04  local rates 2.04 2.01 2.00 2.00
+  [PASS] SSFM GNLSE ss+Raman (RK4 NL substep) observed order (expect 2) = 2.096e-03  (tol < 1.5e-01)
+  RK4IP GNLSE ss+Raman                     dz=z0/64,128,256,512,1024 errs 3.21e-03 2.64e-04 1.89e-05 1.25e-06 8.02e-08  local rates 3.60 3.81 3.92 3.96
+  [PASS] RK4IP GNLSE ss+Raman observed order (expect 4)             = 6.000e-02  (tol < 1.5e-01)
+
+== (e) congruent LiNbO3 extraordinary (Zelmon 1997 Sellmeier): group index, GVD, TOD ==
+  lambda(nm)   n_e      n_g      beta2(ps^2/m)  beta2(fs^2/mm)  beta3(ps^3/m)   D(ps/nm/km)
+     1064    2.15554  2.21126  +0.23865        +238.65       +2.165e-04     -0.0
+  [PASS] beta2 Sellmeier vs Material Lorentz-pole form @1064 nm (rel) = 0.000e+00  (tol < 1.0e-08)
+     1550    2.13756  2.18232  +0.09949         +99.49       +3.310e-04     -0.0
+  [PASS] beta2 Sellmeier vs Material Lorentz-pole form @1550 nm (rel) = 0.000e+00  (tol < 1.0e-08)
+     2000    2.12533  2.17872  -0.02646         -26.46       +6.670e-04     +0.0
+  [PASS] beta2 Sellmeier vs Material Lorentz-pole form @2000 nm (rel) = 8.882e-16  (tol < 1.0e-08)
+  zero-dispersion wavelength (beta2 = 0): 1.9134 um
+  literature (bulk congruent LN, e-pol., same Zelmon data): n_g(1550) ~ 2.18, beta2(1064) ~ 0.24 ps^2/m,
+  beta2(1550) ~ 0.10 ps^2/m (~100 fs^2/mm), ZDW ~ 1.9 um (anomalous beyond); the ~0.24-0.35 guess in the task
+  brief is the 1064-nm value, not 1550 nm.
+  [PASS] ZDW within 1.85-1.95 um: |ZDW - 1.90|                      = 1.339e-02  (tol < 5.0e-02)
+  [PASS] beta2(1550) within 0.08-0.12 ps^2/m: |b2 - 0.10|           = 5.127e-04  (tol < 2.0e-02)
+  [PASS] n_g(1550) within 2.16-2.20: |ng - 2.18|                    = 2.319e-03  (tol < 2.0e-02)
+
+== (f) SHG in LiNbO3 (e-e-e, d33 = 25 pm/V), coupled-envelope model (RK4IP) ==
+  lambda   n(w)     n(2w)    dk(1/um)   Lc=lambda/(4|dn|) (um)  QPM period 2Lc (um)  Gamma (W^-1/2)  L_NL@1GW/cm2 (mm)
+   1064  2.15554  2.23357  0.92159      3.4089                  6.8178             1.2579e-03      0.2514
+  [PASS] 1064 nm: Lc = pi/dk vs lambda/(4|dn|) (rel)                = 1.776e-15  (tol < 1.0e-12)
+  [PASS] 1064 nm PM undepleted: I2/(Gamma² I0² L²) - 1 at L=0.01 L_NL = -6.666e-05  (tol < 2.0e-04)
+  [PASS] 1064 nm PM depleted: max|I2/I0 - tanh²(z/L_NL)|            = 7.670e-12  (tol < 1.0e-08)
+  [PASS] 1064 nm PM: max|I1+I2-I0|/I0 (Manley-Rowe)                 = 3.302e-12  (tol < 1.0e-10)
+  [PASS] 1064 nm mismatched 10 kW/cm²: max|I2 - sinc² law|/max(I2)  = 7.193e-09  (tol < 1.0e-05)
+    1064 nm mismatched at 1 GW/cm²: max|I2 - sinc² law|/max(I2) = 7.19e-04 (undepleted-pump approximation error), max I2/I0 = 7.45e-05
+  [PASS] 1064 nm mismatched: first maximum at Lc (rel)              = 6.883e-15  (tol < 5.0e-03)
+  [PASS] 1064 nm QPM(domains, 2Lc)/PM efficiency ratio vs (2/pi)²=0.40528 (rel) = 2.916e-05  (tol < 1.0e-03)
+  [PASS] 1064 nm QPM averaged d=2d/pi vs domains (rel)              = 3.177e-10  (tol < 1.0e-02)
+    ratio QPM/PM = 0.40530
+   1550  2.13756  2.17837  0.33088      9.4946                  18.9892             8.8173e-04      0.3586
+  [PASS] 1550 nm: Lc = pi/dk vs lambda/(4|dn|) (rel)                = 3.553e-15  (tol < 1.0e-12)
+  [PASS] 1550 nm PM undepleted: I2/(Gamma² I0² L²) - 1 at L=0.01 L_NL = -6.666e-05  (tol < 2.0e-04)
+  [PASS] 1550 nm PM depleted: max|I2/I0 - tanh²(z/L_NL)|            = 7.673e-12  (tol < 1.0e-08)
+  [PASS] 1550 nm PM: max|I1+I2-I0|/I0 (Manley-Rowe)                 = 3.302e-12  (tol < 1.0e-10)
+  [PASS] 1550 nm mismatched 10 kW/cm²: max|I2 - sinc² law|/max(I2)  = 2.742e-08  (tol < 1.0e-05)
+    1550 nm mismatched at 1 GW/cm²: max|I2 - sinc² law|/max(I2) = 2.74e-03 (undepleted-pump approximation error), max I2/I0 = 2.84e-04
+  [PASS] 1550 nm mismatched: first maximum at Lc (rel)              = 2.331e-15  (tol < 5.0e-03)
+  [PASS] 1550 nm QPM(domains, 2Lc)/PM efficiency ratio vs (2/pi)²=0.40528 (rel) = 1.111e-04  (tol < 1.0e-03)
+  [PASS] 1550 nm QPM averaged d=2d/pi vs domains (rel)              = 3.111e-09  (tol < 1.0e-02)
+    ratio QPM/PM = 0.40533
+  -- pulsed SHG, PPLN (first-order QPM), 1 GW/cm² peak --
+  [PASS] Nd:YAG 10 ps averaged: energy conservation |E1+E2-E0|/E0   = -1.552e-11  (tol < 1.0e-08)
+    Nd:YAG 10 ps L=10.0 mm  GVM=0.8170 ps/mm  walk-off length L_W=T0/|GVM|=6.943 mm  energy efficiency 0.9282  (quasi-CW no-walk-off 0.9989), 3.2 s
+  [PASS] Er 100 fs averaged: energy conservation |E1+E2-E0|/E0      = 3.740e-13  (tol < 1.0e-08)
+  [PASS] Er 100 fs domains: energy conservation |E1+E2-E0|/E0       = 1.327e-09  (tol < 1.0e-08)
+    Er 100 fs    L=1.0 mm  GVM=0.3019 ps/mm  walk-off length L_W=T0/|GVM|=0.188 mm  energy efficiency 0.5063  (quasi-CW no-walk-off 0.7393), 3.3 s
+  [PASS] Er 100 fs: efficiency averaged vs resolved domains (rel)   = -6.782e-04  (tol < 2.0e-02)
+    Er 100 fs    resolved-domain efficiency 0.5060
+
+== (g) multiscale cross-check: carrier-resolved 1D FDTD (NLMaxwell1D, compact4) vs NLSE (RK4IP) ==
+  weakly dispersive (UV Lorentz pole, n=1.45): FDTD N=22782, 73785 steps, 44.2 s; L=1000.0 um, chi3=0.7506 (norm), E0=0.1 (1e8 V/m, 1.92 GW/cm²)
+    phi_max = gamma |A_in|²_max L = 2.497 pi;  L_D(beta2) = 1.34e+04 um (L/L_D = 0.0748);  THG/FH energy at output = 1.60e-04
+    NLSE Kerr only                 rel. field diff 2.339e-01   rel. spectral-amplitude diff 2.185e-01   (fitted delay 2.467 fs = 5.07e-04 of L n_g/c)
+    NLSE Kerr + ss (s=1/w0)        rel. field diff 5.131e-02   rel. spectral-amplitude diff 1.279e-02   (fitted delay -4.812 fs = -9.88e-04 of L n_g/c)
+    NLSE Kerr + ss (s=1/w0-n'/n)   rel. field diff 5.131e-02   rel. spectral-amplitude diff 1.338e-02   (fitted delay -4.776 fs = -9.81e-04 of L n_g/c)
+  [PASS] FDTD vs NLSE(+ss) relative spectral difference (dispersive) = 1.338e-02  (tol < 5.0e-02)
+  [PASS] FDTD vs NLSE(+ss) relative complex-field difference (dispersive) = 5.131e-02  (tol < 1.0e-01)
+  non-dispersive (eps=n², n=1.45): FDTD N=22782, 73339 steps, 29.5 s; L=1000.0 um, chi3=0.7492 (norm), E0=0.1 (1e8 V/m, 1.92 GW/cm²)
+    phi_max = gamma |A_in|²_max L = 2.497 pi;  L_D(beta2) = Inf um (L/L_D = 0);  THG/FH energy at output = 6.54e-02
+    NLSE Kerr only                 rel. field diff 8.767e-01   rel. spectral-amplitude diff 6.726e-01   (fitted delay 9.117 fs = 1.88e-03 of L n_g/c)
+    NLSE Kerr + ss (s=1/w0)        rel. field diff 6.754e-01   rel. spectral-amplitude diff 4.901e-01   (fitted delay -0.337 fs = -6.97e-05 of L n_g/c)
+    NLSE Kerr + ss (s=1/w0-n'/n)   rel. field diff 6.754e-01   rel. spectral-amplitude diff 4.901e-01   (fitted delay -0.337 fs = -6.97e-05 of L n_g/c)
+    (non-dispersive: THG is phase matched and cascades back onto the fundamental, so the NLSE
+     fundamental-band comparison is reported but not used as pass/fail)
+  refinement h=0.0225 um (48 ppw in medium), dt/2: 146986 steps, 173.3 s, phi_max = 2.497 pi
+    NLSE Kerr + ss (s=1/w0)        rel. field diff 2.696e-02   rel. spectral-amplitude diff 2.114e-02   (fitted delay -1.338 fs)
+    NLSE Kerr + ss (s=1/w0-n'/n)   rel. field diff 2.713e-02   rel. spectral-amplitude diff 2.144e-02   (fitted delay -1.303 fs)
+
+CPU part: 50 PASS, 0 FAIL
+
+
+==== GPU part (CUDA.jl 6.6.0, NVIDIA GB10) ====
+== (h) GPU vs CPU same code path ==
+  [PASS] N=1 soliton: max|A_gpu - A_cpu|/max|A0| (Float64)          = 1.126e-11  (tol < 1.0e-10)
+  [PASS] N=1 GPU recurrence/invariance error                        = 4.987e-11  (tol < 1.0e-06)
+  [PASS] N=3 soliton: max|A_gpu - A_cpu|/max|A0| (Float64)          = 2.630e-11  (tol < 1.0e-10)
+  [PASS] N=3 GPU recurrence/invariance error                        = 4.657e-07  (tol < 1.0e-06)
+  [PASS] N=3 GNLSE (ss+Raman) GPU vs CPU max rel diff               = 1.096e-11  (tol < 1.0e-10)
+
+== benchmark: 2^20 points x 1000 steps (N=1 soliton grid 2^20, window 4000 T0) ==
+  CPU FFTW(2 thr) SSFM Kerr ComplexF64            1000 steps    67.715 s  ->   67.715 s / 1000 steps  (67.71 ms/step)
+  GPU CUFFT       SSFM Kerr ComplexF64            1000 steps     4.337 s  ->    4.337 s / 1000 steps  (4.34 ms/step)
+  GPU CUFFT       SSFM Kerr ComplexF32            1000 steps     0.755 s  ->    0.755 s / 1000 steps  (0.75 ms/step)
+  CPU FFTW(2 thr) RK4IP GNLSE ss+Raman F64         200 steps   117.931 s  ->  589.653 s / 1000 steps  (589.65 ms/step)
+  GPU CUFFT       RK4IP GNLSE ss+Raman F64        1000 steps    34.204 s  ->   34.204 s / 1000 steps  (34.20 ms/step)
+  GPU CUFFT       RK4IP GNLSE ss+Raman F32        1000 steps     6.970 s  ->    6.970 s / 1000 steps  (6.97 ms/step)
+  speed-up GPU/CPU: SSFM F64 15.6x (F32 89.7x), RK4IP GNLSE F64 17.2x (F32 84.6x)
+  GPU memory in use by this process at end: 3 MiB
+
+GPU part: 5 PASS, 0 FAIL

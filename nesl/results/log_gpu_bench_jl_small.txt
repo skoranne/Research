@@ -1,0 +1,11 @@
+┌ Warning: cn 65536 failed
+│   e =
+│    runtime jl_gpu failed (99) on /scratch1/skoranne/RESEARCH_MM/Research/nesl/vc/bench_cn/prog_00001_jl_gpu.vc:
+│    Running..
+│    GUARD: MemAvailable 22 GiB < 25 GiB -- killing process group 3522816
+│    
+│    
+└ @ Main /scratch1/skoranne/RESEARCH_MM/Research/nesl/scripts/bench_nesl.jl:72
+nl,eo_scan,jl_gpu,256,256,32,65536,2.87768,2.04804,2.1321,0.983607,-1.65144320451282,2.09693373776076e-14
+nl,eo_scan_ragged,jl_gpu,256,256,32,65603,3.19807,1.96359,1.95921,1.0715,2.9935694914133899,8.6597395920762194e-15
+nl,eo_scan,jl_gpu,1,65536,32,65536,2.86131,1.95194,2.84334,0.737567,-1.6808823646003299,1.5126788710517799e-14

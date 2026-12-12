@@ -1,0 +1,31 @@
+ERROR: LoadError: no vector in runtime output: [ 377738 ]
+( -4.19393887076301e+00 -2.04635211994342e+00 6.24029099070642e+00 -1.55665902175171e+00 1.07638309852523e+01 -1.04554185051412e+01 -3.67976111766172e+00 4.92800765930230e+00 1.27221325192709e+01 -7.30961120800774e+00 6.79213744366862e+00 -1.43470660595205e+01 1.26256064758773e+01 -3.48247130214025e+00 -1.13665301830267e+00 -5.86407485084568e+00 -3.99288218525544e-01 1.19706419570459e+01 -1.65214917589909e+01 1.92953206449980e+01 -1.54079108193531e+01 6.35800567777174e+00 -6.599556215
+Stacktrace:
+ [1] error(::String, ::String)
+   @ Base ./error.jl:54
+ [2] lastvec(s::String)
+   @ Main /scratch1/skoranne/RESEARCH_MM/Research/nesl/scripts/common.jl:79
+ [3] top-level scope
+   @ /scratch1/skoranne/RESEARCH_MM/Research/nesl/scripts/check.jl:35
+ [4] include(mod::Module, _path::String)
+   @ Base ./Base.jl:309
+ [5] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:344
+ [6] _start()
+   @ Base ./client.jl:577
+in expression starting at /scratch1/skoranne/RESEARCH_MM/Research/nesl/scripts/check.jl:16
+[compact4] MetaFD staggered_derivative vs transcribed reference: 7.11e-15
+a. rhs_fwd ragged compact4         cpp_cpu  n=75547   max|err|=4.974e-14  rel=2.289e-15
+a. rhs_bwd ragged compact4         cpp_cpu  n=75547   max|err|=4.974e-14  rel=2.289e-15
+b. dfwd eo-scan ragged compact4    cpp_cpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dbwd eo-scan ragged compact4    cpp_cpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd rd-scan ragged compact4    cpp_cpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd single line n=3 compact4   cpp_cpu  n=3       max|err|=4.441e-15  rel=6.793e-16
+b. dfwd seq-Thomas ragged compact4 cpp_cpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+a. rhs_fwd ragged compact4         cpp_cpu_nodag n=75547   max|err|=4.974e-14  rel=2.289e-15
+a. rhs_bwd ragged compact4         cpp_cpu_nodag n=75547   max|err|=4.974e-14  rel=2.289e-15
+b. dfwd eo-scan ragged compact4    cpp_cpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dbwd eo-scan ragged compact4    cpp_cpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd rd-scan ragged compact4    cpp_cpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd single line n=3 compact4   cpp_cpu_nodag n=3       max|err|=4.441e-15  rel=6.793e-16
+b. dfwd seq-Thomas ragged compact4 cpp_cpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15

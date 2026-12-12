@@ -1,0 +1,28 @@
+== (1) slab (w = P) vs analytic TMM, H in {0.2,0.4,0.6,0.8}, lambda 0.50..0.70 (21 pts) ==
+   max |t_FDTD - t_TMM| over all H, lambda
+   yee2      res30 1.00e+00  res60 2.12e-01  res120 5.28e-02   observed order 2.24, 2.01
+   exp4      res30 1.18e-01  res60 1.41e-02  res120 3.59e-03   observed order 3.07, 1.97
+   compact4  res30 9.14e-02  res60 1.36e-02  res120 3.61e-03   observed order 2.75, 1.91
+   compact6  res30 5.46e-02  res60 1.42e-02  res120 3.63e-03   observed order 1.95, 1.97
+   (order is limited to ~2 by the pixel-averaged material interfaces; the compact operators
+    remove the bulk dispersion error, which dominates the Yee result)
+
+== (2) ridges H=0.6, widths [0.06, 0.1, 0.14, 0.18, 0.22, 0.26, 0.3], vs MEEP res 240 (max over widths and 21 wavelengths) ==
+   MEEP      res 60 : max|t - t_MEEP240| = 9.440e-01
+   MEEP      res120 : max|t - t_MEEP240| = 1.033e+00
+   MetaFD yee2      res 60 : max|t - t_MEEP240| = 2.924e-01   mean = 1.521e-01  (0.23 s GPU)
+   MetaFD yee2      res120 : max|t - t_MEEP240| = 5.553e-01   mean = 1.124e-01  (0.67 s GPU)
+   MetaFD yee2      res240 : max|t - t_MEEP240| = 6.245e-01   mean = 1.081e-01  (4.96 s GPU)
+   MetaFD compact4  res 60 : max|t - t_MEEP240| = 6.376e-01   mean = 1.016e-01  (2.54 s GPU)
+   MetaFD compact4  res120 : max|t - t_MEEP240| = 6.421e-01   mean = 1.040e-01  (10.34 s GPU)
+   MetaFD compact4  res240 : max|t - t_MEEP240| = 6.404e-01   mean = 1.063e-01  (46.57 s GPU)
+   MetaFD compact6  res 60 : max|t - t_MEEP240| = 6.405e-01   mean = 1.013e-01  (2.78 s GPU)
+   MetaFD compact6  res120 : max|t - t_MEEP240| = 6.421e-01   mean = 1.039e-01  (11.65 s GPU)
+   MetaFD compact6  res240 : max|t - t_MEEP240| = 6.403e-01   mean = 1.063e-01  (49.96 s GPU)
+   MetaFD compact6 res240 vs compact4 res240: 3.35e-04  (self-convergence)
+   slab (w=P) MEEP res240 vs TMM, lambda=0.6: 3.125e-02
+   NOTE: the max-norm ridge differences are dominated by a few wavelengths at sharp guided-mode (Fano)
+   resonances of the ridge grating, where MEEP itself is not converged (MEEP res60/res120 vs res240: 0.94/1.03).
+   MetaFD self-converges (compact6 vs compact4 at res240: 3.4e-4; slab vs TMM 3.6e-3 at res120 while MEEP res240
+   slab vs TMM is 3.1e-2). At the design wavelength 0.6 um (ridge_vs_meep.png) MetaFD compact4 res60 and
+   MEEP res240 agree to <= 0.07 in |t| and <= 0.2 rad in phase (largest at w = 0.06), typically 0.02 / 0.05 rad.

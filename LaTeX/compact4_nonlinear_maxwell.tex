@@ -1,0 +1,2091 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% File    : compact4_nonlinear_maxwell.tex
+%% Authors : S. Koranne, V. A. Bokil (Oregon State University)
+%% Purpose : full paper -- dynamical-systems analysis and compact fourth-order
+%%           energy-stable FDTD for nonlinear dispersive Maxwell equations;
+%%           continues skoranne_nl_wave.tex, skoranne_homogenization.tex and
+%%           the ICERM poster.  Companion code: ../julia/MetaFD.
+%% Data    : data/*.dat written by julia/MetaFD/scripts/90_export_tex.jl
+%% Build   : pdflatex compact4_nonlinear_maxwell && bibtex compact4_nonlinear_maxwell
+%%           && pdflatex compact4_nonlinear_maxwell && pdflatex compact4_nonlinear_maxwell
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+
+\lstdefinelanguage{JuliaLite}{
+  morekeywords={function,end,for,in,if,else,elseif,while,return,struct,mutable,module,using,import,
+    export,const,let,do,begin,break,continue,true,false,nothing},
+  sensitive=true, morecomment=[l]{\#}, morestring=[b]"}
+\lstdefinelanguage{NESL}{morekeywords={function,let,in,if,then,else},sensitive=true,morecomment=[s]{\%}{\%}}
+\lstset{language=JuliaLite,basicstyle=\footnotesize\ttfamily,keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,stringstyle=\color{red!50!black},frame=single,
+  framerule=0.3pt,rulecolor=\color{black!30},breaklines=true,columns=fullflexible,captionpos=b,
+  numbers=left,numberstyle=\tiny\color{black!50},xleftmargin=1.5em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{claim}{Claim}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dt}{\Delta t}
+\newcommand{\Df}{D_{f}}
+\newcommand{\Db}{D_{b}}
+\newcommand{\ip}[2]{\left(#1,#2\right)}
+\newcommand{\nrm}[1]{\left\|#1\right\|}
+\newcommand{\avg}[1]{\overline{#1}}
+\newcommand{\curlh}{\nabla_h\times}
+\newcommand{\figroot}{../julia/MetaFD/results}
+\newcommand{\dat}[1]{data/#1}
+% embedded image that degrades to a marked placeholder while the result is still being produced
+\newcommand{\maybefig}[3][0.8\textwidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][3.5cm][c]{#1}{\centering\color{red!70!black}\textbf{PLACEHOLDER}\\[2pt]
+      \texttt{\detokenize{#2}}\\[2pt] #3}}}}
+\newcommand{\placeholder}[1]{\par\noindent\fbox{\parbox{0.97\textwidth}{\color{red!70!black}\textbf{PLACEHOLDER:} #1}}\par}
+\pgfplotsset{every axis/.append style={font=\footnotesize}}
+
+\title{Dynamical Systems Analysis and Compact Fourth-Order Energy-Stable FDTD Methods\\
+for Nonlinear Dispersive Maxwell Equations}
+\author{Sandeep Koranne\thanks{Oregon State University.} \and Vrushali A. Bokil\thanks{Department of Mathematics, Oregon State University.}}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study electromagnetic wave propagation in nonlinear dispersive optical media. The model is
+Maxwell's equations with Lorentz, Drude, critical-point and Debye polarisation, an instantaneous
+second-order ($\chi^{(2)}$, e.g.\ the $3m$ tensor of LiNbO$_3$) response and a Kerr ($\chi^{(3)}$)
+response. The work continues \cite{KoranneNLWave,KoranneHomogenization,KoranneBokilPoster} and is
+organised around three claims.
+
+\emph{(I) Dynamical-systems analysis is useful for nonlinear optics.} The travelling-wave (kink)
+reduction of the Maxwell--Lorentz system is a planar, reversible, integrable ODE. We give its exact
+first integral, its equilibria, and its transcritical (BP) and fold (LP) points. The full PDE solver
+reproduces the predicted orbits. The reduction needs an integration constant $C$ in
+$D=c^2E/v^2+C$, fixed by $\langle D\rangle=0$; with it, the predicted nonlinear phase velocity
+matches the PDE, whereas the original $C=0$ family overestimates the correction by about $1.6\times$.
+With two Lorentz poles the reduction is genuinely four-dimensional. The NLSE soliton appears as a
+homoclinic orbit of the same kind of planar system.
+
+\emph{(II) The same viewpoint derives and analyses higher-order methods.} We derive the compact
+fourth-order staggered (Pad\'e) operator and prove that the periodic pair is skew-adjoint. We prove
+an exact discrete energy identity for the leapfrog/Crank--Nicolson scheme with an energy-conserving
+(discrete-gradient) Kerr law, and show that the energy is positive under
+$c\dt/h<1/(\sqrt d\,\rho)$ with $\rho=6/5$. The stability limit is a flip bifurcation of the
+amplification map. The modified equation preserves reversibility, so symmetric schemes cannot create
+the spurious spirals that RK4 or Euler create. We also construct and prove an energy-conserving
+space--time subgridding with local time stepping, whose accuracy is governed by an alias condition
+$\nu\rho<\sin(\pi/r)$. All claims are checked numerically with the Julia package \texttt{MetaFD}:
+discrete energy is conserved to $10^{-15}$ (1D) and $10^{-13}$ (3D), the convergence orders are as
+predicted, and the SHG, QPM, Maker-fringe and harmonic power laws agree with coupled-mode theory to
+$0.3$--$5\%$.
+
+\emph{(III) An efficient GPU implementation.} The Julia/KernelAbstractions code reaches
+$0.2$--$3.2$\,Gcell-updates/s on one GPU. A nested data-parallel NESL/VCODE implementation of the full
+nonlinear compact4 step agrees with it to $10^{-14}$. Its scan-based tridiagonal solve wins only on
+few, long grid lines (2.6--47$\times$); on many short lines it is 2--20$\times$ slower than the
+line-parallel kernels.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+Silicon photonics, thin-film lithium niobate and metasurface optics need full-wave time-domain
+simulation of media that are simultaneously \emph{dispersive}, \emph{nonlinear} and
+\emph{multiscale}. In earlier work \cite{KoranneNLWave} we formulated a staggered FDTD scheme for
+the 1D nonlinear Maxwell--Lorentz system, proved an energy identity, and analysed travelling plane
+waves as a dynamical system. The companion manuscript \cite{KoranneHomogenization} considered
+homogenised (effective-permittivity) macro-models of Si nano-composites in SiO$_2$, and the ICERM
+poster \cite{KoranneBokilPoster} presented the bifurcation analysis of FDTD methods for these
+materials. This paper completes that programme.
+
+\paragraph{Context.} The standard method is the Yee scheme \cite{Yee1966,TafloveHagness2005} with
+auxiliary differential equations (ADEs) for the polarisation
+\cite{ZiolkowskiJudkins1993,HileKath1996,JosephTaflove1997,GreeneTaflove2006}. Bokil and coauthors
+made such schemes provably energy stable and of high spatial order: $2M$-order staggered operators
+\cite{BokilGibson2012}, convergence for Debye/Lorentz media \cite{BokilGibson2014,SakkaplangkulBokil2021},
+dispersion analysis \cite{JiangSakkBokilChengLi2019}, nonlinear FDTD and DG
+\cite{BokilChengJiangLiSakk2018,BokilChengJiangLi2017,LyuBokilChengLi2021,LyuBokilChengLi2024CAMC,LyuLi2024},
+SBP methods \cite{AppeloBokilChengLi2019}, and Kerr--Debye models
+\cite{PengBokilChengLi2020,OguadimmaBokilGibson2026}. Compact (Pad\'e) schemes \cite{Lele1992} offer
+spectral-like resolution at a tridiagonal cost and have been applied to Maxwell's equations
+\cite{YefetTurkel2000}. We work with the staggered compact fourth-order operator.
+
+\begin{claim}[Dynamical systems for nonlinear optics]\label{claim:ds}
+Travelling-wave reduction turns nonlinear Maxwell--Lorentz into a planar \emph{reversible, integrable}
+ODE whose first integral, equilibria and bifurcations predict PDE behaviour quantitatively, including
+the nonlinear phase velocity once the integration constant is fixed. It also identifies where the
+reduction breaks down. (Section~\ref{sec:claim1}.)
+\end{claim}
+\begin{claim}[Derivation and analysis of higher-order methods]\label{claim:ho}
+Treating the scheme as a discrete dynamical system yields its stability limit (a flip bifurcation),
+its dispersion (modified equation), its discrete energy (first integral or Lyapunov function), its
+structural fidelity (reversibility, no spurious attractors), and an energy-conserving multiscale
+coupling. (Sections~\ref{sec:operators}--\ref{sec:subgrid}.)
+\end{claim}
+\begin{claim}[Efficient GPU implementation]\label{claim:gpu}
+The scheme maps onto data-parallel primitives and onto portable Julia GPU kernels.
+(Section~\ref{sec:gpu}.)
+\end{claim}
+
+\paragraph{Contributions and outline.}
+Section~\ref{sec:model} states the model, including the $\chi^{(2)}$ tensor of LiNbO$_3$ and a
+corrected energy identity.
+Section~\ref{sec:claim1} develops the dynamical-systems analysis: the exact kink reduction, the first
+integral, the role of the integration constant, the two-pole reduction, and the NLSE soliton as a
+homoclinic orbit.
+Section~\ref{sec:nlo} derives the NLSE (SVEA) and SHG coupled-mode theory with quasi-phase matching,
+which serve as reference models.
+Sections~\ref{sec:operators}--\ref{sec:dynsys-scheme} derive the compact operator and the fully
+discrete scheme and prove the energy identity, positivity and CFL condition, then analyse the scheme
+as a dynamical system.
+Section~\ref{sec:subgrid} constructs the energy-conserving subgridding.
+Section~\ref{sec:results} collects the numerical results, Section~\ref{sec:impl} describes the Julia
+implementation, Section~\ref{sec:gpu} the GPU part, Section~\ref{sec:benchmarks} the literature
+benchmarks, and Appendix~\ref{app:errors} the errors found in the original paper and code.
+
+%==============================================================================
+\section{The model}\label{sec:model}
+%==============================================================================
+\subsection{Maxwell's equations and normalisation}
+Following \cite{KoranneNLWave}, Maxwell's equations without free charges or conduction currents read
+\begin{equation}\label{eq:maxwell}
+\partial_t \mathbf D = \nabla\times\mathbf H - \mathbf J_s,\qquad
+\partial_t \mathbf B = -\nabla\times\mathbf E,\qquad \nabla\cdot\mathbf D=0,\quad\nabla\cdot\mathbf B=0,
+\end{equation}
+with $\mathbf B=\mu_0\mathbf H$ (non-magnetic media), a prescribed source current $\mathbf J_s$, and
+\begin{equation}\label{eq:constitutive}
+\mathbf D = \varepsilon_0\Big(\varepsilon_\infty\mathbf E + \sum_p \mathbf P_p + \sum_d \mathbf P_d + \mathbf P_{NL}(\mathbf E)\Big).
+\end{equation}
+We use normalised units $c=\varepsilon_0=\mu_0=1$. In \texttt{MetaFD} the length unit is
+$a=1\,\mu$m, the time unit $a/c=3.3356$\,fs, the frequency is $f=1/\lambda[\mu\mathrm m]$, and the field
+unit is $E_u=1$\,V/nm. The reduced systems are:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{1D} ($E=E_x$, $H=H_y$, propagation along $z$, orientation as in \cite{KoranneNLWave}):
+$\partial_t H = \partial_z E$, $\partial_t D = \partial_z H$.
+\item \textbf{2D TM$_z$} $(E_z,H_x,H_y)$: $\partial_tH_x=-\partial_yE_z$, $\partial_tH_y=\partial_xE_z$,
+$\partial_tD_z=\partial_xH_y-\partial_yH_x$.
+\item \textbf{2D TE$_z$} $(H_z,E_x,E_y)$: $\partial_tD_x=\partial_yH_z$, $\partial_tD_y=-\partial_xH_z$,
+$\partial_tH_z=\partial_yE_x-\partial_xE_y$.
+\item \textbf{3D}: the full system on the Yee cell.
+\end{itemize}
+
+\subsection{Linear dispersion: auxiliary differential equations}
+Every \emph{second-order pole} (one Cartesian component) satisfies
+\begin{equation}\label{eq:pole2}
+P'' + b_1P' + b_0P = a_0E + a_1E',\qquad \chi(\omega)=\frac{a_0-i\omega a_1}{b_0-i\omega b_1-\omega^2}\qquad(e^{-i\omega t}).
+\end{equation}
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Lorentz}: $a_0=\Delta\varepsilon\,\omega_0^2$, $b_0=\omega_0^2$, $b_1=\delta$, $a_1=0$. The
+paper's poles $F,G$ with strengths $\alpha_a,\alpha_b$ and common $\chi_d$ are of this form with
+$P=\alpha_aF$ and $\Delta\varepsilon=\alpha_a\chi_d$.
+\item \textbf{Drude}: $a_0=\omega_p^2$, $b_0=0$, $b_1=\gamma$.
+\item \textbf{Critical point} (Etchegoin \cite{Etchegoin2006}):
+$A\Omega[e^{i\phi}/(\Omega-\omega-i\Gamma)+e^{-i\phi}/(\Omega+\omega+i\Gamma)]$, which gives
+$b_0=\Omega^2+\Gamma^2$, $b_1=2\Gamma$, $a_0=2A\Omega(\Omega\cos\phi-\Gamma\sin\phi)$,
+$a_1=-2A\Omega\sin\phi$.
+\item \textbf{Debye}: $\tau P_d'+P_d=\Delta\varepsilon\,E$.
+\end{itemize}
+LiNbO$_3$ is represented by the three lossless Lorentz poles of the Zelmon Sellmeier law
+\cite{Zelmon1997}, $n^2=1+\sum_jB_j\lambda^2/(\lambda^2-C_j)$; each term is a Lorentz pole with
+$\Delta\varepsilon=B_j$ and $\omega_0=2\pi/\sqrt{C_j}$. Gold uses a Drude pole plus two critical points,
+fitted to Raki\'c et al.\ \cite{Rakic1998} (Section~\ref{sec:apps}).
+
+\subsection{Nonlinear polarisation: the $\chi^{(2)}$ tensor of LiNbO$_3$ and Kerr $\chi^{(3)}$}\label{sec:chi2tensor}
+The instantaneous second-order polarisation is $P^{(2)}_i=\sum_{jk}\chi^{(2)}_{ijk}E_jE_k$ with
+$\chi^{(2)}=2d$. LiNbO$_3$ has point group $3m$ with the optic axis along $z$. Under Kleinman symmetry
+(lossless, far from resonance) its contracted tensor is
+\begin{equation}\label{eq:dtensor}
+d=\begin{pmatrix}0&0&0&0&d_{31}&-d_{22}\\ -d_{22}&d_{22}&0&d_{31}&0&0\\ d_{31}&d_{31}&d_{33}&0&0&0\end{pmatrix},\qquad
+d_{33}=25,\ d_{31}=4.4,\ d_{22}=2.1\ \text{pm/V},
+\end{equation}
+acting on $(E_x^2,E_y^2,E_z^2,2E_yE_z,2E_xE_z,2E_xE_y)$; values as in \cite{Boyd2008}. Written out,
+\begin{align*}
+P^{(2)}_x&=4d_{31}E_xE_z-4d_{22}E_xE_y,\\
+P^{(2)}_y&=-2d_{22}E_x^2+2d_{22}E_y^2+4d_{31}E_yE_z,\\
+P^{(2)}_z&=2d_{31}(E_x^2+E_y^2)+2d_{33}E_z^2 .
+\end{align*}
+In normalised units $c_{ij}=2d_{ij}E_u$, so $c_{33}=0.05$, $c_{31}=0.0088$ and $c_{22}=0.0042$. The
+extraordinary wave ($\mathbf E\parallel z$) sees the scalar law $P^{(2)}=c_{33}E^2$, which we write as
+$\beta E^2$ or $\chi^{(2)}E^2$ in 1D. The isotropic Kerr response is
+$\mathbf P^{(3)}=\chi^{(3)}|\mathbf E|^2\mathbf E$ with $\chi^{(3)}=\tfrac43n^2c\varepsilon_0n_2E_u^2$; for
+LiNbO$_3$, $n_2=1.8\times10^{-19}$\,m$^2$/W. In 1D we write $\gamma E^3$ or $\chi^{(3)}E^3$.
+
+\begin{lemma}[Nonlinear storage energy]\label{lem:potential}
+Under Kleinman symmetry, $\mathbf P_{NL}=\nabla_{\mathbf E}\Psi$ with
+\[
+\Psi=\tfrac23\big[3d_{31}(E_x^2+E_y^2)E_z+d_{33}E_z^3-3d_{22}E_x^2E_y+d_{22}E_y^3\big]+\tfrac14\chi^{(3)}|\mathbf E|^4 .
+\]
+The stored energy density
+$U_{NL}=\int_0^{\mathbf E}\mathbf E\cdot d\mathbf P_{NL}=\mathbf E\cdot\mathbf P_{NL}-\Psi=2\Psi_2+3\Psi_3$
+equals $\tfrac23\chi^{(2)}E^3+\tfrac34\chi^{(3)}E^4$ in the scalar case.
+\end{lemma}
+\begin{proof}
+Differentiate: $\partial_{E_z}\Psi_2=2d_{31}(E_x^2+E_y^2)+2d_{33}E_z^2=P^{(2)}_z$,
+$\partial_{E_x}\Psi_2=4d_{31}E_xE_z-4d_{22}E_xE_y=P^{(2)}_x$, and
+$\partial_{E_y}\Psi_2=4d_{31}E_yE_z-2d_{22}E_x^2+2d_{22}E_y^2=P^{(2)}_y$. Similarly
+$\nabla\Psi_3=\chi^{(3)}|\mathbf E|^2\mathbf E$. $\Psi_2$ and $\Psi_3$ are homogeneous of degrees 3 and 4,
+so Euler's theorem gives $\mathbf E\cdot\nabla\Psi=3\Psi_2+4\Psi_3$. The line integral is path
+independent because $\mathbf P_{NL}$ is a gradient.
+\end{proof}
+The $\chi^{(2)}$ energy is \emph{cubic and sign-indefinite}. This is the root of the conditional
+stability in Section~\ref{sec:chi2}.
+
+\subsection{Continuous energy identity}
+\begin{theorem}[Energy identity; corrected form of \cite{KoranneNLWave}]\label{thm:cont-energy}
+Assume every second-order pole has $a_1=0$, $a_0>0$, $b_0\ge0$, $b_1\ge0$ (Lorentz, Drude), every Debye
+pole has $\tau,\Delta\varepsilon>0$, and $\mathbf J_s=0$. On a periodic domain $\Omega$ define
+\begin{equation}\label{eq:cont-energy}
+\mathcal E(t)=\int_\Omega\Big[\tfrac12|\mathbf H|^2+\tfrac12\varepsilon_\infty|\mathbf E|^2
++\sum_p\frac{|\mathbf J_p|^2+b_{0,p}|\mathbf P_p|^2}{2a_{0,p}}+\sum_d\frac{|\mathbf P_d|^2}{2\Delta\varepsilon_d}
++U_{NL}(\mathbf E)\Big]dx,\qquad \mathbf J_p=\partial_t\mathbf P_p .
+\end{equation}
+Then
+\[
+\frac{d\mathcal E}{dt}=-\int_\Omega\Big[\sum_p\frac{b_{1,p}}{a_{0,p}}|\mathbf J_p|^2+\sum_d\frac{\tau_d}{\Delta\varepsilon_d}|\partial_t\mathbf P_d|^2\Big]dx\le0 .
+\]
+On a bounded domain, add $-\oint(\mathbf E\times\mathbf H)\cdot\mathbf n$.
+\end{theorem}
+\begin{proof}
+Take the inner product of the $\mathbf D$-equation with $\mathbf E$ and of the $\mathbf H$-equation with
+$\mathbf H$, and add. Since $\int(\nabla\times\mathbf H)\cdot\mathbf E-(\nabla\times\mathbf E)\cdot\mathbf H
+=-\oint(\mathbf E\times\mathbf H)\cdot\mathbf n$, which vanishes for periodic fields, we get
+$\int\partial_t\mathbf D\cdot\mathbf E+\tfrac12\tfrac d{dt}\int|\mathbf H|^2=0$. Now expand
+$\partial_t\mathbf D\cdot\mathbf E$ term by term.
+\begin{itemize}[leftmargin=1.5em]
+\item Linear part: $\varepsilon_\infty\partial_t\mathbf E\cdot\mathbf E=\tfrac12\varepsilon_\infty\partial_t|\mathbf E|^2$.
+\item Nonlinear part: $\partial_t\mathbf P_{NL}\cdot\mathbf E=\partial_tU_{NL}$ (Lemma~\ref{lem:potential}).
+\item Pole $p$: substituting $a_0\mathbf E=\mathbf J'+b_1\mathbf J+b_0\mathbf P$,
+\[\mathbf J\cdot\mathbf E=\frac1{a_0}\Big(\tfrac12\partial_t|\mathbf J|^2+b_1|\mathbf J|^2+\tfrac{b_0}2\partial_t|\mathbf P|^2\Big).\]
+\item Debye pole: substituting $\mathbf E=(\tau\mathbf P_d'+\mathbf P_d)/\Delta\varepsilon$,
+\[\mathbf P_d'\cdot\mathbf E=\frac{\tau}{\Delta\varepsilon}|\mathbf P_d'|^2+\frac{1}{2\Delta\varepsilon}\partial_t|\mathbf P_d|^2.\]
+\end{itemize}
+Collecting the time derivatives into $\mathcal E$ leaves the dissipation terms.
+\end{proof}
+In the paper's notation ($P=\alpha_aF$, $a_0=\alpha_a\chi_d\omega_a^2$) the pole energy is
+$\frac{\alpha_a}{2\chi_d}\big(J_F^2/\omega_a^2+F^2\big)$ and the dissipation is
+$\frac{\alpha_a\delta_a}{\chi_d\omega_a^2}J_F^2$, a function of the \emph{current} $J_F$. The original
+statement used $F$ and halved the nonlinear energies (Appendix~\ref{app:errors}).
+
+\begin{remark}[Critical-point poles]\label{rem:cp}
+If $a_1\ne0$, put $\mathbf Q=\mathbf J-a_1\mathbf E$. Then $\mathbf Q'+b_1\mathbf Q+b_0\mathbf P=(a_0-a_1b_1)\mathbf E$
+and $\mathbf P'\cdot\mathbf E=\mathbf Q\cdot\mathbf E+a_1|\mathbf E|^2$. Repeating the argument leaves the
+indefinite cross term $-\frac{a_1b_0}{a_0-a_1b_1}\mathbf P\cdot\mathbf E$. So critical-point poles,
+which gold needs (Table~\ref{tab:gold}), require a different storage function. This is open.
+\end{remark}
+
+%==============================================================================
+\section{Claim I: dynamical-systems analysis of nonlinear optical waves}\label{sec:claim1}
+%==============================================================================
+\subsection{Travelling-wave reduction, step by step}\label{sec:reduction}
+Consider the 1D model with one Lorentz pole (susceptibility $\chi$, resonance $\omega_0$, damping $\delta$)
+and $P_{NL}=\beta E^2+\gamma E^3$; write $\varepsilon_s=\varepsilon_\infty+\chi$. We seek solutions
+$E(z,t)=E(\xi)$, $\xi=z-vt$, with $'=d/d\xi$, so that $\partial_t=-v\,d/d\xi$ and $\partial_z=d/d\xi$.
+
+\emph{Step 1 (Faraday).} $\partial_tH=\partial_zE$ gives $-vH'=E'$, i.e.\ $H=-E/v+C_H$.
+
+\emph{Step 2 (Amp\`ere).} $\partial_tD=\partial_zH$ gives $-vD'=H'=-E'/v$, i.e.
+\begin{equation}\label{eq:DC}
+D=\frac{E}{v^2}+C,\qquad C=\text{const}\qquad\big(\text{dimensional: }D=c^2E/v^2+C\big).
+\end{equation}
+The paper \cite{KoranneNLWave} sets $C=0$, which is justified for fields that vanish at $\xi\to\pm\infty$.
+For periodic wave trains, $C$ is a genuine parameter; we return to it in Section~\ref{sec:C}.
+
+\emph{Step 3 (constitutive constraint).} Equation \eqref{eq:constitutive} with
+\eqref{eq:DC} fixes the polarisation as a function of $E$:
+\begin{equation}\label{eq:PhiC}
+P=\Phi_C(E):=\frac{E}{v^2}+C-\varepsilon_\infty E-\beta E^2-\gamma E^3 .
+\end{equation}
+
+\emph{Step 4 (Lorentz oscillator).} Substituting $P_t=-v\Phi_C'(E)W$ and
+$P_{tt}=v^2(\Phi_C''W^2+\Phi_C'W')$ into $P_{tt}+\delta P_t+\omega_0^2P=\chi\omega_0^2E$, with $W=E'$, gives
+\begin{equation}\label{eq:kink}
+E'=W,\qquad W'=\frac{N_0(E)+N_1(E)W+N_2(E)W^2}{D_n(E)},
+\end{equation}
+where
+\begin{gather*}
+D_n=\Phi_C'(E)=\frac1{v^2}-\varepsilon_\infty-2\beta E-3\gamma E^2,\\
+N_0=\frac{\omega_0^2}{v^2}\big(\chi E-\Phi_C(E)\big),\quad N_1=\frac{\delta}{v}D_n,\quad N_2=-\Phi_C''=2\beta+6\gamma E .
+\end{gather*}
+For $\delta=0$ and $C=0$ this is \emph{exactly} the paper's dimensional equation (\texttt{mykink});
+a symbolic check in \texttt{results/derivation/derivation.txt} gives difference $\equiv0$. The
+\emph{singular line} $D_n(E)=0$, i.e.\ $dD/dE=1/v^2$, is where the reduction breaks down: the wave
+steepens into a shock.
+
+\begin{theorem}[First integral and reversibility]\label{thm:first-integral}
+Let $\delta=0$ and $C\in\R$. Since $N_2+D_n'\equiv0$, the function
+\begin{equation}\label{eq:I}
+I(E,W)=D_n(E)^2W^2-2\int_0^ED_n(s)N_0(s)\,ds
+\end{equation}
+is constant along solutions in $\{D_n\ne0\}$. Equivalently, $P=\Phi_C(E)$ obeys the conservative
+Newton equation $v^2P''=\omega_0^2(\chi E(P)-P)$, and $I$ is its energy:
+$I=(P')^2-\tfrac{2\omega_0^2}{v^2}\int(\chi E-P)\,dP$. The flow is reversible under
+$(\xi,W)\mapsto(-\xi,-W)$. Every non-degenerate equilibrium is a centre or a saddle, and there are no
+limit cycles, no asymptotically stable points and no Hopf bifurcations. With damping $\delta>0$,
+\[
+\frac{dI}{d\xi}=2D_nW\,N_1W=\frac{2\delta}{v}D_n^2W^2\ge0,
+\]
+so $-I$ is a Lyapunov function and centres become spiral \emph{sources} in $\xi$. Since the wave
+moves in $+\xi$, this corresponds to physical decay.
+\end{theorem}
+\begin{proof}
+$\frac{d}{d\xi}[D_n^2W^2]=2D_nD_n'W^3+2D_n^2WW'=2D_nW[D_n'W^2+N_0+N_1W+N_2W^2]=2D_nW(N_0+N_1W)$,
+and $\frac d{d\xi}2\int_0^ED_nN_0=2D_nN_0W$. Subtracting gives $dI/d\xi=2D_nN_1W^2$. For $\delta=0$
+the field contains $W$ only via $W^2$, which gives reversibility. A linear centre on the symmetry line
+of a reversible planar system is a nonlinear centre (Poincar\'e; see \cite{LambRoberts1998}). An
+attractor or a limit cycle would force the analytic $I$ to be constant on an open set, which is
+impossible because $\nabla I\ne0$ away from equilibria.
+\end{proof}
+
+\paragraph{Equilibria and linearisation ($C=0$).} Equilibria satisfy $W=0$ and $\chi E=\Phi_0(E)$, i.e.
+\[
+E\big(K-\beta E-\gamma E^2\big)=0,\qquad K:=\frac1{v^2}-\varepsilon_s .
+\]
+So $E=0$, or $\gamma E^2+\beta E-K=0$, i.e.\ $E_\pm=\big(-\beta\pm\sqrt{\beta^2+4\gamma K}\big)/(2\gamma)$.
+The Jacobian at $(E^*,0)$ is $\begin{psmallmatrix}0&1\\ N_0'(E^*)/D_n(E^*)&0\end{psmallmatrix}$, so
+$\lambda^2=N_0'(E^*)/D_n(E^*)$. At $E^*=0$,
+\[
+\lambda^2=\frac{\omega_0^2(\chi-D_n(0))}{v^2D_n(0)}=-\frac{\omega_0^2K}{v^2(1/v^2-\varepsilon_\infty)} .
+\]
+Hence (Case I) for $v<1/\sqrt{\varepsilon_s}$ the origin is a centre, and for
+$1/\sqrt{\varepsilon_s}<v<1/\sqrt{\varepsilon_\infty}$ a saddle. At $K=0$, i.e.\
+$v_{BP}=c/\sqrt{\varepsilon_s}$, the branch $E_+$ crosses $E=0$: a transcritical branch point (BP).
+The pair $E_\pm$ is born in a fold (LP) where $\beta^2+4\gamma K=0$:
+\[
+v_{LP}=\Big(\varepsilon_s-\frac{\beta^2}{4\gamma}\Big)^{-1/2}.
+\]
+For the test medium $\varepsilon_\infty=2.25$, $\chi=3$, $\omega_0=1$, $\beta=0.15$, $\gamma=0.05$:
+$v_{BP}=0.436436$, $v_{LP}=0.441188$, and the LP lies at $E=-\beta/(2\gamma)=-1.5$. In the rescaled
+variables of \cite{KoranneNLWave} ($v_r=\sqrt{\varepsilon_\infty}v$) these are $0.654654$ and
+$0.661783$. BifurcationKit continuation \cite{Veltz2020} gives $0.654765$ and $0.661783$
+(Table~\ref{tab:bp}).
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth,height=0.42\textwidth,xlabel={$E$},ylabel={$W=E'$},
+  title={$v=0.40$: centre at $E=0$},xmin=-1.2,xmax=1.0,ymin=-1.6,ymax=1.6,unbounded coords=jump,grid=major,grid style={black!10}]
+\addplot[blue!70!black,thick] table[x=E,y=W]{\dat{kink_levels_v040.dat}};
+\addplot[only marks,mark=*,red] coordinates{(0,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth,height=0.42\textwidth,xlabel={$E$},
+  title={$v=0.55$: saddle at $E=0$},xmin=-1.6,xmax=1.0,ymin=-1.0,ymax=1.0,unbounded coords=jump,grid=major,grid style={black!10}]
+\addplot[orange!80!black,thick] table[x=E,y=W]{\dat{kink_levels_v055.dat}};
+\addplot[only marks,mark=*,red] coordinates{(0,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Level sets of the first integral \eqref{eq:I} ($\varepsilon_\infty=2.25$, $\chi=3$, $\omega_0=1$,
+$\beta=0.15$, $\gamma=0.05$, $C=0$). Every orbit lies on a level curve, so orbits are closed (left) or
+pass a saddle (right). There are no spirals. Data: \texttt{data/kink\_levels\_*.dat}.}\label{fig:levels}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth,height=0.4\textwidth,xlabel={$v$},ylabel={equilibrium $E^*$},
+  xmin=0.40,xmax=0.47,ymin=-6,ymax=4,unbounded coords=jump,grid=major,grid style={black!10},
+  legend style={font=\scriptsize,at={(0.98,0.98)},anchor=north east}]
+\addplot[black,thick] table[x=v,y=E0]{\dat{kink_bifurcation.dat}}; \addlegendentry{$E^*=0$}
+\addplot[blue,thick] table[x=v,y=Ep]{\dat{kink_bifurcation.dat}}; \addlegendentry{$E_+$}
+\addplot[red,thick,dashed] table[x=v,y=Em]{\dat{kink_bifurcation.dat}}; \addlegendentry{$E_-$}
+\addplot[only marks,mark=square*,mark size=2.5pt] coordinates{(0.4364357805,0)};
+\addplot[only marks,mark=triangle*,mark size=3pt] coordinates{(0.4411883973,-1.5)};
+\node[anchor=south east,font=\scriptsize] at (axis cs:0.4364,0.2) {BP};
+\node[anchor=north west,font=\scriptsize] at (axis cs:0.4412,-1.6) {LP};
+\end{axis}
+\end{tikzpicture}
+\caption{Bifurcation diagram of the equilibria: transcritical BP at $v=1/\sqrt{\varepsilon_s}$ and fold
+LP at $v=(\varepsilon_s-\beta^2/4\gamma)^{-1/2}$ (\texttt{data/kink\_bifurcation.dat}).}\label{fig:bif}
+\end{figure}
+
+\begin{table}[ht]\centering
+\caption{Branch points of the rescaled kink ODE (\texttt{results/kink/summary.txt}). ``ode'' is the
+original \texttt{aut\_optics.ode}, ``paper'' the printed equation, ``corrected'' the exact rescaling.}
+\label{tab:bp}
+\begin{tabular}{lcccc}\toprule
+variant & BP analytic & BP BifurcationKit & LP analytic & LP BifurcationKit\\\midrule
+ode       & 0.655122 & 0.655596 & 0.693759 & 0.693758\\
+paper     & 0.654654 & --       & 0.684653 & --\\
+corrected & 0.654654 & 0.654765 & 0.661783 & 0.661783\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{ODE-level verification.}
+On the corrected ODE, XPPAUT (RK4, $\dt=10^{-3}$) and Julia (Vern9 \cite{RackauckasNie2017},
+tolerance $10^{-12}$) agree to $10^{-8}$--$1.5\times10^{-7}$. The first integral drifts by
+$5\times10^{-13}$--$7\times10^{-11}$ relative (Table~\ref{tab:xpp}). The quadratic $r=E^2+W^2$ used as
+a ``Lyapunov function'' in \cite{KoranneNLWave} oscillates along orbits and does not decay. For
+example, from $(0,0.1)$ it stays within $r\in[8.2\times10^{-3},1.01\times10^{-2}]$ over $\xi\in[0,30]$
+(Figure~\ref{fig:kinkpng}).
+
+\begin{table}[ht]\centering\small
+\caption{Corrected kink ODE: XPPAUT vs Julia and conservation of $I$ (\texttt{results/kink/summary.txt}).}\label{tab:xpp}
+\begin{tabular}{lcccc}\toprule
+case & $v$ & IC $(E,W)$ & $\max|E_{\rm XPP}-E_{\rm Julia}|$ & rel.\ drift of $I$\\\midrule
+c\_v040 & 0.4000 & (0, 0.05) & $5.0\times10^{-8}$ & $3.8\times10^{-12}$\\
+c\_v05659 & 0.5659 & (0, 0.01) & $1.0\times10^{-8}$ & $6.3\times10^{-12}$\\
+c\_v060 & 0.6000 & (0, 0.10) & $1.0\times10^{-7}$ & $5.1\times10^{-13}$\\
+c\_v065 & 0.6500 & (0.3, 0) & $1.5\times10^{-7}$ & $6.7\times10^{-11}$ (singular at $\xi=3.06$)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]\centering
+\maybefig[0.48\textwidth]{\figroot/kink/cases_I_II_III.png}{phase portraits}\hfill
+\maybefig[0.48\textwidth]{\figroot/kink/bifurcation_bk.png}{BifurcationKit}\\[3pt]
+\maybefig[0.48\textwidth]{\figroot/kink/lyapunov.png}{Lyapunov}\hfill
+\maybefig[0.48\textwidth]{\figroot/kink/xpp_vs_julia.png}{XPP vs Julia}
+\caption{Kink ODE (\texttt{scripts/01\_kink\_ode.jl}): Cases I--III, BifurcationKit continuation,
+$r=E^2+W^2$ along orbits (oscillating, not decaying), and XPPAUT vs Julia.}\label{fig:kinkpng}
+\end{figure}
+
+\subsection{The full PDE lands on the predicted orbits}\label{sec:pdecheck}
+We initialise the compact-4 PDE solver (\texttt{NLMaxwell1D}, periodic, Courant $0.3$) with one period
+of a closed orbit of \eqref{eq:kink}. The fields are $H=-E/v$, $P=\Phi_0(E)$ and $J=-v\Phi_0'(E)W$, for
+the test medium at $v=0.40$. The orbit passes through $(0,0.6)$, has period $\Lambda=5.053589$ and
+$\max|E|=0.50$, and is strongly nonlinear. After the time $\Lambda/v$ the PDE solution must equal its
+initial state shifted by one period. Figure~\ref{fig:pdecheck} shows second-order convergence; the
+order is 2 because of time stepping, as \eqref{eq:numdisp} predicts.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.48\textwidth,height=0.38\textwidth,xlabel={$N$ (points per period)},ylabel={rel.\ max error},
+  xtick={32,64,128,256},xticklabels={32,64,128,256}]
+\addplot[blue,mark=*,thick] table[x=N,y=err]{\dat{kink_pde.dat}}; \addlegendentry{single pole (exact reduction)}
+\addplot[red,mark=square*,thick] coordinates{(32,1.537)(64,1.538)(128,1.538)(256,1.538)}; \addlegendentry{two poles, merged}
+\addplot[black,dashed,domain=32:256] {0.11*(32/x)^2}; \addlegendentry{$N^{-2}$}
+\end{axis}
+\end{tikzpicture}\hfill
+\maybefig[0.48\textwidth]{\figroot/derivation/kink_pde_check.png}{PDE vs ODE}
+\caption{Kink PDE check (\texttt{scripts/00b\_kink\_pde\_check.jl}). Single pole: errors
+$1.08\times10^{-4},3.20\times10^{-5},8.26\times10^{-6},2.09\times10^{-6}$ (orders 1.75, 1.95, 1.99).
+Two-pole merged model: $O(1)$ error that does not converge.}\label{fig:pdecheck}
+\end{figure}
+
+\subsection{The integration constant and the nonlinear phase velocity}\label{sec:C}
+A train launched from rest into a periodic box satisfies $\frac{d}{dt}\int D\,dz=\int\partial_zH\,dz=0$,
+so $\langle D\rangle=0$. By \eqref{eq:DC}, this fixes
+\begin{equation}\label{eq:Cfix}
+C=-\frac{\langle E\rangle}{v^2}.
+\end{equation}
+With $\chi^{(2)}\ne0$, optical rectification makes $\langle E\rangle\ne0$, so $C\ne0$. The family of
+travelling waves is therefore two-parametric, in $(v,C)$. Theorem~\ref{thm:first-integral} holds for
+every $C$, since $D_n$ and $N_2$ do not depend on $C$; only $N_0$ is shifted.
+
+\paragraph{Weakly nonlinear theory.} Let $E=E_0+a\cos\theta$, $\theta=k\xi$, at drive frequency $\omega$.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{DC balance.} The static response of the Lorentz pole is $\chi$, so
+$\langle D\rangle=\varepsilon_sE_0+\beta\langle(a\cos\theta)^2\rangle=0$, which gives
+$E_0=-\beta a^2/(2\varepsilon_s)$.
+\item \emph{Fundamental harmonic of $D$.} The term $\beta E^2$ contributes $2\beta E_0a\cos\theta$, and
+$\gamma E^3$ contributes $\tfrac34\gamma a^3\cos\theta$. The effective permittivity is therefore
+\begin{equation}\label{eq:depsilon}
+\varepsilon_{\rm eff}=\varepsilon(\omega)+\tfrac34\gamma a^2-\frac{\beta^2a^2}{\varepsilon_s},\qquad
+\frac{\delta v}{v}=-\frac{\delta\varepsilon}{2\varepsilon(\omega)} .
+\end{equation}
+\item \emph{Second harmonic.} Here $2\omega=\omega_0$ lies on the Lorentz resonance, so the $2\omega$
+cascade term vanishes.
+\end{itemize}
+The $C=0$ orbits instead satisfy $D=E/v^2$ pointwise. They carry the \emph{opposite} DC part and
+overestimate $|\delta v|$.
+
+\paragraph{Evidence.}
+\texttt{results/nonlinear1d} (part D) drives the PDE at $\omega=0.5$ ($v_{\rm lin}=1/n(\omega)=0.4$) and
+measures the phase velocity. Table~\ref{tab:phasevel} and Figure~\ref{fig:phasevel} show that the PDE
+agrees with the $\langle D\rangle=0$ theory to $O(a^4)$. The $C=0$ kink family has the right sign and
+$a^2$ scaling but is too large by a factor of about 1.6. This refines Claim~\ref{claim:ds}: the
+reduction is quantitatively predictive once the integration constant is fixed by the conservation law
+of the PDE.
+
+\begin{table}[ht]\centering
+\caption{Nonlinear phase-velocity shift $v-v_{\rm lin}$ (\texttt{data/phase\_velocity.dat}).}\label{tab:phasevel}
+\begin{tabular}{ccccc}\toprule
+amplitude $a$ & PDE & theory $\langle D\rangle=0$ \eqref{eq:depsilon} & kink orbit, $C=0$ & ratio orbit/PDE\\\midrule
+0.02 & $-3.07\times10^{-6}$ & $-4.25\times10^{-7}$ & $-7.68\times10^{-7}$ & --\\
+0.15 & $-2.89\times10^{-5}$ & $-2.39\times10^{-5}$ & $-4.32\times10^{-5}$ & 1.49\\
+0.30 & $-1.08\times10^{-4}$ & $-9.57\times10^{-5}$ & $-1.73\times10^{-4}$ & 1.60\\
+0.45 & $-2.39\times10^{-4}$ & $-2.15\times10^{-4}$ & $-3.90\times10^{-4}$ & 1.63\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize At $a=0.02$ the PDE value is dominated by the $O(\dt^2,h^4)$ numerical phase error ($\sim3\times10^{-6}$).}
+\end{table}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.55\textwidth,height=0.4\textwidth,xlabel={wave amplitude $a$},ylabel={$|v-v_{\rm lin}|$},
+  legend pos=north west]
+\addplot[blue,mark=*,thick] table[x=a,y expr=-\thisrow{pde}]{\dat{phase_velocity.dat}}; \addlegendentry{PDE (compact4)}
+\addplot[green!50!black,mark=triangle*,thick] table[x=a,y expr=-\thisrow{weakly}]{\dat{phase_velocity.dat}}; \addlegendentry{theory, $\langle D\rangle=0$}
+\addplot[red,mark=square*,thick] table[x=a,y expr=-\thisrow{orbitC0}]{\dat{phase_velocity.dat}}; \addlegendentry{kink orbits, $C=0$}
+\addplot[black,dashed,domain=0.02:0.45]{1.06e-3*x^2}; \addlegendentry{$\propto a^2$}
+\end{axis}
+\end{tikzpicture}
+\caption{Nonlinear phase velocity: dynamical-systems prediction vs PDE.}\label{fig:phasevel}
+\end{figure}
+
+\subsection{Two Lorentz poles: the correct four-dimensional reduction}
+With poles $\alpha_aF$ and $\alpha_bG$, both with $\chi_d$ and $\delta=0$, the constraint becomes
+$\alpha_aF+\alpha_bG=\Phi_C(E)$. Eliminate $G$ and use
+$v^2F''=\omega_a^2(\chi_dE-F)$ and $v^2G''=\omega_b^2(\chi_dE-G)$:
+\begin{equation}\label{eq:4d}
+\begin{aligned}
+E'&=W,\qquad F'=U,\qquad U'=\frac{\omega_a^2}{v^2}(\chi_dE-F),\\
+W'&=\frac{1}{D_n(E)}\Big[\frac{(\alpha_a\omega_a^2+\alpha_b\omega_b^2)\chi_dE-\omega_b^2\Phi_C(E)+\alpha_a(\omega_b^2-\omega_a^2)F}{v^2}+N_2(E)W^2\Big].
+\end{aligned}
+\end{equation}
+The planar subsystem closes only if $\omega_a=\omega_b$. Then it is the single-pole case with
+$\chi=(\alpha_a+\alpha_b)\chi_d$ and $\omega_0=\omega_a$, not the paper's
+$\omega_0^2=\omega_a^2+\omega_b^2$ with $\varepsilon_s=\varepsilon_\infty+\chi_d(\alpha_a\omega_a^2+\alpha_b\omega_b^2)/\omega_0^2$,
+which is wrong by a factor 2 even when $\omega_a=\omega_b$. The paper set $\alpha_aF=\Phi$ \emph{and}
+$\alpha_bG=\Phi$, double-counting the constraint. System \eqref{eq:4d} is a reversible four-dimensional
+system: its travelling waves are quasi-periodic, or periodic on resonance tori. The PDE test confirms
+this: starting from the merged-model orbit gives a relative error of $1.54$ for all $N$
+(Figure~\ref{fig:pdecheck}). Here the analysis tells us precisely why the reduction fails.
+
+\subsection{The NLSE soliton as a homoclinic orbit}
+The same method applies to the envelope equation of Section~\ref{sec:nlse}. Substituting
+$A=u(T)e^{iqz}$ into $\partial_zA+\tfrac{i\beta_2}2\partial_T^2A=i\gamma|A|^2A$ with $\beta_2<0$ gives
+\begin{equation}\label{eq:nlse-ode}
+\frac{|\beta_2|}{2}u''=qu-\gamma u^3,\qquad
+\mathcal H(u,u')=\frac{|\beta_2|}4(u')^2-\frac q2u^2+\frac\gamma4u^4=\text{const}.
+\end{equation}
+For $q>0$ the origin is a saddle, and the level $\mathcal H=0$ is a homoclinic loop:
+\[
+u=\sqrt{2q/\gamma}\,\mathrm{sech}\big(\sqrt{2q/|\beta_2|}\,T\big),
+\]
+i.e.\ the fundamental soliton with $P_0=2q/\gamma$ and $P_0=|\beta_2|/(\gamma T_0^2)$. The kink
+(Theorem~\ref{thm:first-integral}) and the soliton are both level sets of a first integral of a
+reversible planar system. In the kink case they are periodic orbits; in the soliton case, a homoclinic
+orbit.
+
+%==============================================================================
+\section{Nonlinear-optics reference models: NLSE and SHG}\label{sec:nlo}
+%==============================================================================
+\subsection{Derivation of the NLSE from Maxwell's equations (SVEA)}\label{sec:nlse}
+In 1D, eliminating $H$ gives $\partial_z^2E=\partial_t^2D$ with $D=\varepsilon(\omega)*E+\chi^{(3)}E^3$
+(convolution in time). Write
+$E=\tfrac12[A(z,t)e^{i(\beta_0z-\omega_0t)}+\mathrm{c.c.}]$, $\beta_0=\omega_0n_0$.
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Kerr projection.} $E^3=\tfrac18[A^3e^{3i\phi}+3|A|^2Ae^{i\phi}+\mathrm{c.c.}]$, so the
+fundamental polarisation amplitude is $\tfrac34\chi^{(3)}|A|^2A$. The third-harmonic term is dropped
+(it is phase mismatched).
+\item \emph{Frequency domain.} For $\tilde A(z,\Omega)$ with $\omega=\omega_0+\Omega$:
+$\partial_z^2(\tilde Ae^{i\beta_0z})+k(\omega)^2\tilde Ae^{i\beta_0z}+\omega^2\tfrac34\chi^{(3)}\widetilde{|A|^2A}e^{i\beta_0z}=0$,
+with $k(\omega)^2=\omega^2\varepsilon(\omega)$.
+\item \emph{Slowly varying envelope.} Neglect $\partial_z^2\tilde A$ against $2i\beta_0\partial_z\tilde A$,
+use $k^2-\beta_0^2\approx2\beta_0(k-\beta_0)$, and replace $\omega^2/\beta_0$ by $\omega_0/n_0$:
+\[
+\partial_z\tilde A=i(k(\omega)-\beta_0)\tilde A+i\frac{3\omega_0\chi^{(3)}}{8n_0}\widetilde{|A|^2A}.
+\]
+\item \emph{Dispersion expansion.} Write $k=\beta_0+\beta_1\Omega+\tfrac{\beta_2}2\Omega^2+\tfrac{\beta_3}6\Omega^3+\dots$,
+replace $\Omega\to i\partial_t$, and pass to the retarded time $T=t-\beta_1z$:
+\begin{equation}\label{eq:nlse}
+\partial_zA+\frac{i\beta_2}2\partial_T^2A-\frac{\beta_3}6\partial_T^3A
+=i\gamma\Big(1+\frac{i}{\omega_0}\partial_T\Big)\big(|A|^2A\big),\qquad
+\gamma=\frac{3\omega_0\chi^{(3)}}{8n_0c}.
+\end{equation}
+\end{enumerate}
+Here $\gamma$ is in field units; in power units it is $n_2\omega_0/(cA_{\rm eff})$, consistent with
+$\chi^{(3)}=\tfrac43n_0^2\varepsilon_0cn_2$. The $\partial_T$ term on the right is self-steepening, and
+Raman response gives the generalised NLSE \cite{Agrawal2013}. With $L_D=T_0^2/|\beta_2|$ and
+$L_{NL}=1/(\gamma P_0)$, the soliton order is $N^2=L_D/L_{NL}$. Higher-order solitons recur at
+$z_0=\tfrac\pi2L_D$ \cite{SatsumaYajima1974}.
+
+\paragraph{Split-step integration.} With $\mathcal L=-\tfrac{i\beta_2}2\partial_T^2$ (diagonal in
+Fourier space) and $\mathcal N=i\gamma|A|^2$, the Strang split step
+$A\mapsto e^{\frac{dz}2\mathcal L}e^{dz\,\mathcal N}e^{\frac{dz}2\mathcal L}A$ is symmetric and of
+second order. The Kerr substep is exact because $|A|$ is invariant under it. RK4IP \cite{Hult2007}
+is of fourth order. Both conserve $\int|A|^2$ (SSFM exactly; RK4IP to $O(dz^4)$).
+
+\subsection{Second-harmonic generation: coupled-mode theory and QPM}\label{sec:shg}
+Let $E=\tfrac12[A_1e^{i(k_1z-\omega t)}+A_2e^{i(k_2z-2\omega t)}+\mathrm{c.c.}]$ with
+$P^{(2)}=\chi^{(2)}E^2$ ($\chi^{(2)}=c_{33}$ for the $e$-$e$-$e$ interaction in LiNbO$_3$).
+\begin{enumerate}[leftmargin=1.5em]
+\item The $2\omega$ part of $E^2$ is $\tfrac14A_1^2e^{2i(k_1z-\omega t)}+\mathrm{c.c.}$, so the SH
+polarisation amplitude is $\tfrac12\chi^{(2)}A_1^2e^{2ik_1z}$.
+\item The SVEA at $2\omega$ gives
+$2ik_2\partial_zA_2=-(2\omega)^2\tfrac12\chi^{(2)}A_1^2e^{i\Delta kz}$ with $\Delta k=2k_1-k_2$, i.e.
+\begin{equation}\label{eq:shg}
+\partial_zA_2=iK_0A_1^2e^{i\Delta kz},\qquad K_0=\frac{\omega\chi^{(2)}}{2n_2c},\qquad
+K:=K_0|A_1|^2 .
+\end{equation}
+\item In the undepleted-pump limit, $A_2(z)=K(e^{i\Delta kz}-1)/\Delta k$. These are the Maker fringes
+\cite{Maker1962}:
+\begin{equation}\label{eq:maker}
+|A_2(z)|=\frac{2K}{|\Delta k|}\Big|\sin\frac{\Delta kz}2\Big|,\qquad
+L_c=\frac\pi{|\Delta k|}=\frac{\lambda}{4|n(2\omega)-n(\omega)|}.
+\end{equation}
+\item \emph{QPM.} Periodic poling with period $2L_c$, $\chi^{(2)}(z)=\chi^{(2)}\,\mathrm{sgn}\cos(\pi z/L_c)$,
+has first Fourier coefficient $2/\pi$. The SH therefore grows linearly, as
+$|A_2|\approx\tfrac2\pi Kz$, and the efficiency ratio to perfect phase matching is
+$(2/\pi)^2=0.4053$.
+\item With pump depletion and phase matching, Manley--Rowe gives $I_2/I_0=\tanh^2(z/L_{NL})$
+\cite{Armstrong1962}.
+\end{enumerate}
+For 1064\,nm in LiNbO$_3$: $n_e(\omega)=2.15554$, $n_e(2\omega)=2.23357$, $L_c=3.4089\,\mu$m.
+
+%==============================================================================
+\section{Claim II(a): the compact staggered operator}\label{sec:operators}
+%==============================================================================
+\subsection{Staggered grid and stencils}
+On a staggered grid, $E$ lives at integer nodes $x_i=ih$ and $H$ at half nodes $x_{i+1/2}$
+(Figure~\ref{fig:stencil}). The spaces and norms are those of the poster \cite{KoranneBokilPoster}:
+$\nrm{E}_{0,h}^2=h\sum_i|E_i|^2$ and $\nrm{H}_{1/2,h}^2=h\sum_i|H_{i+1/2}|^2$.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1.25cm,y=1cm,>=Stealth]
+\draw[black!40] (-0.5,0)--(7.5,0);
+\foreach \i in {0,...,7}{\fill[blue!70!black] (\i,0) circle(2.5pt); \node[below=3pt,font=\scriptsize] at (\i,0){$E_{\i}$};}
+\foreach \i in {0,...,6}{\draw[red!70!black,thick,fill=white] (\i+0.5,0) ++(-2.5pt,-2.5pt) rectangle ++(5pt,5pt);}
+\node[above=4pt,font=\scriptsize,red!70!black] at (3.5,0){$H_{3+\frac12}$};
+% explicit (2,4) stencil for H' at 3.5
+\draw[->,orange!80!black] (2,0.15) to[bend left=35] node[above,font=\tiny]{$b/3$} (3.5,0.6);
+\draw[->,orange!80!black] (5,0.15) to[bend right=35] node[above,font=\tiny]{$b/3$} (3.5,0.6);
+\draw[->,blue!70!black] (3,0.15) to[bend left=20] node[left,font=\tiny]{$a$} (3.45,0.55);
+\draw[->,blue!70!black] (4,0.15) to[bend right=20] node[right,font=\tiny]{$a$} (3.55,0.55);
+% compact coupling
+\draw[<->,green!50!black,thick] (2.55,-0.9)--(3.45,-0.9) node[midway,below,font=\tiny]{$\alpha$};
+\draw[<->,green!50!black,thick] (3.55,-0.9)--(4.45,-0.9) node[midway,below,font=\tiny]{$\alpha$};
+\foreach \x in {2.5,3.5,4.5}{\node[font=\scriptsize,green!50!black] at (\x,-0.62){$H'$};}
+\node[font=\scriptsize,align=left,anchor=west] at (7.7,0.2){$\bullet$ $E$ (integer nodes)\\ {\color{red!70!black}$\square$} $H$ (half nodes)\\ {\color{green!50!black}$\leftrightarrow$} implicit (Pad\'e) coupling};
+\end{tikzpicture}
+\caption{Staggered 1D grid and the Lele family \eqref{eq:lele}. The derivative at $x_{i+1/2}$ uses
+$a$ (nearest $E$), $b/3$ (next nearest; zero for compact4), and the implicit coupling $\alpha$ to
+the derivatives at the neighbouring half nodes (tridiagonal solve).}\label{fig:stencil}
+\end{figure}
+
+\subsection{Derivation of the compact fourth-order operator}
+Consider the staggered Pad\'e family \cite{Lele1992}
+\begin{equation}\label{eq:lele}
+\alpha f'_{i-1}+f'_i+\alpha f'_{i+1}=a\,\frac{f_{i+1/2}-f_{i-1/2}}{h}+b\,\frac{f_{i+3/2}-f_{i-3/2}}{3h}.
+\end{equation}
+\begin{proposition}[Compact4 coefficients and truncation error]\label{prop:c4}
+With $b=0$, \eqref{eq:lele} is fourth-order accurate iff $\alpha=1/22$ and $a=12/11$. Its truncation
+error is
+\[
+f'_i-\frac{1}{1+2\alpha}\Big[a\frac{f_{i+1/2}-f_{i-1/2}}{h}-\alpha(f'_{i-1}+f'_{i+1}-2f'_i)\Big]\ \to\
+\frac{17}{5760}h^4f^{(5)}(x_i)+O(h^6),
+\]
+i.e.\ the modified wavenumber is $\kappa(\theta)=\theta-\tfrac{17}{5760}\theta^5+O(\theta^7)$.
+\end{proposition}
+\begin{proof}
+Taylor-expand about $x_i$. The left side is
+$(1+2\alpha)f'+\alpha h^2f'''+\tfrac{\alpha}{12}h^4f^{(5)}+\dots$, and
+$a(f_{i+1/2}-f_{i-1/2})/h=a[f'+\tfrac{h^2}{24}f'''+\tfrac{h^4}{1920}f^{(5)}+\dots]$. Matching $f'$ and
+$f'''$ gives $1+2\alpha=a$ and $\alpha=a/24$, so $\alpha=1/22$ and $a=12/11$. The $h^4$ residual is
+$(\alpha/12-a/1920)f^{(5)}=\tfrac{17}{5280}f^{(5)}$, and dividing by $1+2\alpha=12/11$ gives
+$17/5760$. For $f=e^{ikx}$ the scheme gives $ik'$ with
+\begin{equation}\label{eq:kprime}
+k'h=\kappa(\theta)=\frac{2a\sin(\theta/2)+\tfrac{2b}3\sin(3\theta/2)}{1+2\alpha\cos\theta},
+\end{equation}
+whose expansion (checked symbolically) confirms the coefficient.
+\end{proof}
+The other members of the family are: Yee \cite{Yee1966} ($\alpha=0$, $a=1$); the explicit $(2,4)$ scheme
+of Fang \cite{Fang1989,YoungGaitondeShang1997} ($a=9/8$, $b=-1/8$), which is the $M=2$ member of the
+Bokil--Gibson $2M$ family \cite{BokilGibson2012,BokilChengJiangLiSakk2018} with
+$\lambda^{2M}_{2p-1}=2(-1)^{p-1}[(2M-1)!!]^2/[(2M+2p-2)!!(2M-2p)!!(2p-1)]$; and compact6
+($\alpha=9/62$, $a=63/62$, $b=17/62$). Fourth-order explicit closures are in \cite{YefetPetropoulos2001}.
+A ``Kowalczyk-type'' optimised stencil appears in our planning notes, but we could not identify a
+published source, so we omit it. The expansions are:
+\[
+\kappa_{\rm yee2}=\theta-\tfrac{\theta^3}{24},\quad\kappa_{\rm exp4}=\theta-\tfrac{3\theta^5}{640},\quad
+\kappa_{\rm c4}=\theta-\tfrac{17\theta^5}{5760}-\tfrac{\theta^7}{96768},\quad\kappa_{\rm c6}=\theta-\tfrac{61\theta^7}{358400}.
+\]
+The stability factor is $\rho=\max\kappa/2=\kappa(\pi)/2$.
+
+\begin{table}[ht]\centering
+\caption{Staggered operators: order, $\rho$, maximal Courant numbers $c\dt/h$ in $d$ dimensions
+($1/(\sqrt d\rho)$), and phase error $|k'/k-1|$ at 10 and 20 points per wavelength.}\label{tab:ops}
+\begin{tabular}{lcccccccc}\toprule
+scheme & $(\alpha,a,b)$ & order & $\rho$ & 1D & 2D & 3D & 10 ppw & 20 ppw\\\midrule
+yee2 & $(0,1,0)$ & 2 & 1 & 1 & 0.7071 & 0.5774 & $1.64\times10^{-2}$ & $4.11\times10^{-3}$\\
+exp4 & $(0,\tfrac98,-\tfrac18)$ & 4 & $\tfrac76$ & $\tfrac67$ & 0.6061 & 0.4949 & $7.14\times10^{-4}$ & $4.54\times10^{-5}$\\
+compact4 & $(\tfrac1{22},\tfrac{12}{11},0)$ & 4 & $\tfrac65$ & $\tfrac56$ & 0.5893 & 0.4811 & $4.60\times10^{-4}$ & $2.88\times10^{-5}$\\
+compact6 & $(\tfrac9{62},\tfrac{63}{62},\tfrac{17}{62})$ & 6 & $\tfrac{43}{33}$ & $\tfrac{33}{43}$ & 0.5427 & 0.4431 & $1.07\times10^{-5}$ & $1.65\times10^{-7}$\\\bottomrule
+\end{tabular}
+\end{table}
+The exp4 1D limit $6/7$ equals the $M=2$ CFL condition (5.18) of \cite{BokilChengJiangLiSakk2018},
+which is a useful cross-check.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth,height=0.4\textwidth,xlabel={$\theta=kh$},ylabel={$\kappa(\theta)$},xmin=0,xmax=3.1416,ymin=0,ymax=3.2,
+  legend pos=north west,legend style={font=\scriptsize},grid=major,grid style={black!10}]
+\addplot[black,dashed,domain=0:3.1416]{x}; \addlegendentry{exact}
+\addplot[red,thick] table[x=theta,y=yee2]{\dat{kappa.dat}}; \addlegendentry{yee2}
+\addplot[orange,thick] table[x=theta,y=exp4]{\dat{kappa.dat}}; \addlegendentry{exp4}
+\addplot[blue,thick] table[x=theta,y=compact4]{\dat{kappa.dat}}; \addlegendentry{compact4}
+\addplot[green!50!black,thick] table[x=theta,y=compact6]{\dat{kappa.dat}}; \addlegendentry{compact6}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.48\textwidth,height=0.4\textwidth,xlabel={$\theta=kh$},ylabel={phase speed $c_h/c$},xmin=0,xmax=2.5,ymin=0.75,ymax=1.1,
+  legend pos=south west,legend style={font=\scriptsize},grid=major,grid style={black!10}]
+\addplot[red,thick] table[x=theta,y=yee2]{\dat{dispersion.dat}}; \addlegendentry{yee2, space}
+\addplot[blue,thick] table[x=theta,y=compact4]{\dat{dispersion.dat}}; \addlegendentry{compact4, space}
+\addplot[red,dashed,thick] table[x=theta,y=yeelf]{\dat{dispersion.dat}}; \addlegendentry{yee2 + LF, $\nu\rho=0.9$}
+\addplot[blue,dashed,thick] table[x=theta,y=c4lf]{\dat{dispersion.dat}}; \addlegendentry{compact4 + LF, $\nu\rho=0.9$}
+\end{axis}
+\end{tikzpicture}
+\caption{Left: modified wavenumber \eqref{eq:kprime}; $\kappa(\pi)=2\rho$. Right: semi-discrete phase
+speed $\kappa/\theta$ (solid) and fully discrete speed $\omega_h/(ck)$ with leapfrog (dashed). For
+compact4 at $\nu\rho=0.9$ the leapfrog error ($+\nu^2\theta^2/24$) dominates the spatial error
+(\texttt{data/dispersion.dat}).}\label{fig:disp}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.55\textwidth,height=0.42\textwidth,xlabel={$h$},ylabel={$\max|D_fu-u'|$},legend pos=south east]
+\addplot[red,mark=*] table[x=h,y=yee2]{\dat{opconv.dat}}; \addlegendentry{yee2 (2.00)}
+\addplot[orange,mark=square*] table[x=h,y=exp4]{\dat{opconv.dat}}; \addlegendentry{exp4 (4.00)}
+\addplot[blue,mark=triangle*] table[x=h,y=compact4]{\dat{opconv.dat}}; \addlegendentry{compact4 (4.00)}
+\addplot[green!50!black,mark=diamond*] table[x=h,y=compact6]{\dat{opconv.dat}}; \addlegendentry{compact6 (6.00)}
+\end{axis}
+\end{tikzpicture}
+\caption{Operator truncation error for $u=\sin2\pi x+\tfrac12\cos6\pi x$, periodic, $N=16,\dots,256$
+(\texttt{data/opconv.dat}). Compact4 is $1.6\times$ more accurate than exp4 at equal order.}\label{fig:opconv}
+\end{figure}
+
+%==============================================================================
+\section{Claim II(b): the fully discrete scheme}\label{sec:scheme}
+%==============================================================================
+\subsection{Spatial operators}
+Let $(B_fE)_i=a(E_{i+1}-E_i)+\tfrac b3(E_{i+2}-E_{i-1})$ (value at $i+\frac12$) and
+$(B_bH)_i=a(H_i-H_{i-1})+\tfrac b3(H_{i+1}-H_{i-2})$, where $H_i$ stores $H_{i+1/2}$. Let $A$ be the
+tridiagonal matrix with unit diagonal and off-diagonal $\alpha$; on a periodic grid it is cyclic and is
+solved by Thomas plus Sherman--Morrison. Define
+\[
+\Df=\tfrac1hA^{-1}B_f,\qquad \Db=\tfrac1hA^{-1}B_b .
+\]
+Next to non-periodic boundaries (always inside the CPML \cite{RodenGedney2000}), rows $\{1,N-1,N\}$ of
+$\Df$ and $\{1,2,N\}$ of $\Db$ are explicit second-order rows ($\alpha=0$, $a=1$, $b=0$).
+
+\subsection{Time stepping (1D reference \texttt{nlmaxwell1d.jl})}
+Write $\avg X^{n+1/2}=\tfrac12(X^{n+1}+X^n)$. One step is
+\begin{align}
+H^{n+1/2}&=H^{n-1/2}+\dt\,\Df E^n, \label{eq:lfH}\\
+D^{n+1}&=D^n+\dt\,\Db H^{n+1/2}\ (-\dt J_s), \label{eq:lfD}\\
+J_p^{n+1}&=\frac{(2-q)J_p^n-\dt\,b_0P_p^n+(\tfrac{\dt a_0}2-a_1)E^n+(\tfrac{\dt a_0}2+a_1)E^{n+1}}{q},\quad
+q=1+\tfrac{\dt\,b_1}{2}+\tfrac{\dt^2b_0}{4}, \label{eq:cnJ}\\
+P_p^{n+1}&=P_p^n+\tfrac{\dt}2(J_p^n+J_p^{n+1}), \label{eq:cnP}\\
+P_d^{n+1}&=\frac{\tau-\dt/2}{\tau+\dt/2}P_d^n+\frac{\dt\,\Delta\varepsilon/2}{\tau+\dt/2}(E^n+E^{n+1}). \label{eq:cnDebye}
+\end{align}
+Equations \eqref{eq:cnJ}--\eqref{eq:cnP} are Crank--Nicolson for $P'=J$,
+$J'+b_1J+b_0P=a_0E+a_1E'$:
+$\frac{J^{n+1}-J^n}{\dt}+b_1\avg J+b_0\avg P=a_0\avg E+a_1\frac{E^{n+1}-E^n}{\dt}$, after eliminating
+$P^{n+1}$ via $\avg P=P^n+\tfrac\dt4(J^n+J^{n+1})$. Equation \eqref{eq:cnDebye} is CN for the Debye
+pole. Every ADE state at $n+1$ is affine in $E^{n+1}$, so the constitutive relation is a scalar
+equation per node, solved by Newton. Two laws are implemented.
+\begin{description}[leftmargin=1.5em]
+\item[pointwise] $D^{n+1}=\varepsilon_\infty E^{n+1}+\sum P^{n+1}+\chi^{(2)}(E^{n+1})^2+\chi^{(3)}(E^{n+1})^3$.
+\item[energy] With $\mathsf a=E^{n+1}$ and $\mathsf b=E^n$,
+\begin{equation}\label{eq:dg}
+D^{n+1}-D^n=\varepsilon_\infty(\mathsf a-\mathsf b)+\textstyle\sum(P^{n+1}-P^n)
++\tfrac32\chi^{(3)}(\mathsf a-\mathsf b)(\mathsf a^2+\mathsf b^2)+\chi^{(2)}(\mathsf a^2-\mathsf b^2).
+\end{equation}
+\end{description}
+The Kerr increment in \eqref{eq:dg} is a \emph{discrete gradient} \cite{Gonzalez1996,McLachlanQuispelRobidoux1999}:
+$\tfrac{\mathsf a+\mathsf b}2\cdot\tfrac32\chi^{(3)}(\mathsf a-\mathsf b)(\mathsf a^2+\mathsf b^2)=\tfrac34\chi^{(3)}(\mathsf a^4-\mathsf b^4)$.
+It differs from $\chi^{(3)}(\mathsf a^3-\mathsf b^3)$ by $\tfrac{\chi^{(3)}}2(\mathsf a-\mathsf b)^3=O(\dt^3)$.
+A related auxiliary-variable device appears in \cite{BokilChengJiangLiSakk2018}.
+
+\paragraph{Vector Kerr law (3D code).} The vector analogue used in \texttt{fdtd3d} is
+\begin{equation}\label{eq:dgvec}
+\Delta\mathbf D_{\rm Kerr}=\chi^{(3)}\big(|\mathbf a|^2\mathbf a-|\mathbf b|^2\mathbf b\big)+\tfrac{\chi^{(3)}}2|\mathbf a-\mathbf b|^2(\mathbf a-\mathbf b).
+\end{equation}
+Expanding,
+\begin{gather*}
+(\mathbf a+\mathbf b)\cdot(|\mathbf a|^2\mathbf a-|\mathbf b|^2\mathbf b)
+=|\mathbf a|^4-|\mathbf b|^4+(|\mathbf a|^2-|\mathbf b|^2)\,\mathbf a\cdot\mathbf b,\\
+(\mathbf a+\mathbf b)\cdot(\mathbf a-\mathbf b)|\mathbf a-\mathbf b|^2=(|\mathbf a|^2-|\mathbf b|^2)(|\mathbf a|^2+|\mathbf b|^2-2\mathbf a\cdot\mathbf b),
+\end{gather*}
+so $\tfrac{\mathbf a+\mathbf b}2\cdot\Delta\mathbf D_{\rm Kerr}=\tfrac34\chi^{(3)}(|\mathbf a|^4-|\mathbf b|^4)$. Its
+tangent at $\mathbf a=\mathbf b$ is the exact one, $\chi^{(3)}(|\mathbf E|^2I+2\mathbf E\mathbf E^{\mathsf T})$.
+The simpler candidate $\tfrac32\chi^{(3)}(|\mathbf a|^2+|\mathbf b|^2)(\mathbf a-\mathbf b)$ also satisfies the
+energy identity, but its tangent is $3\chi^{(3)}|\mathbf E|^2I$, which is \emph{inconsistent} for
+transverse increments: it gives $3$ instead of $1$ in the rotation test of
+\texttt{results/fdtd3d/kerr.txt}. In 1D both reduce to \eqref{eq:dg}.
+
+\begin{lemma}[Unique solvability of the constitutive step]\label{lem:newton}
+Let $\chi^{(2)}=0$ and $\chi^{(3)}\ge0$, with poles as in Theorem~\ref{thm:cont-energy}. For either law,
+$E^{n+1}$ is the unique root of a strictly increasing function of $\mathsf a$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:cnJ}--\eqref{eq:cnDebye}, $\sum P^{n+1}=c+k\mathsf a$ with
+$k=\sum_p\tfrac\dt2\tfrac{\dt a_0/2}{q}+\sum_d\tfrac{\dt\Delta\varepsilon/2}{\tau+\dt/2}\ge0$. For the
+energy law the residual has derivative
+$\varepsilon_\infty+k+\tfrac32\chi^{(3)}(3\mathsf a^2-2\mathsf a\mathsf b+\mathsf b^2)=\varepsilon_\infty+k+\tfrac32\chi^{(3)}(2\mathsf a^2+(\mathsf a-\mathsf b)^2)>0$,
+and the residual tends to $\pm\infty$ as $\mathsf a\to\pm\infty$. For the pointwise law the derivative
+is $\varepsilon_\infty+k+3\chi^{(3)}\mathsf a^2>0$.
+\end{proof}
+
+\subsection{2D and 3D}
+The multidimensional scheme applies the same 1D operators along each axis. Every tridiagonal solve
+runs as one work-item per grid line. The 2D TM code (\texttt{fdtd2d.jl}) and the 3D code
+(\texttt{fdtd3d}) are written with KernelAbstractions, so the same source runs on CPU threads and on
+CUDA. In 3D the constitutive step is a $3\times3$ nonlinear system per node, solved by a Jacobi or
+Newton iteration (7--12 iterations per step to $10^{-15}$). For linear lossless convergence studies the
+symmetric KDK step $\Psi_\dt$ is composed with Yoshida weights \cite{Yoshida1990,HairerLubichWanner2006}:
+$w_1=1/(2-2^{1/3})$, $w_0=1-2w_1$ (order 4), or seven stages (order 6).
+
+%==============================================================================
+\section{Claim II(c): discrete energy, stability, CFL and order}\label{sec:energy}
+%==============================================================================
+We use $\ip uv=h\sum_iu_iv_i$; in $d$ dimensions the weight is $h^d$ on each component grid.
+
+\begin{lemma}[Skew-adjointness of the periodic compact staggered pair]\label{lem:skew}
+On a periodic grid, $\Db=-\Df^{\mathsf T}$, i.e.\ $\ip{\Db H}{E}=-\ip{H}{\Df E}$. Moreover
+$\Df e^{ij\theta}=\tfrac ih e^{i\theta/2}\kappa(\theta)e^{ij\theta}$,
+$\Db e^{ij\theta}=\tfrac ih e^{-i\theta/2}\kappa(\theta)e^{ij\theta}$, and $\nrm{\Df}_2=2\rho/h$.
+\end{lemma}
+\begin{proof}
+$B_f$, $B_b$ and $A$ are circulant. The coefficient of $E_j$ in $(B_fE)_i$ is $a$ for $i=j-1$, $-a$ for
+$i=j$, $b/3$ for $i=j-2$ and $-b/3$ for $i=j+1$. Hence
+$(B_f^{\mathsf T}H)_j=a(H_{j-1}-H_j)+\tfrac b3(H_{j-2}-H_{j+1})=-(B_bH)_j$. $A$ is symmetric and
+circulants commute, so
+$\Db=\tfrac1hA^{-1}B_b=-\tfrac1hB_f^{\mathsf T}A^{-1}=-\tfrac1h(A^{-1}B_f)^{\mathsf T}=-\Df^{\mathsf T}$.
+Inserting $e^{ij\theta}$:
+$a(e^{i\theta}-1)+\tfrac b3(e^{2i\theta}-e^{-i\theta})=ie^{i\theta/2}[2a\sin\tfrac\theta2+\tfrac{2b}3\sin\tfrac{3\theta}2]$,
+and $A$ has symbol $1+2\alpha\cos\theta\ge1-2\alpha>0$. Circulants are normal, so the norm is
+$\max|\kappa|/h$.
+\end{proof}
+In $d$ dimensions the discrete curls are tensor products of 1D operators, so
+$\curlh^{(E\to H)}=(\curlh^{(H\to E)})^{\mathsf T}$. The symbol of $\curlh^{\mathsf T}\curlh$ has
+eigenvalues $0$ and $\sum_j\kappa(\theta_j)^2/h^2$, hence $\nrm{\curlh}=2\rho\sqrt d/h$.
+
+\begin{theorem}[Discrete energy identity]\label{thm:disc-energy}
+Consider \eqref{eq:lfH}--\eqref{eq:cnDebye}, periodic, $J_s=0$, with the energy law \eqref{eq:dg} (or
+\eqref{eq:dgvec}), $\chi^{(2)}=0$, and poles as in Theorem~\ref{thm:cont-energy}. Let
+\begin{equation}\label{eq:Wn}
+W^n=\tfrac12\big[\varepsilon_\infty\nrm{E^n}^2+\ip{H^{n+1/2}}{H^{n-1/2}}\big]
++\sum_p\frac{\nrm{J_p^n}^2+b_{0,p}\nrm{P_p^n}^2}{2a_{0,p}}+\sum_d\frac{\nrm{P_d^n}^2}{2\Delta\varepsilon_d}+\tfrac34\chi^{(3)}\nrm{|E^n|^2}^2 .
+\end{equation}
+Then
+\begin{equation}\label{eq:Wdiss}
+W^{n+1}-W^n=-\dt\sum_p\frac{b_{1,p}}{a_{0,p}}\nrm{\avg{J_p}^{n+1/2}}^2-\sum_d\frac{\tau_d}{\Delta\varepsilon_d\dt}\nrm{P_d^{n+1}-P_d^n}^2\le0,
+\end{equation}
+with exact conservation in the lossless case.
+\end{theorem}
+\begin{proof}
+We follow the energy method of \cite{KoranneNLWave}: multiply by time averages and sum by parts.
+\emph{(i) Maxwell part.} By \eqref{eq:lfH} at steps $n$ and $n+1$, $\dt\Df\avg E^{n+1/2}=\tfrac12(H^{n+3/2}-H^{n-1/2})$.
+Take the inner product of \eqref{eq:lfD} with $\avg E^{n+1/2}$ and use Lemma~\ref{lem:skew}:
+\[\ip{D^{n+1}-D^n}{\avg E}=-\ip{H^{n+1/2}}{\dt\Df\avg E}=-\tfrac12\ip{H^{n+1/2}}{H^{n+3/2}}+\tfrac12\ip{H^{n+1/2}}{H^{n-1/2}}.\]
+\emph{(ii) Constitutive part.} By \eqref{eq:dg}, pointwise,
+$(D^{n+1}-D^n)\avg E=\tfrac{\varepsilon_\infty}2(\mathsf a^2-\mathsf b^2)+\tfrac34\chi^{(3)}(\mathsf a^4-\mathsf b^4)+\sum(P^{n+1}-P^n)\avg E$.
+\emph{(iii) Lorentz/Drude.} CN gives $P^{n+1}-P^n=\dt\avg J$ and
+$J^{n+1}-J^n+\dt b_1\avg J+\dt b_0\avg P=\dt a_0\avg E$. Multiply the latter by $\avg J/a_0$ and use
+$\dt\avg P\avg J=\tfrac12((P^{n+1})^2-(P^n)^2)$:
+\[(P^{n+1}-P^n)\avg E=\frac{(J^{n+1})^2-(J^n)^2+b_0((P^{n+1})^2-(P^n)^2)}{2a_0}+\dt\frac{b_1}{a_0}\avg J^2.\]
+\emph{(iv) Debye.} Multiply $\tau(P^{n+1}-P^n)/\dt+\avg P=\Delta\varepsilon\avg E$ by
+$(P^{n+1}-P^n)/\Delta\varepsilon$.
+Sum (ii)--(iv) over nodes and equate with (i).
+\end{proof}
+
+\begin{remark}[Pointwise laws]\label{rem:pointwise}
+The pointwise laws satisfy
+\[
+\chi^{(3)}(\mathsf a^3-\mathsf b^3)\tfrac{\mathsf a+\mathsf b}2=\tfrac34\chi^{(3)}(\mathsf a^4-\mathsf b^4)-\tfrac{\chi^{(3)}}4(\mathsf a+\mathsf b)(\mathsf a-\mathsf b)^3,\qquad
+\chi^{(2)}(\mathsf a^2-\mathsf b^2)\tfrac{\mathsf a+\mathsf b}2=\tfrac23\chi^{(2)}(\mathsf a^3-\mathsf b^3)+\tfrac{\chi^{(2)}}6(\mathsf a-\mathsf b)^3 .
+\]
+Each therefore adds a sign-indefinite defect of $O(\dt^3)$ per step. This is observed:
+$3.5\times10^{-5}$ for pointwise Kerr in 1D and $5.0\times10^{-4}$ in 3D (Table~\ref{tab:energy}).
+\end{remark}
+
+\subsection{$\chi^{(2)}$: no regular discrete gradient and conditional stability}\label{sec:chi2}
+\begin{proposition}\label{prop:chi2}
+(i)~No increment law $F(\mathsf a,\mathsf b)$ bounded near $\mathsf a=-\mathsf b$ satisfies
+$F\cdot\tfrac{\mathsf a+\mathsf b}2=\tfrac23\chi^{(2)}(\mathsf a^3-\mathsf b^3)$.
+(ii)~$U(E)=\tfrac12\varepsilon_\infty E^2+\tfrac23\chi^{(2)}E^3+\tfrac34\chi^{(3)}E^4\ge0$ for all $E$ iff
+$\chi^{(2)}=0$, or $\chi^{(3)}>0$ and $(\chi^{(2)})^2<\tfrac{27}8\varepsilon_\infty\chi^{(3)}$. If
+$\chi^{(3)}\ge0$, then $U\ge\tfrac14\varepsilon_\infty E^2$ for $|E|\le E_*:=3\varepsilon_\infty/(8|\chi^{(2)}|)$.
+\end{proposition}
+\begin{proof}
+(i)~At $\mathsf a=-\mathsf b\ne0$ the left side vanishes and the right side is $-\tfrac43\chi^{(2)}\mathsf b^3$.
+(ii)~$U/E^2$ is a quadratic in $E$ with discriminant $\tfrac49(\chi^{(2)})^2-\tfrac32\varepsilon_\infty\chi^{(3)}$.
+For the second claim, $\tfrac12\varepsilon_\infty-\tfrac23|\chi^{(2)}E|\ge\tfrac14\varepsilon_\infty$ iff $|E|\le E_*$.
+\end{proof}
+With $\chi^{(2)}\ne0$, stability is therefore \emph{conditional}: it requires an a priori bound
+$\nrm{E^n}_\infty\le E_*$ and hyperbolicity
+$D'(E)=\varepsilon_\infty+2\chi^{(2)}E+3\chi^{(3)}E^2>0$. For LiNbO$_3$ at 1\,GW/cm$^2$,
+$|c_{33}E|\sim3\times10^{-3}$. Adding $\chi^{(2)}=0.15$ with the pointwise $\chi^{(2)}$ law gives an
+$O(\dt^2)$ drift of $5\times10^{-3}$ (Table~\ref{tab:energy}). We found no energy-stable $\chi^{(2)}$
+Maxwell scheme in the literature.
+
+\subsection{Positivity and the CFL condition}
+\begin{theorem}[Positivity / stability]\label{thm:positivity}
+Let $c_\infty=1/\sqrt{\min\varepsilon_\infty}$ and $\gamma_h=c_\infty\dt\nrm{\curlh}/2$. If $\gamma_h<1$, i.e.
+\begin{equation}\label{eq:cfl}
+\frac{c_\infty\dt}{h}<\frac1{\sqrt d\,\rho},
+\end{equation}
+then
+$W^n\ge\tfrac12(1-\gamma_h)(\varepsilon_\infty\nrm{E^n}^2+\nrm{H^{n-1/2}}^2)+(\text{nonnegative ADE and Kerr terms})$.
+Hence, under the hypotheses of Theorem~\ref{thm:disc-energy},
+$\varepsilon_\infty\nrm{E^n}^2+\nrm{H^{n-1/2}}^2\le2W^0/(1-\gamma_h)$ for all $n$.
+\end{theorem}
+\begin{proof}
+$\ip{H^{n+1/2}}{H^{n-1/2}}=\nrm{H^{n-1/2}}^2+\dt\ip{\curlh E^n}{H^{n-1/2}}$. With
+$x=\sqrt{\varepsilon_\infty}\nrm{E^n}$ and $y=\nrm{H^{n-1/2}}$,
+$\dt|\ip{\curlh E^n}{H^{n-1/2}}|\le2\gamma_hxy\le\gamma_h(x^2+y^2)$.
+\end{proof}
+The proof involves only $\varepsilon_\infty$: the implicit (CN) treatment of the ADEs and the
+discrete-gradient Kerr law do not reduce the time step \cite{BokilChengJiangLiSakk2018,LyuBokilChengLi2021}.
+
+\subsection{Consistency and convergence}\label{sec:order}
+\begin{theorem}[Order]\label{thm:order}
+For smooth periodic solutions, the local truncation error is $O(h^p+\dt^2)$, where $p$ is the operator
+order. For the linear lossless system the scheme converges at the rate $O(h^p+\dt^2)$ in the energy norm
+under \eqref{eq:cfl}. Yoshida composition raises the time order to 4 or 6.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Spatial consistency follows from Proposition~\ref{prop:c4}, and $A^{-1}$ is uniformly bounded. Leapfrog
+and CN are centred. The error satisfies the scheme with the truncation error as forcing; the energy
+identity with forcing and the discrete Gronwall inequality give the bound in the norm of
+Theorem~\ref{thm:positivity} \cite{GustafssonKreissOliger1995}. The step is symmetric, so the triple
+jump raises the order \cite{Yoshida1990,HairerLubichWanner2006}. The negative weight
+$w_0\approx-1.70$ requires $|w_0|\dt$ to satisfy \eqref{eq:cfl}, and makes dissipative ADEs
+anti-dissipative within a substep; we therefore compose only lossless linear runs. Kerr convergence
+needs an $L^\infty$ bound, as in \cite{BokilChengJiangLiSakk2018}.
+\end{proof}
+
+%==============================================================================
+\section{Claim II(d): the scheme as a discrete dynamical system}\label{sec:dynsys-scheme}
+%==============================================================================
+\subsection{Amplification map: the CFL limit is a flip bifurcation}
+For constant $\varepsilon_\infty$ and a Fourier mode $\theta$, take the state $(\hat E^n,\hat H^{n-1/2})$, let
+$\nu=c_\infty\dt/h$ and $s=\nu\kappa(\theta)/2$. Lemma~\ref{lem:skew} gives
+$\hat H^{n+1/2}=\hat H^{n-1/2}+\tfrac{i\dt}he^{i\theta/2}\kappa\hat E^n$ and
+$\hat E^{n+1}=\hat E^n+\tfrac{i\dt}{\varepsilon_\infty h}e^{-i\theta/2}\kappa\hat H^{n+1/2}$, so
+\[
+G(\theta)=\begin{pmatrix}1-4s^2 & \tfrac{i\dt\kappa}{\varepsilon_\infty h}e^{-i\theta/2}\\[2pt] \tfrac{i\dt\kappa}{h}e^{i\theta/2} & 1\end{pmatrix},
+\qquad\det G=1,\quad\operatorname{tr}G=2-4s^2 .
+\]
+\begin{proposition}\label{prop:flip}
+The eigenvalues satisfy $\lambda^2-(2-4s^2)\lambda+1=0$.
+\begin{enumerate}[leftmargin=1.5em]
+\item If $s<1$: $\lambda=e^{\pm i\omega\dt}$ with
+\begin{equation}\label{eq:disprel}
+\sin\frac{\omega\dt}2=\frac{c_\infty\dt}{2h}\kappa(\theta),
+\end{equation}
+which is the discrete dispersion relation.
+\item If $s=1$: $\lambda=-1$ is double, with a Jordan block.
+\item If $s>1$: $\lambda=1-2s^2\pm2s\sqrt{s^2-1}$, with $|\lambda_{\max}|=2s^2-1+2s\sqrt{s^2-1}$.
+\end{enumerate}
+Stability for all $\theta$ is equivalent to $\nu\rho<1$. Stability is lost when the unit-circle pair
+collides at $-1$ for the sawtooth mode $\theta=\pi$ and leaves along the negative axis. This is a
+period-doubling (flip) bifurcation, a Krein collision of the symplectic map.
+\end{proposition}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.46\textwidth,height=0.38\textwidth,xlabel={$s=\nu\kappa(\theta)/2$},ylabel={$\max|\lambda|$},xmin=0,xmax=1.3,ymin=0.9,ymax=3.2,grid=major,grid style={black!10}]
+\addplot[blue,thick,domain=0:1]{1};
+\addplot[red,thick,domain=1:1.3,samples=60]{2*x^2-1+2*x*sqrt(x^2-1)};
+\addplot[only marks,mark=*,black] coordinates{(1.02,1.4896)};
+\node[font=\scriptsize,anchor=west] at (axis cs:1.03,1.4){$\nu\rho=1.02$: $1.49$};
+\draw[dashed] (axis cs:1,0.9)--(axis cs:1,3.2);
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,height=0.38\textwidth,xlabel={$y=\omega\dt$},ylabel={$|R(iy)|$ per step},xmin=0,xmax=3,ymin=0.6,ymax=2,
+  legend pos=north west,legend style={font=\scriptsize},grid=major,grid style={black!10}]
+\addplot[black,thick,domain=0:3]{1}; \addlegendentry{leapfrog / CN (symmetric)}
+\addplot[red,thick,domain=0:3]{sqrt(1+x^2)}; \addlegendentry{forward Euler}
+\addplot[orange,thick,domain=0:3]{sqrt(1+x^4/4)}; \addlegendentry{RK2}
+\addplot[blue,thick,domain=0:3,samples=100]{sqrt(1-x^6/72+x^8/576)}; \addlegendentry{RK4}
+\end{axis}
+\end{tikzpicture}
+\caption{Left: spectral radius of the leapfrog amplification map vs $s$; the flip bifurcation at $s=1$.
+Right: per-step amplification of a linear centre. RK4 contracts for $0<y<2\sqrt2$ (spurious inward
+spirals) and Euler/RK2 expand (outward spirals); symmetric schemes stay on the unit circle.}\label{fig:amp}
+\end{figure}
+For $\nu\rho=1.02$ the predicted growth is $1.49$ per step. In the subgrid runs of
+Section~\ref{sec:subgrid}, round-off reaches $10^6$ after 68--75 steps, consistent with this. With
+Lorentz poles, CN sees the bilinear frequency $\Omega_h=\tfrac2\dt\tan\tfrac{\omega\dt}2$, and the
+relation becomes
+$\tfrac4{\dt^2}\sin^2\tfrac{\omega\dt}2\,\varepsilon_h(\omega)=\kappa(\theta)^2/h^2$ with
+$\varepsilon_h=\varepsilon_\infty+\sum\chi_p(\Omega_h)$ (compare \cite{JiangSakkBokilChengLi2019}); the flip point
+is unchanged (Theorem~\ref{thm:positivity}).
+
+\subsection{Modified equation and numerical dispersion}
+Inverting \eqref{eq:disprel} for compact4 gives
+\begin{equation}\label{eq:numdisp}
+\frac{\omega\dt}{\nu\theta}=1+\frac{\nu^2\theta^2}{24}+\Big(\frac{3\nu^4}{640}-\frac{17}{5760}\Big)\theta^4+O(\theta^6),
+\end{equation}
+and the modified equation in vacuum
+\begin{equation}\label{eq:modeq}
+E_{tt}+\frac{\dt^2}{12}E_{tttt}=c^2\Big(E_{xx}-\frac{17}{2880}h^4E_{xxxxxx}\Big)+O(\dt^4+h^6).
+\end{equation}
+At $\nu\rho=0.9$ the temporal term dominates the spatial term for all resolved $\theta$
+(Figure~\ref{fig:disp}). This is why plain leapfrog runs show second order and why the 2D/3D
+convergence studies use Yoshida composition.
+
+\subsection{Numerical dispersion as a reversible perturbation of the kink ODE}
+Apply the travelling-wave ansatz to the modified equation of the nonlinear scheme. With $\xi=x-vt$ and
+two integrations,
+\begin{equation}\label{eq:pert-constraint}
+v^2D+\frac{\dt^2v^4}{12}D''=E-\frac{17}{2880}h^4E''''+\dots,
+\end{equation}
+which perturbs the constraint \eqref{eq:DC} by \emph{even} derivatives only. Iterating gives
+$P=\Phi_C(E)+\epsilon_1(E)W^2+\epsilon_2(E)W'+\dots$ with $\epsilon_j=O(\dt^2+h^4)$, and hence a perturbed
+planar field $W'=F(E,W^2)+O(\dt^2+h^4)$.
+\begin{proposition}[Structural fidelity of symmetric schemes]\label{prop:rev}
+To all orders in $\dt^2$ and $h^4$, the travelling-wave reduction of the leapfrog/CN/discrete-gradient
+scheme is a reversible planar system $O(\dt^2+h^4)$-close to \eqref{eq:kink}. Non-degenerate centres
+persist as centres with a band of closed orbits; BP and LP shift by $O(\dt^2+h^4)$ without changing type.
+\end{proposition}
+\begin{proof}[Proof sketch]
+Leapfrog, CN and \eqref{eq:dg} (symmetric in $\mathsf a\leftrightarrow\mathsf b$) are time-symmetric,
+and the staggered operators are centred. Hence only even derivatives appear, and the reduced field is
+reversible. Reversible linear centres are nonlinear centres \cite{LambRoberts1998}; non-degenerate
+saddles and generic transcritical and fold points persist \cite{Kuznetsov2004}.
+\end{proof}
+A rigorous result for the discrete advance--delay problem would need Fenichel-type slow-manifold theory
+\cite{Fenichel1979}.
+
+\subsection{Spurious bifurcations}
+Non-symmetric one-step methods destroy reversibility. With
+$|R_{\rm Euler}(iy)|^2=1+y^2$, $|R_{\rm RK2}|^2=1+y^4/4$ and $|R_{\rm RK4}|^2=1-y^6/72+y^8/576$
+(Figure~\ref{fig:amp}), RK4 creates \emph{spurious asymptotic stability}: inward spirals at a rate of
+about $y^6/144$ per step. This is the mechanism behind the ``inward spiral / Hopf'' discussion of
+\cite{KoranneNLWave,KoranneBokilPoster}. With XPPAUT's RK4 at $\dt=10^{-3}$ the effect is invisible
+($10^{-8}$ agreement), so the published spirals presumably came from coarse steps or from the
+coefficient errors of Appendix~\ref{app:errors}.
+
+Under-resolution gives a second class of spurious behaviour. When $\nu\kappa/2\to1$ the map has its
+flip; when $\theta\to\pi$ the compact4 group velocity $\kappa'(\pi)=0$ and the sawtooth becomes a
+standing parasitic mode. Kink orbits with only a few points per period $\Lambda$ have periods shifted
+by $O(1)$, and the BP/LP speeds are reproduced only once $(2\pi h/\Lambda)^4$ and
+$(2\pi\nu h/\Lambda)^2$ are small.
+
+%==============================================================================
+\section{Claim II(e): multiscale --- energy-conserving space--time subgridding}\label{sec:subgrid}
+%==============================================================================
+Resonators, metasurface pillars and gold nanostructures need locally refined grids. Local time
+stepping (LTS) is efficient but is classically prone to late-time instability. We build a 1D LTS
+coupling that \emph{provably} conserves a discrete energy, following Collino--Fouquet--Joly
+\cite{CollinoFouquetJoly2003a,CollinoFouquetJoly2006}. The tools are summation-by-parts (SBP)
+operators \cite{Strand1994,SvardNordstrom2014,OReillyLundquistDunhamNordstrom2017}, a symmetric
+closure of the compact operator, and an interface multiplier. See also
+\cite{Berenger2006,Venkatarayalu2007,MattssonCarpenter2010,AlmquistWangWerpers2019,WangPetersson2019,PeterssonSjogreen2010}.
+Code: \texttt{src/subgrid1d.jl}, \texttt{scripts/50\_subgrid.jl}.
+
+\subsection{Staggered SBP blocks, including compact4}
+The model is $\varepsilon E_t=H_x$, $H_t=E_x$. A block of $N$ cells has E nodes $x_0..x_N$ and H nodes
+$x_{1/2}..x_{N-1/2}$. The norms are $M_E=h\,\mathrm{diag}(\varepsilon_iw_i)$ with $w_0=w_N=\tfrac12$ and
+$w_i=1$ otherwise, and $M_H=hI$. Let $(BE)_{i+1/2}=a(E_{i+1}-E_i)$, and let $A$ be symmetric tridiagonal.
+\begin{definition}[Compact SBP block]\label{def:block}
+\begin{equation}\label{eq:sbp}
+\Df=\tfrac1hA^{-1}B,\qquad M_E\Db H=-B^{\mathsf T}A^{-1}H+e_N\lambda_R-e_0\lambda_L,
+\end{equation}
+where $\lambda_{L,R}$ are interface traces of $H$. $A$ has off-diagonal $\alpha$ in the interior (zero
+next to the first and last $n_{\rm exp}$ rows), and its diagonal makes \emph{every row sum to $a$}:
+interior rows $(\alpha,1,\alpha)$, end rows $(1+\alpha,\alpha)$, explicit rows $1+2\alpha$.
+\end{definition}
+\begin{lemma}[SBP identity and consistency]\label{lem:sbp}
+(i)~$\ip{\Db H}{E}_{M_E}+\ip{H}{\Df E}_{M_H}=E_N\lambda_R-E_0\lambda_L$.
+(ii)~$A$ is SPD.
+(iii)~$\Df$ and $\Db$ are consistent. In the interior they agree with the periodic compact4 operators
+up to boundary-layer terms that decay by a factor of about 0.046 per cell. At the end node, $\Db$
+reduces to the Yee SBP row $(H_{1/2}-\lambda_L)/(h/2)$.
+\end{lemma}
+\begin{proof}
+(i)~$\ip H{\Df E}_{M_H}=H^{\mathsf T}A^{-1}BE$ ($A$ symmetric) and
+$\ip{\Db H}E_{M_E}=-E^{\mathsf T}B^{\mathsf T}A^{-1}H+E_N\lambda_R-E_0\lambda_L$.
+(ii)~$A$ is strictly diagonally dominant ($1>2\alpha$).
+(iii)~A row with sum $a$ applied to smooth $g$ gives $ag+O(h)$, and $O(h^2)$ for symmetric rows. With
+$G=A^{-1}H=H/(1+2\alpha)+O(h^2)$ plus modes $\propto(-\alpha/(1+\sqrt{1-4\alpha^2}))^j$, the operator
+$a\Delta G/h$ is consistent with $H_x$, to $O(h)$ near the ends and $O(h^4)$ in the interior.
+\end{proof}
+The normalised CFL factor of a closed block, $\rho_{\rm eff}=\tfrac h2\nrm{M_H^{1/2}\Df M_E^{-1/2}}$, is
+$1.000000$ (Yee) and $1.199997$ (compact4, $N=800$), and below $1.2$ for $N=50,200$. The closure does
+not reduce the time step.
+
+\subsection{The space--time interface}
+Take blocks $L$ (coarse: $h$, $\dt$), $F$ (fine: $h/r$, $\tau=\dt/r$) and $R$ (coarse), with interfaces
+$\Gamma_L$ and $\Gamma_R$ (Figure~\ref{fig:lts}). Every block advances by leapfrog. One unknown
+$\lambda_\Gamma^{n+1/2}$ per interface and coarse step is used as the trace in \eqref{eq:sbp}, once in
+the coarse step and, \emph{held constant}, in each of the $r$ fine substeps. It is determined by
+\begin{equation}\label{eq:constraint}
+\tfrac12(E_{c,\Gamma}^{n+1}+E_{c,\Gamma}^n)=\frac1r\sum_{m=0}^{r-1}\tfrac12\big(E_{f,\Gamma}^{n+\frac{m+1}r}+E_{f,\Gamma}^{n+\frac mr}\big).
+\end{equation}
+For $r=1$ and Yee this is exactly the uniform Yee scheme (difference $9\times10^{-16}$).
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[x=1.1cm,y=1.6cm,>=Stealth]
+% coarse
+\foreach \t in {0,1}{\draw[black!50] (-3,\t)--(0,\t); \foreach \x in {-3,-2,-1,0}{\fill[blue!70!black] (\x,\t) circle(2pt);}}
+\foreach \x in {-2.5,-1.5,-0.5}{\draw[red!70!black,fill=white] (\x,0.5) ++(-2pt,-2pt) rectangle ++(4pt,4pt);}
+% fine r=3
+\foreach \m in {0,1,2,3}{\draw[black!30] (0,\m/3)--(3,\m/3); \foreach \x in {0,0.333,0.667,1,1.333,1.667,2,2.333,2.667,3}{\fill[blue!70!black] (\x,\m/3) circle(1.2pt);}}
+\foreach \m in {0,1,2}{\foreach \x in {0.167,0.5,0.833,1.167,1.5,1.833,2.167,2.5,2.833}{\draw[red!70!black,fill=white] (\x,\m/3+1/6) ++(-1.3pt,-1.3pt) rectangle ++(2.6pt,2.6pt);}}
+\draw[very thick,green!50!black] (0,-0.15)--(0,1.15) node[above,font=\scriptsize]{$\Gamma$};
+\draw[decorate,decoration={brace,amplitude=4pt},green!50!black] (0.05,0.98)--(0.05,0.02) node[midway,right=4pt,font=\scriptsize,align=left]{$\lambda^{n+\frac12}$ constant\\ over $r$ substeps};
+\node[left,font=\scriptsize] at (-3.1,0){$t^n$}; \node[left,font=\scriptsize] at (-3.1,1){$t^{n+1}$};
+\node[font=\scriptsize] at (-1.5,1.3){coarse: $h$, $\dt$}; \node[font=\scriptsize] at (1.8,1.3){fine: $h/r$, $\dt/r$ ($r=3$)};
+\node[right,font=\scriptsize,align=left] at (3.2,0.5){constraint \eqref{eq:constraint}:\\ time-avg.\ $E_c=$ time-avg.\ $E_f$\\ at $\Gamma$};
+\end{tikzpicture}
+\caption{Space--time layout of the energy-conserving LTS interface ($\bullet$: $E$, $\square$: $H$).
+The coarse and fine blocks share the interface node $\Gamma$ (half masses on both sides) and the
+single multiplier $\lambda$.}\label{fig:lts}
+\end{figure}
+
+\begin{theorem}[Exact energy conservation of the LTS coupling]\label{thm:lts}
+Let $W_X^n=\tfrac12\ip{E_X^n}{E_X^n}_{M_E}+\tfrac12\ip{H_X^{+}}{H_X^{-}}_{M_H}$, where $H^\pm$ are the
+block's own half steps around $t^n$, and let the outer ends be PEC or periodic. Then
+$W^n=W_L^n+W_F^n+W_R^n$ satisfies $W^{n+1}=W^n$ exactly.
+\end{theorem}
+\begin{proof}
+For one leapfrog step $\Delta$ with fixed traces, the argument of Theorem~\ref{thm:disc-energy} with
+Lemma~\ref{lem:sbp}(i) gives $W^{\rm new}-W^{\rm old}=\Delta(\avg E_N\lambda_R-\avg E_0\lambda_L)$. At
+$\Gamma_L$ the coarse block contributes $+\dt\lambda\avg E_{c,\Gamma}$ and the fine block
+$-\tau\sum_m\lambda\avg E^{(m)}_{f,\Gamma}=-\dt\lambda\frac1r\sum_m\avg E^{(m)}_{f,\Gamma}$, because $\lambda$ is
+the same in all substeps. These cancel by \eqref{eq:constraint}, and likewise at $\Gamma_R$; PEC ends
+contribute $E=0$.
+\end{proof}
+\begin{lemma}[Unique solvability]\label{lem:solv}
+For linear blocks, \eqref{eq:constraint} at both interfaces is a $2\times2$ system $K\lambda=g$. After
+the $\Gamma_R$ row is multiplied by $-1$,
+$\lambda^{\mathsf T}K\lambda\ge\tfrac\dt2(\lambda_L^2/m_L+\lambda_R^2/m_R)>0$.
+\end{lemma}
+\begin{proof}
+The coarse interface value depends on $\lambda$ only via $\pm\dt\lambda/m$, since $M_E$ is diagonal.
+The fine averages depend on $\lambda$ through a response matrix $G$. Running the fine block from the zero
+state, Theorem~\ref{thm:lts} applied to $F$ alone gives $0\le W_F=\dt\lambda^{\mathsf T}\sigma G\lambda$ with
+$\sigma=\mathrm{diag}(-1,1)$, and $K=\mathrm{diag}(\dt/2m)+\sigma G$.
+\end{proof}
+By linearity, $G$ and the fine-state responses are precomputed once. A coarse step is then one free
+coarse step, $r$ free fine substeps, a $2\times2$ solve and a rank-2 correction, with no iteration
+(Listing~\ref{lst:sg}).
+
+\begin{corollary}[Stability at the coarse CFL]
+If $c\dt/h<1/\rho_{\rm eff}$, then all blocks run at the same Courant number, each $W_X$ is positive
+(Theorem~\ref{thm:positivity}), and $W^n=W^0$ bounds the fields uniformly in $n$.
+\end{corollary}
+
+\begin{proposition}[Alias condition for accuracy]\label{prop:alias}
+The piecewise-constant $\lambda$ forces the fine block with $O(\dt)$ jumps at frequencies
+$\omega\tau=2\pi m/r$. By Proposition~\ref{prop:flip} these propagate in the fine grid iff
+$\sin(\pi m/r)\le\nu\rho$. If
+\begin{equation}\label{eq:alias}
+\nu\rho<\sin(\pi/r),
+\end{equation}
+they are evanescent and remain a boundary layer. Otherwise they radiate, and the global error degrades
+to $O(h)$. For $r=2$, \eqref{eq:alias} coincides with the CFL condition.
+\end{proposition}
+This is a heuristic argument; it is confirmed sharply by Table~\ref{tab:sgconv}.
+
+%==============================================================================
+\section{Numerical results}\label{sec:results}
+%==============================================================================
+All results are produced by scripts in \texttt{julia/MetaFD/scripts}. The data behind the pgfplots
+figures is exported by \texttt{90\_export\_tex.jl} to \texttt{LaTeX/data}.
+
+\subsection{Discrete energy (Theorem~\ref{thm:disc-energy})}
+\begin{table}[ht]\centering\small
+\caption{Discrete energy drift $\max_n|W^n-W^0|/W^0$ (\texttt{results/nonlinear1d}, \texttt{results/fdtd3d/energy.txt}).}\label{tab:energy}
+\resizebox{\textwidth}{!}{\begin{tabular}{lllc}\toprule
+dim & medium & constitutive law & drift\\\midrule
+1D, $2\times10^4$ steps & lossless Lorentz + strong Kerr & energy \eqref{eq:dg} & $3.19\times10^{-15}$\\
+1D & same & pointwise & $3.48\times10^{-5}$\\
+1D & + $\chi^{(2)}=0.15$ & energy ($\chi^{(3)}$), pointwise ($\chi^{(2)}$) & $4.95\times10^{-3}$\\
+1D & damped pole $\delta=0.05$ & energy & monotone, $W_{\rm end}/W_0=0.106$\\
+3D $24^3$, $10^4$ steps & lossless 2-pole Lorentz + Kerr & energy \eqref{eq:dgvec} & $1.58\times10^{-13}$\\
+3D & same & pointwise & $4.95\times10^{-4}$ (not monotone)\\
+3D & damped $b_1=0.5$ + Kerr & energy & monotone, $W_{\rm end}/W_0=0.007$\\
+3D & lossless Lorentz + Debye ($\tau=0.05$) + Kerr & energy & monotone, $W_{\rm end}/W_0=0.0045$\\
+3D & $\chi^{(2)}$ 3m tensor ($c_{31},c_{22},c_{33}=0.02,0.01,0.05$), $t=4$ & pointwise ($\chi^{(2)}$) &
+$1.0\times10^{-5}$, $3.0\times10^{-6}$, $7.7\times10^{-7}$ (order 1.82, 1.94 in $\dt$)\\\bottomrule
+\end{tabular}}
+\end{table}
+\begin{figure}[ht]\centering
+\maybefig[0.48\textwidth]{\figroot/nonlinear1d/C_energy.png}{1D energy}\hfill
+\maybefig[0.48\textwidth]{\figroot/fdtd3d/energy_drift_log.png}{3D energy}
+\caption{Discrete energy. Left: 1D, energy-conserving vs pointwise Kerr law and damped pole
+(\texttt{results/nonlinear1d}). Right: 3D compact4 on $24^3$ with the vector law \eqref{eq:dgvec}, the
+pointwise law, and dissipative poles (\texttt{results/fdtd3d}). The $\chi^{(2)}$ defect is $O(\dt^2)$,
+as Proposition~\ref{prop:chi2} and Remark~\ref{rem:pointwise} predict.}
+\end{figure}
+
+\subsection{Convergence}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.48\textwidth,height=0.4\textwidth,xlabel={$N$ per direction},ylabel={rel.\ $L^2$ error of $\mathbf E$},
+  xtick={16,24,32,48},xticklabels={16,24,32,48},title={3D, periodic plane wave, $\nu=0.25$}]
+\addplot[red,mark=*] table[x=N,y=yee2leapfrog]{\dat{conv3d.dat}}; \addlegendentry{yee2 LF (2.01)}
+\addplot[orange,mark=square*] table[x=N,y=compact4leapfrog]{\dat{conv3d.dat}}; \addlegendentry{compact4 LF (1.9, time-limited)}
+\addplot[blue,mark=triangle*] table[x=N,y=compact4Yoshida4]{\dat{conv3d.dat}}; \addlegendentry{compact4 Yoshida4 (4.00)}
+\addplot[green!50!black,mark=diamond*] table[x=N,y=compact4Yoshida6]{\dat{conv3d.dat}}; \addlegendentry{compact4 Yoshida6 (3.99)}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.48\textwidth,height=0.4\textwidth,xlabel={$dz/z_0$},ylabel={error at $z_0$},title={NLSE, $N=2$ soliton}]
+\addplot[red,mark=*] table[x=dz,y=ssfm]{\dat{nlse_conv.dat}}; \addlegendentry{SSFM Kerr (2.00)}
+\addplot[blue,mark=square*] table[x=dz,y=rk4ip]{\dat{nlse_conv.dat}}; \addlegendentry{RK4IP Kerr (3.95)}
+\addplot[orange,mark=triangle*] table[x=dz,y=gnlse]{\dat{nlse_conv.dat}}; \addlegendentry{SSFM GNLSE (2.00)}
+\addplot[green!50!black,mark=diamond*] table[x=dz,y=rk4gnlse]{\dat{nlse_conv.dat}}; \addlegendentry{RK4IP GNLSE (3.96)}
+\end{axis}
+\end{tikzpicture}
+\caption{Left: 3D Maxwell (GPU); GPU and CPU agree to $1.3\times10^{-17}$ (\texttt{results/fdtd3d/conv.txt}).
+Right: NLSE split-step solvers (\texttt{results/nlse}).}\label{fig:conv3d}
+\end{figure}
+\begin{table}[ht]\centering\small
+\caption{Convergence summary: measured vs theoretical order.}\label{tab:conv}
+\resizebox{\textwidth}{!}{\begin{tabular}{llcc}\toprule
+test & quantity & measured & theory\\\midrule
+1D operator truncation & yee2 / exp4 / compact4 / compact6 & 2.00 / 4.00 / 4.00 / 6.00 & 2 / 4 / 4 / 6\\
+2D TM GPU, Yoshida-6 & compact4: $4.41\mathrm e{-4}\to1.09\mathrm e{-7}$ & 4.00, 4.00, 3.99 & 4\\
+2D TM GPU, Yoshida-6 & compact6 & 5.99, 5.45 (round-off) & 6\\
+3D GPU, Yoshida-4 & compact4: $7.68\mathrm e{-3}\to9.47\mathrm e{-5}$ & 4.00, 4.00, 4.00 & 4\\
+3D GPU, leapfrog & yee2 & 2.01 & 2\\
+kink PDE (1D, LF) & orbit translation & 1.75, 1.95, 1.99 & 2 (time)\\
+NLSE SSFM / RK4IP & $N=2$ soliton & 2.00 / 3.95 & 2 / 4\\
+NLSE $N=1$, 10 $L_D$ & RK4IP shape error, energy & $5.2\times10^{-11}$, $8.6\times10^{-13}$ & --\\
+subgrid (Table~\ref{tab:sgconv}) & $\nu\rho<\sin(\pi/r)$ / otherwise & 2.0 / $\approx1$ & 2 / 1 (Prop.~\ref{prop:alias})\\\bottomrule
+\end{tabular}}
+\end{table}
+\begin{figure}[ht]\centering
+\maybefig[0.7\textwidth]{\figroot/convergence/convergence.png}{convergence}
+\caption{1D truncation, dispersion and 2D TM GPU convergence (\texttt{scripts/02\_convergence.jl}).}
+\end{figure}
+\paragraph{Measured CFL limit in 3D.} The stability limit is measured on a periodic $16^3$ box seeded
+with random fields, so the Nyquist mode is present. A run counts as unstable if $\max|E|$ grows by
+$10^3$ in 3000 steps, and the limit is bisected to $10^{-6}$. Theorem~\ref{thm:positivity} and the flip
+bifurcation of Proposition~\ref{prop:flip} predict $S_{\max}=1/(\sqrt3\rho)$. Table~\ref{tab:cfl}
+confirms this to $3\times10^{-7}$, the bisection tolerance, for all four operators.
+\begin{table}[ht]\centering\small
+\caption{3D CFL limit: theory $1/(\sqrt3\rho)$ vs measurement (\texttt{results/fdtd3d/cfl.txt}).}\label{tab:cfl}
+\begin{tabular}{lcccc}\toprule
+scheme & $\rho$ & theory & measured $S_{\max}$ & rel.\ difference\\\midrule
+yee2 & 1.000000 & 0.577350 & $[0.577350,0.577351]$ & $3.1\times10^{-7}$\\
+exp4 & 1.166667 & 0.494872 & $[0.494872,0.494872]$ & $3.1\times10^{-7}$\\
+compact4 & 1.200000 & 0.481125 & $[0.481125,0.481126]$ & $3.1\times10^{-7}$\\
+compact6 & 1.303030 & 0.443083 & $[0.443083,0.443083]$ & $3.1\times10^{-7}$\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[ht]\centering
+\maybefig[0.6\textwidth]{\figroot/fdtd3d/convergence.png}{3D convergence}
+\caption{3D convergence (GPU, Float64) for all scheme/integrator pairs (\texttt{results/fdtd3d}).
+Yee stays second order under Yoshida composition, because the space error dominates. Compact4 needs
+the composition to show its fourth order.}
+\end{figure}
+
+\subsection{Harmonic generation, SHG, Maker fringes and QPM (Section~\ref{sec:shg})}
+The pump is an Nd:YAG source at 1064\,nm ($f=0.9398$, i.e.\ 281.8\,THz) on a grid with $h=10$\,nm
+(49 points per wavelength for the pump, 24 for the SH in LN). LiNbO$_3$ is the $e$-axis material with
+$d_{33}=25$\,pm/V and $n_2=1.8\times10^{-19}$\,m$^2$/W.
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.5\textwidth,height=0.4\textwidth,xlabel={$I$ [W/cm$^2$]},ylabel={spectral amplitude},legend pos=south east]
+\addplot[black,mark=*] table[x=I,y=E1]{\dat{harmonics.dat}}; \addlegendentry{$|E(f)|$: slope 0.500}
+\addplot[blue,mark=square*] table[x=I,y expr=\thisrow{E1}*\thisrow{r2}]{\dat{harmonics.dat}}; \addlegendentry{$|E(2f)|$: 0.984}
+\addplot[red,mark=triangle*] table[x=I,y expr=\thisrow{E1}*\thisrow{r3}]{\dat{harmonics.dat}}; \addlegendentry{$|E(3f)|$: 1.480}
+\end{axis}
+\end{tikzpicture}\hfill
+\maybefig[0.46\textwidth]{\figroot/nonlinear1d/B_shg_qpm.png}{SHG/QPM}
+\caption{Left: harmonic power laws vs pump intensity (theory: slopes $\tfrac12,1,\tfrac32$ in field
+amplitude), \texttt{data/harmonics.dat}. Right: Maker fringes and QPM growth in LiNbO$_3$.}\label{fig:harm}
+\end{figure}
+\begin{table}[ht]\centering\small
+\caption{SHG in LiNbO$_3$ at 1064\,nm: simulation vs coupled-mode theory \eqref{eq:shg}--\eqref{eq:maker}.}\label{tab:shg}
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}\toprule
+quantity & simulation & theory & ratio / error\\\midrule
+1D Maker fringe max $|A_2|$ & $4.5755\times10^{-4}$ & $2K/\Delta k=4.3388\times10^{-4}$ & 1.055\\
+1D fringe period & $6.592\,\mu$m & $2L_c=6.8178\,\mu$m & 3.3\%\\
+1D QPM growth rate & $1.2812\times10^{-4}/\mu$m & $\tfrac2\pi K=1.2715\times10^{-4}/\mu$m & 1.008\\
+1D conversion after $24\,\mu$m & mismatched $6.16\times10^{-5}$, QPM $3.15\times10^{-3}$ & -- & --\\
+3D quasi-1D, $L_c$ & $3.3953\,\mu$m & Sellmeier 3.4089 / discrete 3.3959 & $-0.40\%$ / $-0.02\%$\\
+3D quasi-1D, SH amplitude & $1.4304\times10^{-3}$ & SVEA $1.4344\times10^{-3}$ & 0.9972\\
+3D vs 1D solver & max diff $1.3\times10^{-14}$ (rel.) & -- & --\\
+NLSE/CME: QPM/PM efficiency & 0.40530 & $(2/\pi)^2=0.40528$ & $3\times10^{-5}$\\
+NLSE/CME: depleted PM & $\max|I_2/I_0-\tanh^2|$ & $7.7\times10^{-12}$ & --\\\bottomrule
+\end{tabular}}
+\end{table}
+The 1D fringe amplitude includes the SH reflected at the exit face ($r=0.381$), which explains most of
+the $5.5\%$. In 3D, the $L_c$ computed from the \emph{discrete} dispersion relation \eqref{eq:disprel}
+agrees to $0.02\%$, which confirms the discrete dispersion analysis.
+
+\begin{figure}[ht]\centering
+\maybefig[0.48\textwidth]{\figroot/fdtd3d/shg_quasi1d.png}{3D SHG}\hfill
+\maybefig[0.48\textwidth]{\figroot/nonlinear1d/A_harmonics.png}{harmonics}
+\caption{Left: 3D compact4 SHG in LiNbO$_3$ (Maker fringes, $L_c$). Right: output spectra with $f$,
+$2f$, $3f$ (\texttt{results/nonlinear1d}).}
+\end{figure}
+\paragraph{3D Gaussian-beam SHG.} The full 3D test is a 20\,fs, $w_0=0.8\,\mu$m Gaussian beam in
+LiNbO$_3$ (crystal frame, $\mathbf E\parallel z$, all three $d$-tensor components). It uses a
+$320\times96\times96$ grid (2.95\,Mcells), $h=30$\,nm, Courant $0.433$ (limit $0.481$) and Float32,
+and took 4126 steps in 81\,s on the GPU (150\,Mcell-steps/s, including probes and DFT). The SH/FH
+spectral ratio is $5.7\times10^{-3}$, $1.41\times10^{-2}$ and $1.10\times10^{-2}$ at 0.6, 3.6 and
+7.9\,$\mu$m from the source. It rises up to about $L_c$ and then falls back, as the Maker fringe
+predicts for the mismatched $e$-$e$-$e$ interaction. The tensor Jacobi solve needs 3.7 iterations
+per step (residual $2.3\times10^{-7}$ in Float32).
+\begin{figure}[ht]\centering
+\maybefig[0.32\textwidth]{\figroot/fdtd3d/shg3d_fields.png}{3D fields}\hfill
+\maybefig[0.32\textwidth]{\figroot/fdtd3d/shg3d_axis.png}{3D axis}\hfill
+\maybefig[0.32\textwidth]{\figroot/fdtd3d/shg3d_spectrum.png}{3D spectrum}
+\caption{3D Gaussian-beam pulse SHG in LiNbO$_3$ (compact4, GPU): field slices, on-axis
+fundamental and SH, and probe spectra (\texttt{results/fdtd3d/shg3d.txt}).}
+\end{figure}
+
+\subsection{NLSE and FDTD vs NLSE}
+\begin{figure}[ht]\centering
+\maybefig[0.32\textwidth]{\figroot/nlse/a_soliton_N1.png}{N=1}\hfill
+\maybefig[0.32\textwidth]{\figroot/nlse/b_soliton_N2_N3.png}{N=2,3}\hfill
+\maybefig[0.32\textwidth]{\figroot/nlse/c_spm_spectra.png}{SPM}\\[3pt]
+\maybefig[0.32\textwidth]{\figroot/nlse/e_LN_dispersion.png}{LN dispersion}\hfill
+\maybefig[0.32\textwidth]{\figroot/nlse/f_shg_pulsed.png}{pulsed SHG}\hfill
+\maybefig[0.32\textwidth]{\figroot/nlse/g_fdtd_vs_nlse.png}{FDTD vs NLSE}
+\caption{NLSE validation (\texttt{results/nlse}): the $N=1$ soliton over $10L_D$; $N=2,3$ recurrence
+at $z_0$; SPM spectra with $M\approx\phi/\pi+\tfrac12$ peaks (exact); LiNbO$_3$ dispersion; pulsed
+SHG in PPLN; and carrier-resolved compact4 FDTD vs NLSE.}\label{fig:nlse}
+\end{figure}
+The Er-fibre soliton test uses $\beta_2=-0.0217$\,ps$^2$/m, $\gamma=1.3\times10^{-3}$/(W\,m) and
+$T_0=56.7$\,fs. The extraordinary-axis LiNbO$_3$ dispersion from the Lorentz-pole \texttt{Material}
+form reproduces Sellmeier exactly: $\beta_2(1064)=0.239$\,ps$^2$/m, $\beta_2(1550)=0.0995$\,ps$^2$/m,
+and zero dispersion at $1.913\,\mu$m. The multiscale cross-check propagates a 1.9\,GW/cm$^2$ pulse over
+$1000\,\mu$m with carrier-resolved compact4 FDTD ($N=22\,782$, $73\,785$ steps) and compares with NLSE.
+Including self-steepening is essential: the spectral difference is $1.3\times10^{-2}$ with it and
+$0.22$ without. Halving $h$ and $\dt$ (48 points per wavelength in the medium) gives a complex-field
+difference of $2.7\times10^{-2}$. The comparison is only meaningful for a \emph{dispersive} medium. In a
+non-dispersive medium ($\varepsilon=n^2$) the third harmonic is phase matched: it carries $6.5\%$ of the
+energy and cascades back onto the fundamental. The single-envelope NLSE cannot represent this, so the
+differences reach $0.49$--$0.67$. This is a model limitation, not a solver error, and that case is
+reported but not graded.
+\begin{table}[ht]\centering\small
+\caption{NLSE and SHG coupled-mode solver vs theory (\texttt{results/nlse/summary.txt}; 55 checks, all pass).}\label{tab:nlse}
+\resizebox{\textwidth}{!}{\begin{tabular}{llcc}\toprule
+test & quantity & result & theory / tolerance\\\midrule
+$N=1$ soliton, $10L_D$ & SSFM / RK4IP shape error & $8.7\times10^{-7}$ / $5.2\times10^{-11}$ & 0\\
+& energy drift SSFM / RK4IP & $2.8\times10^{-13}$ / $8.6\times10^{-13}$ & 0\\
+$N=2$ recurrence at $z_0=\tfrac\pi2L_D$ & SSFM / RK4IP & $2.2\times10^{-6}$ / $2.2\times10^{-9}$ & 0\\
+$N=3$ recurrence & SSFM / RK4IP & $3.7\times10^{-5}$ / $4.7\times10^{-7}$ & 0\\
+SPM, $\phi_{\max}=0.5\pi\dots4.5\pi$ & phase error; spectral peak count & $\le2.8\times10^{-15}$; 1,2,3,4,5 & $\gamma P_0L$; $\phi/\pi+\tfrac12$\\
+orders & SSFM / RK4IP (Kerr), (GNLSE ss+Raman) & 2.00/3.95, 2.00/3.96 & 2 / 4\\
+LiNbO$_3$ $e$-wave & $\beta_2(1064)$, $\beta_2(1550)$, ZDW, $n_g(1550)$ & $0.2387$, $0.0995$\,ps$^2$/m, $1.913\,\mu$m, 2.182 & Sellmeier, exact to $10^{-15}$\\
+SHG PM, depleted & $\max|I_2/I_0-\tanh^2(z/L_{NL})|$ & $7.7\times10^{-12}$ & 0\\
+SHG PM & Manley--Rowe $\max|I_1+I_2-I_0|/I_0$ & $3.3\times10^{-12}$ & 0\\
+SHG mismatched, 10\,kW/cm$^2$ & vs $\mathrm{sinc}^2$ law & $7.2\times10^{-9}$ & 0 (undepleted)\\
+QPM (domains $2L_c$)/PM & efficiency ratio 1064 / 1550\,nm & 0.40530 / 0.40533 & $(2/\pi)^2=0.40528$\\
+pulsed PPLN SHG & Nd:YAG 10\,ps, 10\,mm / Er 100\,fs, 1\,mm & efficiency 0.928 / 0.506 & walk-off $L_W=6.9$ / 0.19\,mm\\
+FDTD (compact4) vs NLSE+ss & spectral / field diff., dispersive & $1.3\times10^{-2}$ / $5.1\times10^{-2}$ & $<5\times10^{-2}$ / $<10^{-1}$\\
+GPU vs CPU & $N=1$, $N=3$, GNLSE & $\le2.6\times10^{-11}$ & $<10^{-10}$\\\bottomrule
+\end{tabular}}
+\end{table}
+On the GB10, with $2^{20}$ points, the CUFFT split-step solver is $15.6\times$ (Float64) and $89.7\times$
+(Float32) faster than FFTW on two CPU threads. RK4IP GNLSE gains $17.2\times$ and $84.6\times$
+(Figure~\ref{fig:nlsegpu}).
+\begin{figure}[ht]\centering
+\maybefig[0.48\textwidth]{\figroot/nlse/f_shg_cw.png}{CW SHG}\hfill
+\maybefig[0.48\textwidth]{\figroot/nlse/bench_gpu_cpu.png}{GPU bench}
+\caption{Left: CW SHG in LiNbO$_3$: $\tanh^2$ (phase matched), $\mathrm{sinc}^2$ (mismatched) and
+first-order QPM. Right: split-step throughput, GPU (CUFFT) vs CPU (FFTW, 2 threads).}\label{fig:nlsegpu}
+\end{figure}
+
+\subsection{Subgridding (Section~\ref{sec:subgrid})}
+The layout is a PEC box $[0,60]$ with a fine patch $[20,40]$, $h_c=0.1$, and vacuum (one case has
+$\varepsilon=4$ in the patch).
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Energy.} Over $10^5$ coarse steps at $\nu\rho=0.99$ the drift is
+$1.2$--$7.6\times10^{-14}$ in all twelve cases (yee2/compact4, $r=2,3,4$, $\varepsilon_F=1,4$).
+\item \textbf{Stability.} At $r=4$ the solution stays bounded at $\nu\rho=0.98$ and $0.999$, and blows
+up at $1.02$, after 68 (yee2) and 75 (compact4) steps.
+\item \textbf{Reflection.} At $\nu\rho=0.6$ we find $|R|\approx C(kh_c)^{2.00\text{--}2.02}$ for all
+operators and ratios, with $|R|=4.3$--$7.7\times10^{-4}$ at $kh=0.1$ and the same values for
+$h_c=0.1$ and $0.05$. At $\nu\rho=0.9$, $r=3$ violates \eqref{eq:alias} and its spectrum is
+contaminated.
+\end{itemize}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.42\textwidth,height=0.38\textwidth,xlabel={coarse step $n$},ylabel={$(W^n-W^0)/W^0$},
+  scaled y ticks=false,yticklabel style={/pgf/number format/sci},ymin=-1e-13,ymax=1e-13,grid=major,grid style={black!10},
+  legend style={font=\tiny,at={(0.98,0.02)},anchor=south east}]
+\addplot[red,thin] table[x=n,y=yee2r2]{\dat{subgrid_energy.dat}}; \addlegendentry{yee2 $r=2$}
+\addplot[orange,thin] table[x=n,y=yee2r4e4]{\dat{subgrid_energy.dat}}; \addlegendentry{yee2 $r=4$, $\varepsilon_F=4$}
+\addplot[blue,thin] table[x=n,y=c4r2]{\dat{subgrid_energy.dat}}; \addlegendentry{compact4 $r=2$}
+\addplot[green!50!black,thin] table[x=n,y=c4r4e4]{\dat{subgrid_energy.dat}}; \addlegendentry{compact4 $r=4$, $\varepsilon_F=4$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.42\textwidth,height=0.38\textwidth,xlabel={$kh_c$},ylabel={$|R|$},ymin=1e-5,ymax=3,legend pos=north west]
+\addplot[red,thick] table[x=kh,y=yee2r2]{\dat{subgrid_reflection.dat}}; \addlegendentry{yee2 $r=2$}
+\addplot[orange,thick] table[x=kh,y=yee2r4]{\dat{subgrid_reflection.dat}}; \addlegendentry{yee2 $r=4$}
+\addplot[blue,thick] table[x=kh,y=c4r2]{\dat{subgrid_reflection.dat}}; \addlegendentry{compact4 $r=2$}
+\addplot[green!50!black,thick] table[x=kh,y=c4r4]{\dat{subgrid_reflection.dat}}; \addlegendentry{compact4 $r=4$}
+\addplot[black!60,dotted,thick] table[x=kh,y=yee2r3nu09]{\dat{subgrid_reflection.dat}}; \addlegendentry{yee2 $r=3$, $\nu\rho=0.9$}
+\addplot[black,dashed,domain=0.02:1.2]{0.06*x^2}; \addlegendentry{$\propto(kh)^2$}
+\end{axis}
+\end{tikzpicture}
+\caption{Left: energy of the LTS coupling (round-off). Right: interface reflection at $\nu\rho=0.6$;
+dotted: $r=3$ at $\nu\rho=0.9$, which violates the alias condition (\texttt{data/subgrid\_*.dat}).}\label{fig:sg}
+\end{figure}
+\begin{table}[ht]\centering\small
+\caption{Subgrid convergence, $L^2$ error of $E$ at $t=40$ for $h_c=0.2,0.1,0.05,0.025$; the last column
+is the alias prediction.}\label{tab:sgconv}
+\begin{tabular}{llccll}\toprule
+operator & $r$, $\nu\rho$ & $\sin(\pi/r)$ & errors & rates & predicted\\\midrule
+yee2 & uniform, 0.9 & -- & $5.76\mathrm e{-2}\dots8.59\mathrm e{-4}$ & 2.04 2.02 2.00 & 2\\
+yee2 & 2, 0.9 & 1 & $3.70\mathrm e{-2}\dots5.42\mathrm e{-4}$ & 2.06 2.03 2.01 & 2\\
+yee2 & 3, 0.80 & 0.866 & $6.09\mathrm e{-2}\dots9.10\mathrm e{-4}$ & 2.04 2.02 2.01 & 2\\
+yee2 & 3, 0.95 & 0.866 & $1.83\mathrm e{-1}\dots2.26\mathrm e{-2}$ & 1.01 1.00 1.00 & 1\\
+yee2 & 4, 0.65 & 0.707 & $9.01\mathrm e{-2}\dots1.39\mathrm e{-3}$ & 2.00 2.01 2.00 & 2\\
+yee2 & 4, 0.75 & 0.707 & $1.44\mathrm e{-1}\dots1.56\mathrm e{-2}$ & 1.27 1.38 0.55 & 1\\
+yee2 & 4, 0.9 & 0.707 & $1.05\mathrm e{-1}\dots1.34\mathrm e{-2}$ & 1.04 0.97 0.95 & 1\\
+compact4 & 2, 0.9 & 1 & $9.71\mathrm e{-2}\dots1.59\mathrm e{-3}$ & 1.95 1.99 2.00 & 2\\
+compact4 & 3, 0.80 & 0.866 & $6.75\mathrm e{-2}\dots1.12\mathrm e{-3}$ & 1.94 1.98 1.99 & 2\\
+compact4 & 3, 0.95 & 0.866 & $1.77\mathrm e{-1}\dots1.60\mathrm e{-2}$ & 1.66 0.78 1.02 & 1\\
+compact4 & 4, 0.65 & 0.707 & $4.13\mathrm e{-2}\dots7.11\mathrm e{-4}$ & 1.90 1.97 1.99 & 2\\
+compact4 & 4, 0.75 & 0.707 & $8.72\mathrm e{-2}\dots8.26\mathrm e{-3}$ & 1.08 1.02 1.29 & 1\\
+compact4 & 4, 0.1 & 0.707 & $9.38\mathrm e{-3}\dots1.34\mathrm e{-4}$ & 2.13 2.00 2.00 & 2\\
+compact4 & uniform, 0.1 & -- & $4.83\mathrm e{-3}\dots3.00\mathrm e{-5}$ & 4.33 1.21 1.79 & 4 then 2 ($\dt^2$)\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},width=0.6\textwidth,height=0.42\textwidth,xlabel={$h_c$},ylabel={$L^2$ error at $t=40$},xtick={0.025,0.05,0.1,0.2},xticklabels={0.025,0.05,0.1,0.2},legend pos=outer north east,legend style={font=\tiny}]
+\addplot[red,mark=*] table[x=h,y=yee2-r2-0.9]{\dat{subgrid_conv.dat}}; \addlegendentry{yee2 $r=2$, 0.9}
+\addplot[red,mark=o,dashed] table[x=h,y=yee2-r4-0.9]{\dat{subgrid_conv.dat}}; \addlegendentry{yee2 $r=4$, 0.9 (alias)}
+\addplot[orange,mark=square*] table[x=h,y=yee2-r4-0.65]{\dat{subgrid_conv.dat}}; \addlegendentry{yee2 $r=4$, 0.65}
+\addplot[blue,mark=triangle*] table[x=h,y=compact4-r2-0.9]{\dat{subgrid_conv.dat}}; \addlegendentry{compact4 $r=2$, 0.9}
+\addplot[blue,mark=triangle,dashed] table[x=h,y=compact4-r3-0.95]{\dat{subgrid_conv.dat}}; \addlegendentry{compact4 $r=3$, 0.95 (alias)}
+\addplot[green!50!black,mark=diamond*] table[x=h,y=compact4-r4-0.65]{\dat{subgrid_conv.dat}}; \addlegendentry{compact4 $r=4$, 0.65}
+\addplot[black,dashed,domain=0.025:0.2]{0.9*x^2}; \addlegendentry{$h^2$}
+\addplot[black,dotted,domain=0.025:0.2]{0.5*x}; \addlegendentry{$h$}
+\end{axis}
+\end{tikzpicture}
+\caption{Subgrid convergence: second order iff $\nu\rho<\sin(\pi/r)$ (\texttt{data/subgrid\_conv.dat}).}\label{fig:sgconv}
+\end{figure}
+The interface, not the interior, limits accuracy: compact4 blocks give the same $O((kh)^2)$ reflection
+as Yee. Higher order needs higher-order SBP closures and multipliers that are polynomial in time
+(Section~\ref{sec:open}). A 2D/3D extension (one multiplier per interface face, tangential
+space--time interpolation \cite{CollinoFouquetJoly2006,MattssonCarpenter2010,AlmquistWangWerpers2019}) is
+left for future work.
+
+\subsection{Applications: metalens, surrogate, gold, unit cells}\label{sec:apps}
+\paragraph{Metalens.} The test is a 2D TM metalens of TiO$_2$-like pillars designed with a unit-cell
+library and an MLP surrogate (Flux \cite{Innes2018}; hold-out phase error 0.023\,rad mean,
+0.078\,rad 95th percentile), in the spirit of \cite{Khorasaninejad2016}. It is simulated with compact4
+on the GPU. Table~\ref{tab:lens} compares the results with MEEP \cite{Oskooi2010}.
+\begin{table}[ht]\centering\small
+\caption{Metalens at $\lambda=0.6\,\mu$m (\texttt{results/metalens/summary.txt}, \texttt{meep/lens\_meep\_res*.log}).}\label{tab:lens}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
+case & cells & focal dist.\ (design) & FWHM & diffr.\ limit & efficiency & surrogate+AS corr.\\\midrule
+$D=20\,\mu$m, compact4 GPU & 1.7 M & 9.943 (10) & 0.366 & 0.375 & 74.4\% & 0.958\\
+$D=60\,\mu$m, compact4 GPU & 9.4 M & 29.943 (30) & 0.347 & 0.376 & 74.1\% & 0.999\\
+$D=20\,\mu$m, MEEP res 40 & -- & 9.943 & 0.351 & 0.375 & -- & --\\
+$D=20\,\mu$m, MEEP res 60 & -- & 9.972 & 0.352 & 0.375 & -- & --\\
+$D=20\,\mu$m, MEEP res 120 & -- & 9.976 & 0.348 & 0.375 & -- & --\\\bottomrule
+\end{tabular}}\\[2pt]
+{\footnotesize The GPU runs took 48.9\,s (126\,Mcell-updates/s) and 387.8\,s (154\,Mcell-updates/s) on
+an NVIDIA GB10. MEEP is serial on the CPU: 7.9, 26.1 and 220.6\,s.}
+\end{table}
+\begin{figure}[ht]\centering
+\maybefig[0.48\textwidth]{\figroot/metalens/lens_D20.png}{lens D20}\hfill
+\maybefig[0.48\textwidth]{\figroot/metalens/lens_D60.png}{lens D60}
+\caption{Metalens field and focal line, $D=20$ and $60\,\mu$m (compact4, GPU).}
+\end{figure}
+Against the converged MEEP result (res 120), MetaFD compact4 at res 60 is off by $-0.33\%$ in focal
+distance and $+5.2\%$ in FWHM ($0.366$ vs $0.348\,\mu$m). The FWHM is the more sensitive quantity, since
+its sampling is $h=17$\,nm against a $0.35\,\mu$m spot. The larger $D=60$ lens, at the same resolution,
+lands at $0.347\,\mu$m. Both codes give a sub-diffraction-limit FWHM ratio (0.92--0.98) because the
+NA$\approx0.71$ focus is non-paraxial.
+
+\paragraph{Gold.} Gold is fitted with a Drude pole and two critical points to Raki\'c et al.\
+\cite{Rakic1998} over 400--1600\,nm. The RMS relative error is $0.40\%$ (max $1.77\%$), and the fit is
+passive ($\min\mathrm{Im}\,\varepsilon=0.086>0$). Two poles have $a_1\ne0$ (Table~\ref{tab:gold}), so
+Remark~\ref{rem:cp} applies.
+\begin{table}[ht]\centering\small
+\caption{Gold Drude + 2 critical points in Pole2 form (\texttt{results/gold/fit.txt}); normalised
+$\omega=2\pi/\lambda[\mu$m$]$.}\label{tab:gold}
+\begin{tabular}{lcccc}\toprule
+pole & $a_0$ & $a_1$ & $b_0$ & $b_1$\\\midrule
+Drude & 1671.03 & 0 & 0 & 0.4311\\
+CP 1 & 91.941 & 2.1185 & 216.706 & 3.9510\\
+CP 2 & 1393.09 & 83.6685 & 315.177 & 20.2003\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[ht]\centering
+\maybefig[0.55\textwidth]{\figroot/gold/au_fit.png}{gold fit}\hfill
+\maybefig[0.4\textwidth]{\figroot/gold/spectra_vs_mie.png}{gold spectra vs Mie}
+\caption{Gold permittivity fit, and the TE scattering comparison against Mie theory and MEEP.}
+\end{figure}
+\paragraph{Gold nanorod vs Mie: material interfaces with $\mathrm{Re}\,\varepsilon<0$.}
+The test is an Au rod of radius 25\,nm, TE polarisation ($\mathbf E\perp$ axis), in hosts $n=1$, 1.33
+and 1.46. Analytic Mie theory (cylinder, case~II) with the fitted $\varepsilon$ places the localised
+plasmon at $\lambda_{\rm ext}=498.9$\,nm ($n=1.33$, $Q_{\rm ext}=1.72$) and 509.4\,nm ($n=1.46$,
+$Q_{\rm ext}=2.19$). The scattered-field TE$_z$ FDTD runs on the GPU in Float32. We compare four
+interface laws:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{staircase}: the cell is metal or host;
+\item \emph{volume}: arithmetic average of $\varepsilon$ by fill fraction;
+\item \emph{series}: harmonic average;
+\item \emph{Kottke}: the anisotropic tensor, harmonic normal to the interface and arithmetic
+tangential to it.
+\end{itemize}
+Figure~\ref{fig:goldconv} and Table~\ref{tab:goldconv} show the results.
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},
+  width=0.48\textwidth,height=0.4\textwidth,xlabel={$h$ [nm]},ylabel={rel.\ $L^\infty$ error of $Q_{\rm ext}$},
+  xtick={0.5,1,2,4},xticklabels={0.5,1,2,4},title={yee2, host $n=1.33$},legend pos=south east,ymin=5e-3,ymax=1]
+\addplot[black,mark=*] table[x=h,y=staircase]{\dat{gold_conv_yee2.dat}}; \addlegendentry{staircase}
+\addplot[blue,mark=square*] table[x=h,y=series]{\dat{gold_conv_yee2.dat}}; \addlegendentry{series}
+\addplot[green!50!black,mark=triangle*] table[x=h,y=kottke]{\dat{gold_conv_yee2.dat}}; \addlegendentry{Kottke}
+\addplot[red,mark=diamond*] table[x=h,y=volume]{\dat{gold_conv_yee2.dat}}; \addlegendentry{volume}
+\addplot[black,dashed,domain=0.5:4]{0.012*x^2}; \addlegendentry{$h^2$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},
+  width=0.48\textwidth,height=0.4\textwidth,xlabel={$h$ [nm]},
+  xtick={1,2,4},xticklabels={1,2,4},title={compact4, host $n=1.33$},legend pos=south east,ymin=5e-3,ymax=1]
+\addplot[black,mark=*] table[x=h,y=staircase]{\dat{gold_conv_compact4.dat}}; \addlegendentry{staircase}
+\addplot[blue,mark=square*] table[x=h,y=series]{\dat{gold_conv_compact4.dat}}; \addlegendentry{series}
+\addplot[green!50!black,mark=triangle*] table[x=h,y=kottke]{\dat{gold_conv_compact4.dat}}; \addlegendentry{Kottke}
+\addplot[red,mark=diamond*] table[x=h,y=volume]{\dat{gold_conv_compact4.dat}}; \addlegendentry{volume}
+\end{axis}
+\end{tikzpicture}
+\caption{Au nanorod ($r=25$\,nm), FDTD vs Mie: relative $L^\infty$ error of $Q_{\rm ext}$ over
+400--900\,nm vs grid step, for the four interface laws (\texttt{data/gold\_conv\_*.dat}).}\label{fig:goldconv}
+\end{figure}
+\begin{table}[ht]\centering\small
+\caption{Au rod, host $n=1.33$: $Q_{\rm ext}$ error and plasmon-peak shift $\delta\lambda_{\rm ext}$ vs
+Mie, compact4 (yee2 is within $10^{-3}$ of these numbers), with observed orders.}\label{tab:goldconv}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
+law & err $h=4$ & err $h=2$ & err $h=1$ & orders & $\delta\lambda_{\rm ext}$ at $h=4,2,1$ [nm] & err, yee2 $h=0.5$\\\midrule
+staircase & 0.0254 & 0.0431 & 0.0184 & $-0.76$, 1.23 & $+0.49$, $+1.33$, $+0.76$ & 0.0171\\
+series & 0.2273 & 0.0558 & 0.0222 & 2.03, 1.33 & $+3.97$, $+1.63$, $+1.37$ & 0.0146\\
+Kottke & 0.1645 & 0.0454 & 0.0280 & 1.86, 0.70 & $+1.74$, $+1.25$, $+0.56$ & 0.0093\\
+volume & 0.5256 & 0.2092 & 0.0836 & 1.33, 1.32 & $+3.23$, $+7.67$, $+2.34$ & --\\\bottomrule
+\end{tabular}}
+\end{table}
+
+The \emph{volume} average is the worst law at every resolution, and the reason is specific to metals.
+In a cut cell with metal fill fraction $f$, $\bar\varepsilon=f\varepsilon_{\rm Au}+(1-f)\varepsilon_h$.
+Since $\mathrm{Re}\,\varepsilon_{\rm Au}(\lambda)$ sweeps through large negative values, every cut
+cell reaches $\mathrm{Re}\,\bar\varepsilon=0$, and also the single-cell plasmon condition
+$\bar\varepsilon\approx-\varepsilon_h$, at its own wavelength, which depends on $f$. Each boundary cell
+therefore becomes a sub-wavelength resonator. These spurious resonances shift the plasmon by up to
+7.7\,nm and inflate $Q_{\rm abs}$, so the error decays only like $h^{1.3}$. For positive-$\varepsilon$
+dielectrics the arithmetic mean is harmless, because $\bar\varepsilon$ stays between the two values. The
+\emph{series} (harmonic) and \emph{Kottke} laws respect the normal-$D$ continuity condition that
+controls the plasmon. They are second order on coarse grids and best at the finest grid
+($0.93\%$ for Kottke, yee2, $h=0.5$\,nm). However, all laws saturate near $1$--$2\%$ by
+$h\approx1$\,nm, where the Drude--CP fit error ($0.4\%$ rms) and Float32 round-off become comparable.
+\emph{Staircase} is accurate by cancellation, not by convergence: its errors are non-monotone, with
+orders $-0.8$, $1.2$ and $0.1$. The lesson for the energy-stable framework is that interface laws for
+negative-$\varepsilon$ media must keep each cell's effective permittivity away from the plasmon
+condition. A positivity argument like Theorem~\ref{thm:positivity} does not capture this: the
+resonances are physical modes of the \emph{discretised} geometry, not instabilities.
+
+\paragraph{Code-to-code check against MEEP.} MEEP \cite{Oskooi2010} with its built-in Raki\'c
+Lorentz--Drude Au is compared with MetaFD compact4 using the same 6-pole model and staircase
+geometry (Table~\ref{tab:meepau}). On identical grids the two codes agree to $\le0.61\%$ ($h=1$\,nm) and
+$\le1.27\%$ ($h=2$\,nm) in $Q_{\rm ext}$. Against Mie, both converge to about $1.8\%$ with peaks within
+0.7--0.9\,nm. MEEP at res 1000 took 355--472\,s serially per run; MetaFD took seconds on the GPU.
+\begin{table}[ht]\centering\small
+\caption{Au rod with the Raki\'c 6-pole model: MEEP vs MetaFD compact4 (staircase) vs Mie.}\label{tab:meepau}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccc}\toprule
+code, grid & host & err $Q_{\rm ext}$ vs Mie & peak $\lambda_{\rm ext}$ (code / Mie) & $\max|\Delta Q_{\rm ext}|$ MetaFD--MEEP\\\midrule
+MEEP res 500 (2\,nm) & 1.33 & 0.0456 & 500.57 / 499.06 & --\\
+MetaFD 2\,nm & 1.33 & 0.0431 & 500.46 / 499.12 & 0.0076\\
+MEEP res 1000 (1\,nm) & 1.33 & 0.0177 & 499.76 / 499.06 & --\\
+MetaFD 1\,nm & 1.33 & 0.0184 & 499.88 / 499.12 & 0.0039\\
+MEEP res 1000 & 1.46 & 0.0178 & 510.20 / 509.50 & --\\
+MetaFD 1\,nm & 1.46 & 0.0182 & 510.39 / 509.55 & 0.0061\\\bottomrule
+\end{tabular}}
+\end{table}
+\begin{figure}[ht]\centering
+\maybefig[0.48\textwidth]{\figroot/gold/convergence.png}{gold convergence}\hfill
+\maybefig[0.48\textwidth]{\figroot/gold/meep_vs_mie.png}{MEEP vs Mie}
+\caption{Left: Au rod $Q_{\rm ext}$ convergence for the four interface laws. Right: MEEP and MetaFD vs
+Mie with the Raki\'c model (\texttt{results/gold}).}
+\end{figure}
+
+\paragraph{Au pillar library at 800\,nm.} The unit-cell solver computes the transmission of periodic
+Au nanopillars (TE, period 300\,nm, height 50\,nm, host $n=1.46$). As the width grows, $|t|$ falls from
+$0.998$ to a minimum of $0.035$ at $w=260$\,nm. Across that minimum, the lattice-coupled plasmon
+resonance, the phase swings rapidly from $+0.98$ to $-1.17$\,rad. The phase spans only $-1.36$ to
+$+1.09$\,rad, and $|t|<0.5$ over most of it, which is too little for a transmissive metalens. Gold is therefore useful here as a test of the dispersive ADEs, not as a
+lens material.
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,height=0.36\textwidth,xlabel={pillar width $w$ [$\mu$m]},ylabel={$|t|$},
+  axis y line*=left,ymin=0,ymax=1.05,xmin=0,xmax=0.31,grid=major,grid style={black!10}]
+\addplot[blue,mark=*,thick] table[x=w,y=abst]{\dat{au_pillar.dat}}; \label{pl:abst}
+\end{axis}
+\begin{axis}[width=0.55\textwidth,height=0.36\textwidth,axis y line*=right,axis x line=none,xmin=0,xmax=0.31,ylabel={$\arg t$ [rad]},ymin=-1.6,ymax=1.3,
+  legend style={font=\scriptsize,at={(0.03,0.03)},anchor=south west}]
+\addlegendimage{/pgfplots/refstyle=pl:abst}\addlegendentry{$|t|$}
+\addplot[red,mark=square*,thick] table[x=w,y=phase]{\dat{au_pillar.dat}}; \addlegendentry{phase}
+\end{axis}
+\end{tikzpicture}
+\caption{Au nanopillar library at 800\,nm (\texttt{data/au\_pillar.dat}).}
+\end{figure}
+
+\paragraph{Unit cells vs TMM and MEEP.} A full-width slab ($w=P$) has the analytic answer of the
+transfer-matrix method (TMM). Figure~\ref{fig:slab} shows $\max|t_{\rm FDTD}-t_{\rm TMM}|$ over four
+heights and 21 wavelengths. At the coarse resolution compact4 and compact6 are $10$--$18\times$ more
+accurate than Yee, which is dominated by bulk dispersion error. At finer grids all operators converge
+at second order to the same error ($3.6\times10^{-3}$ at res 120). The pixel-averaged material
+interface becomes the accuracy limit, which is the same interface-dominance seen in the subgrid (Section~\ref{sec:subgrid}) and gold results. For
+ridges, the comparison against MEEP res 240 is limited by MEEP itself: near sharp guided-mode (Fano)
+resonances MEEP res 60/120 differ from res 240 by $0.94/1.03$ in $|t|$. MetaFD self-converges
+(compact6 vs compact4 at res 240: $3.4\times10^{-4}$), and its slab error is $3.6\times10^{-3}$, against
+$3.1\times10^{-2}$ for MEEP res 240 vs TMM. At the design wavelength the two codes agree to $\le0.07$ in
+$|t|$ and $\le0.2$\,rad in phase, typically $0.02$ and $0.05$\,rad.
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[xmode=log,ymode=log,grid=major,grid style={black!12},legend style={font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1},
+  width=0.46\textwidth,height=0.4\textwidth,xlabel={resolution [px/$\mu$m]},ylabel={$\max|t-t_{\rm TMM}|$},
+  xtick={30,60,120},xticklabels={30,60,120},legend pos=south west]
+\addplot[red,mark=*] table[x=res,y=yee2]{\dat{unitcell_slab.dat}}; \addlegendentry{yee2}
+\addplot[orange,mark=square*] table[x=res,y=exp4]{\dat{unitcell_slab.dat}}; \addlegendentry{exp4}
+\addplot[blue,mark=triangle*] table[x=res,y=compact4]{\dat{unitcell_slab.dat}}; \addlegendentry{compact4}
+\addplot[green!50!black,mark=diamond*] table[x=res,y=compact6]{\dat{unitcell_slab.dat}}; \addlegendentry{compact6}
+\addplot[black,dashed,domain=30:120]{0.0145*(120/x)^2}; \addlegendentry{$h^2$}
+\end{axis}
+\end{tikzpicture}\hfill
+\maybefig[0.5\textwidth]{\figroot/unitcell/ridge_vs_meep.png}{ridge vs MEEP}
+\caption{Left: slab vs analytic TMM (\texttt{data/unitcell\_slab.dat}). Right: ridge unit cells at
+$0.6\,\mu$m, MetaFD compact4 res 60 vs MEEP res 240.}\label{fig:slab}
+\end{figure}
+
+%==============================================================================
+\section{Julia implementation}\label{sec:impl}
+%==============================================================================
+\texttt{MetaFD} is a Julia package \cite{Bezanson2017}. Its source files are:
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{compact.jl}: the operators;
+\item \texttt{materials.jl}: Pole2/Debye materials, units and lasers;
+\item \texttt{nlmaxwell1d.jl}: the 1D reference scheme;
+\item \texttt{fdtd2d.jl}: the 2D TM scheme, KernelAbstractions with CPML;
+\item \texttt{kink.jl}: the travelling-wave ODEs;
+\item \texttt{subgrid1d.jl}: LTS subgridding;
+\item \texttt{nlse.jl}: the split-step NLSE/SHG solvers;
+\item \texttt{unitcell.jl}: the pillar library.
+\end{itemize}
+The listings below are excerpts; Unicode identifiers are transliterated.
+\begin{lstlisting}[caption={Compact operator coefficients and modified wavenumber (\texttt{src/compact.jl}).},label=lst:compact]
+const STAGGERED = Dict(
+    :yee2     => StaggeredScheme(:yee2, 0.0, 1.0, 0.0, 2),
+    :exp4     => StaggeredScheme(:exp4, 0.0, 9/8, -1/8, 4),
+    :compact4 => StaggeredScheme(:compact4, 1/22, 12/11, 0.0, 4),
+    :compact6 => StaggeredScheme(:compact6, 9/62, 63/62, 17/62, 6))
+modified_wavenumber(s, theta) =
+    (2s.a*sin(theta/2) + (2s.b/3)*sin(3theta/2)) / (1 + 2s.alpha*cos(theta))
+stability_rho(s) = maximum(modified_wavenumber(s, t) for t in range(0, pi; length=2001)) / 2
+\end{lstlisting}
+\begin{lstlisting}[caption={Energy-conserving Kerr law: per-node Newton solve inside \texttt{step!} (\texttt{src/nlmaxwell1d.jl}).},label=lst:newton]
+# P^{n+1} = csum + ksum*E^{n+1}  (CN Lorentz/Debye, affine in E^{n+1})
+if st.kerr === :energy
+    # D_new - D_old = eps_inf dE + 1.5 chi3 dE (a^2+Eo^2) + chi2 (a^2-Eo^2) + (P_new - P_old)
+    R = st.D[i] - Dold + Pold - csum
+    for it in 1:30
+        dE = a - Eo
+        g  = m.eps_inf*dE + 1.5m.chi3*dE*(a^2 + Eo^2) + m.chi2*(a^2 - Eo^2) + ksum*a - R
+        gp = m.eps_inf + 1.5m.chi3*((a^2 + Eo^2) + 2a*dE) + 2m.chi2*a + ksum
+        delta = g/gp; a -= delta
+        abs(delta) < 1e-15*(1 + abs(a)) && break
+    end
+end
+\end{lstlisting}
+\begin{lstlisting}[caption={One coarse step of the energy-conserving LTS coupling (\texttt{src/subgrid1d.jl}).},label=lst:sg]
+function sg_step!(P::SGProblem)
+    dt = P.dt; L, F, R = P.L, P.F, P.R
+    eL0 = L.E[end]; eR0 = R.E[1]
+    WL = substep!(L, dt, 0.0, 0.0); WR = substep!(R, dt, 0.0, 0.0)   # free coarse steps
+    WF, fL, fR = fine_run!(F, P.r, dt, 0.0, 0.0)                     # r free fine substeps
+    cL = (eL0 + L.E[end])/2; cR = (eR0 + R.E[1])/2
+    r1 = fL - cL; r2 = fR - cR                                       # constraint residuals
+    lL = P.Kinv[1,1]*r1 + P.Kinv[1,2]*r2                            # 2x2 solve
+    lR = P.Kinv[2,1]*r1 + P.Kinv[2,2]*r2
+    L.E[end] += dt*lL/L.mE[end]; R.E[1] -= dt*lR/R.mE[1]             # coarse traces
+    F.E .+= lL .* P.respE[1] .+ lR .* P.respE[2]                     # rank-2 fine correction
+    F.H .+= lL .* P.respH[1] .+ lR .* P.respH[2]
+    WL + WF + WR                                                     # conserved energy
+end
+\end{lstlisting}
+\begin{lstlisting}[caption={Data-parallel derivative kernel and per-line Thomas sweep (KernelAbstractions, \texttt{src/fdtd2d.jl}).},label=lst:ka]
+@kernel function deriv_x!(out, @Const(f), @Const(a), @Const(b), n, per, o1, o0, o2, om)
+    i, j, k = @index(Global, NTuple)
+    @inbounds out[i,j,k] = a[i]*(gx(f, i+o1, j, k, n, per) - gx(f, i+o0, j, k, n, per)) +
+                           b[i]*(gx(f, i+o2, j, k, n, per) - gx(f, i+om, j, k, n, per))
+end
+@kernel function tri_x!(d, @Const(lo), @Const(cp), @Const(inv), @Const(z), n, cyc, vn, den)
+    j, k = @index(Global, NTuple)            # one work-item per grid line
+    @inbounds begin
+        d[1,j,k] *= inv[1]
+        for i in 2:n;    d[i,j,k] = (d[i,j,k] - lo[i]*d[i-1,j,k])*inv[i]; end
+        for i in n-1:-1:1; d[i,j,k] -= cp[i]*d[i+1,j,k]; end
+        # Sherman-Morrison correction for the cyclic (periodic) case ...
+    end
+end
+\end{lstlisting}
+
+%==============================================================================
+\section{Claim III: efficient GPU implementation (NESL/VCODE and Julia)}\label{sec:gpu}
+%==============================================================================
+The compact scheme consists of two kinds of work: stencil maps, which are embarrassingly parallel,
+and tridiagonal solves along grid lines. The Julia/KernelAbstractions (KA) implementation
+(Listing~\ref{lst:ka}) assigns one work-item per line and runs Thomas sequentially along it. This is
+optimal when there are more lines than GPU threads, and sequential in $n$ otherwise. NESL
+\cite{Blelloch1996}, compiled to VCODE \cite{BlellochChatterjee1990}, offers the alternative:
+express \emph{everything} as nested data-parallel operations, so that ragged collections of lines and
+cells flatten into segmented vector primitives.
+
+\subsection{Tridiagonal solves as scans}
+Thomas' algorithm consists of three recurrences, each associative under composition.
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Pivots.} $D_i=d_i-\ell_iu_{i-1}/D_{i-1}$ is a M\"obius map of $D_{i-1}$. Writing
+$D_i=p_i/r_i$ gives
+\[
+\begin{pmatrix}p_i\\r_i\end{pmatrix}=\underbrace{\begin{pmatrix}d_i&-\ell_iu_{i-1}\\1&0\end{pmatrix}}_{M_i}
+\begin{pmatrix}p_{i-1}\\r_{i-1}\end{pmatrix},
+\]
+so the pivots follow from a prefix product of $2\times2$ matrices. The map is projective, so every
+partial product may be rescaled by its largest entry, and long lines never overflow.
+\item \emph{Forward sweep.} $y_i=-\ell_iD_i^{-1}y_{i-1}+D_i^{-1}r_i$ is a composition of affine maps
+$x\mapsto a_ix+b_i$, with $(a,b)\circ(a',b')=(aa',ab'+b)$.
+\item \emph{Back substitution.} This is the same affine scan on the reversed sequence.
+\end{enumerate}
+The periodic (cyclic) system adds a Sherman--Morrison correction with a precomputed vector $z$.
+With a Hillis--Steele (recursive-doubling) or even/odd scan, the depth is $O(\log n)$, and the work is
+$O(n\log n)$ or $O(n)$ respectively. Listing~\ref{lst:nesl} shows the core; the same functions apply
+to one line or, nested, to a ragged batch of lines.
+\begin{lstlisting}[language=NESL,caption={Scan-based tridiagonal solve in NESL (excerpt of \texttt{nesl/src/cfd.nesl}).},label=lst:nesl]
+% recursive doubling, Hillis-Steele: prefix composition of affine maps x -> a*x + b %
+function aff_rd(a, b, d) =
+if d >= #a then (a, b)
+else
+  let n = #a;
+      idx = {max(i - d, 0) : i in index(n)};
+      pa = a -> idx; pb = b -> idx;
+      na = {select(i >= d, x * y, x) : i in index(n); x in a; y in pa};
+      nb = {select(i >= d, x * yb + xb, xb) : i in index(n); x in a; xb in b; yb in pb}
+  in aff_rd(na, nb, 2 * d) $
+
+% forward sweep and back substitution are two affine scans %
+function thomas_scan_rd(r, fa, inv, ba) =
+let (ya, y) = aff_rd(fa, {x * v : x in r; v in inv}, 1);
+    (xa, xr) = aff_rd(ba, reverse(y), 1)
+in reverse(xr) $
+
+% cyclic solve: Thomas scans plus Sherman-Morrison correction %
+function cyc_solve_rd(r, fac) =
+let (fa, inv, ba, z, vn, den) = fac;
+    x = thomas_scan_rd(r, fa, inv, ba);
+    n = #x;
+    sc = (x[0] + vn * x[n - 1]) / den
+in {u - sc * w : u in x; w in z} $
+
+% one leapfrog step of the periodic 1D nonlinear Maxwell scheme %
+function nl_step(st, mat, tbl, ca, cb, fac, dt) =
+let (e, h, d, fp, jp) = st;
+    h1 = {x + dt * w : x in h; w in dfwd(e, ca, cb, fac)};
+    d1 = {x + dt * w : x in d; w in dbwd(h1, ca, cb, fac)};
+    (e1, f1, j1) = cn_update(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+\end{lstlisting}
+The pivot scan \texttt{mob\_rd} has the same structure, with four sequences carrying the $2\times2$ products.
+
+\subsection{Correctness}
+Every kernel is checked against MetaFD on random inputs (Table~\ref{tab:neslok}), on the VCODE C++
+back-end (vx-cpp, CPU and CUDA) and on the Julia back-end (vx-julia, CPU and GPU). The \emph{full}
+nonlinear compact4 step, including the CN Lorentz ADE and the per-node Kerr Newton solve, matches
+\texttt{NLMaxwell1D} to round-off.
+\begin{table}[ht]\centering\small
+\caption{NESL vs MetaFD, max error, Float64 (\texttt{nesl/results/summary.txt}).}\label{tab:neslok}
+\resizebox{\textwidth}{!}{\begin{tabular}{lc}\toprule
+kernel & max error vs MetaFD\\\midrule
+compact RHS over ragged nested lines (lengths 3--70001) & $5.0\times10^{-14}$\\
+cyclic tridiagonal solve: even/odd scan, recursive doubling, sequential Thomas & $6.0$--$6.8\times10^{-14}$ (rel.\ $3\times10^{-15}$)\\
+CN Lorentz + Kerr Newton, $M=20\,000$ nodes & $E$: $4.9\times10^{-15}$ (Newton 5.0 it.\ mean, 6 max)\\
+full periodic compact4 NL leapfrog, $N=256$, 200 steps & $\sim10^{-15}$\\
+full periodic compact4 NL leapfrog, $N=1000$, 400 steps & rel.\ $\le7\times10^{-15}$\\
+batched ragged cells (64--333 nodes, 150 steps) & $5.1\times10^{-15}$\\\bottomrule
+\end{tabular}}
+\end{table}
+We found a toolchain bug. With its default whole-DAG fusion, vx-cpp produces wrong results for flat
+segments of $\ge65\,537$ elements; the $N=70\,000$ nonlinear run has error 145. All 12 failing benchmark
+rows are exactly those runs, on CPU and GPU alike, and 216 rows pass. With \texttt{--dag=0} the results
+are correct, and those are the numbers we report for long lines.
+
+\subsection{Performance}
+\begin{table}[ht]\centering\small
+\caption{Throughput in M cell-steps/s, Float64, NVIDIA GB10 (\texttt{nesl/results/perf\_tables.txt}).
+``lin'' is one compact4 leapfrog step on $L$ periodic lines of length $n$; ``nl'' is the full nonlinear
+step including CN/Newton. KA uses the better of its two line layouts.}\label{tab:neslperf}
+\begin{tabular}{lrrrr}\toprule
+workload & KA GPU & NESL GPU & ratio NESL/KA & regime\\\midrule
+lin $1024\times256$ & 635 & 76 & 0.12 & many short lines\\
+lin $4096\times256$ & 1768 & 95 & 0.054 & many short lines\\
+lin $256\times4096$ & 142 & 72 & 0.51 & intermediate\\
+lin $16\times65\,536$ & 19.6 & 51 & \textbf{2.6} & few long lines\\
+lin $1\times2^{20}$ & 0.86 & 40.5 & \textbf{47} & one long line\\
+RHS stencil only, $4096\times256$ & 4672 & 1955 & 0.42 & explicit\\
+CN Lorentz+Kerr Newton, $2^{20}$ nodes & 1199 & 232 & 0.19 & pointwise\\
+nl full step, $4096\times256$ & 258 & 29 & 0.11 & many short cells\\
+nl full step, $1\times65\,536$ & 1.6 & 2.8 & \textbf{1.7} & one long cell\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[ymode=log,width=0.62\textwidth,height=0.38\textwidth,ybar,bar width=9pt,
+  symbolic x coords={16x256,64x256,256x256,1024x256,4096x256,256x4096,16x65536,1x2\^{}20},
+  xtick=data,x tick label style={rotate=35,anchor=east,font=\scriptsize},ylabel={NESL rd-scan / best KA},
+  ymin=5e-3,ymax=100,grid=major,grid style={black!10},
+  extra y ticks={1},extra y tick style={grid style={black,thick}}]
+\addplot[fill=blue!50] coordinates{(16x256,0.0785)(64x256,0.0497)(256x256,0.00875)(1024x256,0.12)(4096x256,0.0536)(256x4096,0.507)(16x65536,2.59)(1x2\^{}20,47.1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Speed ratio for the linear compact4 step vs the line configuration $L\times n$
+(\texttt{data/nesl\_lin.dat}). Above 1, NESL is faster.}\label{fig:neslratio}
+\end{figure}
+\begin{figure}[ht]\centering
+\maybefig[0.48\textwidth]{../nesl/results/lin_throughput.png}{NESL lin}\hfill
+\maybefig[0.48\textwidth]{../nesl/results/nl_throughput.png}{NESL nl}
+\caption{NESL/VCODE vs KA throughput, linear compact step (left) and full nonlinear step (right).}
+\end{figure}
+Table~\ref{tab:neslperf} and Figure~\ref{fig:neslratio} show the pattern. For few, long lines the
+$O(\log n)$-depth scan wins decisively: $2.6\times$ at $16\times65\,536$ and $47\times$ at one line of
+$2^{20}$, where one-thread-per-line Thomas leaves the GPU idle. For the many short lines typical of a
+2D/3D grid ($\ge1024$ lines of 256), flattening costs dominate: there are about $20\,000$ kernel
+launches per step for the log-depth recursion, plus host--device copies below VCODE's GPU threshold.
+NESL is then $5$--$20\times$ slower, and $9\times$ slower for the full nonlinear step. Explicit
+stencils are within $0.4$--$2\times$ of KA. On the CPU (2 threads) vx-cpp is $0.02$--$0.2\times$ KA,
+and the vx-julia GPU back-end is a further $10$--$100\times$ slower than vx-cpp.
+
+\subsection{Julia/KA throughput on the GPU}
+\begin{table}[ht]\centering\small
+\caption{3D MetaFD throughput, Mcell-updates/s, periodic $128^3$ (GPU) and $48^3$ (CPU, 2 threads)
+(\texttt{results/fdtd3d/perf.txt}). LiNbO$_3$: three Lorentz poles per axis; $\chi^{(2)}$: full 3m
+tensor with Jacobi solve.}\label{tab:perf3d}
+\begin{tabular}{llccc}\toprule
+device, precision & scheme & vacuum & LiNbO$_3$ linear & + $\chi^{(2)}$ tensor\\\midrule
+GPU F32 & yee2 & 1206 & 655 & 226\\
+GPU F32 & compact4 & 490 & 366 & 173\\
+GPU F64 & yee2 & 526 & 242 & 63\\
+GPU F64 & compact4 & 275 & 170 & 56\\
+CPU F32 (2 thr.) & yee2 & 51.7 & 36.3 & 13.0\\
+CPU F32 (2 thr.) & compact4 & 27.6 & 19.4 & 11.1\\\bottomrule
+\end{tabular}
+\end{table}
+Other measured throughputs:
+\begin{itemize}[leftmargin=1.5em]
+\item 2D TM Au runs (3 poles, Float32, $h=2$\,nm, DFT monitors excluded): 3203 (yee2) and 213
+(compact4) Mcell-updates/s on the GPU, against 263 and 71 on 2 CPU threads;
+\item metalens runs: 126--154 Mcell-updates/s;
+\item NLSE on CUFFT: $16\times$ (F64) and $90\times$ (F32) over FFTW.
+\end{itemize}
+Compact4 costs $2$--$15\times$ Yee per cell update, because of the line solves. This buys a
+fourth-order spatial error: at 10 points per wavelength the phase error is $4.6\times10^{-4}$ against
+$1.6\times10^{-2}$ (Table~\ref{tab:ops}). To match compact4 at 10 points per wavelength, Yee needs
+$h$ about $\sqrt{1.6\times10^{-2}/4.6\times10^{-4}}\approx6\times$ smaller. That is about $200\times$ more
+cells in 3D and $6\times$ more steps, far more than the $2$--$15\times$ per-update cost.
+
+%==============================================================================
+\section{Benchmarks from the literature}\label{sec:benchmarks}
+\begingroup\sloppy
+%==============================================================================
+The two seed references are experimental or device papers on $\chi^{(2)}$ in thin-film LiNbO$_3$
+\cite{ChenSuaFanHuang2018,WangBriggsFan2025}; they publish no solver benchmarks. The reproducible
+benchmarks come from the Bokil group and are listed with parameters and published numbers in
+\texttt{julia/MetaFD/results/literature/benchmarks.txt}. Flags: [V] read in full text, [NV] not verified.
+\begin{enumerate}[leftmargin=1.5em,label=\textbf{B\arabic*}]
+\item \textbf{Kink--antikink} (Kerr + undamped Lorentz) \cite[§8.1]{BokilChengJiangLiSakk2018},
+\cite[§6.1]{BokilChengJiangLi2017}, origin \cite{SorensenWebbBrioMoloney2005}. [V]
+\begin{itemize}
+\item Parameters: $\varepsilon_\infty=2.25$, $\varepsilon_s=5.25$, $\omega_0=93.627179982222216$,
+$a=\varepsilon_\infty/3$, $v=0.6545/\sqrt{\varepsilon_\infty}$, domain $[0,6]$ periodic, $T=6/v$,
+$W(0)=0.24919666777865812$.
+\item Published numbers (Table~1, leap-frog $L^2$):
+(2,2) $2.55322\times10^{-2}$ ($I=30$) to $1.79228\times10^{-4}$ ($I=480$, 2.03);
+(2,4) $8.20010\times10^{-3}$ to $7.98312\times10^{-6}$ ($I=240$, 3.96);
+(2,6) $4.09488\times10^{-3}$ to $2.88157\times10^{-7}$ ($I=240$, 5.47).
+\item Fig.~2 shows energy conserved to $10^{-16}$ per step.
+\item This is our kink family with $\beta=0$; it is the first benchmark to reproduce with compact4.
+\end{itemize}
+\item \textbf{Temporal soliton + THG} (Lorentz--Kerr--Raman) \cite[§8.2]{BokilChengJiangLiSakk2018};
+origin \cite{GillesHagnessVazquez2000,HileKath1996}.
+\begin{itemize}
+\item Parameters: $\omega_0=5.84$, $\theta=0.3$, $a=0.07$, $\Omega_0=12.57$; source $E(0,t)=\zeta\,\mathrm{sech}(t-20)\cos\Omega_0t$.
+\item Published output, figures only: $E$ at $t=45,80$; energy decay; pulse area. The domain length is [NV].
+\end{itemize}
+\item \textbf{Manufactured Kerr--Debye--Lorentz} \cite[§6.1]{OguadimmaBokilGibson2026}. [V]
+\begin{itemize}
+\item Exact solution: $H=\sin x\sin t$, $\chi=t/2-\sin(2t)/4+\sin^2x+\tfrac12$, $E=\sqrt{\chi+\epsilon\sin^2t}$.
+\item Published numbers (Table~6.1, leap-frog $\ell^2$ at $J=240$): (2,2) $1.690\times10^{-5}$;
+(2,4) $1.302\times10^{-8}$ (3.997); (2,6) $2.443\times10^{-11}$.
+\end{itemize}
+\item \textbf{Ricker-pulse energy decay}, \textbf{Kerr--Debye soliton}, and \textbf{fused-silica
+self-steepening with 3rd/5th harmonics} \cite[§6.2--6.4]{OguadimmaBokilGibson2026}, origin
+\cite{GillesMoloneyVazquez1999}. Figures only.
+\item \textbf{2D manufactured solution} (Lorentz--Kerr--Raman) \cite[§3.1]{LyuBokilChengLi2021}:
+$Q^1$ $8.79\times10^{-3}\to3.38\times10^{-5}$ (2.02) and $Q^3$ $2.39\times10^{-5}\to3.75\times10^{-10}$
+(3.99). The 2D spatial soliton and air-hole scattering \cite[§3.2]{LyuBokilChengLi2021},
+\cite{GreeneTaflove2006,GreeneTaflove2007} are figures only.
+\item \textbf{$\chi^{(2)}$}: no Maxwell-level energy-stable benchmark was found. Bourgeade--Nkonga
+\cite{BourgeadeNkonga2005} model SHG in crystals; our SHG/QPM tests (Table~\ref{tab:shg}) are checked
+against coupled-mode theory \cite{Armstrong1962,Maker1962,Boyd2008}.
+\end{enumerate}
+
+\endgroup
+%==============================================================================
+\section{How strongly is each claim demonstrated?}\label{sec:assess}
+%==============================================================================
+\paragraph{Claim I (dynamical systems for nonlinear optics): strongly, for the single-pole model.}
+\begin{itemize}
+\item The first integral, the reversibility, the BP/LP values and the PDE landing on the predicted
+orbits are proved, and are verified to $10^{-7}$--$10^{-12}$ and at second order.
+\item With the integration constant, the nonlinear phase velocity is predicted to about $10\%$ at
+$a=0.3$; without it the prediction is off by $1.6\times$.
+\item The NLSE soliton and its recurrence are reproduced to $10^{-11}$.
+\item Limits: the analysis is quantitative only after the conservation law fixes $C$. With two
+poles it shows why the planar reduction fails, but the 4D system has not been analysed. Spatial
+(2D) structures were not studied.
+\end{itemize}
+\paragraph{Claim II (derivation and analysis of higher-order methods): strongly.}
+\begin{itemize}
+\item Every analytic prediction was measured:
+\begin{itemize}
+\item operator orders 2/4/4/6;
+\item the 3D CFL limit $1/(\sqrt3\rho)$ to $3\times10^{-7}$;
+\item flip-bifurcation growth;
+\item discrete energy at $10^{-15}$ (1D) and $10^{-13}$ (3D) vs $O(\dt^3)$ pointwise defects;
+\item the $O(\dt^2)$ $\chi^{(2)}$ defect (observed order 1.82--1.94);
+\item the discrete-dispersion coherence length to $0.02\%$;
+\item Yoshida-4 raising the time order to 4.00;
+\item energy-exact LTS subgridding, with the alias condition confirmed sharply.
+\end{itemize}
+\item Limits: Proposition~\ref{prop:rev} is a sketch; there is no energy-stable $\chi^{(2)}$ scheme;
+critical-point poles lack a discrete energy; and interface and material-boundary errors (subgrid,
+unit cells, gold) cap the practical order at 2.
+\end{itemize}
+\paragraph{Claim III (efficient GPU implementation): demonstrated for Julia/KA; partially for NESL/VCODE.}
+\begin{itemize}
+\item KA reaches $0.2$--$3.2$\,Gcell-updates/s, with GPU and CPU agreeing to round-off.
+\item NESL expresses the entire nonlinear compact step in about 250 lines and is correct to
+$10^{-14}$. However, it is faster only for few, long lines (up to $47\times$) and 2--20$\times$ slower
+in the common many-short-lines regime, where launch and flattening overhead dominate.
+\item A hybrid (KA for many lines, scan for long ones) is the natural next step.
+\end{itemize}
+
+
+%==============================================================================
+\section{Open issues}\label{sec:open}
+%==============================================================================
+\begin{enumerate}[leftmargin=1.5em]
+\item Critical-point poles ($a_1\ne0$, gold) lack a quadratic discrete energy (Remark~\ref{rem:cp}).
+\item The 1D energy monitor (\texttt{electric\_energy}) omits the Debye storage term of \eqref{eq:Wn}.
+\item The explicit boundary rows of \texttt{nlmaxwell1d.jl} and \texttt{fdtd2d.jl} make $A$
+non-symmetric near the CPML. They could be replaced by the symmetric SBP closure of
+Definition~\ref{def:block}.
+\item Subgrid accuracy is $O(h^2)$ at the interface, and the alias condition limits $\nu$ for $r\ge3$.
+Remedies: higher-order staggered SBP closures \cite{OReillyLundquistDunhamNordstrom2017}, multipliers
+polynomial in time, and a nonlinear $\lambda$-solve for nonlinear media at the interface. The 2D/3D
+extension is future work.
+\item Interface laws for negative-$\varepsilon$ media: volume averaging creates spurious cell
+resonances. No law converges beyond $\sim1\%$ at $h\approx1$\,nm (Table~\ref{tab:goldconv}).
+\item NESL/VCODE: the vx-cpp whole-DAG fusion bug ($\ge65\,537$-element segments) is open, and there
+is no hybrid scan/line-parallel solver yet.
+\item Proposition~\ref{prop:rev} still lacks a rigorous proof; the $\chi^{(2)}$ energy stability is
+open; and the reproduction of benchmarks B1--B5 with compact4 is pending.
+\end{enumerate}
+
+\appendix
+%==============================================================================
+\section{Errors in the original paper and code}\label{app:errors}
+\sloppy
+%==============================================================================
+The sources are \texttt{LaTeX/skoranne\_nl\_wave.tex}, \texttt{Simulation/*}, and the legacy ports in
+\texttt{julia/MetaFD/legacy/*.jl}. The errors were verified in \texttt{results/derivation/derivation.txt}
+and \texttt{results/kink/summary.txt}.
+\subsection{Paper}
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Energy theorem, nonlinear terms.} The printed form is
+$\tfrac12[\dots+\tfrac23\varepsilon_0\beta E^3+\tfrac34\varepsilon_0\gamma E^4]$, which halves both terms.
+The correct density is $\tfrac23\varepsilon_0\beta E^3+\tfrac34\varepsilon_0\gamma E^4$, because
+$E\partial_t(\beta E^2)=\tfrac23\beta\partial_tE^3$.
+\item \textbf{Energy theorem, dissipation.} The dissipation is written in terms of $F$, $G$; it must be
+$\varepsilon_0\alpha_a\delta_aJ_F^2/(\chi_d\omega_a^2)$. Eq.~(id13) lacks $1/\chi_d$, and the proof cites
+the wrong equations for its multipliers. The theorem also assumes periodic boundary conditions yet
+keeps a flux term.
+\item \textbf{1D difference equations.}
+\begin{itemize}
+\item The $H$-update has sign $-\mu_{yy}$, opposite to $\mu_0H_t=E_z$ used in the proof, and multiplies
+by $\mu$ instead of dividing.
+\item The $D$-update divides by $\Delta y$.
+\item The CN ADE is called first order; it is second order.
+\end{itemize}
+\item \textbf{Integration constant.} $D=c^2E/v^2$ drops the constant $C$, which is needed for periodic
+trains (Section~\ref{sec:C}).
+\item \textbf{Two-pole reduction.} It double-counts the constraint; the merged $\omega_0$ and
+$\varepsilon_s$ are wrong by a factor 2. The correct reduction is four-dimensional \eqref{eq:4d}.
+\item \textbf{Rescaled equation.} The correct form is
+\[W'=\frac{2Ev^2W^2+bv^2W^2-E(1/v^2-\varepsilon_s/\varepsilon_\infty-\tfrac b2E-E^2/3)}{1-v^2-bv^2E-v^2E^2},\qquad b=\frac{2\beta}{\sqrt{3\gamma\varepsilon_\infty}}.\]
+The printed equation has $W^2$ coefficient 1 (should be $b$), $E^2$ coefficient $b$ (should be $b/2$),
+and denominator constant $-b$ (should be $-bv^2E$). At $(0.43,0.27,0.52)$: exact $-0.78367$, printed
+$-2.62402$, \texttt{.ode} $-0.97147$.
+\item \textbf{Equilibria.} The closed forms drop $\beta^2/(2\gamma)$ ($=0.225$). The exact form is
+$E(2\gamma E+\beta)=2K+\beta^2/(2\gamma)\mp(\beta/2\gamma)\sqrt{\beta^2+4\gamma K}$.
+\item \textbf{Stability claims.} ``Inward spiral'', ``asymptotically stable'' and the Hopf analysis are
+artefacts, since a first integral exists (Theorem~\ref{thm:first-integral}).
+\end{enumerate}
+\subsection{XPPAUT, Maxima and gnuplot files}
+\begin{enumerate}[leftmargin=1.5em,resume]
+\item \textbf{\texttt{aut\_optics.ode}.}
+\begin{itemize}
+\item $W^2$ coefficient 1 (should be $0.5164$);
+\item $E^2$ coefficient $0.58$ (should be $0.2582$);
+\item denominator $-0.58E$ (should be $-0.5164v^2E$);
+\item $\varepsilon_s/\varepsilon_\infty$ rounded to $2.33$;
+\item the option line \texttt{@ total = 2, dt=0.001} is not parsed by XPPAUT~8.
+\end{itemize}
+Figure \texttt{V6937587.png} shows the \texttt{.ode} fold $v=0.6937589$.
+\item \texttt{case2.gnu} and \texttt{case3.gnu} use $-1$ for $-2c^2$ and $\omega_0=1$.
+\item \texttt{kink.mac}: the initial condition $(5,0.01)$ at $v=0.6545$ lies beyond the singular line
+($D(5)=-1.89$), so the integration stops at $\xi\approx1.18$.
+\end{enumerate}
+\subsection{Legacy Julia sources (\texttt{Simulation/*.jl}; fixes in \texttt{legacy/*.jl} headers)}
+\begin{enumerate}[leftmargin=1.5em,resume]
+\item \textbf{\texttt{fdtd.jl} source bug.}
+\begin{itemize}
+\item The grid is $dz=1$\,mm for a $1.55\,\mu$m wavelength ($6\times10^{-4}$ points per wavelength).
+\item The source is a carrier-free Gaussian in \emph{time steps}, centred at $f=0$; the computed
+frequency $1.5$\,eV$/\hbar$ is never used.
+\item The Kerr factor $1+0.5|E|^3$ multiplies the \emph{H} update, whereas it belongs in the $D\to E$
+relation.
+\end{itemize}
+A spatial-only pulse has only $9.7\times10^{-7}$ of its spectral weight above $0.5f$, so it cannot
+produce harmonics (\texttt{results/nonlinear1d}, part A).
+\item \texttt{first\_order.jl}: the ADE variables $F,G,J_F,J_G$ are advanced but never fed back into
+$E$, so the run is a dispersion-free Yee scheme.
+\item \texttt{kozul\_time.jl} and \texttt{nlcv.jl}: under Julia $\ge1.0$ soft scope, top-level loop
+assignments created new locals (\texttt{UndefVarError}, all-zero \texttt{e.dat}). \texttt{nlcv.jl}
+also used undefined \texttt{E2/E1}.
+\item \texttt{wave\_eqn\_leapfrog.jl}: with \texttt{DIMX}$=100$ samples on $[0,0.99]$, the Dirichlet
+condition sits at $x=0.99$ (off by one). With \texttt{DIMX}$+1$ points the CFL$=1$ leapfrog is exact to
+round-off.
+\item Julia 0.6 syntax (\texttt{2.*c0}, \texttt{diagm(v,k)}, \texttt{eye}, \texttt{eig}) was ported
+to Julia 1.x.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{compact4_nonlinear_maxwell}
+\end{document}

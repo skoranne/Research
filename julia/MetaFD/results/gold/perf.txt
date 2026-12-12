@@ -1,0 +1,6 @@
+== throughput: r = 25 nm rod, h = 2 nm (nx = ny = 171), 3 hosts batched, 3 Au poles, Float32 ==
+   (cell update = one Hz + Ex + Ey update incl. CPML, ADEs at metal nodes; DFT monitors excluded)
+   GPU (CUDA, GB10)     yee2      4000 steps  0.137 s  0.03 ms/step  3203.4 Mcell-updates/s
+   GPU (CUDA, GB10)     compact4  4000 steps  2.051 s  0.51 ms/step  213.4 Mcell-updates/s
+   CPU (KA, 2 threads)  yee2      400 steps  0.166 s  0.42 ms/step  263.1 Mcell-updates/s
+   CPU (KA, 2 threads)  compact4  400 steps  0.618 s  1.55 ms/step  70.8 Mcell-updates/s

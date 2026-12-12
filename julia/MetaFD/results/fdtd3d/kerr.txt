@@ -1,0 +1,12 @@
+backend: POCLBackend() (CPU, 2 threads)
+== vector discrete-gradient Kerr law ==
+  dD = chi3 (|a|^2 a - |b|^2 b) + (chi3/2)|a-b|^2 (a-b),  a = E^{n+1}, b = E^n (node values)
+  claim: ((a+b)/2).dD = (3/4) chi3 (|a|^4 - |b|^4);   dD - [D(a)-D(b)] = (chi3/2)|a-b|^2(a-b) = O(dt^3)
+  Symbolics: expand(Ebar.dD - 3/4 chi3 (|a|^4-|b|^4)) = 0
+  1D reduction vs (3/2)chi3(a^2+b^2)(a-b) of nlmaxwell1d: difference = 0
+  tangent - chi3(|E|^2 I + 2 E E^T) v = Num[0, 0, 0]
+  random check (1e5 pairs, Float64): max rel. defect 5.04e-16
+  rotation test b=e_x, a=b+eps e_y: dD/eps naive = 3.0000 e_y, ours = 1.0000 e_y, exact tangent |E|^2 = 1
+  chi2 (3m, LiNbO3): P = grad Psi, Psi = c31(ax^2+ay^2)az + c33 az^3/3 - c22 ax^2 ay + c22 ay^3/3, energy 2 Psi
+     (pointwise in time: O(dt^2) energy defect, as in 1D; see energy section)
+[kerr done in 7.3 s]

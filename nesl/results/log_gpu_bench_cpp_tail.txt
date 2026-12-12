@@ -1,0 +1,34 @@
+GUARD: MemAvailable 22 GiB < 25 GiB -- killing process group 3495919
+
+[3495921] signal 15: Terminated
+in expression starting at /scratch1/skoranne/RESEARCH_MM/Research/nesl/scripts/bench_nesl.jl:46
+unknown function (ip: 0xf8aaa04d1d4c) at /lib/aarch64-linux-gnu/libc.so.6
+pthread_cond_wait at /lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/linux-armageddon-4/julialang/julia-ci/src/scheduler.c:630
+wait at ./task.jl:1297
+#wait#392 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+_trywait at ./asyncevent.jl:186
+profile_printing_listener at ./Base.jl:335
+#start_profile_listener##0 at ./Base.jl:355
+jfptr_YY.start_profile_listenerYY.YY.0_12584 at /home/skoranne/.julia/juliaup/julia-1.13.4+0.aarch64.linux.gnu/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/linux-armageddon-4/julialang/julia-ci/src/julia.h:2319 [inlined]
+start_task at /cache/build/linux-armageddon-4/julialang/julia-ci/src/task.c:1287
+unknown function (ip: (nil)) at (unknown file)
+epoll_pwait at /lib/aarch64-linux-gnu/libc.so.6 (unknown line)
+uv__io_poll at /workspace/srcdir/libuv/src/unix/linux.c:1404
+uv_run at /workspace/srcdir/libuv/src/unix/core.c:430
+ijl_task_get_next at /cache/build/linux-armageddon-4/julialang/julia-ci/src/scheduler.c:547
+wait at ./task.jl:1297
+#wait#392 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+wait_readnb at ./stream.jl:411
+eof at ./stream.jl:106 [inlined]
+write at ./io.jl:907
+#setup_stdio##0 at ./process.jl:321
+unknown function (ip: 0xf8aa75742717) at (unknown file)
+jl_apply at /cache/build/linux-armageddon-4/julialang/julia-ci/src/julia.h:2319 [inlined]
+start_task at /cache/build/linux-armageddon-4/julialang/julia-ci/src/task.c:1287
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 2122456 (Pool: 2122333; Big: 123); GC: 3

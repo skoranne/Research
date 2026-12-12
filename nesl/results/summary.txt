@@ -1,0 +1,40 @@
+NESL/VCODE compact higher-order FD for nonlinear optics vs MetaFD KernelAbstractions -- summary
+Host: GB10 (aarch64, shared; 2 CPU threads, one GPU job at a time, guard.sh 25 GB). Float64 everywhere.
+Full tables: perf_tables.txt; per-row validation: validation.csv; plots: lin_throughput.png, nl_throughput.png.
+
+CORRECTNESS (max abs error vs MetaFD, random inputs; vx-cpp cpu/gpu --dag=0, vx-julia cpu/gpu)
+  (a) compact RHS over ragged nested lines (3..70001)        4.97e-14
+  (b) cyclic tridiag solve: eo-scan / rd-scan / seq Thomas    6.0e-14 .. 6.75e-14 (rel ~3e-15)
+  (c) CN Lorentz + Kerr Newton, M=20000                       E 4.9e-15, F 5e-16, J 5.6e-16 (iters mean 4.99, max 6)
+  (d) full periodic compact4 NL leapfrog vs NLMaxwell1D       N=256 K=200 ~1e-15; N=1000 K=400 rel<=7e-15; N=70000 K=20 ok
+  (e) batched ragged cells (64..333, K=150)                    5.1e-15
+  vx-cpp DEFAULT (whole-DAG fusion on): wrong for flat segments >= 65537 elements (d: N=70000 err 145).
+  Bench validation (sum invariants / MetaFD rerun): 216 rows ok (rel<1e-8), 12 rows wrong -- exactly the
+  default-vx-cpp runs with a line >= 65536 (lin 1x2^20, 16x65536; nl 1x65536, 64x4096), CPU and GPU alike.
+
+THROUGHPUT (M cell-steps/s; ratio = NESL/KA)
+ lin compact4 leapfrog, L lines x n     KA-GPU Thomas x|y   NESL vx-cpp GPU rd-scan   ratio vs best KA
+   1024 x 256                            167 | 635           76                        0.12
+   4096 x 256                            448 | 1768          95                        0.054
+   256 x 4096                            112 | 142           72                        0.51
+   16 x 65536                            19.6 | 5.7          51 (--dag=0, valid)       2.6
+   1 x 2^20                              0.76 | 0.86         40.5 (--dag=0, valid)     47
+ lin RHS only (explicit stencil)         KA 4672 @4096x256   NESL 1955                 0.42; 1.4-2x KA on long lines
+ cn pointwise Newton, 2^20 nodes         KA-GPU 1199         NESL GPU 232              0.19
+ nl full step, 4096 cells x 256          KA-GPU 258          NESL GPU 29               0.11
+ nl full step, 1 cell x 65536            KA-GPU 1.6          NESL GPU 2.8 (--dag=0)    1.7
+ CPU (2 threads): NESL vx-cpp is 0.02-0.2x KA on all kernels; seq-per-line Thomas in NESL (3-8) beats
+ the scan solvers on CPU (0.4-5). vx-julia GPU: 0.37-1.5 M/s lin, ~1 nl -- 10-100x below vx-cpp.
+
+CONCLUSIONS
+ * NESL expresses every piece compactly (RHS gathers, Thomas as an affine-map scan, Moebius pivot scan,
+   Sherman-Morrison, pointwise Newton, nested ragged lines/cells) and matches MetaFD to ~1e-14.
+ * Competitive: explicit stencils (0.4-2x KA) and few-long-line tridiagonal solves, where the scan
+   formulation wins 2.6-47x over KA's one-thread-per-line Thomas.
+ * Flattening overhead dominates for many short lines: 5-20x slower than KA Thomas (log-depth scan
+   recursion, ~20k kernel launches per step, host<->device copies below gpu-threshold 4096).
+   rd-scan beats eo-scan on GPU (fewer levels, 2-5x); --gpu-threshold=0 is slower, not faster.
+TOOLCHAIN BUGS: see the final agent report (vx-cpp DAG fusion >=65537, vx-julia pipe truncation,
+ VX_PROF on cpu backend initialises CUDA, NESL comment parsing; repro in bug_repro/).
+Missing data: lin 65536x16 on GPU and most vx-julia GPU rows -- jobs killed by guard.sh when host
+ MemAvailable fell below 25 GB due to other users' processes.

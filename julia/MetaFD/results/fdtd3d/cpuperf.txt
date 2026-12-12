@@ -1,0 +1,5 @@
+backend: POCLBackend() (CPU, 2 threads)
+== 5b. CPU throughput (KernelAbstractions CPU backend, 2 threads) ==
+  CPU Float32 N=48 yee2      vacuum   51.73 | LiNbO3 linear   36.30 | + chi2   12.95 Mcell/s (4.0 it/step)
+  CPU Float32 N=48 compact4  vacuum   27.61 | LiNbO3 linear   19.42 | + chi2   11.11 Mcell/s (4.0 it/step)
+[cpuperf done in 4.5 s]

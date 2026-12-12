@@ -1,0 +1,29 @@
+;;; opt.lnesl -- NESL library replacements that generate fusion-friendly VCODE.
+;;; Loaded after the stock library by tests/nesl/run.lisp (VX_NESL_OPT=0 disables).
+;;;
+;;; prim-dist of a sequence (the replication NESL inserts for every free sequence variable used
+;;; inside an apply-to-each): the stock version DISTs every element and then PERMUTEs with a
+;;; transpose index.  A PERMUTE is a scatter, so the replicated data must be written to memory.
+;;; This version gathers: element j of every copy reads a[j].  A gather with a computed index fuses into its
+;;; consumer, so the replicated sequence is never materialised.
+
+;;; The index restarts in every copy (INDEX over the copies' segment descriptor, no mod), and
+;;; all copies have the same length, so the runtime sees uniform segments (index arithmetic).
+(defop (prim-dist a segdes) ! ((alpha <- alpha segdes) (alpha any))
+  (poly-typecase alpha
+    (prim-dist-scalar a segdes)
+    (with ((i (prim-seg-lengths segdes))
+	   (l (length a))
+	   (newseg (make-segdes (prim-dist-scalar l segdes)))
+	   (seg (make-segdes (* i l)))
+	   (idx (prim-iseq (prim-dist-scalar 0 segdes) (prim-dist-scalar 1 segdes) newseg))
+	   ((vector ignore vals) (get_nocheck a (vector seg idx))))
+      (vector newseg vals))))
+
+;;; [s:e] (unit stride), emitted by the parser overlay in neslopt/compiler.lisp.  It is the stock
+;;; (iseq s 1 e) with d = 1 folded in: length (e - s - 1 + 1) / 1 = e - s, check (or (< 1 1) (> s e)).
+(defop (iseq_unit s e) ! ((v.int <- int int))
+  (with ((seg (make-segdes (- e s))))
+    (vector seg (prim-iseq s 1 seg)))
+  :argcheck ((> s e)
+	     "In [s:e:l], e must be >= to s, and l must be positive."))

@@ -1,0 +1,43 @@
+Throughput in M cell-steps/s (one step = forward + backward compact derivative = 2x [RHS + cyclic solve] + 2 axpy
+for 'lin'; one full NL leapfrog step incl. CN/Newton for 'nl'; one constitutive update for 'cn').
+KA = MetaFD KernelAbstractions kernels (deriv_x!/tri_x! etc.), Float64, same GPU/CPU (2 threads).
+ratio = NESL / KA (thomas_x on the same device); >1 means NESL faster.
+
+== lin: compact4 leapfrog over L periodic lines of length n ==
+     L        n |  KAg_x  KAg_y KAg_rh  cg_eo  cg_rd  cg_rh cg_seq cg_eoR cgN_eo cgN_rd  c0_rd  jg_eo  KAc_x  cc_eo  cc_rd  cc_rh ccN_rd |   rd/x rd/bst  rh/rh
+    16      256 |  43.3   23.3    433    1.3    3.4   29.7  0.477      -      -      -      -  0.387   53.3    1.2    2.0   25.8    3.4  | 0.0781 0.0781 0.0685
+    64      256 |  94.6   73.9   1758    3.5    4.7   37.4      -      -      -      -    1.8      -    104    4.3    4.9   22.1    2.8  | 0.0499 0.0499 0.0213
+   256      256 |   154    240   5745    4.5    2.1    262    1.2  0.368      -      -    7.7  0.776    108    1.6    2.1   24.9    1.2  | 0.0137 0.00875 0.0456
+  1024      256 |   167    635   8079   15.2   76.2    845    3.0   10.9   15.7   94.3   28.3      -    108  0.377    1.1   40.1    7.2  |  0.455   0.12  0.105
+  4096      256 |   448   1768   4672   31.6   94.7   1955      -   25.6   34.9   88.8   58.1      -   98.9  0.642    3.8    167   13.5  |  0.211 0.0536  0.418
+   256       64 |     -      -      -      -      -      -    4.7      -      -      -      -      -      -      -      -      -      -  |      -      -      -
+   256     1024 |     -      -      -      -      -      -  0.944      -      -      -      -      -      -      -      -      -      -  |      -      -      -
+     1  1048576 | 0.755  0.859   1886   36.1!  68.8!  3776      -      -   36.4   40.5      -      -   53.2  0.683!   1.5!  57.9    5.6  |   53.6   47.2      2
+    16    65536 |  19.6    5.7   2139   37.5!  81.1!  2993      -      -   41.8   50.8      -      -   55.7    1.0!   1.7!  39.6    5.5  |   2.59   2.59    1.4
+   256     4096 |   112    142   2518   40.8   72.0   2441      -      -   44.4   59.3      -      -   91.8  0.743    2.4   55.7    7.8  |  0.645  0.508  0.969
+ 65536       16 |  1105   1817   2243      -      -      -      -      -      -      -      -      -    109    1.7   23.3   64.1   20.4  |      -      -      -
+
+columns: KAg_* KA on GPU (x: Thomas one work-item per line, strided; y: lines along dim 2, coalesced;
+rh: explicit RHS only); cg_* vx-cpp GPU (eo: even/odd affine scan, rd: recursive-doubling scan, rh: RHS only,
+seq: sequential-per-line Thomas in NESL, eoR: ragged lines n/2..3n/2); cgN_* vx-cpp GPU --dag=0;
+c0_* vx-cpp GPU --gpu-threshold=0; jg_* vx-julia GPU; KAc_x KA CPU; cc_* vx-cpp CPU, ccN_* --dag=0 (2 threads).
+rd/x = NESL rd-scan / KA thomas_x; rd/bst = NESL rd-scan / best KA Thomas layout; rh/rh = NESL RHS / KA RHS.
+'!' = result failed validation (vx-cpp whole-DAG fusion bug), timing shown for reference only.
+
+== cn: pointwise CN Lorentz + Kerr Newton update, M nodes ==
+       M |  KA_gpu  KA_cpu | cpp_gpu  jl_gpu cpp_cpu | cg/KAg cc/KAc
+   16384 |    547     108  |   15.4     2.1    10.7  | 0.0282  0.0991
+   65536 |    923     103  |   13.1       -     6.7  | 0.0141  0.0646
+  262144 |   1000     105  |    190       -    15.0  |  0.19  0.144
+ 1048576 |   1199    96.2  |    232       -    20.4  | 0.194  0.212
+
+== nl: full periodic compact4 NL Maxwell step, C cells of N nodes ==
+     C       N |  KA_gpu  KA_cpu | cpp_gpu cg_ragd     cgN   cg_t0  jl_gpu cpp_cpu     ccN | cg/KAg cc/KAc
+     4     256 |    8.9    33.6  |  0.360       -       -       -       -   0.535   0.518  | 0.0404  0.0159
+    16     256 |   21.5    40.3  |    1.2       -       -       -       -     1.6     1.6  | 0.0546  0.039
+    64     256 |   70.0    53.7  |    2.8     2.7       -   0.289       -     3.0     3.1  | 0.0399  0.0561
+   256     256 |    104    54.5  |    3.5     3.2       -     1.1   0.984     1.1     1.1  | 0.0334  0.0199
+  1024     256 |    114    51.2  |   13.6    10.8    12.9     4.6       -     2.3     2.1  | 0.119  0.0444
+  4096     256 |    258    46.0  |   29.1    23.0    27.0    14.7       -     3.3     3.2  | 0.113  0.0713
+     1   65536 |    1.6    42.7  |    2.7!      -     2.8       -   0.738     1.4!    1.2  |  1.69  0.0276
+    64    4096 |   58.1    51.1  |   11.3!      -    12.8       -       -     1.6!    2.4  |  0.22  0.0469

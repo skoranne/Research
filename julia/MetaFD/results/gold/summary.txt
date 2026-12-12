@@ -1,0 +1,204 @@
+== Au nanorod r = 25 nm, TE (E perpendicular to axis), analytic Mie (B&H case II) with the fitted Drude+2CP eps ==
+   host n = 1.00: Mie Qext peak 400.00 nm / 0.7523   Qabs peak 472.28 nm / 0.6057   (Qext at 400 nm 0.7523)
+   host n = 1.33: Mie Qext peak 498.88 nm / 1.7215   Qabs peak 490.60 nm / 1.2733   (Qext at 400 nm 1.4063)
+   host n = 1.46: Mie Qext peak 509.37 nm / 2.1884   Qabs peak 499.02 nm / 1.5273   (Qext at 400 nm 1.6166)
+
+== FDTD (scattered-field TE_z, CPML, Float32) vs Mie: relative L_inf errors over 400-900 nm (normalised by the Mie max)
+   and peak wavelength / value errors (n = 1.33, 1.46 only; vacuum has no LSP peak above 350 nm)
+   scheme    law        host   h(nm)  err Qext  err Qabs  err Qsca   dλ_ext(nm)  dQext_pk   dλ_abs(nm)  dQabs_pk
+   compact4  kottke     1.00   4.00    0.2482    0.3073    0.0464
+   compact4  kottke     1.00   2.00    0.0731    0.0895    0.0117
+   compact4  kottke     1.00   1.00    0.0426    0.0523    0.0072
+   compact4  kottke     1.33   4.00    0.1645    0.2223    0.0320     +1.74    +0.0100     +1.92    +0.0178
+   compact4  kottke     1.33   2.00    0.0454    0.0624    0.0166     +1.25    +0.0074     +1.37    +0.0121
+   compact4  kottke     1.33   1.00    0.0280    0.0378    0.0148     +0.56    +0.0013     +0.67    +0.0048
+   compact4  kottke     1.46   4.00    0.1338    0.1949    0.0351     +2.20    +0.0031     +2.44    +0.0116
+   compact4  kottke     1.46   2.00    0.0396    0.0580    0.0241     +1.45    +0.0014     +1.62    +0.0070
+   compact4  kottke     1.46   1.00    0.0237    0.0341    0.0212     +0.46    -0.0036     +0.63    +0.0011
+   compact4  series     1.00   4.00    0.1708    0.2068    0.0653
+   compact4  series     1.00   2.00    0.0467    0.0590    0.0239
+   compact4  series     1.00   1.00    0.0214    0.0266    0.0085
+   compact4  series     1.33   4.00    0.2273    0.2992    0.1864     +3.97    -0.0585     +4.98    -0.0263
+   compact4  series     1.33   2.00    0.0558    0.0775    0.0700     +1.63    -0.0197     +1.91    -0.0075
+   compact4  series     1.33   1.00    0.0222    0.0314    0.0258     +1.37    -0.0021     +1.44    +0.0026
+   compact4  series     1.46   4.00    0.2432    0.3381    0.2191     +4.87    -0.0889     +5.89    -0.0476
+   compact4  series     1.46   2.00    0.0577    0.0840    0.0891     +1.55    -0.0331     +2.01    -0.0160
+   compact4  series     1.46   1.00    0.0225    0.0349    0.0347     +1.68    -0.0074     +1.77    -0.0012
+   compact4  staircase  1.00   4.00    0.0190    0.0167    0.0265
+   compact4  staircase  1.00   2.00    0.0333    0.0366    0.0214
+   compact4  staircase  1.00   1.00    0.0173    0.0196    0.0090
+   compact4  staircase  1.33   4.00    0.0254    0.0201    0.0412     +0.49    -0.0248     +0.49    -0.0195
+   compact4  staircase  1.33   2.00    0.0431    0.0517    0.0285     +1.33    +0.0002     +1.32    +0.0046
+   compact4  staircase  1.33   1.00    0.0184    0.0222    0.0107     +0.76    +0.0047     +0.82    +0.0065
+   compact4  staircase  1.46   4.00    0.0292    0.0212    0.0481     +0.88    -0.0276     +0.75    -0.0202
+   compact4  staircase  1.46   2.00    0.0473    0.0610    0.0395     +1.04    -0.0100     +1.18    -0.0022
+   compact4  staircase  1.46   1.00    0.0182    0.0231    0.0103     +0.85    +0.0021     +0.92    +0.0041
+   compact4  volume     1.00   4.00    0.6176    0.7008    0.3193
+   compact4  volume     1.00   2.00    0.2423    0.2633    0.1502
+   compact4  volume     1.00   1.00    0.1029    0.1145    0.0531
+   compact4  volume     1.33   4.00    0.5256    0.6376    0.2721     +3.23    +0.0253     +5.34    +0.0627
+   compact4  volume     1.33   2.00    0.2092    0.2466    0.1311     +7.67    +0.0628     +7.65    +0.0758
+   compact4  volume     1.33   1.00    0.0836    0.1024    0.0435     +2.34    +0.0206     +2.50    +0.0274
+   compact4  volume     1.46   4.00    0.4869    0.6204    0.2333     +2.39    -0.0161     +5.26    +0.0255
+   compact4  volume     1.46   2.00    0.2009    0.2529    0.1143     +7.25    +0.0214     +7.81    +0.0411
+   compact4  volume     1.46   1.00    0.0763    0.1012    0.0386     +2.17    +0.0048     +2.50    +0.0139
+   yee2      kottke     1.00   4.00    0.2735    0.3376    0.0499
+   yee2      kottke     1.00   2.00    0.0705    0.0868    0.0123
+   yee2      kottke     1.00   1.00    0.0427    0.0525    0.0071
+   yee2      kottke     1.00   0.50    0.0168    0.0205    0.0028
+   yee2      kottke     1.33   4.00    0.1845    0.2480    0.0346     +1.69    +0.0092     +1.88    +0.0170
+   yee2      kottke     1.33   2.00    0.0460    0.0634    0.0167     +1.24    +0.0072     +1.36    +0.0119
+   yee2      kottke     1.33   1.00    0.0280    0.0379    0.0147     +0.56    +0.0013     +0.67    +0.0048
+   yee2      kottke     1.33   0.50    0.0093    0.0123    0.0051     +0.25    +0.0011     +0.30    +0.0025
+   yee2      kottke     1.46   4.00    0.1506    0.2184    0.0350     +2.15    +0.0025     +2.40    +0.0108
+   yee2      kottke     1.46   2.00    0.0400    0.0588    0.0239     +1.44    +0.0013     +1.61    +0.0068
+   yee2      kottke     1.46   1.00    0.0238    0.0343    0.0210     +0.46    -0.0035     +0.63    +0.0010
+   yee2      kottke     1.46   0.50    0.0072    0.0105    0.0068     +0.28    -0.0004     +0.34    +0.0012
+   yee2      series     1.00   4.00    0.1714    0.2077    0.0652
+   yee2      series     1.00   2.00    0.0468    0.0592    0.0240
+   yee2      series     1.00   1.00    0.0215    0.0267    0.0084
+   yee2      series     1.00   0.50    0.0126    0.0154    0.0044
+   yee2      series     1.33   4.00    0.2270    0.2991    0.1845     +4.01    -0.0578     +5.01    -0.0259
+   yee2      series     1.33   2.00    0.0557    0.0772    0.0700     +1.65    -0.0197     +1.92    -0.0076
+   yee2      series     1.33   1.00    0.0224    0.0316    0.0258     +1.37    -0.0020     +1.45    +0.0026
+   yee2      series     1.33   0.50    0.0146    0.0201    0.0157     +0.74    -0.0019     +0.79    +0.0009
+   yee2      series     1.46   4.00    0.2424    0.3376    0.2167     +4.97    -0.0878     +5.97    -0.0471
+   yee2      series     1.46   2.00    0.0575    0.0837    0.0891     +1.59    -0.0332     +2.03    -0.0162
+   yee2      series     1.46   1.00    0.0227    0.0350    0.0347     +1.68    -0.0073     +1.77    -0.0012
+   yee2      series     1.46   0.50    0.0151    0.0227    0.0219     +0.85    -0.0057     +0.89    -0.0017
+   yee2      staircase  1.00   4.00    0.0181    0.0159    0.0253
+   yee2      staircase  1.00   2.00    0.0339    0.0373    0.0220
+   yee2      staircase  1.00   1.00    0.0175    0.0199    0.0093
+   yee2      staircase  1.00   0.50    0.0163    0.0174    0.0115
+   yee2      staircase  1.33   4.00    0.0247    0.0196    0.0399     +0.61    -0.0237     +0.61    -0.0188
+   yee2      staircase  1.33   2.00    0.0440    0.0529    0.0292     +1.32    +0.0000     +1.32    +0.0045
+   yee2      staircase  1.33   1.00    0.0187    0.0225    0.0112     +0.78    +0.0049     +0.84    +0.0066
+   yee2      staircase  1.33   0.50    0.0171    0.0199    0.0118     +0.44    +0.0048     +0.48    +0.0056
+   yee2      staircase  1.46   4.00    0.0288    0.0211    0.0473     +1.06    -0.0266     +0.89    -0.0197
+   yee2      staircase  1.46   2.00    0.0483    0.0623    0.0399     +1.02    -0.0102     +1.17    -0.0025
+   yee2      staircase  1.46   1.00    0.0185    0.0234    0.0107     +0.87    +0.0023     +0.93    +0.0042
+   yee2      staircase  1.46   0.50    0.0170    0.0209    0.0110     +0.43    +0.0023     +0.48    +0.0034
+   yee2      volume     1.00   4.00    0.6294    0.7156    0.3210
+   yee2      volume     1.00   2.00    0.2441    0.2652    0.1521
+   yee2      volume     1.00   1.00    0.1028    0.1145    0.0530
+   yee2      volume     1.33   4.00    0.5346    0.6505    0.2732     +3.18    +0.0248     +5.28    +0.0619
+   yee2      volume     1.33   2.00    0.2136    0.2515    0.1336     +7.63    +0.0619     +7.63    +0.0752
+   yee2      volume     1.33   1.00    0.0832    0.1018    0.0431     +2.35    +0.0208     +2.51    +0.0275
+   yee2      volume     1.46   4.00    0.4941    0.6318    0.2339     +2.33    -0.0164     +5.21    +0.0248
+   yee2      volume     1.46   2.00    0.2057    0.2585    0.1162     +7.08    +0.0199     +7.72    +0.0402
+   yee2      volume     1.46   1.00    0.0759    0.1006    0.0383     +2.18    +0.0049     +2.51    +0.0139
+
+   observed convergence order of err Qext between successive grids (log2 ratio):
+   compact4  kottke     n=1.00  4->2: 1.76   2->1: 0.78
+   compact4  kottke     n=1.33  4->2: 1.86   2->1: 0.70
+   compact4  kottke     n=1.46  4->2: 1.76   2->1: 0.74
+   compact4  series     n=1.00  4->2: 1.87   2->1: 1.13
+   compact4  series     n=1.33  4->2: 2.03   2->1: 1.33
+   compact4  series     n=1.46  4->2: 2.08   2->1: 1.36
+   compact4  staircase  n=1.00  4->2: -0.81   2->1: 0.95
+   compact4  staircase  n=1.33  4->2: -0.76   2->1: 1.23
+   compact4  staircase  n=1.46  4->2: -0.70   2->1: 1.37
+   compact4  volume     n=1.00  4->2: 1.35   2->1: 1.24
+   compact4  volume     n=1.33  4->2: 1.33   2->1: 1.32
+   compact4  volume     n=1.46  4->2: 1.28   2->1: 1.40
+   yee2      kottke     n=1.00  4->2: 1.96   2->1: 0.72   1->0.5: 1.35
+   yee2      kottke     n=1.33  4->2: 2.00   2->1: 0.71   1->0.5: 1.60
+   yee2      kottke     n=1.46  4->2: 1.91   2->1: 0.75   1->0.5: 1.72
+   yee2      series     n=1.00  4->2: 1.87   2->1: 1.12   1->0.5: 0.77
+   yee2      series     n=1.33  4->2: 2.03   2->1: 1.32   1->0.5: 0.62
+   yee2      series     n=1.46  4->2: 2.08   2->1: 1.34   1->0.5: 0.58
+   yee2      staircase  n=1.00  4->2: -0.91   2->1: 0.95   1->0.5: 0.11
+   yee2      staircase  n=1.33  4->2: -0.84   2->1: 1.23   1->0.5: 0.13
+   yee2      staircase  n=1.46  4->2: -0.75   2->1: 1.38   1->0.5: 0.12
+   yee2      volume     n=1.00  4->2: 1.37   2->1: 1.25
+   yee2      volume     n=1.33  4->2: 1.32   2->1: 1.36
+   yee2      volume     n=1.46  4->2: 1.26   2->1: 1.44
+   conv_h0.50_yee2: nx=ny=761 nb=9 dt=0.00030229 steps=93547  GPU 318.5 s  1530.8 Mcell-updates/s (incl. DFT monitors)
+   conv_h1.00_compact4: nx=ny=381 nb=12 dt=0.00050381 steps=56130  GPU 307.8 s  317.6 Mcell-updates/s (incl. DFT monitors)
+   conv_h1.00_yee2: nx=ny=381 nb=12 dt=0.00060458 steps=46775  GPU 99.7 s  817.2 Mcell-updates/s (incl. DFT monitors)
+   conv_h2.00_compact4: nx=ny=191 nb=12 dt=0.0010076 steps=28067  GPU 90.2 s  136.2 Mcell-updates/s (incl. DFT monitors)
+   conv_h2.00_yee2: nx=ny=191 nb=12 dt=0.0012092 steps=23389  GPU 12.1 s  846.6 Mcell-updates/s (incl. DFT monitors)
+   conv_h4.00_compact4: nx=ny=95 nb=12 dt=0.0020153 steps=14034  GPU 16.8 s  90.5 Mcell-updates/s (incl. DFT monitors)
+   conv_h4.00_yee2: nx=ny=95 nb=12 dt=0.0024183 steps=11695  GPU 7.2 s  174.9 Mcell-updates/s (incl. DFT monitors)
+
+== MEEP 1.36 (mp.materials.Au = Rakic LD, serial) vs Mie with the Rakic eps, r = 25 nm ==
+   res  host   err Qext  err Qabs   peak λ_ext (MEEP / Mie)  Qext_pk (MEEP / Mie)
+    250  1.00    0.0168    0.0147    400.00 /  400.00 nm      0.7433 / 0.7542
+    250  1.33    0.0383    0.0285    499.28 /  499.06 nm      1.6554 / 1.7211
+    250  1.46    0.0456    0.0314    509.73 /  509.50 nm      2.0895 / 2.1890
+    500  1.00    0.0340    0.0374    400.00 /  400.00 nm      0.7660 / 0.7542
+    500  1.33    0.0456    0.0593    500.57 /  499.06 nm      1.7090 / 1.7211
+    500  1.46    0.0512    0.0733    510.64 /  509.50 nm      2.1426 / 2.1890
+   1000  1.00    0.0175    0.0199    400.00 /  400.00 nm      0.7594 / 0.7542
+   1000  1.33    0.0177    0.0232    499.76 /  499.06 nm      1.7227 / 1.7211
+   1000  1.46    0.0178    0.0256    510.20 /  509.50 nm      2.1813 / 2.1890
+   MetaFD compact4 staircase with the 6-pole Rakic model, h = 1 nm:
+         1.00    0.0172    0.0197    400.00 /  400.00 nm      0.7592 / 0.7542
+           direct MetaFD vs MEEP (same grid 1 nm): max|dQext|/max = 0.0003  max|dQabs|/max = 0.0003
+         1.33    0.0184    0.0222    499.88 /  499.12 nm      1.7292 / 1.7211
+           direct MetaFD vs MEEP (same grid 1 nm): max|dQext|/max = 0.0039  max|dQabs|/max = 0.0025
+         1.46    0.0182    0.0231    510.39 /  509.55 nm      2.1937 / 2.1889
+           direct MetaFD vs MEEP (same grid 1 nm): max|dQext|/max = 0.0061  max|dQabs|/max = 0.0037
+   MetaFD compact4 staircase with the 6-pole Rakic model, h = 2 nm:
+         1.00    0.0332    0.0367    400.00 /  400.00 nm      0.7655 / 0.7542
+           direct MetaFD vs MEEP (same grid 2 nm): max|dQext|/max = 0.0008  max|dQabs|/max = 0.0008
+         1.33    0.0431    0.0518    500.46 /  499.12 nm      1.7215 / 1.7211
+           direct MetaFD vs MEEP (same grid 2 nm): max|dQext|/max = 0.0076  max|dQabs|/max = 0.0081
+         1.46    0.0472    0.0610    510.58 /  509.55 nm      2.1672 / 2.1889
+           direct MetaFD vs MEEP (same grid 2 nm): max|dQext|/max = 0.0115  max|dQabs|/max = 0.0127
+   MEEP timings:
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=250 r=0.025 nh=1.0 cells=169^2 empty 2.0s rod 3.9s peak lambda=0.4 Qext=0.7433
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=250 r=0.025 nh=1.33 cells=169^2 empty 2.1s rod 3.9s peak lambda=0.5 Qext=1.6553
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=250 r=0.025 nh=1.46 cells=169^2 empty 2.1s rod 4.2s peak lambda=0.51 Qext=2.0894
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=500 r=0.025 nh=1.0 cells=339^2 empty 13.4s rod 51.7s peak lambda=0.4 Qext=0.7660
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=500 r=0.025 nh=1.33 cells=339^2 empty 22.2s rod 57.9s peak lambda=0.5 Qext=1.7089
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=500 r=0.025 nh=1.46 cells=339^2 empty 22.9s rod 70.5s peak lambda=0.51 Qext=2.1425
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=1000 r=0.025 nh=1.0 cells=679^2 empty 171.6s rod 464.8s peak lambda=0.4 Qext=0.7594
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=1000 r=0.025 nh=1.33 cells=679^2 empty 161.2s rod 472.1s peak lambda=0.5 Qext=1.7227
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+res=1000 r=0.025 nh=1.46 cells=679^2 empty 147.9s rod 355.4s peak lambda=0.51 Qext=2.1812
+
+
+== throughput: r = 25 nm rod, h = 2 nm (nx = ny = 171), 3 hosts batched, 3 Au poles, Float32 ==
+   (cell update = one Hz + Ex + Ey update incl. CPML, ADEs at metal nodes; DFT monitors excluded)
+   GPU (CUDA, GB10)     yee2      4000 steps  0.137 s  0.03 ms/step  3203.4 Mcell-updates/s
+   GPU (CUDA, GB10)     compact4  4000 steps  2.051 s  0.51 ms/step  213.4 Mcell-updates/s
+   CPU (KA, 2 threads)  yee2      400 steps  0.166 s  0.42 ms/step  263.1 Mcell-updates/s
+   CPU (KA, 2 threads)  compact4  400 steps  0.618 s  1.55 ms/step  70.8 Mcell-updates/s
+
+
+== Au nanopillar library (800 nm, TE, periodic 300 nm, H = 50 nm, n = 1.46)
+w,H,abs_t,phase_t
+0.020,0.050,0.998484,0.036419
+0.040,0.050,0.991832,0.098144
+0.060,0.050,0.973501,0.187878
+0.080,0.050,0.933655,0.308360
+0.100,0.050,0.862272,0.455993
+0.120,0.050,0.756567,0.618134
+0.140,0.050,0.626883,0.775805
+0.160,0.050,0.491789,0.911590
+0.180,0.050,0.366702,1.014951
+0.200,0.050,0.258392,1.079528
+0.220,0.050,0.166888,1.091395
+0.240,0.050,0.089683,0.981183
+0.260,0.050,0.034960,0.137739
+0.280,0.050,0.073511,-1.167584
+0.300,0.050,0.193898,-1.359022
+

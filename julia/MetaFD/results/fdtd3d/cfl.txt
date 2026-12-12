@@ -1,0 +1,8 @@
+backend: CUDABackend(false, false, false, false) (NVIDIA GB10)
+== 3. measured CFL limit: random E, H on a periodic 16^3 box (Nyquist mode present), Float64, 3000 steps,
+   'unstable' = max|E| grows by > 1e3; bisection to 1e-6 ==
+  yee2      rho = 1.000000  theory 1/(sqrt3 rho) = 0.577350   measured S_max in [0.577350, 0.577351]  (rel. 3.1e-07)
+  exp4      rho = 1.166667  theory 1/(sqrt3 rho) = 0.494872   measured S_max in [0.494872, 0.494872]  (rel. 3.1e-07)
+  compact4  rho = 1.200000  theory 1/(sqrt3 rho) = 0.481125   measured S_max in [0.481125, 0.481126]  (rel. 3.1e-07)
+  compact6  rho = 1.303030  theory 1/(sqrt3 rho) = 0.443083   measured S_max in [0.443083, 0.443083]  (rel. 3.1e-07)
+[cfl done in 48.7 s]

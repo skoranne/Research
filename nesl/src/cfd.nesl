@@ -1,0 +1,256 @@
+%
+  cfd.nesl - nested data-parallel kernels for the compact 4th-order staggered FD operator and the
+  nonlinear Lorentz ADE + Kerr constitutive update, mirroring MetaFD compact.jl and nlmaxwell1d.jl.
+  All indices are 0-based.  A line is a sequence of floats, a periodic grid line; a batch of lines is
+  a nested sequence.  The same functions are used flat on one line and nested over many lines.
+  NESL flattening turns the nested call into segmented VCODE, so lines may have different lengths.
+  Note: comments avoid brackets and parentheses on purpose.
+%
+
+% deterministic pseudo-random inputs, same formula in scripts/common.jl %
+function hrand(i, s) =
+let u = rem(rem(i + 7 * s, 46337) * 7919 + 13, 46337);
+    v = rem(u * u + 17, 46337);
+    w = rem(v * v + 31, 46337)
+in float(w) / 46337.0 - 0.5 $
+
+% ===== a. compact-operator RHS stencil ===== %
+% periodic neighbour index i+k mod n, used as a flat gather index %
+function shift_idx(n, k) = {rem(i + k + n + n, n) : i in index(n)} $
+
+% forward staggered, integer to half nodes: r_i = A * x_i+1 - x_i  + B * x_i+2 - x_i-1 %
+function rhs_fwd(x, ca, cb) =
+let n = #x;
+    x1 = x -> shift_idx(n, 1);
+    x2 = x -> shift_idx(n, 2);
+    xm = x -> shift_idx(n, -1)
+in {ca * (u1 - u0) + cb * (u2 - um) : u0 in x; u1 in x1; u2 in x2; um in xm} $
+
+% backward staggered, half to integer nodes: r_i = A * x_i - x_i-1  + B * x_i+1 - x_i-2 %
+function rhs_bwd(x, ca, cb) =
+let n = #x;
+    xm = x -> shift_idx(n, -1);
+    x1 = x -> shift_idx(n, 1);
+    xm2 = x -> shift_idx(n, -2)
+in {ca * (u0 - um) + cb * (u1 - um2) : u0 in x; um in xm; u1 in x1; um2 in xm2} $
+
+% ===== b. scans of the Thomas recurrences ===== %
+% Inclusive scan of affine maps T_i: y -> a_i y + b_i, i.e. 2x2 matrices a b / 0 1.
+  Composition later o earlier = aL*aE , aL*bE + bL.  The b component of the prefix is y_i
+  for y_-1 = 0. %
+
+% work-efficient even/odd recursion, Blelloch style, O of n work, O of log n depth %
+function aff_eo(a, b) =
+if #a < 2 then (a, b)
+else
+  let ae = even_elts(a); be = even_elts(b);
+      ao = odd_elts(a);  bo = odd_elts(b);
+      m = #ao;
+      ae2 = take(ae, m); be2 = take(be, m);
+      ca = {x1 * x0 : x0 in ae2; x1 in ao};
+      cb = {x1 * y0 + y1 : y0 in be2; x1 in ao; y1 in bo};
+      (sa, sb) = aff_eo(ca, cb);
+      pa = take([1.0] ++ sa, #ae);
+      pb = take([0.0] ++ sb, #ae);
+      ea = {x * p : x in ae; p in pa};
+      eb = {x * q + y : x in ae; y in be; q in pb}
+  in (interleave(take(ea, m), sa) ++ drop(ea, m), interleave(take(eb, m), sb) ++ drop(eb, m)) $
+
+% recursive doubling, Hillis-Steele, O of n log n work %
+function aff_rd(a, b, d) =
+if d >= #a then (a, b)
+else
+  let n = #a;
+      idx = {max(i - d, 0) : i in index(n)};
+      pa = a -> idx; pb = b -> idx;
+      na = {select(i >= d, x * y, x) : i in index(n); x in a; y in pa};
+      nb = {select(i >= d, x * yb + xb, xb) : i in index(n); x in a; xb in b; yb in pb}
+  in aff_rd(na, nb, 2 * d) $
+
+% Thomas factorisation by a 2x2 Moebius matrix-product scan.
+  M_i = dg_i , -lo_i*up_i-1 / 1 , 0  and  P_i = M_i ... M_0 ; pivot D_i = P_i 00 / P_i 10,
+  the recurrence D_i = dg_i - lo_i*up_i-1 / D_i-1.  Every product is renormalised by its largest
+  entry, which is allowed because the map is projective, so long lines never overflow. %
+function mob_rd(p, q, r, s, d) =
+if d >= #p then (p, q, r, s)
+else
+  let n = #p;
+      idx = {max(i - d, 0) : i in index(n)};
+      ep = p -> idx; eq = q -> idx; er = r -> idx; es = s -> idx;
+      np = {select(i >= d, a * e + b * g, a) : i in index(n); a in p; b in q; e in ep; g in er};
+      nq = {select(i >= d, a * e + b * g, b) : i in index(n); a in p; b in q; e in eq; g in es};
+      nr = {select(i >= d, c * e + w * g, c) : i in index(n); c in r; w in s; e in ep; g in er};
+      ns = {select(i >= d, c * e + w * g, w) : i in index(n); c in r; w in s; e in eq; g in es};
+      sc = {max(max(abs(a), abs(b)), max(abs(c), abs(w))) : a in np; b in nq; c in nr; w in ns}
+  in mob_rd({x / y : x in np; y in sc}, {x / y : x in nq; y in sc},
+            {x / y : x in nr; y in sc}, {x / y : x in ns; y in sc}, 2 * d) $
+
+% non-cyclic Thomas solve with factor fa, inv, ba where fa_i = -lo_i*inv_i and ba = reverse of -cp.
+  Forward and backward sweeps are two affine scans. %
+function thomas_scan(r, fa, inv, ba) =
+let (ya, y) = aff_eo(fa, {x * v : x in r; v in inv});
+    (xa, xr) = aff_eo(ba, reverse(y))
+in reverse(xr) $
+
+function thomas_scan_rd(r, fa, inv, ba) =
+let (ya, y) = aff_rd(fa, {x * v : x in r; v in inv}, 1);
+    (xa, xr) = aff_rd(ba, reverse(y), 1)
+in reverse(xr) $
+
+% cyclic factor of the MetaFD compact matrix, unit diagonal, off-diagonal al, periodic:
+  Sherman-Morrison with gamma = -1 exactly as TriFactor of n, al, periodic=true.
+  Returns the tuple fa, inv, ba, z, vn, den. %
+function cyc_factor(n, al) =
+let gm = -1.0;
+    dg = {select(i == 0, 1.0 - gm, select(i == n - 1, 1.0 - al * al / gm, 1.0)) : i in index(n)};
+    lo = {select(i == 0, 0.0, al) : i in index(n)};
+    up = {select(i == n - 1, 0.0, al) : i in index(n)};
+    lu = {select(i == 0, 0.0, al * al) : i in index(n)};
+    (pp, qq, rr, ss) = mob_rd(dg, {-x : x in lu}, dist(1.0, n), dist(0.0, n), 1);
+    inv = {y / x : x in pp; y in rr};
+    cp = {u * v : u in up; v in inv};
+    fa = {-(l * v) : l in lo; v in inv};
+    ba = reverse({-c : c in cp});
+    uu = {select(i == 0, gm, select(i == n - 1, al, 0.0)) : i in index(n)};
+    z = thomas_scan(uu, fa, inv, ba);
+    vn = al / gm;
+    den = 1.0 + z[0] + vn * z[n - 1]
+in (fa, inv, ba, z, vn, den) $
+
+% cyclic solve: Thomas scans plus Sherman-Morrison correction, as MetaFD solve %
+function cyc_solve(r, fac) =
+let (fa, inv, ba, z, vn, den) = fac;
+    x = thomas_scan(r, fa, inv, ba);
+    n = #x;
+    sc = (x[0] + vn * x[n - 1]) / den
+in {u - sc * w : u in x; w in z} $
+
+function cyc_solve_rd(r, fac) =
+let (fa, inv, ba, z, vn, den) = fac;
+    x = thomas_scan_rd(r, fa, inv, ba);
+    n = #x;
+    sc = (x[0] + vn * x[n - 1]) / den
+in {u - sc * w : u in x; w in z} $
+
+% staggered compact derivative of one periodic line, as MetaFD staggered_derivative %
+function dfwd(x, ca, cb, fac) = cyc_solve(rhs_fwd(x, ca, cb), fac) $
+function dbwd(x, ca, cb, fac) = cyc_solve(rhs_bwd(x, ca, cb), fac) $
+
+% ===== c. Crank-Nicolson Lorentz pole + Kerr, pointwise Newton ===== %
+% g of a = A a + chi2 a^2 + chi3 a^3 - R in the same operation order as nlmaxwell1d.jl.
+  At most 30 iterations, stop when abs delta < 1e-15 * 1 + abs a.  The iteration count is data
+  dependent, so the flattened code packs the still-active elements every round. %
+function newton(a, ca, c2, c3, rr, it) =
+let g = ca * a + c2 * (a * a) + c3 * (a * a * a) - rr;
+    gp = ca + 2.0 * c2 * a + 3.0 * c3 * (a * a);
+    dl = g / gp;
+    an = a - dl
+in if (abs(dl) < 1.0e-15 * (1.0 + abs(an))) or (it >= 30) then an
+   else newton(an, ca, c2, c3, rr, it + 1) $
+
+% material table: a tuple of per-material coefficient sequences gathered by node material id:
+  eps_inf, chi2, chi3, q, 2-q, dt*b0, dt*a0/2 - a1, dt*a0/2 + a1, dt/2 %
+function cn_update(eo, dn, fp, jp, mat, tbl) =
+let (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) = tbl;
+    epsi = te -> mat; c2 = t2 -> mat; c3 = t3 -> mat;
+    q = tq -> mat; q2 = tq2 -> mat; dtb0 = tb0 -> mat; ce0 = tc0 -> mat; ce1 = tc1 -> mat; hh = th -> mat;
+    res = {let jc = (j * qb - db * fv + c0 * e) / qa;
+               csum = fv + h * (j + jc);
+               ksum = h * (c1 / qa);
+               an = newton(e, ei + ksum, x2, x3, d - csum, 1);
+               jn = (j * qb - db * fv + c0 * e + c1 * an) / qa
+           in (an, fv + h * (j + jn), jn)
+           : e in eo; d in dn; fv in fp; j in jp; ei in epsi; x2 in c2; x3 in c3; qa in q; qb in q2;
+             db in dtb0; c0 in ce0; c1 in ce1; h in hh}
+in ({a : (a, u, w) in res}, {u : (a, u, w) in res}, {w : (a, u, w) in res}) $
+
+% ===== d. one leapfrog step of the periodic 1D NL Maxwell scheme ===== %
+% state = E, H, D, F, J with H at half nodes and half steps; compact4 gives ca = a/h, cb = b/3h %
+function nl_step(st, mat, tbl, ca, cb, fac, dt) =
+let (e, h, d, fp, jp) = st;
+    h1 = {x + dt * w : x in h; w in dfwd(e, ca, cb, fac)};
+    d1 = {x + dt * w : x in d; w in dbwd(h1, ca, cb, fac)};
+    (e1, f1, j1) = cn_update(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run(st, mat, tbl, ca, cb, fac, dt, k) =
+if k == 0 then st else nl_run(nl_step(st, mat, tbl, ca, cb, fac, dt), mat, tbl, ca, cb, fac, dt, k - 1) $
+
+% ===== e. batch of independent cells, nested, cells may differ in length ===== %
+function nl_step_b(sts, mats, tbl, cas, cbs, facs, dt) =
+{nl_step(st, mat, tbl, ca, cb, fac, dt) : st in sts; mat in mats; ca in cas; cb in cbs; fac in facs} $
+
+function nl_run_b(sts, mats, tbl, cas, cbs, facs, dt, k) =
+if k == 0 then sts else nl_run_b(nl_step_b(sts, mats, tbl, cas, cbs, facs, dt), mats, tbl, cas, cbs, facs, dt, k - 1) $
+
+% material table from a flat float sequence pf: pf 0 = dt, then 7 numbers per material:
+  eps_inf, chi2, chi3, a0, a1, b0, b1 of one second-order pole, as MetaFD Pole2 %
+function mk_tbl(pf, nm) =
+let dt = pf[0];
+    g = {{pf[1 + 7 * k + j] : j in index(7)} : k in index(nm)};
+    te = {v[0] : v in g}; t2 = {v[1] : v in g}; t3 = {v[2] : v in g};
+    tq = {1.0 + dt * v[6] / 2.0 + dt * dt * v[5] / 4.0 : v in g};
+    tq2 = {2.0 - q : q in tq};
+    tb0 = {dt * v[5] : v in g};
+    tc0 = {dt * v[3] / 2.0 - v[4] : v in g};
+    tc1 = {dt * v[3] / 2.0 + v[4] : v in g};
+    th = {dt / 2.0 : v in g}
+in (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) $
+
+% ===== benchmark helpers ===== %
+% linear compact leapfrog over a batch of lines: H += c Dfwd E ; E += c Dbwd H %
+function lin_eo(es, hs, facs, ca, cb, c, k) =
+if k == 0 then (es, hs)
+else
+  let hs1 = {{x + c * w : x in h; w in cyc_solve(rhs_fwd(e, ca, cb), fac)} : e in es; h in hs; fac in facs};
+      es1 = {{x + c * w : x in e; w in cyc_solve(rhs_bwd(h, ca, cb), fac)} : e in es; h in hs1; fac in facs}
+  in lin_eo(es1, hs1, facs, ca, cb, c, k - 1) $
+
+function lin_rd(es, hs, facs, ca, cb, c, k) =
+if k == 0 then (es, hs)
+else
+  let hs1 = {{x + c * w : x in h; w in cyc_solve_rd(rhs_fwd(e, ca, cb), fac)} : e in es; h in hs; fac in facs};
+      es1 = {{x + c * w : x in e; w in cyc_solve_rd(rhs_bwd(h, ca, cb), fac)} : e in es; h in hs1; fac in facs}
+  in lin_rd(es1, hs1, facs, ca, cb, c, k - 1) $
+
+% explicit stencil only, no tridiagonal solve: isolates the RHS cost %
+function lin_rhs(es, hs, ca, cb, c, k) =
+if k == 0 then (es, hs)
+else
+  let hs1 = {{x + c * w : x in h; w in rhs_fwd(e, ca, cb)} : e in es; h in hs};
+      es1 = {{x + c * w : x in e; w in rhs_bwd(h, ca, cb)} : e in es; h in hs1}
+  in lin_rhs(es1, hs1, ca, cb, c, k - 1) $
+
+% repeated constitutive update with fixed D %
+function cn_rep(e, d, fp, jp, mat, tbl, k) =
+if k == 0 then (e, fp, jp)
+else let (e1, f1, j1) = cn_update(e, d, fp, jp, mat, tbl) in cn_rep(e1, d, f1, j1, mat, tbl, k - 1) $
+
+function ssum(xs) = sum(flatten(xs)) $
+
+% line lengths of a batch: uniform n, or ragged in n/2 .. 3n/2 %
+function batch_lens(nl, n, var) =
+{select(var == 0, n, n / 2 + rem(k * 7919 + 13, n + 1)) : k in index(nl)} $
+
+% ===== sequential-per-line Thomas, written the only way NESL allows: a recursion over k that
+  rewrites element k with a put.  Over a batch the recursion runs once per index k for all lines
+  together, like one thread per line, but each put copies the whole line, so the cost is n^2 per line. %
+function seq_aff_r(y, a, b, k) =
+if k >= #a then y else seq_aff_r(y <- [(k, a[k] * y[k - 1] + b[k])], a, b, k + 1) $
+
+function seq_aff(a, b) = seq_aff_r(b, a, b, 1) $
+
+function cyc_solve_seq(r, fac) =
+let (fa, inv, ba, z, vn, den) = fac;
+    y = seq_aff(fa, {x * v : x in r; v in inv});
+    x = reverse(seq_aff(ba, reverse(y)));
+    n = #x;
+    sc = (x[0] + vn * x[n - 1]) / den
+in {u - sc * w : u in x; w in z} $
+
+function lin_seq(es, hs, facs, ca, cb, c, k) =
+if k == 0 then (es, hs)
+else
+  let hs1 = {{x + c * w : x in h; w in cyc_solve_seq(rhs_fwd(e, ca, cb), fac)} : e in es; h in hs; fac in facs};
+      es1 = {{x + c * w : x in e; w in cyc_solve_seq(rhs_bwd(h, ca, cb), fac)} : e in es; h in hs1; fac in facs}
+  in lin_seq(es1, hs1, facs, ca, cb, c, k - 1) $

@@ -98,7 +98,7 @@ material (default: everywhere).  Default dt = 0.9/(sqrt(3) rho) h.
 function FDTD3D(backend, ::Type{T}, n::NTuple{3, Int}, h; scheme = :compact4, periodic = (true, true, true),
                 npml = (0, 0, 0), courant = nothing, dt = nothing, mats = nothing, mask = nothing,
                 chi2 = (0.0, 0.0, 0.0), chi3 = 0.0, kerr = :energy, interp = :int4,
-                tol = (T == Float64 ? 1e-15 : 1e-7), maxit = 60) where {T}
+                tol = (T == Float64 ? 1e-15 : 2e-7), maxit = 60) where {T}
     s = STAGGERED[scheme]
     ρ = stability_rho(s)
     dt = dt !== nothing ? dt : (courant === nothing ? 0.9 / (sqrt(3) * ρ) : courant) * h
@@ -449,13 +449,18 @@ function constitutive!(st::FDTD3D{T}, dt = st.dt) where {T}
     nl_rhs!(bk)(st.dD..., st.Eo..., st.E..., st.M..., st.P..., st.J..., st.Pd..., mat..., geo...; ndrange = n)
     corr = st.kerr === :energy
     scale = max(maximum(abs, st.E[1]), maximum(abs, st.E[2]), maximum(abs, st.E[3]), floatmin(T))
-    it = 0; r = Inf
+    it = 0; r = Inf; rprev = Inf
     while it < st.maxit
         nl_nodes!(bk)(st.M..., st.E..., st.B..., st.mask, geo..., nlc..., corr; ndrange = n)
         nl_iter!(bk)(st.E..., st.wA, st.dD..., st.M..., mat..., geo...; ndrange = n)
         it += 1
+        # relative scale: |E| after the first sweep (covers E^n = 0, e.g. the first source steps)
+        it == 1 && (scale = max(scale, maximum(abs, st.E[1]), maximum(abs, st.E[2]), maximum(abs, st.E[3])))
         r = maximum(st.wA)
         r <= st.tol * scale && break
+        # stagnation at the round-off floor (no further contraction): stop
+        (it > 2 && r > 0.5rprev && r <= 64 * eps(T) * scale) && break
+        rprev = r
     end
     st.iters += it; st.solves += 1; st.maxres = max(st.maxres, r / scale)
     ade_all!(bk)(st.E..., st.Eo..., st.P..., st.J..., st.Pd..., st.mask, st.pp, st.dp, st.npa..., st.nda..., T(dt); ndrange = n)

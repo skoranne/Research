@@ -1,0 +1,15 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+let lens = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_f.txt");
+    e0 = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_e0.txt");
+    d0 = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_d0.txt");
+    k = lens[0]; ls = drop(lens, 1);
+    tbl = mk_tbl(pf, 2);
+    h = pf[15]; al = pf[16]; ca = pf[17] / h; cb = pf[18] / 3.0 / h; dt = pf[0];
+    facs = {cyc_factor(n, al) : n in ls};
+    mats = {{rem(i / 16, 2) : i in index(n)} : n in ls};
+    es = partition(e0, ls); ds = partition(d0, ls);
+    zs = {dist(0.0, n) : n in ls};
+    sts = {(e, z, d, z, z) : e in es; z in zs; d in ds};
+    res = nl_run_b(sts, mats, tbl, dist(ca, #ls), dist(cb, #ls), facs, dt, k)
+in flatten({e ++ hh ++ d ++ fp ++ jp : (e, hh, d, fp, jp) in res});

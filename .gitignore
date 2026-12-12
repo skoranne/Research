@@ -1,0 +1,12 @@
+julia/MetaFD/xpp/out/
+julia/MetaFD/results/library/
+nesl/build/
+*.aux
+*.log
+*.out
+*.toc
+*.blg
+*.bbl
+*.synctex.gz
+__pycache__/
+nesl/data/

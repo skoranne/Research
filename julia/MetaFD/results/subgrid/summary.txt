@@ -1,0 +1,94 @@
+== 0. CFL factor of the closed SBP blocks  rho_eff = (h/2)||M_H^{1/2} D_f M_E^{-1/2}||  (interior rho: yee2 1, compact4 1.2)
+   yee2      N=  50  interface/interface 1.000000   PEC/PEC 0.999507   nexp=2: 1.000000
+   yee2      N= 200  interface/interface 1.000000   PEC/PEC 0.999969   nexp=2: 1.000000
+   yee2      N= 800  interface/interface 1.000000   PEC/PEC 0.999998   nexp=2: 1.000000
+   compact4  N=  50  interface/interface 1.199246   PEC/PEC 1.199171   nexp=2: 1.199056
+   compact4  N= 200  interface/interface 1.199949   PEC/PEC 1.199948   nexp=2: 1.199947
+   compact4  N= 800  interface/interface 1.199997   PEC/PEC 1.199997   nexp=2: 1.199997
+
+== 1. r = 1 sanity check: yee2 conforming split vs the uniform grid
+   max |E_split - E_uniform| after 400 steps = 9.16e-16  (identical scheme, round-off only)
+
+== 2. Long-time discrete energy W = W_c + W_f (lossless, PEC box, pulse bouncing), nu = 0.99/rho
+   yee2      r=2 eps_fine=1 : 100000 coarse steps (t=9900), max|W^n-W^0|/W^0 = 1.47e-14
+   yee2      r=2 eps_fine=4 : 100000 coarse steps (t=9900), max|W^n-W^0|/W^0 = 4.28e-14
+   yee2      r=3 eps_fine=1 : 100000 coarse steps (t=9900), max|W^n-W^0|/W^0 = 5.22e-14
+   yee2      r=3 eps_fine=4 : 100000 coarse steps (t=9900), max|W^n-W^0|/W^0 = 1.19e-14
+   yee2      r=4 eps_fine=1 : 100000 coarse steps (t=9900), max|W^n-W^0|/W^0 = 3.37e-14
+   yee2      r=4 eps_fine=4 : 100000 coarse steps (t=9900), max|W^n-W^0|/W^0 = 5.35e-14
+   compact4  r=2 eps_fine=1 : 100000 coarse steps (t=8250), max|W^n-W^0|/W^0 = 4.51e-14
+   compact4  r=2 eps_fine=4 : 100000 coarse steps (t=8250), max|W^n-W^0|/W^0 = 1.35e-14
+   compact4  r=3 eps_fine=1 : 100000 coarse steps (t=8250), max|W^n-W^0|/W^0 = 1.76e-14
+   compact4  r=3 eps_fine=4 : 100000 coarse steps (t=8250), max|W^n-W^0|/W^0 = 3.28e-14
+   compact4  r=4 eps_fine=1 : 100000 coarse steps (t=8250), max|W^n-W^0|/W^0 = 1.33e-14
+   compact4  r=4 eps_fine=4 : 100000 coarse steps (t=8250), max|W^n-W^0|/W^0 = 7.60e-14
+
+== 3. Stability at the coarse CFL: growth of max|E| over 20000 coarse steps
+   yee2      r=4  nu*rho = 0.9800 : max|E| = 1.102e+00 (bounded)
+   yee2      r=4  nu*rho = 0.9990 : max|E| = 1.226e+00 (bounded)
+   yee2      r=4  nu*rho = 1.0200 : max|E| = 1.299e+06 (BLOW-UP at step 68)
+   compact4  r=4  nu*rho = 0.9800 : max|E| = 1.092e+00 (bounded)
+   compact4  r=4  nu*rho = 0.9990 : max|E| = 1.109e+00 (bounded)
+   compact4  r=4  nu*rho = 1.0200 : max|E| = 4.550e+06 (BLOW-UP at step 75)
+
+== 4. Interface reflection |R(k)| (Gaussian w=0.4 at x=6 moving right, probe x=10, interface at x=20)
+   yee2 r=2 hc=0.10 nu*rho=0.9            |R| at kh=0.1: 3.60e-04  kh=0.5: 8.37e-03  kh=1.0: 4.10e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   yee2 r=3 hc=0.10 nu*rho=0.9            |R| at kh=0.1: 3.35e-04  kh=0.5: 4.55e-02  kh=1.0: 2.72e-02   fitted slope p (kh in [0.1,0.5]) = 2.74
+   yee2 r=4 hc=0.10 nu*rho=0.9            |R| at kh=0.1: 1.46e-04  kh=0.5: 3.38e-03  kh=1.0: 1.65e-02   fitted slope p (kh in [0.1,0.5]) = 2.01
+   yee2 r=2 hc=0.05 nu*rho=0.9            |R| at kh=0.1: 3.60e-04  kh=0.5: 8.37e-03  kh=1.0: 2.94e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   yee2 r=3 hc=0.05 nu*rho=0.9            |R| at kh=0.1: 1.51e-04  kh=0.5: 6.34e-02  kh=1.0: 2.20e+00   fitted slope p (kh in [0.1,0.5]) = 3.09
+   yee2 r=4 hc=0.05 nu*rho=0.9            |R| at kh=0.1: 1.46e-04  kh=0.5: 3.38e-03  kh=1.0: 1.18e-02   fitted slope p (kh in [0.1,0.5]) = 2.01
+   compact4 r=2 hc=0.10 nu*rho=0.9        |R| at kh=0.1: 5.64e-04  kh=0.5: 1.28e-02  kh=1.0: 5.62e-02   fitted slope p (kh in [0.1,0.5]) = 2.00
+   compact4 r=2 hc=0.10 nexp=2 nu*rho=0.9 |R| at kh=0.1: 5.51e-04  kh=0.5: 6.26e-03  kh=1.0: 6.83e-02   fitted slope p (kh in [0.1,0.5]) = 1.63
+   compact4 r=3 hc=0.10 nu*rho=0.9        |R| at kh=0.1: 5.19e-04  kh=0.5: 1.22e-02  kh=1.0: 5.28e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   compact4 r=3 hc=0.10 nexp=2 nu*rho=0.9 |R| at kh=0.1: 6.48e-04  kh=0.5: 6.88e-03  kh=1.0: 7.52e-02   fitted slope p (kh in [0.1,0.5]) = 1.58
+   compact4 r=4 hc=0.10 nu*rho=0.9        |R| at kh=0.1: 4.80e-04  kh=0.5: 1.10e-02  kh=1.0: 5.02e-02   fitted slope p (kh in [0.1,0.5]) = 2.01
+   compact4 r=4 hc=0.10 nexp=2 nu*rho=0.9 |R| at kh=0.1: 2.11e-04  kh=0.5: 1.19e-02  kh=1.0: 5.34e-02   fitted slope p (kh in [0.1,0.5]) = 2.68
+   compact4 r=2 hc=0.05 nu*rho=0.9        |R| at kh=0.1: 5.64e-04  kh=0.5: 1.28e-02  kh=1.0: 4.18e-02   fitted slope p (kh in [0.1,0.5]) = 2.00
+   compact4 r=2 hc=0.05 nexp=2 nu*rho=0.9 |R| at kh=0.1: 5.51e-04  kh=0.5: 6.25e-03  kh=1.0: 3.58e-02   fitted slope p (kh in [0.1,0.5]) = 1.63
+   compact4 r=3 hc=0.05 nu*rho=0.9        |R| at kh=0.1: 5.19e-04  kh=0.5: 1.22e-02  kh=1.0: 4.01e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   compact4 r=3 hc=0.05 nexp=2 nu*rho=0.9 |R| at kh=0.1: 6.48e-04  kh=0.5: 6.87e-03  kh=1.0: 4.23e-02   fitted slope p (kh in [0.1,0.5]) = 1.58
+   compact4 r=4 hc=0.05 nu*rho=0.9        |R| at kh=0.1: 4.80e-04  kh=0.5: 1.10e-02  kh=1.0: 3.68e-02   fitted slope p (kh in [0.1,0.5]) = 2.01
+   compact4 r=4 hc=0.05 nexp=2 nu*rho=0.9 |R| at kh=0.1: 2.10e-04  kh=0.5: 1.19e-02  kh=1.0: 2.29e-02   fitted slope p (kh in [0.1,0.5]) = 2.68
+   yee2 r=2 hc=0.10 nu*rho=0.6            |R| at kh=0.1: 4.34e-04  kh=0.5: 1.01e-02  kh=1.0: 5.02e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   yee2 r=3 hc=0.10 nu*rho=0.6            |R| at kh=0.1: 5.14e-04  kh=0.5: 1.20e-02  kh=1.0: 5.86e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   yee2 r=4 hc=0.10 nu*rho=0.6            |R| at kh=0.1: 5.42e-04  kh=0.5: 1.26e-02  kh=1.0: 6.19e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   yee2 r=2 hc=0.05 nu*rho=0.6            |R| at kh=0.1: 4.34e-04  kh=0.5: 1.01e-02  kh=1.0: 3.62e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   yee2 r=3 hc=0.05 nu*rho=0.6            |R| at kh=0.1: 5.14e-04  kh=0.5: 1.19e-02  kh=1.0: 4.24e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   yee2 r=4 hc=0.05 nu*rho=0.6            |R| at kh=0.1: 5.42e-04  kh=0.5: 1.26e-02  kh=1.0: 4.47e-02   fitted slope p (kh in [0.1,0.5]) = 2.02
+   compact4 r=2 hc=0.10 nu*rho=0.6        |R| at kh=0.1: 6.16e-04  kh=0.5: 1.41e-02  kh=1.0: 6.56e-02   fitted slope p (kh in [0.1,0.5]) = 2.01
+   compact4 r=2 hc=0.10 nexp=2 nu*rho=0.6 |R| at kh=0.1: 6.02e-04  kh=0.5: 7.46e-03  kh=1.0: 7.64e-02   fitted slope p (kh in [0.1,0.5]) = 1.67
+   compact4 r=3 hc=0.10 nu*rho=0.6        |R| at kh=0.1: 7.30e-04  kh=0.5: 1.66e-02  kh=1.0: 7.53e-02   fitted slope p (kh in [0.1,0.5]) = 2.00
+   compact4 r=3 hc=0.10 nexp=2 nu*rho=0.6 |R| at kh=0.1: 7.11e-04  kh=0.5: 8.76e-03  kh=1.0: 8.07e-02   fitted slope p (kh in [0.1,0.5]) = 1.66
+   compact4 r=4 hc=0.10 nu*rho=0.6        |R| at kh=0.1: 7.69e-04  kh=0.5: 1.75e-02  kh=1.0: 7.85e-02   fitted slope p (kh in [0.1,0.5]) = 2.00
+   compact4 r=4 hc=0.10 nexp=2 nu*rho=0.6 |R| at kh=0.1: 7.50e-04  kh=0.5: 9.38e-03  kh=1.0: 8.34e-02   fitted slope p (kh in [0.1,0.5]) = 1.66
+   compact4 r=2 hc=0.05 nu*rho=0.6        |R| at kh=0.1: 6.16e-04  kh=0.5: 1.41e-02  kh=1.0: 4.80e-02   fitted slope p (kh in [0.1,0.5]) = 2.01
+   compact4 r=2 hc=0.05 nexp=2 nu*rho=0.6 |R| at kh=0.1: 6.02e-04  kh=0.5: 7.46e-03  kh=1.0: 4.05e-02   fitted slope p (kh in [0.1,0.5]) = 1.67
+   compact4 r=3 hc=0.05 nu*rho=0.6        |R| at kh=0.1: 7.30e-04  kh=0.5: 1.66e-02  kh=1.0: 5.54e-02   fitted slope p (kh in [0.1,0.5]) = 2.00
+   compact4 r=3 hc=0.05 nexp=2 nu*rho=0.6 |R| at kh=0.1: 7.11e-04  kh=0.5: 8.76e-03  kh=1.0: 4.46e-02   fitted slope p (kh in [0.1,0.5]) = 1.66
+   compact4 r=4 hc=0.05 nu*rho=0.6        |R| at kh=0.1: 7.69e-04  kh=0.5: 1.75e-02  kh=1.0: 5.80e-02   fitted slope p (kh in [0.1,0.5]) = 2.00
+   compact4 r=4 hc=0.05 nexp=2 nu*rho=0.6 |R| at kh=0.1: 7.50e-04  kh=0.5: 9.38e-03  kh=1.0: 4.69e-02   fitted slope p (kh in [0.1,0.5]) = 1.66
+
+== 5. Convergence: Gaussian w=1 from x=10 through the fine patch [20,40] to x=50 (t=40), L2 error of E
+   yee2 nu*rho=0.9 uniform      errors 5.76e-02 1.40e-02 3.44e-03 8.59e-04  rates 2.04 2.02 2.00
+   yee2 nu*rho=0.9 r=2          errors 3.70e-02 8.87e-03 2.18e-03 5.42e-04  rates 2.06 2.03 2.01
+   yee2 nu*rho=0.9 r=4          errors 1.05e-01 5.09e-02 2.59e-02 1.34e-02  rates 1.04 0.97 0.95
+   compact4 nu*rho=0.9 uniform  errors 1.54e-01 4.03e-02 1.01e-02 2.54e-03  rates 1.94 1.99 2.00
+   compact4 nu*rho=0.9 r=2      errors 9.71e-02 2.51e-02 6.32e-03 1.59e-03  rates 1.95 1.99 2.00
+   compact4 nu*rho=0.9 r=4      errors 1.29e-01 4.16e-02 2.27e-02 9.29e-03  rates 1.63 0.87 1.29
+   compact4 nu*rho=0.1 uniform  errors 4.83e-03 2.39e-04 1.04e-04 3.00e-05  rates 4.33 1.21 1.79
+   compact4 nu*rho=0.1 r=2      errors 7.95e-03 1.72e-03 4.30e-04 1.08e-04  rates 2.21 2.00 1.99
+   compact4 nu*rho=0.1 r=4      errors 9.38e-03 2.15e-03 5.36e-04 1.34e-04  rates 2.13 2.00 2.00
+
+== 6. Alias condition: holding lambda constant over a coarse step forces the fine block at w*tau = 2 pi m / r;
+   these aliases propagate in the fine grid iff nu*rho >= sin(pi m / r).  Predicted: O(h^2) iff nu*rho < sin(pi/r).
+   yee2      r=3 nu*rho=0.80 (sin(pi/r)=0.866, evanescent alias ) errors 6.09e-02 1.48e-02 3.66e-03 9.10e-04 rates 2.04 2.02 2.01
+   yee2      r=3 nu*rho=0.95 (sin(pi/r)=0.866, propagating alias) errors 1.83e-01 9.07e-02 4.53e-02 2.26e-02 rates 1.01 1.00 1.00
+   yee2      r=4 nu*rho=0.65 (sin(pi/r)=0.707, evanescent alias ) errors 9.01e-02 2.24e-02 5.58e-03 1.39e-03 rates 2.00 2.01 2.00
+   yee2      r=4 nu*rho=0.75 (sin(pi/r)=0.707, propagating alias) errors 1.44e-01 5.96e-02 2.30e-02 1.56e-02 rates 1.27 1.38 0.55
+   compact4  r=3 nu*rho=0.80 (sin(pi/r)=0.866, evanescent alias ) errors 6.75e-02 1.76e-02 4.45e-03 1.12e-03 rates 1.94 1.98 1.99
+   compact4  r=3 nu*rho=0.95 (sin(pi/r)=0.866, propagating alias) errors 1.77e-01 5.58e-02 3.24e-02 1.60e-02 rates 1.66 0.78 1.02
+   compact4  r=4 nu*rho=0.65 (sin(pi/r)=0.707, evanescent alias ) errors 4.13e-02 1.11e-02 2.82e-03 7.11e-04 rates 1.90 1.97 1.99
+   compact4  r=4 nu*rho=0.75 (sin(pi/r)=0.707, propagating alias) errors 8.72e-02 4.12e-02 2.03e-02 8.26e-03 rates 1.08 1.02 1.29
+
+figures: energy.png reflection.png convergence.png

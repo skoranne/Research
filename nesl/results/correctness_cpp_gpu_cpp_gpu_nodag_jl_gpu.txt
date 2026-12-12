@@ -1,0 +1,100 @@
+# NESL/VCODE vs MetaFD reference, max abs error (rel = / max|ref|)
+a. rhs_fwd ragged compact4         cpp_gpu  n=75547   max|err|=4.974e-14  rel=2.289e-15
+a. rhs_bwd ragged compact4         cpp_gpu  n=75547   max|err|=4.974e-14  rel=2.289e-15
+b. dfwd eo-scan ragged compact4    cpp_gpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dbwd eo-scan ragged compact4    cpp_gpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd rd-scan ragged compact4    cpp_gpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd single line n=3 compact4   cpp_gpu  n=3       max|err|=4.441e-15  rel=6.793e-16
+b. dfwd seq-Thomas ragged compact4 cpp_gpu  n=75547   max|err|=6.040e-14  rel=2.621e-15
+a. rhs_fwd ragged compact4         cpp_gpu_nodag n=75547   max|err|=4.974e-14  rel=2.289e-15
+a. rhs_bwd ragged compact4         cpp_gpu_nodag n=75547   max|err|=4.974e-14  rel=2.289e-15
+b. dfwd eo-scan ragged compact4    cpp_gpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dbwd eo-scan ragged compact4    cpp_gpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd rd-scan ragged compact4    cpp_gpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd single line n=3 compact4   cpp_gpu_nodag n=3       max|err|=4.441e-15  rel=6.793e-16
+b. dfwd seq-Thomas ragged compact4 cpp_gpu_nodag n=75547   max|err|=6.040e-14  rel=2.621e-15
+a. rhs_fwd ragged compact4         jl_gpu   n=75547   max|err|=4.974e-14  rel=2.289e-15
+a. rhs_bwd ragged compact4         jl_gpu   n=75547   max|err|=4.974e-14  rel=2.289e-15
+b. dfwd eo-scan ragged compact4    jl_gpu   n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dbwd eo-scan ragged compact4    jl_gpu   n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd rd-scan ragged compact4    jl_gpu   n=75547   max|err|=6.040e-14  rel=2.621e-15
+b. dfwd single line n=3 compact4   jl_gpu   n=3       max|err|=4.441e-15  rel=6.793e-16
+b. dfwd seq-Thomas ragged compact4 jl_gpu   n=75547   max|err|=6.040e-14  rel=2.621e-15
+a. rhs_fwd ragged compact6         cpp_gpu  n=75547   max|err|=4.974e-14  rel=2.318e-15
+a. rhs_bwd ragged compact6         cpp_gpu  n=75547   max|err|=4.974e-14  rel=2.318e-15
+b. dfwd eo-scan ragged compact6    cpp_gpu  n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dbwd eo-scan ragged compact6    cpp_gpu  n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dfwd rd-scan ragged compact6    cpp_gpu  n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dfwd single line n=3 compact6   cpp_gpu  n=3       max|err|=3.553e-15  rel=5.225e-16
+b. dfwd seq-Thomas ragged compact6 cpp_gpu  n=75547   max|err|=6.395e-14  rel=2.587e-15
+a. rhs_fwd ragged compact6         cpp_gpu_nodag n=75547   max|err|=4.974e-14  rel=2.318e-15
+a. rhs_bwd ragged compact6         cpp_gpu_nodag n=75547   max|err|=4.974e-14  rel=2.318e-15
+b. dfwd eo-scan ragged compact6    cpp_gpu_nodag n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dbwd eo-scan ragged compact6    cpp_gpu_nodag n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dfwd rd-scan ragged compact6    cpp_gpu_nodag n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dfwd single line n=3 compact6   cpp_gpu_nodag n=3       max|err|=3.553e-15  rel=5.225e-16
+b. dfwd seq-Thomas ragged compact6 cpp_gpu_nodag n=75547   max|err|=6.395e-14  rel=2.587e-15
+a. rhs_fwd ragged compact6         jl_gpu   n=75547   max|err|=4.974e-14  rel=2.318e-15
+a. rhs_bwd ragged compact6         jl_gpu   n=75547   max|err|=4.974e-14  rel=2.318e-15
+b. dfwd eo-scan ragged compact6    jl_gpu   n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dbwd eo-scan ragged compact6    jl_gpu   n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dfwd rd-scan ragged compact6    jl_gpu   n=75547   max|err|=6.750e-14  rel=2.730e-15
+b. dfwd single line n=3 compact6   jl_gpu   n=3       max|err|=3.553e-15  rel=5.225e-16
+b. dfwd seq-Thomas ragged compact6 jl_gpu   n=75547   max|err|=6.395e-14  rel=2.587e-15
+c. CN+Kerr Newton E                cpp_gpu  n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. CN+Kerr Newton F                cpp_gpu  n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. CN+Kerr Newton J                cpp_gpu  n=20000   max|err|=5.551e-16  rel=6.439e-16
+c. CN+Kerr Newton E                cpp_gpu_nodag n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. CN+Kerr Newton F                cpp_gpu_nodag n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. CN+Kerr Newton J                cpp_gpu_nodag n=20000   max|err|=5.551e-16  rel=6.439e-16
+c. CN+Kerr Newton E                jl_gpu   n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. CN+Kerr Newton F                jl_gpu   n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. CN+Kerr Newton J                jl_gpu   n=20000   max|err|=5.551e-16  rel=6.439e-16
+d. NL step N=256 K=200 E           cpp_gpu  n=256     max|err|=4.025e-16  rel=3.873e-15
+d. NL step N=256 K=200 H           cpp_gpu  n=256     max|err|=5.690e-16  rel=4.781e-15
+d. NL step N=256 K=200 D           cpp_gpu  n=256     max|err|=9.159e-16  rel=4.125e-15
+d. NL step N=256 K=200 F           cpp_gpu  n=256     max|err|=5.690e-16  rel=1.871e-15
+d. NL step N=256 K=200 J           cpp_gpu  n=256     max|err|=3.775e-15  rel=2.589e-15
+d. NL step N=256 K=200 E           cpp_gpu_nodag n=256     max|err|=4.025e-16  rel=3.873e-15
+d. NL step N=256 K=200 H           cpp_gpu_nodag n=256     max|err|=5.690e-16  rel=4.781e-15
+d. NL step N=256 K=200 D           cpp_gpu_nodag n=256     max|err|=9.159e-16  rel=4.125e-15
+d. NL step N=256 K=200 F           cpp_gpu_nodag n=256     max|err|=5.690e-16  rel=1.871e-15
+d. NL step N=256 K=200 J           cpp_gpu_nodag n=256     max|err|=3.775e-15  rel=2.589e-15
+d. NL step N=256 K=200 E           jl_gpu   n=256     max|err|=4.025e-16  rel=3.873e-15
+d. NL step N=256 K=200 H           jl_gpu   n=256     max|err|=5.690e-16  rel=4.781e-15
+d. NL step N=256 K=200 D           jl_gpu   n=256     max|err|=9.159e-16  rel=4.125e-15
+d. NL step N=256 K=200 F           jl_gpu   n=256     max|err|=5.690e-16  rel=1.871e-15
+d. NL step N=256 K=200 J           jl_gpu   n=256     max|err|=3.775e-15  rel=2.589e-15
+d. NL step N=1000 K=400 E          cpp_gpu  n=1000    max|err|=9.992e-16  rel=6.765e-15
+d. NL step N=1000 K=400 H          cpp_gpu  n=1000    max|err|=9.957e-16  rel=7.310e-15
+d. NL step N=1000 K=400 D          cpp_gpu  n=1000    max|err|=1.277e-15  rel=5.634e-15
+d. NL step N=1000 K=400 F          cpp_gpu  n=1000    max|err|=1.082e-15  rel=4.136e-15
+d. NL step N=1000 K=400 J          cpp_gpu  n=1000    max|err|=8.993e-15  rel=5.548e-15
+d. NL step N=1000 K=400 E          cpp_gpu_nodag n=1000    max|err|=9.992e-16  rel=6.765e-15
+d. NL step N=1000 K=400 H          cpp_gpu_nodag n=1000    max|err|=9.957e-16  rel=7.310e-15
+d. NL step N=1000 K=400 D          cpp_gpu_nodag n=1000    max|err|=1.277e-15  rel=5.634e-15
+d. NL step N=1000 K=400 F          cpp_gpu_nodag n=1000    max|err|=1.082e-15  rel=4.136e-15
+d. NL step N=1000 K=400 J          cpp_gpu_nodag n=1000    max|err|=8.993e-15  rel=5.548e-15
+d. NL step N=1000 K=400 E          jl_gpu   n=1000    max|err|=9.992e-16  rel=6.765e-15
+d. NL step N=1000 K=400 H          jl_gpu   n=1000    max|err|=9.957e-16  rel=7.310e-15
+d. NL step N=1000 K=400 D          jl_gpu   n=1000    max|err|=1.277e-15  rel=5.634e-15
+d. NL step N=1000 K=400 F          jl_gpu   n=1000    max|err|=1.082e-15  rel=4.136e-15
+d. NL step N=1000 K=400 J          jl_gpu   n=1000    max|err|=8.993e-15  rel=5.548e-15
+d. NL step N=70000 K=20 E          cpp_gpu  n=70000   max|err|=1.454e+02  rel=6.720e+02
+d. NL step N=70000 K=20 H          cpp_gpu  n=70000   max|err|=4.282e+03  rel=1.289e+04
+d. NL step N=70000 K=20 D          cpp_gpu  n=70000   max|err|=9.217e+05  rel=2.868e+06
+d. NL step N=70000 K=20 F          cpp_gpu  n=70000   max|err|=4.006e-01  rel=7.423e-01
+d. NL step N=70000 K=20 J          cpp_gpu  n=70000   max|err|=7.306e+01  rel=7.333e+01
+d. NL step N=70000 K=20 E          cpp_gpu_nodag n=70000   max|err|=8.882e-16  rel=4.106e-15
+d. NL step N=70000 K=20 H          cpp_gpu_nodag n=70000   max|err|=7.772e-16  rel=2.338e-15
+d. NL step N=70000 K=20 D          cpp_gpu_nodag n=70000   max|err|=1.110e-15  rel=3.455e-15
+d. NL step N=70000 K=20 F          cpp_gpu_nodag n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J          cpp_gpu_nodag n=70000   max|err|=2.554e-15  rel=2.563e-15
+d. NL step N=70000 K=20 E          jl_gpu   n=70000   max|err|=8.882e-16  rel=4.106e-15
+d. NL step N=70000 K=20 H          jl_gpu   n=70000   max|err|=7.772e-16  rel=2.338e-15
+d. NL step N=70000 K=20 D          jl_gpu   n=70000   max|err|=1.110e-15  rel=3.455e-15
+d. NL step N=70000 K=20 F          jl_gpu   n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J          jl_gpu   n=70000   max|err|=2.554e-15  rel=2.563e-15
+e. batched ragged cells K=150      cpp_gpu  n=4125    max|err|=5.107e-15  rel=4.416e-15
+e. batched ragged cells K=150      cpp_gpu_nodag n=4125    max|err|=5.107e-15  rel=4.416e-15
+e. batched ragged cells K=150      jl_gpu   n=4125    max|err|=5.107e-15  rel=4.416e-15

@@ -258,12 +258,12 @@ function subpixel(inside, nx, ny, h; offx = 0.0, offy = 0.0, ss = 24, near = not
     w, n1, n2
 end
 "Staircase fill (1 if the node is inside)."
-staircase(inside, nx, ny, h; offx = 0.0, offy = 0.0) =
+staircase_fill(inside, nx, ny, h; offx = 0.0, offy = 0.0) =
     [Float64(inside((i - 1 + offx) * h, (j - 1 + offy) * h)) for i in 1:nx, j in 1:ny]
 "Disc helper: (w, nsq) at Ex (comp = 1) or Ey (comp = 2) nodes."
 function disc_fraction(nx, ny, h, xc, yc, r; offx = 0.0, offy = 0.0, staircase = false, ss = 24)
     ins(x, y) = hypot(x - xc, y - yc) <= r
-    staircase && return Main.staircase(ins, nx, ny, h; offx = offx, offy = offy)
+    staircase && return staircase_fill(ins, nx, ny, h; offx = offx, offy = offy)
     subpixel(ins, nx, ny, h; offx = offx, offy = offy, ss = ss, near = (x, y) -> abs(hypot(x - xc, y - yc) - r) < 0.75h)[1]
 end
 

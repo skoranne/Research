@@ -1,0 +1,8 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+function t1(n) = let dg = {select(i == 0, 2.0, 1.0) : i in index(n)};
+  (pp, qq, rr, ss) = mob_rd(dg, dist(-0.002, n), dist(1.0, n), dist(0.0, n), 1) in [pp[0], rr[0], pp[1], rr[1]] $
+function t2(n) = let dg = {select(i == 0, 2.0, 1.0) : i in index(n)};
+  (pp, qq, rr, ss) = mob_rd(dg, dist(-0.002, n), dist(1.0, n), dist(0.0, n), 32768) in [pp[0], rr[0], pp[1], rr[1]] $
+function t3(n) = let dg = {select(i == 0, 2.0, 1.0) : i in index(n)};
+  (pp, qq, rr, ss) = mob_rd(dg, dist(-0.002, n), dist(1.0, n), dist(0.0, n), 65536) in [pp[0], rr[0], pp[1], rr[1]] $
+t1(65537) ++ t2(65537) ++ t3(65537) ++ t3(65536);

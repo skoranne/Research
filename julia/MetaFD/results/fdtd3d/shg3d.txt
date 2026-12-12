@@ -1,0 +1,9 @@
+backend: CUDABackend(false, false, false, false) (NVIDIA GB10)
+== 4b. 3D Gaussian beam pulse, SHG in LiNbO3 (crystal frame, z = optic axis), E || z (d33), propagation +x ==
+   grid 320x96x96 (2.95 Mcells), h = 0.030 um, CPML 20 along x, y/z periodic, w0 = 0.80 um, E0 = 0.20 (2.0e+08 V/m), 20 fs FWHM, Float32
+   dt = 0.01299 (Courant 0.433, limit 0.481); 0.47 GB device arrays
+   4126 steps in 81.2 s (150 Mcell-steps/s incl. probes/DFT); Jacobi iters/step 3.7, max res 2.3e-07
+   probe x =  0.60 um from source: |S(2f)|/|S(f)| = 5.654e-03
+   probe x =  3.60 um from source: |S(2f)|/|S(f)| = 1.413e-02
+   probe x =  7.92 um from source: |S(2f)|/|S(f)| = 1.104e-02
+[shg3d done in 84.5 s]

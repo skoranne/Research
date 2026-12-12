@@ -1,0 +1,48 @@
+== Au: eps_inf + Drude + 2 critical points, least squares on complex eps over 400-1600 nm ==
+   reference: Rakic et al. 1998 Lorentz-Drude (MEEP materials.Au; 1 Drude + 5 Lorentz, eps_inf = 1)
+   residual (eps_fit - eps_ref)/|eps_ref|, 241 points uniform in photon energy, log-parametrised LM
+   rms relative error 0.3970 %   max relative error 1.7698 %
+   parameters (normalised: w = 2 pi/lambda[um]; multiply w by 0.19733 for eV):
+     eps_inf = 1
+     wD      = 40.87825264   (8.06638 eV)
+     gammaD  = 0.4310837939   (0.08506 eV)
+     A1      = 0.2186018891
+     phi1    = -0.3385965037
+     Omega1  = 14.58779009   (2.87856 eV)
+     Gamma1  = 1.975481624   (0.38982 eV)
+     A2      = 3.14046577
+     phi2    = -1.149089857
+     Omega2  = 14.6001277   (2.88100 eV)
+     Gamma2  = 10.10015205   (1.99303 eV)
+   GOLD_DCP_PARAMS = [1, 40.8782526352, 0.431083793854, 0.218601889054, -0.338596503701, 14.5877900897, 1.97548162425, 3.14046576968, -1.14908985665, 14.6001277042, 10.1001520524]
+   passivity: min_w Im eps(w) over 1e-3..1e3 = 0.08581 (> 0)
+   Pole2 form (P'' + b1 P' + b0 P = a0 E + a1 E'):
+     pole 1: a0 = 1671.03  a1 = 0  b0 = 0  b1 = 0.431084
+     pole 2: a0 = 91.941  a1 = 2.11849  b0 = 216.706  b1 = 3.95096
+     pole 3: a0 = 1393.09  a1 = 83.6685  b0 = 315.177  b1 = 20.2003
+
+   lambda(nm)   eps Rakic              eps fit                 rel.err   eps MEEP-JC fit
+      400    -1.061  +4.921i     -1.051  +4.938i    0.0040     -2.350  +5.833i
+      450    -1.245  +4.207i     -1.244  +4.210i    0.0006     -1.354  +4.904i
+      500    -2.978  +2.983i     -2.983  +2.981i    0.0014     -3.110  +3.181i
+      550    -5.371  +2.358i     -5.364  +2.360i    0.0014     -5.924  +2.264i
+      600    -7.988  +2.062i     -7.973  +2.052i    0.0022     -9.084  +1.823i
+      700   -13.754  +1.910i    -13.760  +1.897i    0.0011    -16.067  +1.550i
+      800   -20.278  +2.071i    -20.303  +2.102i    0.0020    -23.940  +1.640i
+     1000   -35.772  +3.061i    -35.717  +3.234i    0.0051    -42.543  +2.372i
+     1300   -65.005  +6.707i    -64.783  +6.514i    0.0045    -77.865  +4.571i
+     1600   -99.229 +11.818i   -100.997 +11.872i    0.0177   -122.184  +8.206i
+
+   Johnson & Christy 1972 points vs models (relative |eps - eps_JC|/|eps_JC|):
+    756.0 nm  JC  -20.610 +1.272i   Rakic 0.163   fit 0.162   MEEP-JC 0.019
+    704.5 nm  JC  -16.818 +1.067i   Rakic 0.173   fit 0.172   MEEP-JC 0.038
+    659.5 nm  JC  -13.648 +1.035i   Rakic 0.181   fit 0.181   MEEP-JC 0.056
+    616.8 nm  JC  -10.662 +1.374i   Rakic 0.173   fit 0.174   MEEP-JC 0.055
+    582.1 nm  JC   -8.113 +1.661i   Rakic 0.143   fit 0.144   MEEP-JC 0.041
+    548.6 nm  JC   -5.842 +2.111i   Rakic 0.097   fit 0.098   MEEP-JC 0.027
+    520.9 nm  JC   -3.946 +2.580i   Rakic 0.018   fit 0.018   MEEP-JC 0.066
+    495.9 nm  JC   -2.278 +3.813i   Rakic 0.207   fit 0.208   MEEP-JC 0.185
+    471.4 nm  JC   -1.703 +4.844i   Rakic 0.243   fit 0.244   MEEP-JC 0.155
+    450.9 nm  JC   -1.759 +5.283i   Rakic 0.217   fit 0.217   MEEP-JC 0.103
+    430.5 nm  JC   -1.692 +5.649i   Rakic 0.193   fit 0.192   MEEP-JC 0.052
+    413.3 nm  JC   -1.702 +5.717i   Rakic 0.169   fit 0.170   MEEP-JC 0.048

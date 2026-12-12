@@ -151,7 +151,7 @@ A0, D: N-vectors (NLSE) or N×m matrices (coupled); copied to the device with `d
 function SplitStep(A0, D, model, dz; dt, dev = identity, scheme = :rk4ip, ctype = ComplexF64)
     mat(x) = ndims(x) == 1 ? reshape(x, :, 1) : x
     A = dev(ctype.(mat(A0))); Dd = dev(ctype.(mat(D)))
-    Eh = exp.(Dd .* (dz / 2))
+    Eh = exp.(Dd .* real(ctype)(dz / 2))
     z0() = (x = similar(A); fill!(x, 0); x)
     w = z0()
     r = similar(A, real(ctype), size(A, 1), 1)
@@ -161,7 +161,7 @@ function SplitStep(A0, D, model, dz; dt, dev = identity, scheme = :rk4ip, ctype 
               model, Float64(dz), 0.0, Float64(dt), scheme)
 end
 "change step (recomputes exp(D dz/2))"
-set_dz!(p::SplitStep, dz) = (p.dz = dz; p.Eh .= exp.(p.D .* (dz / 2)); p)
+set_dz!(p::SplitStep, dz) = (p.dz = dz; p.Eh .= exp.(p.D .* real(eltype(p.D))(dz / 2)); p)
 
 @inline function linhalf!(p::SplitStep, X)
     p.pf * X; X .*= p.Eh; p.pb * X; X
@@ -169,7 +169,7 @@ end
 
 # nonlinear right-hand side N(X) -> out
 function nl!(out, X, m::KerrModel, p::SplitStep, z)
-    γ = m.γ
+    R = real(eltype(X)); γ = R(m.γ); fR = R(m.fR); s = R(m.s)     # keep Float32 runs in Float32
     if simple(m)
         @. out = im * γ * abs2(X) * X
         return out
@@ -178,19 +178,19 @@ function nl!(out, X, m::KerrModel, p::SplitStep, z)
     if m.fR > 0
         c = out                                   # use out as complex scratch (Kerr model: m = 1)
         c .= P; p.pf1 * c; c .*= m.hRw; p.pb1 * c
-        P .= (1 - m.fR) .* P .+ m.fR .* real.(c)
+        P .= (1 - fR) .* P .+ fR .* real.(c)
     end
     out .= X .* P                                  # U
     if m.s != 0
         p.w .= out; p.pf * p.w; p.w .*= (-im) .* m.Ωd; p.pb * p.w    # ∂_T U
-        @. out = im * γ * (out + im * m.s * p.w)
+        @. out = im * γ * (out + im * s * p.w)
     else
         out .*= im * γ
     end
     out
 end
 function nl!(out, X, m::SHGModel, p::SplitStep, z)
-    g = m.Γ * qpm_sign(m, z)
+    g = real(eltype(X))(m.Γ * qpm_sign(m, z))
     a1 = view(X, :, 1); a2 = view(X, :, 2)
     view(out, :, 1) .= (im * g) .* a2 .* conj.(a1)
     view(out, :, 2) .= (im * g) .* a1 .^ 2
@@ -199,6 +199,7 @@ end
 
 # classical RK4 for the nonlinear substep over h (coefficients frozen at zm)
 function nl_rk4!(p::SplitStep, h, zm)
+    h = real(eltype(p.A))(h)
     A, k1, k2, k3, k4, Y = p.A, p.k1, p.k2, p.k3, p.k4, p.AI
     nl!(k1, A, p.model, p, zm)
     Y .= A .+ (h / 2) .* k1; nl!(k2, Y, p.model, p, zm)
@@ -209,13 +210,13 @@ end
 nl_step!(p::SplitStep, h, zm) = nl_rk4!(p, h, zm)
 function nl_step!(p::SplitStep{<:Any, <:Any, <:Any, <:Any, <:KerrModel}, h, zm)
     simple(p.model) || return nl_rk4!(p, h, zm)
-    γh = p.model.γ * h
+    γh = real(eltype(p.A))(p.model.γ * h)
     p.A .*= cis.(γh .* abs2.(p.A))            # exact SPM rotation
 end
 
 "one step of the chosen scheme"
 function nlse_step!(p::SplitStep)
-    h = p.dz; zm = p.z + h / 2
+    zm = p.z + p.dz / 2; h = real(eltype(p.A))(p.dz)
     if p.scheme === :ssfm
         linhalf!(p, p.A); nl_step!(p, h, zm); linhalf!(p, p.A)
     else      # RK4IP
@@ -227,7 +228,7 @@ function nlse_step!(p::SplitStep)
         A .= AI .+ k3; linhalf!(p, A); nl!(k4, A, p.model, p, zm); k4 .*= h
         A .= AI .+ k1 ./ 6 .+ k2 ./ 3 .+ k3 ./ 3; linhalf!(p, A); A .+= k4 ./ 6
     end
-    p.z += h
+    p.z += p.dz
     p
 end
 

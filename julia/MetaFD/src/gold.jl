@@ -98,7 +98,7 @@ function fit_drude_cp(ref::Material; λmin = 0.4, λmax = 1.6, npts = 241, p0 = 
     ωs = collect(range(2π / λmax, 2π / λmin; length = npts))
     er = [epsilon(ref, ω) for ω in ωs]
     pos = [2, 3, 4, 6, 7, 8, 10, 11]
-    tox(p) = (x = copy(p); x[1] = log(p[1] - 1 + 1e-9); x[pos] = log.(p[pos]); x)
+    tox(p) = (x = copy(p); x[1] = Base.log(p[1] - 1 + 1e-9); x[pos] = Base.log.(p[pos]); x)
     top(x) = (p = copy(x); p[1] = 1 + exp(x[1]); p[pos] = exp.(x[pos]); p)
     function r(x)
         p = top(x)
@@ -107,7 +107,7 @@ function fit_drude_cp(ref::Material; λmin = 0.4, λmax = 1.6, npts = 241, p0 = 
     end
     best = nothing
     for s in (1.0, 0.8, 1.2)              # a few starts around the literature values
-        x0 = tox(p0); x0[[4, 8]] .+= log(s)
+        x0 = tox(p0); x0[[4, 8]] .+= Base.log(s)
         x, f = levmar(r, x0)
         (best === nothing || f < best[2]) && (best = (x, f))
     end
@@ -125,8 +125,9 @@ end
 min_im_eps(m::Material) = minimum(imag(epsilon(m, ω)) for ω in exp10.(range(-3, 3; length = 4001)))
 
 # Fitted parameters (fit_drude_cp(rakic_au()), 400-1600 nm, 241 pts; regenerate with scripts/30_gold.jl).
-# Filled in from results/gold/fit.txt; gold_drude_cp() refits if this is empty.
-const GOLD_DCP_PARAMS = Float64[]
+# rms rel. error 0.397 %, max 1.77 % (results/gold/fit.txt); gold_drude_cp() refits if this is emptied.
+const GOLD_DCP_PARAMS = [1.0, 40.8782526352, 0.431083793854, 0.218601889054, -0.338596503701, 14.5877900897,
+                         1.97548162425, 3.14046576968, -1.14908985665, 14.6001277042, 10.1001520524]
 const _GOLD_CACHE = Ref{Vector{Float64}}(Float64[])
 "Fitted Au model (eps_inf + Drude + 2 critical-point poles), 400-1600 nm, reference Rakic LD."
 function gold_drude_cp()

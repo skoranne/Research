@@ -1,0 +1,22 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+let li = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/bench_nl_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/bench_nl_f.txt");
+    nc = li[0]; n = li[1]; r = li[2]; var = li[3];
+    tbl = mk_tbl(pf, 2);
+    h = pf[15]; al = pf[16]; ca = pf[17] / h; cb = pf[18] / 3.0 / h; dt = pf[0];
+    lens = batch_lens(nc, n, var);
+    offs = plus_scan(lens);
+    mats = {{rem(i / 16, 2) : i in index(m)} : m in lens};
+    es = {{0.2 * hrand(o + i, 1) : i in index(m)} : o in offs; m in lens};
+    (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) = tbl;
+    ds = {{a * x + b * (x * x) + g * (x * x * x) : x in e; a in te -> mt; b in t2 -> mt; g in t3 -> mt} : e in es; mt in mats};
+    zs = {dist(0.0, m) : m in lens};
+    sts = {(e, z, d, z, z) : e in es; z in zs; d in ds};
+    (facs, tf) = time({cyc_factor(m, al) : m in lens});
+    nb = #lens;
+    (w, tw) = time(nl_run_b(sts, mats, tbl, dist(ca, nb), dist(cb, nb), facs, dt, 1));
+    sw = ssum({e : (e, hh, d, fp, jp) in w});
+    (res, tr) = time(nl_run_b(sts, mats, tbl, dist(ca, nb), dist(cb, nb), facs, dt, r));
+    se = ssum({e : (e, hh, d, fp, jp) in res});
+    sh = ssum({hh : (e, hh, d, fp, jp) in res})
+in [tf, tw, tr, float(sum(lens)), se, sh, sw];

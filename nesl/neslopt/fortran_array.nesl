@@ -1,0 +1,59 @@
+% fortran_array.nesl -- Fortran 2018 array and character intrinsics in NESL surface syntax.
+  Loaded after neslopt/fortran.lnesl by tests/nesl/run.lisp.  Fortran semantics: locations are
+  1-based (0 = not found), shifts wrap or fill like CSHIFT / EOSHIFT, NORM2 is scaled.
+  Each is a few data-parallel NESL operations: scans, reductions, gathers and packs. %
+
+function maxval(a) = max_val(a);
+function minval(a) = min_val(a);
+function maxloc(a) = if #a == 0 then 0 else max_index(a) + 1;
+function minloc(a) = if #a == 0 then 0 else min_index(a) + 1;
+function findloc(a, v) =
+  let i = {j : j in [0:#a]; x in a | x == v}
+  in if #i == 0 then 0 else i[0] + 1;
+function dot_product(a, b) = sum({x * y : x in a; y in b});
+function norm2(a) =
+  let s = max_val({abs(x) : x in a} ++ [0.0])
+  in if s == 0.0 then 0.0 else s * sqrt(sum({(x / s) * (x / s) : x in a}));
+function cshift(a, s) =
+  let n = #a
+  in if n == 0 then a else {a[rem(rem(i + s, n) + n, n)] : i in [0:n]};
+function eoshift(a, s, b) =
+  let n = #a
+  in {if (i + s >= 0) and (i + s < n) then a[i + s] else b : i in [0:n]};
+function merge(ts, fs, m) = {if c then x else y : x in ts; y in fs; c in m};
+function pack_mask(a, m) = {x : x in a; c in m | c};
+function unpack_mask(v, m, fd) =
+  let p = plus_scan({btoi(c) : c in m})
+  in {if c then v[k] else d : c in m; k in p; d in fd};
+function count_true(m) = count(m);
+function any_true(m) = any(m);
+function all_true(m) = all(m);
+function iall(a) = all(a);
+function iany(a) = any(a);
+function spread1(a, n) = dist(a, n);
+
+% character intrinsics on strings ([char]) %
+function iachar(c) = char_code(c);
+function achar(i) = code_char(i);
+function len_trim(s) =
+  let i = {j : j in [0:#s]; c in s | c /= code_char(32)}
+  in if #i == 0 then 0 else i[#i - 1] + 1;
+function trim(s) = take(s, len_trim(s));
+function adjustl(s) =
+  let i = {j : j in [0:#s]; c in s | c /= code_char(32)};
+      k = if #i == 0 then #s else i[0]
+  in drop(s, k) ++ dist(code_char(32), k);
+function adjustr(s) =
+  let k = #s - len_trim(s)
+  in dist(code_char(32), k) ++ take(s, #s - k);
+function repeat(s, n) = flatten(dist(s, n));
+function index_str(s, pat) =
+  let n = #s; m = #pat;
+      i = {i : i in [0:max(n - m + 1, 0)] | all({s[i + j] == c : j in [0:m]; c in pat})}
+  in if #i == 0 then 0 else i[0] + 1;
+function scan_set(s, set) =
+  let i = {j : j in [0:#s]; c in s | any({c == d : d in set})}
+  in if #i == 0 then 0 else i[0] + 1;
+function verify_set(s, set) =
+  let i = {j : j in [0:#s]; c in s | not(any({c == d : d in set}))}
+  in if #i == 0 then 0 else i[0] + 1;
