@@ -57,10 +57,10 @@ function qc_probs(ψ, n; top = 64)
 end
 
 "Fidelity of the grid-rounded netlist at the logical level (any n), plus Fock check for small circuits."
-function qc_grid_table(after, ψa, cz_kind; Ms = (8, 16, 32, 64, 128))
+function qc_grid_table(after, ψa, cz_kind; Ms = (8, 16, 32, 64, 128), round_gadgets::Bool = false)
     rows = Any[]
     for M in Ms
-        net = qc_photonic_compile(after; cz_kind, M)
+        net = qc_photonic_compile(after; cz_kind, M, round_gadgets)
         ψr = qc_netlist_logical(net)
         F = abs2(sum(conj.(ψa) .* ψr)) / sum(abs2, ψr)
         nph = sum((c["type"] in ("mzi", "ps")) ? 1 : 0 for c in net["components"])
@@ -160,6 +160,13 @@ function qc_kind(b)
     k in ("auto", "ralph", "knill") || throw(ApiError(400, "cz_kind must be auto, ralph or knill"))
     k
 end
+"round_gadgets: false (default; grid rounds logical DAC-driven phases only) | true (also the gadget-internal Knill mesh)."
+function qc_round_gadgets(b)
+    v = get(b, "round_gadgets", false)
+    v === nothing && return false
+    v isa Bool || throw(ApiError(400, "round_gadgets must be true or false"))
+    v
+end
 
 function qc_compile_route(b)
     P = qc_pipeline(b)
@@ -167,7 +174,8 @@ function qc_compile_route(b)
     M = getint(b, "M", 0; lo = 0, hi = 4096)
     (M == 0 || (M >= 8 && ispow2(M))) || throw(ApiError(400, "grid M must be 0 (no rounding) or a power of two ≥ 8 (grids start at 2π/8)"))
     name = qc_name(b)
-    net = qc_photonic_compile(P.after; cz_kind = kind, M, name)
+    rg = qc_round_gadgets(b)
+    net = qc_photonic_compile(P.after; cz_kind = kind, M, name, round_gadgets = rg)
     bud = qc_budget(b)
     ncomp = Dict{String,Int}()
     for c in net["components"]; ncomp[c["type"]] = get(ncomp, c["type"], 0) + 1; end
@@ -175,7 +183,7 @@ function qc_compile_route(b)
     kc = Dict{String,Int}()
     for gd in net["gadgets"]; length(gd["qubits"]) == 2 && (kc[gd["kind"]] = get(kc, gd["kind"], 0) + 1); end
     Dict("name" => name, "n" => P.c.n, "warnings" => P.c.warnings, "netlist_warnings" => net["warnings"], "cz_kind" => kind,
-         "gadget_kinds" => kc, "postselection_composes" => net["postselection_composes"],
+         "round_gadgets" => rg, "gadget_kinds" => kc, "postselection_composes" => net["postselection_composes"],
          "qregs" => [Dict("name" => r[1], "offset" => r[2], "size" => r[3]) for r in P.c.qregs],
          "measures" => [Dict("q" => q, "c" => l) for (q, l) in P.c.measures],
          "input_gates" => qc_gate_dicts(P.c), "before" => qc_gate_dicts(P.before), "after" => qc_gate_dicts(P.after),
@@ -184,7 +192,7 @@ function qc_compile_route(b)
          "stats_input" => qc_stats(P.c), "stats_before" => qc_stats(P.before), "stats_after" => qc_stats(P.after),
          "peephole_log" => P.log, "equivalence" => P.equiv,
          "probs" => qc_probs(P.ψ, P.c.n), "netlist" => net, "component_counts" => ncomp,
-         "grid" => qc_grid_table(P.after, P.ψa, kind),
+         "grid" => qc_grid_table(P.after, P.ψa, kind; round_gadgets = rg),
          "modalities" => vcat([Dict("id" => "photonic", "name" => "Photonic dual-rail LNOI (this compile, $(kind))",
                                     "native" => "MZI(θ,φ), phase shifter, CZ gadgets: " * join(["$(v) × $(k == "knill" ? "heralded Knill (2/27)" : "post-selected Ralph/Hofmann–Takeuchi (1/9)")" for (k, v) in sort(collect(kc))], ", "),
                                     "oneq" => get(ncomp, "mzi", 0) + get(ncomp, "ps", 0), "twoq" => qc_czcount(P.after),
@@ -201,7 +209,8 @@ function qc_simulate_route(b)
     kind = qc_kind(b)
     M = getint(b, "M", 0; lo = 0, hi = 4096)
     (M == 0 || (M >= 8 && ispow2(M))) || throw(ApiError(400, "grid M must be 0 (no rounding) or a power of two ≥ 8 (grids start at 2π/8)"))
-    net = qc_photonic_compile(P.after; cz_kind = kind, M)
+    rg = qc_round_gadgets(b)
+    net = qc_photonic_compile(P.after; cz_kind = kind, M, round_gadgets = rg)
     (P.c.n <= QC_FOCK_MAXQ && net["photons"] <= QC_FOCK_MAXPH) ||
         throw(ApiError(400, "Fock simulation limited to ≤ $(QC_FOCK_MAXQ) qubits and ≤ $(QC_FOCK_MAXPH) photons (this circuit: $(P.c.n) qubits, $(net["photons"]) photons)"))
     bud = qc_budget(b)
@@ -218,7 +227,8 @@ function qc_simulate_route(b)
                       !net["postselection_composes"] && M == 0 ? "post-selected Ralph gadgets do NOT compose here (leakage and return: a later gadget path refills a qubit pair emptied by an earlier failure, and the final coincidence filter passes it); use cz_kind = auto" :
                       "differs from the ideal (grid rounding and/or non-cascadable post-selection)",
          "probs_photonic" => [Dict("bits" => qc_bits(i - 1, P.c.n), "p" => abs2(ψn[i]), "p_ideal" => abs2(P.ψa[i])) for i in eachindex(ψn)],
-         "noise" => mc, "mc_seconds" => t, "budget" => bud, "netlist_warnings" => net["warnings"])
+         "noise" => mc, "mc_seconds" => t, "budget" => bud, "netlist_warnings" => net["warnings"],
+         "round_gadgets" => rg, "M" => M)
 end
 
 route!("GET", "/api/qc/examples", function (q)

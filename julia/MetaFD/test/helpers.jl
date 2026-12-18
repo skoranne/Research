@@ -51,14 +51,3 @@ function conv_order(h, e)
     x = log.(h); y = log.(e); xm = sum(x) / length(x); ym = sum(y) / length(y)
     sum((x .- xm) .* (y .- ym)) / sum((x .- xm) .^ 2)
 end
-
-"Time a block and log it, so slow tests are visible."
-macro timed_testset(name, body)
-    quote
-        local t0 = time()
-        @testset $(esc(name)) begin
-            $(esc(body))
-        end
-        @info @sprintf("%-60s %6.1f s", $(esc(name)), time() - t0)
-    end
-end

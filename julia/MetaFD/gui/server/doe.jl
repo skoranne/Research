@@ -180,7 +180,8 @@ function score(row, obj)
 end
 
 function run_eval!(R, base, params, us, ev)
-    rows = tmap(us) do u
+    i0 = lock(() -> length(R["rows"]), DOE_LOCK)       # rows are numbered by sample index, not completion order
+    rows = tmap(collect(enumerate(us))) do (k, u)
         R["cancel"] && return nothing
         s, vals = doe_apply(base, params, u)
         t0 = time()
@@ -192,7 +193,8 @@ function run_eval!(R, base, params, us, ev)
         row["t_s"] = time() - t0
         row["u"] = u
         lock(DOE_LOCK) do
-            row["i"] = length(R["rows"]) + 1
+            row["i"] = i0 + k
+            row["done_order"] = length(R["rows"]) + 1
             row["score"] = score(row, R["objective"])
             push!(R["rows"], row); R["done"] += 1
         end
@@ -339,10 +341,14 @@ function doe_status(q)
     R = get(DOE_RUNS, get(q, "id", ""), nothing)
     R === nothing && throw(ApiError(404, "no DOE run $(get(q, "id", ""))"))
     k = something(tryparse(Int, get(q, "since", "0")), 0)
-    rows, best = lock(DOE_LOCK) do
+    # One consistent snapshot: state / done are read under the same lock as the rows. Reading them later (after the
+    # slow best-structure step) could report "done" with rows from before the last points finished, and a client that
+    # stops polling at "done" would then miss rows (found by t_doe when the first status call was still compiling).
+    rows, best, state, done, total = lock(DOE_LOCK) do
         rs = R["rows"]
+        st0, d0, t0 = R["state"], R["done"], R["total"]
         b = isempty(rs) ? nothing : rs[argmax([r["score"] for r in rs])]
-        [Dict(kk => vv for (kk, vv) in r if kk != "u") for r in rs[k+1:end]], b
+        [Dict(kk => vv for (kk, vv) in r if kk != "u") for r in rs[k+1:end]], b, st0, d0, t0
     end
     bestd = best === nothing ? nothing : Dict(kk => vv for (kk, vv) in best if kk != "u")
     bs = nothing
@@ -355,7 +361,7 @@ function doe_status(q)
         [rs[i]["i"] for i in pareto_front(rs, "eta", pareto_key(rs))]
     end
     pk = lock(() -> pareto_key([r for r in R["rows"] if !haskey(r, "error")]), DOE_LOCK)
-    Dict("id" => R["id"], "state" => R["state"], "done" => R["done"], "total" => R["total"], "rows" => rows, "best" => bestd, "pareto" => pf, "pareto_keys" => ["eta", pk], "design" => R["design"],
+    Dict("id" => R["id"], "state" => state, "done" => done, "total" => total, "rows" => rows, "best" => bestd, "pareto" => pf, "pareto_keys" => ["eta", pk], "design" => R["design"],
          "best_structure" => bs, "log" => R["log"], "params" => R["params"], "objective" => R["objective"],
          "elapsed" => get(R, "elapsed", time() - R["started"]))
 end

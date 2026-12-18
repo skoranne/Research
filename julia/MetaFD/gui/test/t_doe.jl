@@ -77,7 +77,7 @@ end
         (r["state"] == "running" && time() < t_end) || break
         sleep(1.0)
     end
-    r["state"] == "done" || @info "DOE study not done" state = r["state"] done = get(r, "done", nothing) error = get(r, "error", nothing)
+    (r["state"] == "done" && r["done"] == 6 && length(r["rows"]) == 6) || @info "DOE study not as expected" state = r["state"] done = get(r, "done", nothing) nrows = length(r["rows"]) total = get(r, "total", nothing) error = get(r, "error", nothing) rows = r["rows"]
     @test r["state"] == "done" && r["done"] == 6 && length(r["rows"]) == 6
     @test all(x -> !haskey(x, "error") && x["eta"] > 0 && 0 <= x["R"] <= 1, r["rows"])
     @test all(x -> 0.1 <= x["alpha"] <= 0.3 && 0.6 <= x["fill"] <= 0.8, r["rows"])

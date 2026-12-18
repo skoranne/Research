@@ -122,6 +122,10 @@ export const VIEWS = [
   { id: 'compute', title: 'Compute nodes', label: 'Compute nodes', tip: 'Local machine and ssh nodes (spark GB10)' },
   { group: 'Optimize' },
   { id: 'doe', title: 'Design of experiments & optimization', label: 'DOE & optimize', tip: 'Sweeps, Latin hypercube, optimizers, Pareto fronts, sensitivity / tolerance' },
+  { group: 'Devices' },
+  { id: 'cloak', title: 'Cloaking device designer', label: 'Cloaking', tip: 'Scattering-cancellation and mantle (metasurface) cloaks, carpet cloak; scattering width vs frequency; full-wave check' },
+  { id: 'euv', title: 'EUV multilayer mirror (13.5 nm)', label: 'EUV mirror', tip: 'Mo/Si and MoS2-based multilayer Bragg mirrors: reflectance vs λ and angle, roughness, capping, mask FDTD' },
+  { id: 'sqc', title: 'Superconducting qubits (transmon / Josephson junction)', label: 'Transmons & JJ', tip: 'Josephson junctions, transmon Hamiltonian, readout resonator, coupling, Palace EM extraction, QASM → transmon' },
   { group: 'Quantum optics' },
   { id: 'vacuum', title: 'Vacuum QED (Hadamard / Lifshitz)', label: 'Vacuum QED', tip: 'Point-split Green function: vacuum ⟨T_μν⟩, Casimir pressure / torque, Brown–Maclay limit' },
   { id: 'invariants', title: 'Solver invariants', label: 'Invariants check', tip: 'T(k,k) ≥ 0 (tangential), 3ρ̄ ≥ P̄, QEI and passivity checks on solver output' },
@@ -129,6 +133,7 @@ export const VIEWS = [
   { group: 'Quantum computing' },
   { id: 'qc', title: 'Quantum computer design (QASM → photonic)', label: 'Quantum computer', tip: 'Load OpenQASM, compile to dual-rail photonic / fusion / CV hardware, simulate, optimize' },
   { group: 'Help' },
+  { id: 'guide', title: 'User guide: worked designs', label: 'User guide', tip: 'Step-by-step design tutorials: cloak, metalens, EUV mirror, squeezed light / SPDC, nonlinear metasurfaces, transmons' },
   { id: 'home', title: 'Overview', label: 'Overview' },
 ];
 const VMAP = Object.fromEntries(VIEWS.filter((v) => v.id).map((v) => [v.id, v]));

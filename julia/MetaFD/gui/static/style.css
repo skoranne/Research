@@ -210,3 +210,70 @@ pre.code { margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.
 .ml-nocase { text-transform: none; letter-spacing: normal; font-weight: 400; }
 .qc-warn { margin: 6px 0; border-color: #6b531a; line-height: 1.5; }
 .qc-mres { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* user guide (views/guide.js) */
+.guide-left .guide-toc { display: flex; flex-direction: column; gap: 2px; }
+.guide-left a.guide-ch { display: flex; gap: 8px; color: var(--text); text-decoration: none; padding: 5px 6px; border-radius: 5px; border-left: 3px solid transparent; }
+.guide-left a.guide-ch:hover { background: var(--panel2); }
+.guide-left a.guide-ch.active { background: var(--panel2); border-left-color: var(--accent); color: #fff; }
+.guide-left .guide-num { color: var(--dim); font-variant-numeric: tabular-nums; flex: none; }
+.guide-doc { max-width: 980px; margin: 0 auto; font-size: 14px; line-height: 1.6; }
+.guide-doc h1 { font-size: 22px; margin: 6px 0 12px; font-weight: 650; color: #fff; text-transform: none; letter-spacing: 0; }
+.guide-doc h2 { font-size: 17px; margin: 26px 0 8px; font-weight: 620; color: #fff; text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.guide-doc h3 { font-size: 14px; margin: 18px 0 6px; color: var(--text); text-transform: none; letter-spacing: 0; }
+.guide-doc h4, .guide-doc h5, .guide-doc h6 { font-size: 13px; margin: 14px 0 4px; color: var(--dim); }
+.guide-doc p { margin: 8px 0; }
+.guide-doc ul, .guide-doc ol { margin: 6px 0; padding-left: 24px; }
+.guide-doc li { margin: 3px 0; }
+.guide-doc a { color: var(--accent); }
+.guide-doc a.guide-viewlink { text-decoration: none; border-bottom: 1px dashed var(--accent); }
+.guide-doc code.guide-ic { font-family: var(--mono); font-size: 12.5px; background: #0b0e12; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.guide-doc pre.guide-code { margin: 8px 0; }
+.guide-doc .guide-tablewrap { overflow-x: auto; margin: 8px 0; }
+.guide-doc table.guide-table { width: auto; min-width: 50%; font-size: 13px; }
+.guide-doc table.guide-table th { position: static; background: var(--panel); padding: 5px 10px; }
+.guide-doc table.guide-table td { padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.guide-doc figure.guide-fig { margin: 12px 0; }
+.guide-doc figure.guide-fig img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block; }
+.guide-doc figure.guide-fig figcaption { color: var(--dim); font-size: 12px; margin-top: 4px; }
+.guide-doc img.guide-inlineimg { max-height: 1.6em; vertical-align: middle; }
+.guide-doc blockquote.guide-quote { margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--warn); background: #1a1810; color: var(--text); }
+.guide-doc .guide-struct { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+.guide-doc .guide-bad { color: var(--bad); border-bottom: 1px dotted var(--bad); }
+.guide-doc .guide-warn { margin: 14px 0; }
+.guide-doc .guide-nav { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 10px; }
+.guide-doc .guide-intoc { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.guide-doc hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+
+/* ---- EUV mirror page (views/euv.js) ---- */
+.euv-left h3 { margin: 10px 0 4px; }
+.euv-layers { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; }
+.euv-layer { display: flex; gap: 4px; align-items: center; }
+.euv-layer select { width: 78px; }
+.euv-layer input { width: 58px; }
+.euv-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.euv-x { padding: 0 6px; }
+.euv-btns { flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.euv-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.euv-cards .stat .v { font-size: 16px; }
+.euv-strip { display: block; margin-top: -4px; }
+.euv-preset { width: 100%; }
+/* cloak page (static/views/cloak.js) */
+.cloak-maps { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0; }
+.cloak-maps .k { color: var(--dim); font-size: 11.5px; margin-bottom: 3px; }
+.cloak-good .v { color: var(--ok, #3ecf8e); }
+.cloak-bad .v { color: var(--bad, #ff6b6b); }
+
+/* ---- sqc (superconducting qubits) ---- */
+.sqc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 10px; margin: 10px 0; }
+.sqc-form { margin-bottom: 10px; align-items: end; }
+.sqc-ok .v { color: var(--ok); }
+.sqc-bad .v { color: var(--bad); }
+.sqc-sketch { flex: none; border: 1px solid var(--line); border-radius: 6px; }
+.sqc-sketch .sqc-gnd { fill: #6b7380; }
+.sqc-sketch .sqc-gap { fill: #1b2330; }
+.sqc-sketch .sqc-pad { fill: #d9a520; }
+.sqc-sketch .sqc-cpl { fill: #4dd0e1; }
+.sqc-sketch .sqc-jj { stroke: #ff6b6b; stroke-width: 3; }
+.sqc-sketch .sqc-lbl { fill: #e6e9ef; font-size: 11px; }
+.sqc-qasm { width: 100%; }

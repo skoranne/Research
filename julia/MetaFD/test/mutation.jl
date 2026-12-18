@@ -7,7 +7,7 @@
 # and SURVIVES if they pass (the suite missed a bug: add a test). Exit code 1 if any mutation survives.
 # Each mutation must match its file exactly once, so a refactor that removes the target line is reported, not ignored.
 
-const MF = normpath(joinpath(@__DIR__, "..", ".."))
+const MF = normpath(joinpath(@__DIR__, ".."))     # julia/MetaFD
 
 # (name, file relative to julia/MetaFD, old text, new text, test prefixes to run)
 const MUTATIONS = Tuple{String,String,String,String,Vector{String}}[]

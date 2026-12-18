@@ -1,0 +1,46 @@
+# CXRO index of refraction (getdb.pl, https://henke.lbl.gov/cgi-bin/getdb.pl), downloaded 2026-12-18, scan Wave 13.5..13.6 nm, Npts=1
+## Mo density 10.22 g/cm3
+ Mo Density=10.22
+ Wavelength (nm), Delta, Beta
+  13.5  0.0762064755  0.00643542456
+  13.6000004  0.0777720883  0.00663224701
+## Si density 2.33 g/cm3
+ Si Density=2.33
+ Wavelength (nm), Delta, Beta
+  13.5  0.000998703763  0.00182646094
+  13.6000004  0.00154886825  0.00183484913
+## MoS2 density 5.06 g/cm3
+ MoS2 Density=5.06
+ Wavelength (nm), Delta, Beta
+  13.5  0.0372495875  0.00542459823
+  13.6000004  0.0379671231  0.00553912902
+## Ru density 12.41 g/cm3
+ Ru Density=12.41
+ Wavelength (nm), Delta, Beta
+  13.5  0.113639966  0.0170648936
+  13.6000004  0.116152398  0.0181075539
+## B4C density 2.52 g/cm3
+ B4C Density=2.52
+ Wavelength (nm), Delta, Beta
+  13.5  0.0362285152  0.00514584174
+  13.6000004  0.0367926173  0.00526504917
+## C density 2.2 g/cm3
+ C Density=2.2
+ Wavelength (nm), Delta, Beta
+  13.5  0.0384265296  0.00690531544
+  13.6000004  0.0390027538  0.00706636067
+## MoSi2 density 6.31 g/cm3
+ MoSi2 Density=6.31
+ Wavelength (nm), Delta, Beta
+  13.5  0.030675035  0.0043326444
+  13.6000004  0.0318349116  0.00441767974
+## SiO2 density 2.2 g/cm3
+ SiO2 Density=2.2
+ Wavelength (nm), Delta, Beta
+  13.5  0.0219678637  0.010773153
+  13.6000004  0.0224797018  0.0109804785
+## S density 2.07 g/cm3
+ S Density=2.07
+ Wavelength (nm), Delta, Beta
+  13.5  0.0149442125  0.00358901545
+  13.6000004  0.0152024897  0.00364632322

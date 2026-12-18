@@ -1,0 +1,838 @@
+{
+ "name": "euv_bench v1",
+ "description": "Shared EUV photomask forward benchmark (RCWA/FMMAX/VIE). All lengths in nm at mask scale.",
+ "conventions": {
+  "time": "exp(-i omega t)",
+  "axes": "z up; vacuum z > h (incidence and reflection); absorber 0 < z < h; uniform stack below z = 0",
+  "incidence": "plane wave from above; direction given by the in-plane direction sines (sx, sy) = (kx0, ky0)/k0 of the incident wave; incident E = A exp(i(kx0 x + ky0 y - kz0 (z - h)))",
+  "orders": "order (m, n): kx = kx0 + 2 pi m / Lx, ky = ky0 + 2 pi n / Ly; kz = sqrt(k0^2 - kx^2 - ky^2) with Im kz >= 0 (Re kz >= 0 if real)",
+  "polarization_basis": "u = (kx, ky)/k_rho per order (u = (1, 0) when k_rho = 0, so normal incidence has e_s = y); e_s = z x u = (-u_y, u_x, 0); e_p+ = (e_s x k+)/k0 = (kz u_x, kz u_y, -k_rho)/k0 (upgoing); e_p- = (e_s x k-)/k0 = (-kz u_x, -kz u_y, -k_rho)/k0 (downgoing)",
+  "incident_polarization": "s: A = e_s(0); p: A = e_p-(0), both unit amplitude",
+  "output": "complex reflected E-field vector up(m,n) = (Ex, Ey, Ez) of each upgoing order at z = h, and r_s = e_s . up, r_p = e_p+ . up (no conjugation). r_p sign: r_p = -(tangential-E ratio) for a flat mirror. Efficiency eta = (|r_s|^2 + |r_p|^2) Re kz / Re kz0 for propagating orders.",
+  "geometry": "unit cell [0, Lx) x [0, Ly) with background material and non-overlapping absorber/vacuum rectangles [x1, x2) x [y1, y2); 1D cases have Ly irrelevant (orders n = 0 only)",
+  "pixel_grids": "for FFT-based solvers (FMMAX): pixel (i, j) holds the permittivity at its centre ((i+1/2) Lx/nx, (j+1/2) Ly/ny); all rectangle edges are multiples of the pixel size, so every pixel is pure (no mixed values). FMMAX places sample i at x = i Lx/nx (fmmax.basis.unit_cell_coordinates), i.e. it sees the cell shifted by (-dx/2, -dy/2); the reflected amplitudes are shifted back exactly by multiplying order (m, n) with exp(-i pi (m/nx + n/ny)). Equivalently, a solver can multiply the grid DFT coefficient of order (dm, dn) by exp(-i pi (dm/nx + dn/ny))."
+ },
+ "wavelength": 13.5,
+ "materials": {
+  "vac": [
+   1.0,
+   0.0
+  ],
+  "TaBN": [
+   0.9497,
+   0.031
+  ],
+  "Ru": [
+   0.8864,
+   0.017
+  ],
+  "Si": [
+   0.999,
+   0.0018
+  ],
+  "Mo": [
+   0.9238,
+   0.0064
+  ],
+  "SiO2": [
+   0.978,
+   0.0108
+  ]
+ },
+ "material_note": "refractive index n + ik at 13.5 nm; permittivity = n^2. Substrate SiO2-like stands in for LTEM.",
+ "absorber": {
+  "material": "TaBN",
+  "thickness": 60.0
+ },
+ "stack_below": {
+  "top_to_bottom": [
+   [
+    "Ru",
+    2.5
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ],
+   [
+    "Si",
+    4.17
+   ],
+   [
+    "Mo",
+    2.78
+   ]
+  ],
+  "substrate": "SiO2",
+  "note": "Ru cap, then 40 x (Si 4.17 / Mo 2.78) with Si first under the Ru, then the semi-infinite substrate"
+ },
+ "incidences": {
+  "N": {
+   "s": [
+    0.0,
+    0.0
+   ],
+   "note": "normal incidence"
+  },
+  "Y6": {
+   "s": [
+    0.0,
+    0.10452846326765347
+   ],
+   "note": "CRA 6 deg in the yz plane (OmniOpt convention); conical for x-periodic L/S"
+  },
+  "X6": {
+   "s": [
+    0.10452846326765347,
+    0.0
+   ],
+   "note": "CRA 6 deg in the xz plane; classical mount for x-periodic L/S"
+  },
+  "Y5355": {
+   "s": [
+    0.0,
+    0.09332637183498589
+   ],
+   "note": "CRA 5.355 deg in the yz plane (OmniOpt 0.55NA default)"
+  },
+  "C033": {
+   "s": [
+    0.057749999999999996,
+    0.14577846326765348
+   ],
+   "note": "conical: NA 0.33 isomorphic 4x pupil point sigma = (0.7, 0.5) around CRA 6"
+  },
+  "C055": {
+   "s": [
+    0.0825,
+    0.04520137183498589
+   ],
+   "note": "conical: NA 0.55 anamorphic 4x/8x pupil point sigma = (0.6, -0.7) around CRA 5.355"
+  }
+ },
+ "incidence_sets": {
+  "acc": [
+   "N",
+   "Y6",
+   "X6",
+   "Y5355",
+   "C033",
+   "C055"
+  ],
+  "pupil32": {
+   "s": [
+    [
+     0.00928125,
+     0.104528463268
+    ],
+    [
+     -0.011853644598,
+     0.115387372717
+    ],
+    [
+     0.001814390295,
+     0.083854421678
+    ],
+    [
+     0.014940751266,
+     0.124016027573
+    ],
+    [
+     -0.027418116107,
+     0.099678584587
+    ],
+    [
+     0.025972833098,
+     0.088006672867
+    ],
+    [
+     -0.008687404372,
+     0.136845174511
+    ],
+    [
+     -0.016567822299,
+     0.072628129606
+    ],
+    [
+     0.035945547299,
+     0.11765571949
+    ],
+    [
+     -0.037395352307,
+     0.119964721088
+    ],
+    [
+     0.01802703086,
+     0.06600574541
+    ],
+    [
+     0.013321517265,
+     0.146999559483
+    ],
+    [
+     -0.040151207703,
+     0.081260017701
+    ],
+    [
+     0.047101937114,
+     0.094173234525
+    ],
+    [
+     -0.028745579004,
+     0.145416091385
+    ],
+    [
+     -0.006640894374,
+     0.053281139724
+    ],
+    [
+     0.040768577967,
+     0.138888263939
+    ],
+    [
+     -0.054861726495,
+     0.106797167899
+    ],
+    [
+     0.040017418047,
+     0.064705787433
+    ],
+    [
+     -0.002677320305,
+     0.162427983274
+    ],
+    [
+     -0.038076701744,
+     0.058899848908
+    ],
+    [
+     0.060317699811,
+     0.112644124467
+    ],
+    [
+     -0.051107065058,
+     0.140087427981
+    ],
+    [
+     0.013965389758,
+     0.042450905629
+    ],
+    [
+     0.03230121997,
+     0.160898399093
+    ],
+    [
+     -0.063145794468,
+     0.084383232549
+    ],
+    [
+     0.061338103284,
+     0.07618870377
+    ],
+    [
+     -0.026573198978,
+     0.16802376374
+    ],
+    [
+     -0.023715994571,
+     0.038591956759
+    ],
+    [
+     0.063105716178,
+     0.137695059081
+    ],
+    [
+     -0.070094572483,
+     0.123005167622
+    ],
+    [
+     0.039842238763,
+     0.042564627776
+    ]
+   ],
+   "note": "32 sunflower points, sigma <= 0.9, NA 0.33 4x, CRA 6 deg in y: the many-source-points use case"
+  },
+  "acc2d": [
+   "N",
+   "Y6",
+   "C033",
+   "C055"
+  ],
+  "acc_clip": [
+   "N",
+   "Y6",
+   "C033"
+  ]
+ },
+ "cases": {
+  "ls64_11": {
+   "dim": 1,
+   "Lx": 64.0,
+   "Ly": 64.0,
+   "background": "vac",
+   "rects": [
+    [
+     16.0,
+     48.0,
+     0,
+     64.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    8192,
+    1
+   ]
+  },
+  "ls64_13": {
+   "dim": 1,
+   "Lx": 64.0,
+   "Ly": 64.0,
+   "background": "vac",
+   "rects": [
+    [
+     24.0,
+     40.0,
+     0,
+     64.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    8192,
+    1
+   ]
+  },
+  "ls88_11": {
+   "dim": 1,
+   "Lx": 88.0,
+   "Ly": 88.0,
+   "background": "vac",
+   "rects": [
+    [
+     22.0,
+     66.0,
+     0,
+     88.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    8192,
+    1
+   ]
+  },
+  "ls88_13": {
+   "dim": 1,
+   "Lx": 88.0,
+   "Ly": 88.0,
+   "background": "vac",
+   "rects": [
+    [
+     33.0,
+     55.0,
+     0,
+     88.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    8192,
+    1
+   ]
+  },
+  "ls128_11": {
+   "dim": 1,
+   "Lx": 128.0,
+   "Ly": 128.0,
+   "background": "vac",
+   "rects": [
+    [
+     32.0,
+     96.0,
+     0,
+     128.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    8192,
+    1
+   ]
+  },
+  "ls128_13": {
+   "dim": 1,
+   "Lx": 128.0,
+   "Ly": 128.0,
+   "background": "vac",
+   "rects": [
+    [
+     48.0,
+     80.0,
+     0,
+     128.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    8192,
+    1
+   ]
+  },
+  "ch128": {
+   "dim": 2,
+   "Lx": 128.0,
+   "Ly": 128.0,
+   "background": "TaBN",
+   "rects": [
+    [
+     32.0,
+     96.0,
+     32.0,
+     96.0,
+     "vac"
+    ]
+   ],
+   "grid": [
+    2048,
+    2048
+   ],
+   "note": "contact hole 64 x 64 in absorber, square lattice"
+  },
+  "pl128": {
+   "dim": 2,
+   "Lx": 128.0,
+   "Ly": 128.0,
+   "background": "vac",
+   "rects": [
+    [
+     32.0,
+     96.0,
+     32.0,
+     96.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    2048,
+    2048
+   ],
+   "note": "absorber pillar 64 x 64, square lattice"
+  },
+  "clip400": {
+   "dim": 2,
+   "Lx": 400.0,
+   "Ly": 400.0,
+   "background": "vac",
+   "rects": [
+    [
+     50.0,
+     100.0,
+     50.0,
+     350.0,
+     "TaBN"
+    ],
+    [
+     100.0,
+     300.0,
+     50.0,
+     100.0,
+     "TaBN"
+    ],
+    [
+     150.0,
+     300.0,
+     200.0,
+     250.0,
+     "TaBN"
+    ],
+    [
+     325.0,
+     375.0,
+     125.0,
+     350.0,
+     "TaBN"
+    ]
+   ],
+   "grid": [
+    2048,
+    2048
+   ],
+   "note": "L shape (legs 50 nm wide) + horizontal line whose end faces a vertical line across a 25 nm gap"
+  }
+ },
+ "truncations": {
+  "1d": {
+   "type": "1d",
+   "M": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    60,
+    80
+   ],
+   "note": "orders m = -M..M, n = 0"
+  },
+  "2d_rect": {
+   "type": "rect",
+   "M": [
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "note": "|m|, |n| <= M"
+  },
+  "2d_circ": {
+   "type": "circ",
+   "N": [
+    49,
+    121,
+    225,
+    361,
+    529,
+    729,
+    961
+   ],
+   "note": "FMMAX CIRCULAR, approximate_num_terms"
+  },
+  "clip_rect": {
+   "type": "rect",
+   "M": [
+    5,
+    8,
+    11,
+    14
+   ]
+  },
+  "clip_circ": {
+   "type": "circ",
+   "N": [
+    121,
+    289,
+    529,
+    841
+   ]
+  }
+ },
+ "order_sort": "orders are listed by (m^2 + n^2, m, n) ascending (zeroth order first); every reference file stores its order list",
+ "formulation_notes": {
+  "fmmax_fft": "FMMAX Formulation.FFT = Laurent rule for eps_t and eps_z^-1 = inv(Laurent), with DFT coefficients of the pixel grid",
+  "fmmax_pol": "FMMAX Formulation.POL (vector FMM, Liu 2012 / Schuster 2007) with FMMAX's tangent field. In 1D FMMAX takes the tangent angle from the complex gradient, so for absorbing gratings it is rotated by arg(eps_line - eps_space) (149.3 deg for TaBN/vac) instead of being normal to the lines: not Li's rule.",
+  "fmmax_jones_direct": "FMMAX Formulation.JONES_DIRECT; identical to POL for 1D cells"
+ }
+}

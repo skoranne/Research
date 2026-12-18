@@ -413,3 +413,45 @@ end
         old === nothing ? delete!(ENV, "MS_MINSPM_DIR") : (ENV["MS_MINSPM_DIR"] = old)
     end
 end
+
+@testset "grid rounds logical (DAC) phases only; Knill-mesh phases stay exact unless round_gadgets" begin
+    src = read(joinpath(GUI_ROOT, "static", "qasm", "qaoa2.qasm"), String)     # QAOA-2, all angles on the 2π/8 grid
+    sim(M, rg) = POST("/api/qc/simulate", Dict("qasm" => src, "M" => M, "round_gadgets" => rg, "budget" => Dict("n_traj" => 20)))
+    comp(M, rg) = POST("/api/qc/compile", Dict("qasm" => src, "M" => M, "round_gadgets" => rg))
+    isknill(c) = get(c, "gate", "") == "cz:knill-mesh"
+    # default (round_gadgets = false) at M = 8: heralded CZ intact, whole-netlist F = 1, post-selection composes
+    r = comp(8, false); net = r["netlist"]
+    @test r["round_gadgets"] === false && r["gadget_kinds"] == Dict("knill" => 1, "ralph" => 1)
+    @test r["postselection_composes"] && isempty(r["netlist_warnings"])
+    @test net["grid"]["round_gadgets"] === false && occursin("logical", net["grid"]["applies_to"]) && haskey(net["grid"], "marker")
+    @test occursin("never rounded to 0", net["grid"]["rule"])
+    kn = filter(isknill, net["components"]); lg = filter(c -> c["type"] in ("mzi", "ps") && !isknill(c), net["components"])
+    @test length(kn) >= 6 && !isempty(lg)
+    @test all(c -> !haskey(c, "rounded") && !haskey(c, "theta_k") && !haskey(c, "phi_k") && !haskey(c, "M"), kn)
+    # the logical phases are on the grid (support preserving: a nonzero exact phase never has k = 0)
+    for c in lg, k in ("theta", "phi")
+        haskey(c, k) || continue
+        @test c["rounded"] === true && c["M"] == 8 && haskey(c, k * "_exact")
+        @test isapprox(c[k], c[k*"_k"] * 2π / 8; atol = 1e-12)
+        abs(qc_wrapp(c[k*"_exact"])) > 1e-12 && @test c[k*"_k"] != 0
+    end
+    s = sim(8, false)
+    @test isapprox(s["fidelity"], 1; atol = 1e-9) && isapprox(s["p_ratio"], 1; atol = 1e-9) && s["round_gadgets"] === false
+    # round_gadgets = true: the old behaviour (mesh rounded, heralded CZ broken, the warning fires)
+    r = comp(8, true); net = r["netlist"]
+    @test r["round_gadgets"] === true && net["grid"]["round_gadgets"] === true
+    @test all(c -> c["rounded"] === true && c["M"] == 8, filter(isknill, net["components"]))
+    @test any(w -> occursin("Knill mesh phases", w), r["netlist_warnings"])
+    s = sim(8, true)
+    @test s["fidelity"] < 0.9 && abs(s["p_ratio"] - 1) > 1e-3
+    @test any(w -> occursin("Knill mesh phases", w), s["netlist_warnings"])
+    # library default and explicit option
+    n0 = qc_photonic_compile(qc_compile_basis(qc_parse(src)); M = 8)
+    @test !any(c -> isknill(c) && haskey(c, "rounded"), n0["components"])
+    # M = 0: nothing rounded, no grid block
+    r = comp(0, false)
+    @test r["netlist"]["grid"] === nothing && !any(c -> haskey(c, "rounded"), r["netlist"]["components"])
+    # bad values -> 400
+    @test status_of(() -> POST("/api/qc/compile", Dict("qasm" => src, "round_gadgets" => "yes"))) == 400
+    @test status_of(() -> POST("/api/qc/simulate", Dict("qasm" => src, "round_gadgets" => 1))) == 400
+end

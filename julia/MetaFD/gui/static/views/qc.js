@@ -71,7 +71,7 @@ function chipSVG(net) {
 }
 
 export function create(root) {
-  const st = { qasm: '', name: 'bell', cz: 'auto', M: 0, mu: 0.01, V: 0.97, eta_herald: 0.8, eta_det: 0.9, dark: 1e-6, sigma_phase: 0.01, loss_db_mzi: 0.1, n_traj: 200,
+  const st = { qasm: '', name: 'bell', cz: 'auto', M: 0, rg: 'false', mu: 0.01, V: 0.97, eta_herald: 0.8, eta_det: 0.9, dark: 1e-6, sigma_phase: 0.01, loss_db_mzi: 0.1, n_traj: 200,
     rate: 3.6e3, pump: 10, frep: 1e8, mux: 1 };
   let examples = [], res = null, sim = null, mres = null, sendr = null, mparams = null;
   const ta = h('textarea', { class: 'qc-src', spellcheck: 'false', rows: 18 });
@@ -88,7 +88,7 @@ export function create(root) {
   root.append(h('div', { class: 'split' }, left, h('div', { class: 'right' }, T.bar, T.body)));
 
   const budget = () => ({ mu: st.mu, V: st.V, eta_herald: st.eta_herald, eta_det: st.eta_det, dark: st.dark, sigma_phase: st.sigma_phase, loss_db_mzi: st.loss_db_mzi, n_traj: st.n_traj });
-  const body = () => ({ qasm: st.qasm, name: st.name, cz_kind: st.cz, M: Number(st.M), budget: budget(),
+  const body = () => ({ qasm: st.qasm, name: st.name, cz_kind: st.cz, M: Number(st.M), round_gadgets: st.rg === 'true', budget: budget(),
     rates: { pairs_per_s_mW: st.rate, pump_mW: st.pump, f_rep_Hz: st.frep, mux: st.mux, eta_herald: st.eta_herald, eta_det: st.eta_det },
     modality_params: mparams || undefined });
 
@@ -103,7 +103,8 @@ export function create(root) {
       ta,
       h('div', { class: 'form' }, h('label', null, 'name', (() => { const i = h('input', { value: st.name }); i.addEventListener('change', () => { st.name = i.value; }); return i; })()),
         selField('CZ gadget', st, 'cz', [['auto', 'auto: heralded Knill where post-selection would compose incorrectly'], ['ralph', 'Ralph / Hofmann–Takeuchi only (p = 1/9, post-selected)'], ['knill', 'Knill only (p = 2/27, heralded)']]),
-        selField('phase grid', st, 'M', [[0, 'exact phases'], [8, '2π/8 (ℤ[ζ8])'], [16, '2π/16'], [32, '2π/32'], [64, '2π/64'], [128, '2π/128']])),
+        selField('phase grid', st, 'M', [[0, 'exact phases'], [8, '2π/8 (ℤ[ζ8])'], [16, '2π/16'], [32, '2π/32'], [64, '2π/64'], [128, '2π/128']]),
+        selField('grid applies to', st, 'rg', [['false', 'logical (DAC) phases only; gadget-internal Knill mesh exact'], ['true', 'all phases incl. Knill mesh (breaks the heralded CZ)']])),
       h('div', { class: 'row' }, h('button', { class: 'primary', onclick: compile }, 'Compile'), h('button', { onclick: simulate }, 'Fock simulate'), h('button', { onclick: send }, 'Send to MINSPM')),
       h('details', null, h('summary', null, 'source & noise budget'),
         h('div', { class: 'form' }, numField('μ (pairs/pulse, multi-photon)', st, 'mu'), numField('HOM visibility V', st, 'V'), numField('η herald', st, 'eta_herald'), numField('η detector', st, 'eta_det'),

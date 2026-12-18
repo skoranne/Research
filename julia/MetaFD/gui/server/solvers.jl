@@ -187,3 +187,43 @@ warmup!(() -> (Threads.@spawn probe_solvers(); nothing))
 route!("GET", "/api/solvers/probe", q -> (Threads.@spawn probe_solvers(); Dict("state" => PROBE_STATE[])))
 route!("GET", "/api/solvers/probe_state", q -> Dict("state" => PROBE_STATE[],
     "solvers" => Dict(id => Dict("available" => s["available"], "probe" => get(s, "probe", "")) for (id, s) in SOLVERS)))
+
+# ---- EUV multilayer mirror page (server/euv_api.jl): independent full-wave check of a planar stack
+register_solver!("euv_ml_fdtd"; label = "EUV multilayer: gridded CW FDTD (src/euv_fdtd.jl)", lang = :julia, script = "run_euv_ml.jl",
+    nodes = ["local", "spark"], kinds = ["euv_stack"], timeout_s = 3600, outputs = ["R", "R_s_fdtd", "R_p_fdtd", "err_r_max", "order"],
+    applies = String[],
+    description = "Started from the EUV page (params from POST /api/euv/fdtd_params, not from the structure document): every cap / " *
+                  "multilayer layer gridded in the CW complex-field compact4 FDTD of src/euv_fdtd.jl (laminate sub-cell smoothing, " *
+                  "dispersion compensation, exact pre-warped time stepping), semi-infinite substrate, s and p in one batch. Compares " *
+                  "r_s, r_p with EUVFDTD.tmm_gamma and the page's Parratt recursion at each h; observed order and Richardson value.",
+    params = [_sp("scheme", "scheme", "compact4"; options = ["compact4", "yee2"]), _sp("maxper", "max periods", 800)])
+
+# ---------------------------------------------------------------- cloaking page (server/cloak_api.jl, static/views/cloak.js)
+register_solver!("meep_cloak"; label = "MEEP 2D FDTD cloak check (scattering width)", lang = :python, script = "run_cloak_meep.py",
+    nodes = ["spark"], kinds = ["cloak"], timeout_s = 7200,
+    outputs = ["sca_bare", "sca_cloak", "abs_cloak", "reduction_dB", "band10_lo_um", "band10_hi_um"], applies = ["cloak"],
+    description = "Full-wave check of a core–shell cylinder cloak from the Cloaking page (params.cloak = the page's spec): MEEP 1.36 " *
+                  "2D, broadband plane wave (Ez = E ∥ axis, or Hz), empty / bare / cloaked runs, scattered- and total-field flux " *
+                  "boxes -> σ_sca(λ), σ_abs(λ) and the reduction in dB, overlaid on the exact Mie series. Ag / Au = MEEP's Rakić LD " *
+                  "fits (the same parameters as the Mie page). Mantle (zero-thickness sheet) and TO cloaks are not meshed.",
+    params = [_sp("resolution", "pixels / µm", 400), _sp("npts", "frequencies", 61), _sp("pad_um", "air gap box–PML (µm)", 0.15)])
+
+# ---- sqc_palace (Superconducting qubits page, server/sqc_api.jl): Palace electrostatics of transmon pads / CPW
+register_solver!("sqc_palace"; label = "AWS Palace electrostatic (transmon pads / CPW capacitance)", lang = :python, script = "run_sqc_palace.py",
+    nodes = ["spark"], kinds = ["sqc"], timeout_s = 3600,
+    outputs = ["C_sigma_fF", "beta", "EC_GHz", "C12_mutual_fF", "Cl_pF_per_m"], applies = ["sqc"],
+    description = "Palace 0.14 (PALACE.sif on 10.0.0.102 via spark; gmsh on spark) Electrostatic problem: Maxwell capacitance " *
+                  "matrix of zero-thickness PEC sheets on a substrate in a closed grounded box. geometry = transmon: two pads + " *
+                  "coupler bar in a ground-plane pocket -> floating-qubit CΣ and coupling ratio β (as src/sqc.jl floating_transmon); " *
+                  "geometry = cpw: two lengths of a CPW -> C′ per metre (validation against conformal mapping). Started from the " *
+                  "Superconducting qubits page (Pads & Palace tab).",
+    params = [_sp("geometry", "geometry", "transmon"; options = ["transmon", "cpw"]),
+              _sp("Lp", "pad length (µm)", 100.0), _sp("Wp", "pad width (µm)", 456.0), _sp("s", "pad gap (µm)", 30.0),
+              _sp("gp", "pocket gap (µm)", 30.0), _sp("wc", "coupler width (µm)", 30.0), _sp("lc", "coupler length (µm)", 87.0),
+              _sp("sc", "coupler gap (µm)", 30.0), _sp("w_cpw", "CPW centre (µm)", 10.0), _sp("s_cpw", "CPW gap (µm)", 6.0),
+              _sp("L1", "CPW length 1 (µm)", 300.0), _sp("L2", "CPW length 2 (µm)", 600.0),
+              _sp("eps_r", "substrate εr", 11.45), _sp("hs", "substrate thickness (µm)", 500.0), _sp("ha", "vacuum height (µm)", 1000.0),
+              _sp("margin", "ground margin (µm)", 400.0), _sp("h_min", "mesh at edges (µm)", 4.0), _sp("h_max", "max mesh (µm)", 150.0),
+              _sp("grade", "mesh grading", 0.3), _sp("order", "FE order", 2), _sp("np", "MPI ranks", 16),
+              _sp("CJ_fF", "junction C (fF)", 6.77), _sp("wait_min", "wait for 60 GB free (min)", 20),
+              _sp("palace_timeout_s", "Palace timeout (s)", 1800)])

@@ -159,17 +159,22 @@ function qc_cz_kinds(circ, cz_kind)
     [length(g.qubits) == 2 ? (cz_kind == "auto" ? (rp[k] ? "knill" : "ralph") : cz_kind) : "" for (k, g) in enumerate(circ.gates)], rp
 end
 
-"""qc_photonic_compile(circ; cz_kind = "ralph" | "knill", M = 0, name) -> netlist Dict ("metafd-photonic/1").
-`circ` is the AFTER-peephole basis circuit; every component carries "gadget_of" = 0-based index of its logical gate."""
-function qc_photonic_compile(circ; cz_kind::AbstractString = "auto", M::Integer = 0, name::AbstractString = "circuit")
+"""qc_photonic_compile(circ; cz_kind = "auto" | "ralph" | "knill", M = 0, round_gadgets = false, name) -> netlist Dict ("metafd-photonic/1").
+`circ` is the AFTER-peephole basis circuit; every component carries "gadget_of" = 0-based index of its logical gate.
+Grid M > 0 rounds (support-preserving) only the DAC-driven logical phases: the MZIs / phase shifters of single-qubit
+gates, including the H pair that turns a CZ gadget into a CX. Gadget-internal phases (the Knill CZ mesh) are set at
+fabrication / calibration and stay exact unless `round_gadgets = true` (the old behaviour, which breaks the heralded CZ).
+Each rounded component carries "rounded" => true with <key>_k, <key>_exact and "M"."""
+function qc_photonic_compile(circ; cz_kind::AbstractString = "auto", M::Integer = 0, name::AbstractString = "circuit",
+                             round_gadgets::Bool = false)
     n = circ.n
     comps = Dict{String,Any}[]; gadgets = Dict{String,Any}[]
     nmodes = Ref(2n)
     add!(d) = (d["index"] = length(comps); d["order"] = length(comps); push!(comps, d); d["index"])
     rails(q) = [2q, 2q + 1]
-    function addphase!(d, key, val)
-        if M > 0
-            r, k = qc_round_phase(val, M); d[key] = r; d[key*"_k"] = k; d["M"] = M; d[key*"_exact"] = val
+    function addphase!(d, key, val; internal::Bool = false)
+        if M > 0 && (!internal || round_gadgets)
+            r, k = qc_round_phase(val, M); d[key] = r; d[key*"_k"] = k; d["M"] = M; d[key*"_exact"] = val; d["rounded"] = true
         else
             d[key] = val
         end
@@ -223,12 +228,12 @@ function qc_photonic_compile(circ; cz_kind::AbstractString = "auto", M::Integer 
             mz, D = qc_clements(QC_KNILL)
             for (m, θ, φ) in mz
                 d = Dict{String,Any}("type" => "mzi", "modes" => [modes[m+1], modes[m+2]], "gadget_of" => gi, "gate" => "cz:knill-mesh")
-                addphase!(d, "theta", θ); addphase!(d, "phi", φ); push!(ids, add!(d))
+                addphase!(d, "theta", θ; internal = true); addphase!(d, "phi", φ; internal = true); push!(ids, add!(d))
             end
             for (j, δ) in enumerate(D)
                 abs(δ) > 1e-12 || continue
                 d = Dict{String,Any}("type" => "ps", "modes" => [modes[j]], "gadget_of" => gi, "gate" => "cz:knill-mesh")
-                addphase!(d, "phi", δ); push!(ids, add!(d))
+                addphase!(d, "phi", δ; internal = true); push!(ids, add!(d))
             end
             gad["herald"] = Dict("modes" => [a1, a2], "pattern" => [1, 1])
             gad["ancilla_photons"] = Dict("modes" => [a1, a2], "n" => [1, 1])
@@ -247,14 +252,18 @@ function qc_photonic_compile(circ; cz_kind::AbstractString = "auto", M::Integer 
         push!(gadgets, gad)
     end
     composes = isempty(warns)
-    M > 0 && any(==("knill"), kinds) &&
-        push!(warns, "Knill mesh phases are generic angles; rounding them to the 2π/$(M) grid makes the heralded CZ inexact (use M = 0 or a fine grid for Knill gadgets)")
+    M > 0 && round_gadgets && any(==("knill"), kinds) &&
+        push!(warns, "Knill mesh phases are generic angles; rounding them to the 2π/$(M) grid makes the heralded CZ inexact (round_gadgets = true; the default keeps gadget-internal phases exact)")
     for m in 0:nmodes[]-1
         role = m < 2n ? "readout" : any(gd -> haskey(gd, "herald") && m in gd["herald"]["modes"], gadgets) ? "herald" : "dump"
         add!(Dict{String,Any}("type" => "detector", "modes" => [m], "role" => role, "kind" => "threshold"))
     end
     Dict{String,Any}("schema" => "metafd-photonic/1", "name" => name, "n_qubits" => n, "modes" => nmodes[],
-        "cz_kind" => cz_kind, "grid" => M > 0 ? Dict("M" => M, "step_rad" => 2π / M, "rule" => "support-preserving: nonzero phase never rounded to 0; would-be-0 clamps to ±2π/M with sign") : nothing,
+        "cz_kind" => cz_kind, "grid" => M > 0 ? Dict("M" => M, "step_rad" => 2π / M, "rule" => "support-preserving: nonzero phase never rounded to 0; would-be-0 clamps to ±2π/M with sign",
+                               "round_gadgets" => round_gadgets,
+                               "applies_to" => round_gadgets ? "every mzi/ps phase, including gadget-internal (Knill mesh) phases" :
+                                               "logical (DAC-driven) phases only: mzi/ps of single-qubit gates and the cx:h pair; gadget-internal phases (gate cz:knill-mesh) are exact (fixed at fabrication / calibration)",
+                               "marker" => "a rounded component has \"rounded\": true, <key>_k (integer step), <key>_exact and \"M\"; components without \"rounded\" carry exact phases") : nothing,
         "conventions" => Dict(
             "bs" => "on (m0,m1): [[sqrt(eta), i sqrt(1-eta)], [i sqrt(1-eta), sqrt(eta)]]",
             "mzi" => "on (m0,m1): B diag(e^{i theta},1) B diag(e^{i phi},1), B = bs(1/2) = i e^{i theta/2} [[e^{i phi} sin(theta/2), cos(theta/2)], [e^{i phi} cos(theta/2), -sin(theta/2)]]",
