@@ -146,7 +146,13 @@ function sp_spectrum(b)
     end
     best = abs(st.m.S.Lx - SP_BEST["Lambda"]) < 1e-4 && get(st.s, "loss_Q", nothing) === nothing   # reference is lossless
     Dict("lambda" => λ, "rate" => tot, "rate_yy" => yy, "peak_lambda" => λ[ipk], "peak" => tot[ipk], "fwhm_nm" => fw,
-         "Q" => isnan(fw) ? nothing : λ[ipk] * 1e3 / fw, "int_dl" => sp_trapz(λ .* 1e3, tot),
+         # The pair-rate line at fixed pump is |L(ω_s)|²|L(ω_p − ω_s)|² ≈ Lorentzian² in the detuning when signal and
+         # idler sit on the same resonance, so its FWHM is √(√2−1) = 0.6436 × the mode FWHM. Q_line = λ/FWHM of the
+         # pair-rate line; Q (= Q_mode_est) converts it to the resonance Q under that Lorentzian² assumption.
+         "Q_line" => isnan(fw) ? nothing : λ[ipk] * 1e3 / fw,
+         "Q" => isnan(fw) ? nothing : sqrt(sqrt(2) - 1) * λ[ipk] * 1e3 / fw,
+         "Q_note" => "Q = √(√2−1)·Q_line: mode Q from the pair-rate line, assuming signal and idler on one Lorentzian resonance",
+         "int_dl" => sp_trapz(λ .* 1e3, tot),
          "degenerate" => Dict("lambda_s" => 2st.λp, "rate" => sum(rd), "rate_yy" => rd[2, 2], "rate_xx" => rd[1, 1],
                               "eta0_I_cm2_W" => rd[2, 2] / K, "K" => K),
          "film_degenerate" => film, "enhancement" => film === nothing ? nothing : sum(rd) / film,

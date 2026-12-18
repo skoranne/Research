@@ -109,7 +109,13 @@ if tier_on(:full)
     @testset "spectrum route on the best design" begin
         r = POST("/api/spdc/spectrum", Dict("structure" => spdc_best_structure(), "M" => 20, "lo" => 1.545, "hi" => 1.555, "n" => 21))
         @test isapprox(r["reference"]["ratio"], 1; rtol = 2e-3)
-        @test 3000 < r["Q"] < 9000
+        # Mode Q of the SPDC-best dimer: results/ln_design/summary.txt α=0.100 Q=5.65e+03 (FWHM 0.274 nm of the linear
+        # resonance). The pair-rate line is Lorentzian² (signal and idler on the same resonance), so its own λ/FWHM is
+        # 1/√(√2−1) = 1.554 × larger: this test caught the route reporting the line value (8942) as "Q".
+        rf = POST("/api/spdc/spectrum", Dict("structure" => spdc_best_structure(), "M" => 20, "lo" => 1.5490, "hi" => 1.5510, "n" => 41))
+        @info "SPDC-best Q on a 0.05 nm grid" Q = rf["Q"] Q_line = rf["Q_line"]
+        @test isapprox(rf["Q"], 5.65e3; rtol = 0.03)
+        @test rf["Q_line"] / rf["Q"] ≈ 1 / sqrt(sqrt(2) - 1)
     end
     @testset "JSA: CW is grid-limited, a broadband pump gives small K" begin
         b = Dict("structure" => spdc_best_structure(), "M" => 20, "span_nm" => 1.0, "n" => 11)

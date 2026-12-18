@@ -60,7 +60,7 @@ export function create(root) {
     if (s) {
       el.append(h('div', { class: 'cards' },
         stat('peak density', fmt.num(s.peak), `pairs/s/sr/nm/mW at ${s.peak_lambda.toFixed(5)} µm`),
-        stat('FWHM / Q', `${fmt.num(s.fwhm_nm)} nm`, s.Q ? `Q = ${fmt.num(s.Q)}` : 'unresolved'),
+        stat('FWHM / Q', `${fmt.num(s.fwhm_nm)} nm (pair-rate line)`, s.Q ? `mode Q ≈ ${fmt.num(s.Q)} (line ${fmt.num(s.Q_line)}; Lorentzian² line)` : 'unresolved'),
         stat('∫ dλ (normal)', fmt.num(s.int_dl), 'pairs/s/sr/mW'),
         stat('degenerate rate', fmt.num(s.degenerate.rate), `λs = λi = ${s.degenerate.lambda_s.toFixed(4)} µm`),
         stat('η_SHG,0 / I', fmt.num(s.degenerate.eta0_I_cm2_W), 'cm²/W (yy, by reciprocity)'),

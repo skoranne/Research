@@ -71,11 +71,13 @@ end
                                      "design" => "lhs", "n" => 6, "evaluator" => Dict("mode" => "fixed"), "objective" => Dict("key" => "eta", "sense" => "max")))
     id = st["id"]
     r = nothing
-    for _ in 1:600
+    t_end = time() + 1200          # 6 RCWA points; ~35 s each on a loaded machine, so allow 20 min, not 2
+    while true
         r = GET("/api/doe/status"; id = id)
-        r["state"] == "running" || break
-        sleep(0.2)
+        (r["state"] == "running" && time() < t_end) || break
+        sleep(1.0)
     end
+    r["state"] == "done" || @info "DOE study not done" state = r["state"] done = get(r, "done", nothing) error = get(r, "error", nothing)
     @test r["state"] == "done" && r["done"] == 6 && length(r["rows"]) == 6
     @test all(x -> !haskey(x, "error") && x["eta"] > 0 && 0 <= x["R"] <= 1, r["rows"])
     @test all(x -> 0.1 <= x["alpha"] <= 0.3 && 0.6 <= x["fill"] <= 0.8, r["rows"])
