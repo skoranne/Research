@@ -31,6 +31,7 @@ mutable struct NLMaxwell1D{S}
     kerr::Symbol
     t::Float64
     newton_iters::Int
+    newton_fail::Int                         # node solves that did not converge or left the monotone branch
 end
 
 function NLMaxwell1D(N, h, mats::Vector{Material}, mat::Vector{Int}; scheme = :compact4, periodic = false,
@@ -56,7 +57,7 @@ function NLMaxwell1D(N, h, mats::Vector{Material}, mat::Vector{Int}; scheme = :c
     bE, aE = cpml_profile(N, npml, h, dt; half = false); bH, aH = cpml_profile(N, npml, h, dt; half = true)
     st = NLMaxwell1D{Nothing}(N, h, dt, s, periodic, zeros(N), zeros(N), zeros(N), mat, mats,
         zeros(max(np, 1), N), zeros(max(np, 1), N), zeros(max(nd, 1), N), cn2, cnd, trif, trib, af, bf, ab, bb,
-        bE, aE, bH, aH, zeros(N), zeros(N), zeros(N), kerr, 0.0, 0)
+        bE, aE, bH, aH, zeros(N), zeros(N), zeros(N), kerr, 0.0, 0, 0)
     for i in 1:N; st.D[i] = 0.0; end
     st
 end
@@ -135,22 +136,26 @@ function step!(st::NLMaxwell1D; src = nothing)
             # D_new - D_old = eps_inf (a-Eo) + 1.5 chi3 (a-Eo)(a^2+Eo^2) + chi2 (a^2-Eo^2) + (P_new - P_old)
             Pold = sum(st.F[p, i] for p in 1:length(m.poles); init = 0.0) + sum(st.Pd[p, i] for p in 1:length(m.debye); init = 0.0)
             R = st.D[i] - Dold + Pold - csum
+            conv = false; gp = 1.0
             for it in 1:30
                 dE = a - Eo
                 g = m.eps_inf * dE + 1.5m.chi3 * dE * (a^2 + Eo^2) + m.chi2 * (a^2 - Eo^2) + ksum * a - R
                 gp = m.eps_inf + 1.5m.chi3 * ((a^2 + Eo^2) + 2a * dE) + 2m.chi2 * a + ksum
                 δ = g / gp; a -= δ; st.newton_iters += 1
-                abs(δ) < 1e-15 * (1 + abs(a)) && break
+                if abs(δ) < 1e-15 * (1 + abs(a)); conv = true; break; end
             end
+            newton_check!(st, conv, a, gp, i)
         else
             R = st.D[i] - csum
             A = m.eps_inf + ksum
+            conv = false; gp = 1.0
             for it in 1:30
                 g = A * a + m.chi2 * a^2 + m.chi3 * a^3 - R
                 gp = A + 2m.chi2 * a + 3m.chi3 * a^2
                 δ = g / gp; a -= δ; st.newton_iters += 1
-                abs(δ) < 1e-15 * (1 + abs(a)) && break
+                if abs(δ) < 1e-15 * (1 + abs(a)); conv = true; break; end
             end
+            newton_check!(st, conv, a, gp, i)
         end
         st.E[i] = a
         for (p, co) in enumerate(st.cn2[mi])
@@ -185,3 +190,15 @@ function electric_energy(st::NLMaxwell1D)
     U * st.h
 end
 magnetic_cross(st::NLMaxwell1D, Hold) = 0.5 * st.h * sum(st.H .* Hold)
+
+"""Guard for the per-node constitutive Newton solve: a non-finite E is an error; non-convergence within
+30 iterations, or dD/dE <= 0 at the root (the solve jumped past a fold of D(E), e.g. negative Kerr), is
+counted in `st.newton_fail` and warned about once."""
+function newton_check!(st::NLMaxwell1D, conv, a, gp, i)
+    isfinite(a) || error("NLMaxwell1D: constitutive Newton solve produced non-finite E at node $i, t = $(st.t)")
+    if !conv || gp <= 0
+        st.newton_fail += 1
+        @warn "NLMaxwell1D: constitutive solve failed at node $i, t = $(st.t) (converged=$conv, dD/dE=$gp); see newton_fail" maxlog = 1
+    end
+    nothing
+end

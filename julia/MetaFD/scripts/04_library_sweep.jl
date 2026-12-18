@@ -13,7 +13,7 @@ Random.seed!(20261211)
 Xtr = QuasiMonteCarlo.sample(ntrain, lb, ub, LatinHypercubeSample())
 Xte = QuasiMonteCarlo.sample(ntest, lb, ub, SobolSample())
 λs = collect(0.50:0.01:0.70); fs = 1 ./ λs
-be = CUDABackend()
+be = CUDA.functional() ? CUDABackend() : CPU()
 open(joinpath(OUT, "library_res$(res).csv"), "w") do io
     println(io, "split,w,H,lambda,re,im")
     for (split, X) in (("train", Xtr), ("test", Xte))

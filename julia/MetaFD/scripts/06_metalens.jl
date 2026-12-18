@@ -27,7 +27,7 @@ function design(D, f)
     ws = [wgrid[argmax(real.(tlib .* cis(-lens_phase(x, f, λ0))))] for x in xs]
     ws, xs
 end
-be = CUDABackend()
+be = CUDA.functional() ? CUDABackend() : CPU()
 for (D, f, zair, tag) in ((20.0, 10.0, 14.0, "D20"), (60.0, 30.0, 36.0, "D60"))
     ws, xs = design(D, f)
     writedlm(joinpath(OUT, "widths_$(tag).csv"), [xs ws], ',')
@@ -41,9 +41,17 @@ for (D, f, zair, tag) in ((20.0, 10.0, 14.0, "D20"), (60.0, 30.0, 36.0, "D60"))
                  m.focal_distance, f, m.fwhm, m.fwhm_dl, m.fwhm / m.fwhm_dl))
     say(@sprintf("   focusing efficiency (power in 3xFWHM / incident through aperture) %.1f%%, total transmission %.1f%%",
                  100m.eff_focus, 100m.transmission))
+    if tag == "D20"   # like-for-like with meep/lens_meep.py, which illuminates the full width
+        rrf = run_lens(be, Float32, Ly, zeros(length(ws)), λ0; aperture_source = false)
+        rf = run_lens(be, Float32, Ly, ws, λ0; aperture_source = false)
+        mf = focal_metrics(rf, rrf, Ly, λ0, f)
+        say(@sprintf("   full-width illumination (as in the MEEP check): focal distance %.3f um, FWHM %.3f um, eff(3xFWHM / aperture) %.1f%% (includes margin background)",
+                     mf.focal_distance, mf.fwhm, 100mf.eff_focus))
+    end
     # surrogate + angular-spectrum prediction (local periodic approximation)
     h = r.g.h; xg = r.g.xs .- r.g.x0
-    u = [abs(x) <= D / 2 ? sur(ws[clamp(floor(Int, (x + D / 2) / P) + 1, 1, length(ws))], H, λ0) : 1.0 + 0im for x in xg]
+    # aperture-limited illumination: zero field outside the lens (matches run_lens(aperture_source=true))
+    u = [abs(x) <= D / 2 ? sur(ws[clamp(floor(Int, (x + D / 2) / P) + 1, 1, length(ws))], H, λ0) : 0.0 + 0im for x in xg]
     zf = (m.jf - 1) * h - (r.g.y0 + H)
     upred = angular_spectrum(u, h, zf, λ0)
     Ipred = abs2.(upred); Ifd = m.Iline

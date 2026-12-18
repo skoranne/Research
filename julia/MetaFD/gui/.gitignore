@@ -1,0 +1,5 @@
+runs/
+compute.json
+jobs/minspm/in/
+jobs/minspm/out/
+.instantiated/

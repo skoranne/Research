@@ -1,0 +1,34 @@
+{
+ "beam_splitters": 0,
+ "coupler_db": 1.5,
+ "cz_gadgets": 1,
+ "cz_gadgets_by_scheme": {
+  "knill": 1
+ },
+ "detectors": 6,
+ "detectors_by_role": {
+  "herald": 2,
+  "readout": 4
+ },
+ "insertion_loss_db_per_qubit_rails": [
+  0.3320000000000001,
+  0.641
+ ],
+ "insertion_loss_db_total": 1.0190000000000001,
+ "modes": 6,
+ "mzi": 9,
+ "name": "bell_knill",
+ "notes": "insertion_loss_db_total = sum of every component's loss_db; per_qubit = sum over components touching that qubit's rails (excludes coupler_db)",
+ "p_success_ideal": 0.07407407407407407,
+ "p_success_ideal_netlist": 0.07407407407407407,
+ "p_success_with_noise_model": 0.0009523808089973698,
+ "phase_shifters": 4,
+ "photons": 4,
+ "qubits": 2,
+ "schema": "minspm-bridge/1",
+ "sources": 4,
+ "sources_by_role": {
+  "ancilla": 2,
+  "qubit": 2
+ }
+}

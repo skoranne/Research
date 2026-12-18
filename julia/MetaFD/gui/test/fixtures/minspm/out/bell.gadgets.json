@@ -1,0 +1,99 @@
+{
+ "all_exact_ok": true,
+ "all_ok": true,
+ "assumptions": [
+  "components act in increasing \"order\" (= index; confirmed by MetaFD)",
+  "gadget logical qubit order = after.qasm operand order (cx: control first; confirmed); local index bit j = j-th operand",
+  "all_exact_ok: true if every gadget passed the exact check, false if any failed it, null if some could not be checked exactly (generic angles, M=0 or 8k/M not integral)",
+  "exact_ok: same check in Q(zeta8)(sqrt3) with eta recognised as a small rational (1/3 -> sqrt3/3); null when a parameter is outside that field"
+ ],
+ "conventions_used": {
+  "bs": "on (m0,m1): [[sqrt(eta), i sqrt(1-eta)], [i sqrt(1-eta), sqrt(eta)]]",
+  "detectors": "threshold (click / no click, not photon-number resolving), one per mode; role readout | herald | dump",
+  "dual_rail": "|0> = rails[0], |1> = rails[1]; per-qubit common phases dropped (global phase)",
+  "gadget_of": "0-based index of the gate statement in <name>.after.qasm",
+  "gadget_qubits": "gadget.qubits = after.qasm operand order; for cx it is [control, target] (cx = H_t · CZ · H_t, the H parts are the components with gate \"cx:h\"); cz is symmetric",
+  "herald": "gadget.herald = {\"modes\": [a1, a2], \"pattern\": [n1, n2]} (parallel lists); gadget.ancilla_photons = {\"modes\": [a1, a2], \"n\": [1, 1]} (the ancilla inputs)",
+  "knill": "gadget kind knill: two ancilla sources (components with role \"ancilla\" and gadget_of = this gadget) put one photon each into herald.modes = [a1, a2]; the 4-mode network (Clements mesh of the Knill 2002 unitary) acts on modes [2c+1, 2t+1, a1, a2] in that order; success = herald.pattern[j] photons detected on herald.modes[j] (pattern [1, 1]) and one photon per qubit rail pair; p = 2/27, heralded (no other post-selection needed for this gadget)",
+  "matrix_action": "output mode j amplitude = sum_i U[j,i] input i",
+  "metafd_perm": "not emitted: the compiler keeps the input qubit order. If ever emitted it reads `// metafd-perm: p0 p1 ... p(n-1)` (space-separated): before-qubit q is carried by after-wire p_q",
+  "mzi": "on (m0,m1): B diag(e^{i theta},1) B diag(e^{i phi},1), B = bs(1/2) = i e^{i theta/2} [[e^{i phi} sin(theta/2), cos(theta/2)], [e^{i phi} cos(theta/2), -sin(theta/2)]]",
+  "order": "components act in increasing \"order\" (= \"index\"): sources first, then gadgets in after.qasm gate order (each gadget's components in their listed order), detectors last; the transfer matrix is the product in this order",
+  "phases": "radians",
+  "ps": "e^{i phi} on the mode",
+  "ralph": "gadget kind ralph: bs(1/3) on [2c, vc], bs(1/3) on [2t, vt], bs(1/3) on [2c+1, 2t+1]; post-selection: one photon in each rail pair of c and t, vacuum on postselect.vacuum_ancilla_modes; p = 1/9",
+  "return_path": "gadget.return_path = true: a later two-qubit gadget path reconnects this gadget's qubits; a post-selected (ralph) gadget with return_path does not compose (see netlist warnings)"
+ },
+ "gadgets": [
+  {
+   "exact_ok": true,
+   "gadget": 0,
+   "gate": "h",
+   "global_phase": 2.356194490192345,
+   "kind": "single-qubit",
+   "max_dev": 0.0,
+   "notes": [],
+   "ok": true,
+   "p_expected": 1.0,
+   "p_expected_exact": "1/1",
+   "p_found": 1.0000000000000004,
+   "qubits": [
+    0
+   ],
+   "return_path": null
+  },
+  {
+   "exact_ok": true,
+   "gadget": 1,
+   "gate": "cx",
+   "global_phase": -1.5707963267948966,
+   "kind": "ralph",
+   "max_dev": 3.330669073875468e-16,
+   "notes": [],
+   "ok": true,
+   "p_expected": 0.1111111111111111,
+   "p_expected_exact": "1/9",
+   "p_found": 0.11111111111111122,
+   "qubits": [
+    0,
+    1
+   ],
+   "return_path": false
+  }
+ ],
+ "n_exact_checked": 2,
+ "name": "bell",
+ "schema": "minspm-bridge/1",
+ "tolerance": 1.0e-12,
+ "whole_netlist": {
+  "agrees_with_netlist_flag": true,
+  "classical_fidelity": 0.9999999999999998,
+  "distribution_ideal": {
+   "00": 0.4999999999999999,
+   "11": 0.4999999999999999
+  },
+  "distribution_postselected": {
+   "00": 0.4999999999999999,
+   "11": 0.5000000000000002
+  },
+  "exact": {
+   "consistent_with_float": true,
+   "fidelity": "1/1",
+   "field": "Q(zeta8)(sqrt3), exact rationals",
+   "p": "1/9"
+  },
+  "flag": null,
+  "gadget_composed_fidelity": 1.0,
+  "gadget_composed_p": 0.11111111111111124,
+  "ideal_exact": true,
+  "ideal_from": "MINSPM statevector of after.qasm (measure-free)",
+  "netlist_postselection_composes": true,
+  "netlist_warnings": [],
+  "notes": "full netlist transfer matrix, inputs at source modes (qubit + ancilla), post-selection: one photon per qubit rail pair + each herald pattern, every other mode (dumps, vacuum ancillas) empty; bitstrings are q0 q1 ... (qubit 0 first)",
+  "p_success_expected": 0.1111111111111111,
+  "p_success_postselected": 0.11111111111111124,
+  "postselection_composes": true,
+  "state_fidelity": 1.0,
+  "tv_distance": 1.665334536937735e-16
+ }
+}

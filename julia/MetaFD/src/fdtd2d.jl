@@ -13,7 +13,7 @@ struct AxisOp{V}
     a::V; b::V                     # per-row coefficients (b already divided by 3)
     tri::Bool                      # needs tridiagonal solve
     lower::V; cprime::V; invden::V # Thomas data
-    cyc::Bool; z::V; vn::Float32; den::Float32
+    cyc::Bool; z::V; vn::Float64; den::Float64   # Float64 so Float64 runs stay exact
 end
 function AxisOp(backend, T, n::Int, s::StaggeredScheme, h, periodic::Bool, fwd::Bool)
     a = fill(s.a / h, n); b = fill(s.b / 3 / h, n)
@@ -25,13 +25,16 @@ function AxisOp(backend, T, n::Int, s::StaggeredScheme, h, periodic::Bool, fwd::
     F = TriFactor(n, s.α; periodic = periodic, explicit_rows = expl)
     AxisOp(todev(backend, T, a), todev(backend, T, b), s.α != 0,
            todev(backend, T, F.lower), todev(backend, T, F.cprime), todev(backend, T, F.invden),
-           F.periodic, todev(backend, T, F.z), Float32(F.vn), Float32(F.den))
+           F.periodic, todev(backend, T, F.z), Float64(F.vn), Float64(F.den))
 end
 
 "CPML coefficient vectors (b, a) at integer (`half=false`) or half nodes along an axis."
 function cpml_profile(n, npml, h, dt; half::Bool, m = 3, R = 1e-8, amax = 0.05, nref = 1.0)
     d = npml * h
-    σmax = -(m + 1) * log(R) / (2d) * nref
+    # The stretch s = 1 + σ/(α + iω) already attenuates in proportion to the local wavenumber n k0,
+    # so σmax must NOT be scaled by n (doing so gives R ≈ R0^(n²) with a steeper, more reflective
+    # grading). `nref` is accepted for API compatibility and ignored.
+    σmax = -(m + 1) * log(R) / (2d)
     bb = ones(n); aa = zeros(n)
     npml == 0 && return bb, aa
     for i in 1:n
@@ -88,7 +91,7 @@ function FDTD2D(backend, ::Type{T}, eps::AbstractArray{<:Real, 3}, h; scheme = :
     FDTD2D{T, typeof(invε), typeof(xf.a)}(nx, ny, nb, T(h), T(dt), s, periodic_x, periodic_y,
         Z(), Z(), Z(), invε, Z(), Z(), Z(), Z(), Z(), Z(), xf, xb, yf, yb,
         dv(bxE), dv(axE), dv(bxH), dv(axH), dv(byE), dv(ayE), dv(byH), dv(ayH),
-        npml_x > 0, npml_y > 0 && !periodic_y, backend, 0.0)
+        npml_x > 0 && !periodic_x, npml_y > 0 && !periodic_y, backend, 0.0)
 end
 
 # ------------------------------------------------------------------ kernels
@@ -247,11 +250,13 @@ add_line_source!(st::FDTD2D{T}, prof, j0, amp) where {T} =
 # Yoshida composition coefficients (symmetric KDK leapfrog -> order 4 / 6), used for the
 # convergence study so that the time error does not mask the spatial order.
 const YOSHIDA4 = let w1 = 1 / (2 - 2^(1 / 3)); [w1, 1 - 2w1, w1] end
-const YOSHIDA6 = let w1 = 0.784513610477560, w2 = 0.235573213359357, w3 = -1.17767998417887
+# Yoshida (1990) solution A: w1, w2, w3 as in the paper; the OUTER stage weight is w3 = 0.7845.
+const YOSHIDA6 = let w1 = -1.17767998417887, w2 = 0.235573213359357, w3 = 0.784513610477560
     w0 = 1 - 2 * (w1 + w2 + w3); [w3, w2, w1, w0, w1, w2, w3]
 end
 "Composed symmetric step: for each weight w: H(w dt/2) E(w dt) H(w dt/2). No PML."
 function step_composed!(st::FDTD2D, ws, dt)
+    (st.pmlx || st.pmly) && error("step_composed!: CPML coefficients are built for st.dt; composition requires no PML")
     for w in ws
         update_H!(st, w * dt / 2); update_E!(st, w * dt); update_H!(st, w * dt / 2)
     end

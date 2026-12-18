@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "2c14e0b7ac578b62cee39cd413ae725a993d5fb6"
+project_hash = "adfb8cf7c93fb95f585c364163f1a577d141f608"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -1886,7 +1886,7 @@ uuid = "442fdcdd-2543-5da2-b0f3-8c86c306513e"
 version = "0.3.3"
 
 [[deps.MetaFD]]
-deps = ["Accessors", "Adapt", "BifurcationKit", "CUDA", "DelimitedFiles", "FFTW", "Flux", "JLD2", "KernelAbstractions", "LinearAlgebra", "NLsolve", "OrdinaryDiffEq", "Plots", "Printf", "QuasiMonteCarlo", "Random", "Setfield", "SpecialFunctions", "Statistics", "Symbolics"]
+deps = ["Accessors", "Adapt", "BifurcationKit", "CUDA", "DelimitedFiles", "FFTW", "Flux", "JLD2", "KernelAbstractions", "LinearAlgebra", "NLsolve", "OrdinaryDiffEq", "Plots", "Printf", "QuasiMonteCarlo", "Random", "Setfield", "SpecialFunctions", "Statistics", "Symbolics", "TOML", "Test"]
 path = "."
 uuid = "5b3c1a5e-8f2d-4c6e-9a1b-2d7e4f6a8c90"
 version = "0.1.0"

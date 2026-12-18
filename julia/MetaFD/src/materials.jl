@@ -110,12 +110,13 @@ waveform(s::LaserSource, t) = s.E0 * envelope(s, t) * sin(2π * s.f * (t - s.t0)
 
 # ------------------------------------------------------------------------------ material library
 "Lithium niobate (congruent), Zelmon et al. JOSA B 14, 3319 (1997) Sellmeier -> 3 lossless Lorentz poles."
-function lithium_niobate(axis::Symbol = :e; u::Units = Units(), d_pmV = 25.0, n2 = 1.8e-19)
+function lithium_niobate(axis::Symbol = :e; u::Units = Units(), d_pmV = 25.0, n2 = 1.8e-19, λ_kerr_um = 1.55)
     BC = axis === :e ? ((2.9804, 0.02047), (0.5981, 0.0666), (8.9543, 416.08)) :
                        ((2.6734, 0.01764), (1.2290, 0.05914), (12.614, 474.6))
-    poles = [lorentz(B, 2π / sqrt(C)) for (B, C) in BC]
+    # Sellmeier C_j in um^2: resonance a/λ_j = (u.a / 1 um) / sqrt(C_j) in normalised frequency
+    poles = [lorentz(B, 2π * (u.a / 1e-6) / sqrt(C)) for (B, C) in BC]
     Material(name = "LiNbO3-$(axis)", eps_inf = 1.0, poles = poles,
-             chi2 = axis === :e ? chi2_norm(u, d_pmV) : 0.0, chi3 = chi3_norm(u, n2, 2.2))
+             chi2 = axis === :e ? chi2_norm(u, d_pmV) : 0.0, chi3 = chi3_norm(u, n2, sellmeier_LN(λ_kerr_um, axis)))
 end
 sellmeier_LN(λ, axis = :e) = begin
     BC = axis === :e ? ((2.9804, 0.02047), (0.5981, 0.0666), (8.9543, 416.08)) :

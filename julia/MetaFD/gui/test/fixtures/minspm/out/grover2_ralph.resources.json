@@ -1,0 +1,33 @@
+{
+ "beam_splitters": 6,
+ "coupler_db": 1.5,
+ "cz_gadgets": 2,
+ "cz_gadgets_by_scheme": {
+  "ralph": 2
+ },
+ "detectors": 8,
+ "detectors_by_role": {
+  "dump": 4,
+  "readout": 4
+ },
+ "insertion_loss_db_per_qubit_rails": [
+  0.727,
+  0.727
+ ],
+ "insertion_loss_db_total": 1.348,
+ "modes": 8,
+ "mzi": 10,
+ "name": "grover2_ralph",
+ "notes": "insertion_loss_db_total = sum of every component's loss_db; per_qubit = sum over components touching that qubit's rails (excludes coupler_db)",
+ "p_success_ideal": 0.012345679012345678,
+ "p_success_ideal_netlist": 0.012345679012345678,
+ "p_success_with_noise_model": 0.001285796910035506,
+ "phase_shifters": 0,
+ "photons": 2,
+ "qubits": 2,
+ "schema": "minspm-bridge/1",
+ "sources": 2,
+ "sources_by_role": {
+  "qubit": 2
+ }
+}

@@ -83,7 +83,7 @@ mutable struct FDTD3D{T, A, A4, V}
     tol::Float64; maxit::Int
     backend
     t::Float64
-    iters::Int; solves::Int; maxres::Float64
+    iters::Int; solves::Int; maxres::Float64; fails::Int
 end
 
 """
@@ -129,7 +129,7 @@ function FDTD3D(backend, ::Type{T}, n::NTuple{3, Int}, h; scheme = :compact4, pe
     st = FDTD3D{T, typeof(mk), typeof(P[1]), typeof(fop[1].a)}(n, T(h), T(dt), s, Tuple(periodic), pml,
         E, (Z(), Z(), Z()), (Z(), Z(), Z()), Eo, Z(), Z(), ψH, ψE, fop, bop, bE, aE, bH, aH, mk,
         ntuple(a -> T(mats[a].eps_inf), 3), todev3(backend, T, pph), npa, todev3(backend, T, dph), nda, P, J, Pd,
-        T.(Tuple(chi2)), T(chi3), nonlinear, kerr, interp === :int4, B, M, tol, maxit, backend, 0.0, 0, 0, 0.0)
+        T.(Tuple(chi2)), T(chi3), nonlinear, kerr, interp === :int4, B, M, tol, maxit, backend, 0.0, 0, 0, 0.0, 0)
     st
 end
 
@@ -463,6 +463,11 @@ function constitutive!(st::FDTD3D{T}, dt = st.dt) where {T}
         rprev = r
     end
     st.iters += it; st.solves += 1; st.maxres = max(st.maxres, r / scale)
+    isfinite(r) || error("FDTD3D: constitutive solve produced non-finite E at t = $(st.t)")
+    if r > st.tol * scale && r > 64 * eps(T) * scale
+        st.fails += 1
+        @warn "FDTD3D: constitutive solve not converged after $it sweeps (res/|E| = $(r / scale)); see st.fails" maxlog = 1
+    end
     ade_all!(bk)(st.E..., st.Eo..., st.P..., st.J..., st.Pd..., st.mask, st.pp, st.dp, st.npa..., st.nda..., T(dt); ndrange = n)
     st
 end

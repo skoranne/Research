@@ -1,0 +1,33 @@
+{
+ "beam_splitters": 3,
+ "coupler_db": 1.5,
+ "cz_gadgets": 1,
+ "cz_gadgets_by_scheme": {
+  "ralph": 1
+ },
+ "detectors": 6,
+ "detectors_by_role": {
+  "dump": 2,
+  "readout": 4
+ },
+ "insertion_loss_db_per_qubit_rails": [
+  0.20900000000000002,
+  0.31200000000000006
+ ],
+ "insertion_loss_db_total": 0.46799999999999997,
+ "modes": 6,
+ "mzi": 3,
+ "name": "bell",
+ "notes": "insertion_loss_db_total = sum of every component's loss_db; per_qubit = sum over components touching that qubit's rails (excludes coupler_db)",
+ "p_success_ideal": 0.1111111111111111,
+ "p_success_ideal_netlist": 0.1111111111111111,
+ "p_success_with_noise_model": 0.013547379102041122,
+ "phase_shifters": 0,
+ "photons": 2,
+ "qubits": 2,
+ "schema": "minspm-bridge/1",
+ "sources": 2,
+ "sources_by_role": {
+  "qubit": 2
+ }
+}

@@ -55,6 +55,7 @@ struct TriFactor{V}
     den::Float64
 end
 function TriFactor(n::Int, α::Float64; periodic::Bool = false, explicit_rows = Int[])
+    n >= 2 || α == 0 || throw(ArgumentError("TriFactor: n = $n < 2 is not supported for a tridiagonal (α ≠ 0) operator"))
     lo = fill(α, n); up = fill(α, n); d = ones(n)
     if !periodic
         lo[1] = 0; up[n] = 0

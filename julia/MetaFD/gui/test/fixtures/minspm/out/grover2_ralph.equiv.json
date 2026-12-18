@@ -1,0 +1,46 @@
+{
+ "T_count": {
+  "after": 0,
+  "before": 0
+ },
+ "arith": "exact",
+ "cz_count": {
+  "after": 2,
+  "before": 2
+ },
+ "depth": {
+  "after": 7,
+  "before": 7
+ },
+ "equivalent": true,
+ "exact": true,
+ "gate_counts_after": {
+  "cz": 2,
+  "h": 6,
+  "x": 4
+ },
+ "gate_counts_before": {
+  "cz": 2,
+  "h": 6,
+  "x": 4
+ },
+ "gates_after": 12,
+ "gates_before": 12,
+ "global_phase": 0.0,
+ "global_phase_over_pi": 0.0,
+ "max_dev": 0.0,
+ "measurements_stripped": true,
+ "metafd_perm": null,
+ "method": "sparse Choi miter in MINSPM QCS (2n qubits, U_before then U_after^dagger; exact Z[zeta8] decision when all angles are pi/4 multiples)",
+ "name": "grover2_ralph",
+ "netlist_logical_same_as_after": true,
+ "nonclifford_rotations": {
+  "after": 0,
+  "before": 0
+ },
+ "notes": [
+  "cz_count counts cz + cx (each is one CZ gadget photonically)",
+  "global_phase g: U_before = e^{i g} U_after (MINSPM rz = qelib1 u1 convention)"
+ ],
+ "schema": "minspm-bridge/1"
+}

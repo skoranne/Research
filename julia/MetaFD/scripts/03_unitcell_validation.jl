@@ -7,7 +7,7 @@ const OUT = joinpath(@__DIR__, "..", "results", "unitcell"); mkpath(OUT)
 const MEEP = joinpath(@__DIR__, "..", "meep")
 log = open(joinpath(OUT, "validation.txt"), "w")
 say(a...) = (s = string(a...); println(s); println(log, s); flush(log))
-be = CUDABackend()
+be = CUDA.functional() ? CUDABackend() : CPU()
 λs = collect(0.50:0.01:0.70); fs = 1 ./ λs
 
 # ---------------- (1) slab vs TMM

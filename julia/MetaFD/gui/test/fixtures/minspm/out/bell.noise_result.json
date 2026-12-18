@@ -1,0 +1,81 @@
+{
+ "budget_one_factor_at_a_time": {
+  "V_only": {
+   "fidelity_ci": [
+    0.9563106796116505,
+    0.9563106796116505
+   ],
+   "fidelity_mean": 0.9563106796116505,
+   "p_success": 0.013544316770151594
+  },
+  "component_errors_only": {
+   "fidelity_ci": [
+    0.9994938893353719,
+    0.9995663905533921
+   ],
+   "fidelity_mean": 0.999530139944382,
+   "p_success": 0.01314739719766149
+  },
+  "mu_only": {
+   "fidelity_ci": [
+    0.9850749999999994,
+    0.9850749999999994
+   ],
+   "fidelity_mean": 0.9850749999999994,
+   "p_success": 0.013149822106943283
+  }
+ },
+ "fidelity_ci": [
+  0.9417916460945877,
+  0.9418570592552222
+ ],
+ "fidelity_mean": 0.9418243526749049,
+ "fidelity_mean_no_multipair": 0.9558711893428274,
+ "fidelity_std": 0.0007462667030719519,
+ "ideal_whole_netlist_fidelity": 1.0,
+ "model_notes": [
+  "per trajectory: theta/phi += N(0, sigma_phase); bs eta and each internal MZI 50:50 eta += N(0, sigma_refl) (clamped to [0,1])",
+  "loss: every component scales the amplitude of each mode it acts on by sqrt(T), T = 10^(-loss_db/10). Post-selection needs all N photons, so a lost photon is a rejected run; using the sub-unitary matrix is the exact no-loss branch (equivalent to sampling erasures and rejecting), so loss enters p_success and, if non-uniform, filters the post-selected state",
+  "logical state propagated gadget by gadget through the post-selected per-gadget maps (density matrix); inter-gadget leakage-and-return paths are NOT in this model (see whole-netlist simulation in gadgets.json)",
+  "HOM visibility V = Tr(rho_a rho_b) (impure photons; confirmed by MetaFD): each multi-photon gadget with Ng photons (ralph 2, knill 4 incl. ancillas) applies rho -> w K rho K' + (1-w) sum_sigma K_sigma rho K_sigma', w = V^(Ng-1), K = sum_sigma K_sigma the permanent, K_sigma the fully-distinguishable photon-to-slot Kraus terms; independent per gadget. MetaFD's own convention (V^(N-1) once on the whole netlist) is reported under whole_netlist_metafd_convention",
+  "mu: multi-pair probability 1-(1-mu)^N per run (N incl. ancilla photons); such runs counted as maximally mixed output (pessimistic). MetaFD uses F*(1-mu)^N (threshold detectors do not reject them); first-order equivalent: ours = F(1-mu)^N + (1-(1-mu)^N)/2^n",
+  "p_success = <Tr rho> * eta_det^N * eta_herald^N * 10^(-coupler_db*2N/10) (2 facets per photon, N incl. ancilla photons; confirmed by MetaFD) * (1-dark)^n_detectors; loss_db on every mode a component acts on (confirmed)",
+  "dark counts: only as a rejection factor; their contribution to false coincidences ignored (dark ~1e-6)",
+  "CPU, Float64. Batched GPU trajectories (mvx_cuda) are the scale-up path; not built"
+ ],
+ "n_traj": 2000,
+ "name": "bell",
+ "noise_file_present": true,
+ "p_success": 0.013547379102041122,
+ "p_success_ci": [
+  0.013539767219687514,
+  0.013554990984394728
+ ],
+ "p_success_circuit_only": 0.10403821610136971,
+ "p_success_global_factor": 0.1302154113142542,
+ "params": {
+  "V": 0.97,
+  "coupler_db": 1.5,
+  "dark": 1.0e-6,
+  "detectors": 6,
+  "eta_det": 0.9,
+  "eta_herald": 0.8,
+  "mu": 0.01,
+  "multipair_prob": 0.01990000000000003,
+  "photons": 2
+ },
+ "per_gadget_model_valid": true,
+ "schema": "minspm-bridge/1",
+ "seed": 20261217,
+ "whole_netlist_metafd_convention": {
+  "V_weight": 0.97,
+  "fidelity_ci": [
+   0.936816646094588,
+   0.9368820592552226
+  ],
+  "fidelity_mean": 0.9368493526749053,
+  "notes": "same trajectories; full perturbed netlist (inter-gadget leakage included); rho = V^(N-1) |psi><psi| + (1-V^(N-1)) sum_sigma |psi_sigma><psi_sigma| over the N! fully-distinguishable photon-to-slot assignments; multi-pair as F*(1-mu)^N (MetaFD's model)",
+  "p_success": 0.01354737910204112,
+  "p_success_circuit_only": 0.1040382161013697
+ }
+}

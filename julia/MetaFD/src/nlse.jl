@@ -117,7 +117,9 @@ function raman_blow_wood(g::TimeGrid; τ1 = 0.0122, τ2 = 0.032)
     t = (0:g.N-1) .* g.dt
     h = @. (τ1^2 + τ2^2) / (τ1 * τ2^2) * exp(-t / τ2) * sin(t / τ1)
     h[g.N÷2+1:end] .= 0
-    fft(complex.(h)) .* g.dt
+    g.dt > τ1 / 4 && @warn "raman_blow_wood: dt = $(g.dt) > τ1/4 = $(τ1 / 4); the Raman response is under-resolved" maxlog = 1
+    hw = fft(complex.(h)) .* g.dt
+    hw ./ real(hw[1])                     # normalise ∫h dt = 1 on the grid (h̃(0) = 1)
 end
 function KerrModel(g::TimeGrid, γ; s = 0.0, raman = false, fR = 0.18, τ1 = 0.0122, τ2 = 0.032,
                    dev = identity, ctype = ComplexF64)
@@ -234,11 +236,21 @@ end
 
 """
     propagate!(p, L; nsave=0) -> (zs, snapshots)
-Advance by L with round(L/dz) steps (dz adjusted to divide L). nsave > 0 stores host copies
+Advance by L with round(L/dz) steps (dz adjusted to divide L; for resolved QPM domains dz is
+instead adjusted to divide Λ/2 and the propagated length is the nearest multiple of dz). nsave > 0 stores host copies
 of A at nsave+1 equally spaced z (including start).
 """
 function propagate!(p::SplitStep, L; nsave = 0)
-    n = max(1, round(Int, L / p.dz)); abs(L / n - p.dz) > 1e-12 * p.dz && set_dz!(p, L / n)
+    if p.model isa SHGModel && p.model.qpm === :domains
+        # resolved domains: dz must divide Λ/2 so that no step straddles a domain wall
+        half = p.model.Λ / 2; m = max(1, round(Int, half / p.dz)); dz = half / m
+        abs(dz - p.dz) > 1e-12 * dz && set_dz!(p, dz)
+        abs(rem(p.z, dz, RoundNearest)) > 1e-9 * dz && error("propagate!: z = $(p.z) is not on the QPM step lattice dz = $dz")
+        n = max(1, round(Int, L / dz))
+        abs(n * dz - L) > 1e-9 * L && @warn "propagate!: L = $L is not a multiple of dz = Λ/2m; propagating $(n * dz)" maxlog = 1
+    else
+        n = max(1, round(Int, L / p.dz)); abs(L / n - p.dz) > 1e-12 * p.dz && set_dz!(p, L / n)
+    end
     zs = Float64[]; snaps = Matrix{ComplexF64}[]
     save() = (push!(zs, p.z); push!(snaps, Array(p.A)))
     nsave > 0 && save()
