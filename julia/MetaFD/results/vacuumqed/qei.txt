@@ -1,0 +1,62 @@
+# Worldline QEI (EM field, Minkowski reference): Int g^2 T(u,u) dτ >= -(1/8pi^2) Int |g''|^2 dτ, g = cos^4(pi τ/L)
+# u = (cosh η, sinh η, 0, 0) at fixed z = a/2; guaranteed only for L <= L_max = 2 min(z, a - z) (double cone in the gap).
+# ratio = lhs/|bound| (QEI satisfied iff ratio >= -1).  L_crit = sampling length beyond which a negative T(u,u)
+# would violate the Minkowski bound (shows why the double-cone restriction is needed).
+  PEC | PEC                                      η=0  T(u,u)=-1.3708e+02  T(u,u)/cosh²η=-1.3708e+02  ratio(L_max)=-7.595e-04  L_crit/L_max=6.02
+  PEC | PEC                                      η=1  T(u,u)=-1.3708e+02  T(u,u)/cosh²η=-5.7569e+01  ratio(L_max)=-7.595e-04  L_crit/L_max=6.02
+  PEC | PEC                                      η=3  T(u,u)=-1.3708e+02  T(u,u)/cosh²η=-1.3524e+00  ratio(L_max)=-7.595e-04  L_crit/L_max=6.02
+  PEC | PEC                                      η=6  T(u,u)=-1.3708e+02  T(u,u)/cosh²η=-3.3689e-03  ratio(L_max)=-7.595e-04  L_crit/L_max=6.02
+  PEC | PMC (Boyer)                              η=0  T(u,u)= 1.1994e+02  T(u,u)/cosh²η= 1.1994e+02  ratio(L_max)= 6.646e-04  L_crit/L_max=inf
+  PEC | PMC (Boyer)                              η=1  T(u,u)= 1.1994e+02  T(u,u)/cosh²η= 5.0373e+01  ratio(L_max)= 6.646e-04  L_crit/L_max=inf
+  PEC | PMC (Boyer)                              η=3  T(u,u)= 1.1994e+02  T(u,u)/cosh²η= 1.1834e+00  ratio(L_max)= 6.646e-04  L_crit/L_max=inf
+  PEC | PMC (Boyer)                              η=6  T(u,u)= 1.1994e+02  T(u,u)/cosh²η= 2.9478e-03  ratio(L_max)= 6.646e-04  L_crit/L_max=inf
+  eps 4 | eps 4                                  η=0  T(u,u)= 8.5931e+02  T(u,u)/cosh²η= 8.5931e+02  ratio(L_max)= 4.761e-03  L_crit/L_max=inf
+  eps 4 | eps 4                                  η=1  T(u,u)= 2.6770e+03  T(u,u)/cosh²η= 1.1243e+03  ratio(L_max)= 1.483e-02  L_crit/L_max=inf
+  eps 4 | eps 4                                  η=3  T(u,u)= 1.3295e+05  T(u,u)/cosh²η= 1.3116e+03  ratio(L_max)= 7.367e-01  L_crit/L_max=inf
+  eps 4 | eps 4                                  η=6  T(u,u)= 5.3553e+07  T(u,u)/cosh²η= 1.3161e+03  ratio(L_max)= 2.967e+02  L_crit/L_max=inf
+  eps 100 | eps 100                              η=0  T(u,u)= 7.9945e+02  T(u,u)/cosh²η= 7.9945e+02  ratio(L_max)= 4.430e-03  L_crit/L_max=inf
+  eps 100 | eps 100                              η=1  T(u,u)= 2.6231e+03  T(u,u)/cosh²η= 1.1017e+03  ratio(L_max)= 1.453e-02  L_crit/L_max=inf
+  eps 100 | eps 100                              η=3  T(u,u)= 1.3332e+05  T(u,u)/cosh²η= 1.3153e+03  ratio(L_max)= 7.387e-01  L_crit/L_max=inf
+  eps 100 | eps 100                              η=6  T(u,u)= 5.3728e+07  T(u,u)/cosh²η= 1.3205e+03  ratio(L_max)= 2.977e+02  L_crit/L_max=inf
+  plasma wp a=100 (Sopova-Ford)                  η=0  T(u,u)=-4.3902e+00  T(u,u)/cosh²η=-4.3902e+00  ratio(L_max)=-2.433e-05  L_crit/L_max=14.24
+  plasma wp a=100 (Sopova-Ford)                  η=1  T(u,u)= 2.5600e+02  T(u,u)/cosh²η= 1.0751e+02  ratio(L_max)= 1.419e-03  L_crit/L_max=inf
+  plasma wp a=100 (Sopova-Ford)                  η=3  T(u,u)= 1.8917e+04  T(u,u)/cosh²η= 1.8664e+02  ratio(L_max)= 1.048e-01  L_crit/L_max=inf
+  plasma wp a=100 (Sopova-Ford)                  η=6  T(u,u)= 7.6714e+06  T(u,u)/cosh²η= 1.8854e+02  ratio(L_max)= 4.251e+01  L_crit/L_max=inf
+  Au | Au                                        η=0  T(u,u)= 9.5032e+02  T(u,u)/cosh²η= 9.5032e+02  ratio(L_max)= 5.266e-03  L_crit/L_max=inf
+  Au | Au                                        η=1  T(u,u)= 3.0430e+03  T(u,u)/cosh²η= 1.2780e+03  ratio(L_max)= 1.686e-02  L_crit/L_max=inf
+  Au | Au                                        η=3  T(u,u)= 1.5302e+05  T(u,u)/cosh²η= 1.5097e+03  ratio(L_max)= 8.479e-01  L_crit/L_max=inf
+  Au | Au                                        η=6  T(u,u)= 6.1653e+07  T(u,u)/cosh²η= 1.5152e+03  ratio(L_max)= 3.416e+02  L_crit/L_max=inf
+  Au | Au a=1um                                  η=0  T(u,u)= 1.7665e-02  T(u,u)/cosh²η= 1.7665e-02  ratio(L_max)= 9.788e-04  L_crit/L_max=inf
+  Au | Au a=1um                                  η=1  T(u,u)= 7.9187e-02  T(u,u)/cosh²η= 3.3257e-02  ratio(L_max)= 4.388e-03  L_crit/L_max=inf
+  Au | Au a=1um                                  η=3  T(u,u)= 4.4882e+00  T(u,u)/cosh²η= 4.4280e-02  ratio(L_max)= 2.487e-01  L_crit/L_max=inf
+  Au | Au a=1um                                  η=6  T(u,u)= 1.8125e+03  T(u,u)/cosh²η= 4.4545e-02  ratio(L_max)= 1.004e+02  L_crit/L_max=inf
+  LN z-cut | LN z-cut                            η=0  T(u,u)= 9.0695e+02  T(u,u)/cosh²η= 9.0695e+02  ratio(L_max)= 5.025e-03  L_crit/L_max=inf
+  LN z-cut | LN z-cut                            η=1  T(u,u)= 2.8311e+03  T(u,u)/cosh²η= 1.1890e+03  ratio(L_max)= 1.569e-02  L_crit/L_max=inf
+  LN z-cut | LN z-cut                            η=3  T(u,u)= 1.4073e+05  T(u,u)/cosh²η= 1.3884e+03  ratio(L_max)= 7.798e-01  L_crit/L_max=inf
+  LN z-cut | LN z-cut                            η=6  T(u,u)= 5.6689e+07  T(u,u)/cosh²η= 1.3932e+03  ratio(L_max)= 3.141e+02  L_crit/L_max=inf
+  LN x-cut | LN x-cut (parallel)                 η=0  T(u,u)= 9.1520e+02  T(u,u)/cosh²η= 9.1520e+02  ratio(L_max)= 5.071e-03  L_crit/L_max=inf
+  LN x-cut | LN x-cut (parallel)                 η=1  T(u,u)= 2.8787e+03  T(u,u)/cosh²η= 1.2090e+03  ratio(L_max)= 1.595e-02  L_crit/L_max=inf
+  LN x-cut | LN x-cut (parallel)                 η=3  T(u,u)= 1.4360e+05  T(u,u)/cosh²η= 1.4167e+03  ratio(L_max)= 7.957e-01  L_crit/L_max=inf
+  LN x-cut | LN x-cut (parallel)                 η=6  T(u,u)= 5.7848e+07  T(u,u)/cosh²η= 1.4217e+03  ratio(L_max)= 3.205e+02  L_crit/L_max=inf
+  LN x-cut | LN x-cut (45 deg)                   η=0  T(u,u)= 9.1521e+02  T(u,u)/cosh²η= 9.1521e+02  ratio(L_max)= 5.071e-03  L_crit/L_max=inf
+  LN x-cut | LN x-cut (45 deg)                   η=1  T(u,u)= 2.8675e+03  T(u,u)/cosh²η= 1.2043e+03  ratio(L_max)= 1.589e-02  L_crit/L_max=inf
+  LN x-cut | LN x-cut (45 deg)                   η=3  T(u,u)= 1.4278e+05  T(u,u)/cosh²η= 1.4087e+03  ratio(L_max)= 7.912e-01  L_crit/L_max=inf
+  LN x-cut | LN x-cut (45 deg)                   η=6  T(u,u)= 5.7518e+07  T(u,u)/cosh²η= 1.4136e+03  ratio(L_max)= 3.187e+02  L_crit/L_max=inf
+  LN x-cut | Au                                  η=0  T(u,u)= 9.3778e+02  T(u,u)/cosh²η= 9.3778e+02  ratio(L_max)= 5.196e-03  L_crit/L_max=inf
+  LN x-cut | Au                                  η=1  T(u,u)= 2.9614e+03  T(u,u)/cosh²η= 1.2437e+03  ratio(L_max)= 1.641e-02  L_crit/L_max=inf
+  LN x-cut | Au                                  η=3  T(u,u)= 1.4798e+05  T(u,u)/cosh²η= 1.4600e+03  ratio(L_max)= 8.200e-01  L_crit/L_max=inf
+  LN x-cut | Au                                  η=6  T(u,u)= 5.9617e+07  T(u,u)/cosh²η= 1.4652e+03  ratio(L_max)= 3.303e+02  L_crit/L_max=inf
+  SiO2 | Si                                      η=0  T(u,u)= 8.0397e+02  T(u,u)/cosh²η= 8.0397e+02  ratio(L_max)= 4.455e-03  L_crit/L_max=inf
+  SiO2 | Si                                      η=1  T(u,u)= 2.5008e+03  T(u,u)/cosh²η= 1.0503e+03  ratio(L_max)= 1.386e-02  L_crit/L_max=inf
+  SiO2 | Si                                      η=3  T(u,u)= 1.2411e+05  T(u,u)/cosh²η= 1.2244e+03  ratio(L_max)= 6.877e-01  L_crit/L_max=inf
+  SiO2 | Si                                      η=6  T(u,u)= 4.9991e+07  T(u,u)/cosh²η= 1.2286e+03  ratio(L_max)= 2.770e+02  L_crit/L_max=inf
+  LNOI membrane (0.3um LN-x on vac) | Si, a=0.5  η=0  T(u,u)= 1.6409e+00  T(u,u)/cosh²η= 1.6409e+00  ratio(L_max)= 5.683e-03  L_crit/L_max=inf
+  LNOI membrane (0.3um LN-x on vac) | Si, a=0.5  η=1  T(u,u)= 5.1677e+00  T(u,u)/cosh²η= 2.1703e+00  ratio(L_max)= 1.790e-02  L_crit/L_max=inf
+  LNOI membrane (0.3um LN-x on vac) | Si, a=0.5  η=3  T(u,u)= 2.5792e+02  T(u,u)/cosh²η= 2.5446e+00  ratio(L_max)= 8.932e-01  L_crit/L_max=inf
+  LNOI membrane (0.3um LN-x on vac) | Si, a=0.5  η=6  T(u,u)= 1.0390e+05  T(u,u)/cosh²η= 2.5536e+00  ratio(L_max)= 3.598e+02  L_crit/L_max=inf
+  eps 4 | PMC                                    η=0  T(u,u)= 4.7801e+02  T(u,u)/cosh²η= 4.7801e+02  ratio(L_max)= 2.649e-03  L_crit/L_max=inf
+  eps 4 | PMC                                    η=1  T(u,u)= 1.3867e+03  T(u,u)/cosh²η= 5.8240e+02  ratio(L_max)= 7.684e-03  L_crit/L_max=inf
+  eps 4 | PMC                                    η=3  T(u,u)= 6.6511e+04  T(u,u)/cosh²η= 6.5620e+02  ratio(L_max)= 3.685e-01  L_crit/L_max=inf
+  eps 4 | PMC                                    η=6  T(u,u)= 2.6772e+07  T(u,u)/cosh²η= 6.5797e+02  ratio(L_max)= 1.483e+02  L_crit/L_max=inf
+# As η -> inf, T(u,u)/cosh²η -> T(k,k); the QEI bound/cosh²η -> 0 at fixed L_max, which is the boosted-double-cone
+# argument for T(k,k) >= 0 (it needs no boost invariance of the walls, only stationarity + tangential homogeneity).

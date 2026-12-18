@@ -1,0 +1,81 @@
+# Claim tests.  T in units of the gap scale |P|; T(k,k) = rho + P_i -+ 2 T0i for tangential null k = (1, ±e_i).
+# columns: config, z/a, rho, P(=Tzz), P1(=Txx), P2(=Tyy), min T(k,k)/|P|, (3 rho - P)/|P|, |dP/dz| a/|P|, max|T0i|/|P|  (rho,P in J/m^3)
+  PEC | PEC                                      0.05  rho=-4.3338e+00 P=-1.3001e+01 P1= 4.3338e+00 P2= 4.3338e+00  Tkk=-9.059e-12  3rho-P=-9.059e-12  dPdz=9.1e-10  T0i=4.8e-15
+  PEC | PEC                                      0.25  rho=-4.3338e+00 P=-1.3001e+01 P1= 4.3338e+00 P2= 4.3338e+00  Tkk=-8.847e-15  3rho-P=-3.539e-14  dPdz=1.4e-12  T0i=2.5e-16
+  PEC | PEC                                      0.50  rho=-4.3338e+00 P=-1.3001e+01 P1= 4.3338e+00 P2= 4.3338e+00  Tkk= 1.106e-15  3rho-P= 2.212e-15  dPdz=0.0e+00  T0i=0.0e+00
+  PEC | PMC (Boyer)                              0.05  rho= 3.7920e+00 P= 1.1376e+01 P1=-3.7920e+00 P2=-3.7920e+00  Tkk= 2.588e-11  3rho-P= 4.141e-11  dPdz=0.0e+00  T0i=6.1e-15
+  PEC | PMC (Boyer)                              0.25  rho= 3.7920e+00 P= 1.1376e+01 P1=-3.7920e+00 P2=-3.7920e+00  Tkk= 7.077e-14  3rho-P= 1.466e-13  dPdz=2.6e-12  T0i=4.5e-16
+  PEC | PMC (Boyer)                              0.50  rho= 3.7920e+00 P= 1.1376e+01 P1=-3.7920e+00 P2=-3.7920e+00  Tkk=-3.949e-16  3rho-P=-7.899e-16  dPdz=0.0e+00  T0i=0.0e+00
+  eps 4 | eps 4                                  0.05  rho= 1.3766e+05 P=-1.7190e+00 P1= 6.8830e+04 P2= 6.8830e+04  Tkk= 1.201e+05  3rho-P= 2.402e+05  dPdz=3.3e-08  T0i=3.7e-14
+  eps 4 | eps 4                                  0.25  rho= 2.2264e+02 P=-1.7190e+00 P1= 1.1218e+02 P2= 1.1218e+02  Tkk= 1.948e+02  3rho-P= 3.895e+02  dPdz=1.6e-11  T0i=7.5e-17
+  eps 4 | eps 4                                  0.50  rho= 2.7167e+01 P=-1.7190e+00 P1= 1.4443e+01 P2= 1.4443e+01  Tkk= 2.421e+01  3rho-P= 4.841e+01  dPdz=0.0e+00  T0i=0.0e+00
+  eps 100 | eps 100                              0.05  rho= 1.3735e+05 P=-7.6694e+00 P1= 6.8677e+04 P2= 6.8677e+04  Tkk= 2.686e+04  3rho-P= 5.373e+04  dPdz=7.3e-09  T0i=3.5e-14
+  eps 100 | eps 100                              0.25  rho= 2.2043e+02 P=-7.6694e+00 P1= 1.1405e+02 P2= 1.1405e+02  Tkk= 4.361e+01  3rho-P= 8.722e+01  dPdz=0.0e+00  T0i=2.3e-16
+  eps 100 | eps 100                              0.50  rho= 2.5275e+01 P=-7.6694e+00 P1= 1.6472e+01 P2= 1.6472e+01  Tkk= 5.443e+00  3rho-P= 1.089e+01  dPdz=0.0e+00  T0i=0.0e+00
+  plasma wp a=100 (Sopova-Ford)                  0.05  rho= 1.1899e+05 P=-1.2338e+01 P1= 5.9499e+04 P2= 5.9499e+04  Tkk= 1.447e+04  3rho-P= 2.893e+04  dPdz=6.2e-09  T0i=8.7e-15
+  plasma wp a=100 (Sopova-Ford)                  0.25  rho= 5.4809e+01 P=-1.2338e+01 P1= 3.3574e+01 P2= 3.3574e+01  Tkk= 7.163e+00  3rho-P= 1.433e+01  dPdz=1.3e-12  T0i=8.1e-18
+  plasma wp a=100 (Sopova-Ford)                  0.50  rho=-1.3880e-01 P=-1.2338e+01 P1= 6.0996e+00 P2= 6.0996e+00  Tkk= 4.831e-01  3rho-P= 9.663e-01  dPdz=0.0e+00  T0i=0.0e+00
+  Au | Au                                        0.05  rho= 6.2998e+04 P=-5.6761e+00 P1= 3.1502e+04 P2= 3.1502e+04  Tkk= 1.665e+04  3rho-P= 3.330e+04  dPdz=1.6e-09  T0i=4.5e-16
+  Au | Au                                        0.25  rho= 2.4018e+02 P=-5.6761e+00 P1= 1.2293e+02 P2= 1.2293e+02  Tkk= 6.397e+01  3rho-P= 1.279e+02  dPdz=1.1e-12  T0i=1.1e-16
+  Au | Au                                        0.50  rho= 3.0045e+01 P=-5.6761e+00 P1= 1.7860e+01 P2= 1.7860e+01  Tkk= 8.440e+00  3rho-P= 1.688e+01  dPdz=0.0e+00  T0i=0.0e+00
+  Au | Au a=1um                                  0.05  rho= 1.5490e+01 P=-1.1412e-03 P1= 7.7454e+00 P2= 7.7454e+00  Tkk= 2.036e+04  3rho-P= 4.072e+04  dPdz=7.9e-10  T0i=4.0e-15
+  Au | Au a=1um                                  0.25  rho= 1.1838e-02 P=-1.1412e-03 P1= 6.4896e-03 P2= 6.4896e-03  Tkk= 1.606e+01  3rho-P= 3.212e+01  dPdz=2.7e-12  T0i=1.4e-16
+  Au | Au a=1um                                  0.50  rho= 5.5850e-04 P=-1.1412e-03 P1= 8.4983e-04 P2= 8.4983e-04  Tkk= 1.234e+00  3rho-P= 2.468e+00  dPdz=0.0e+00  T0i=0.0e+00
+  LN z-cut | LN z-cut                            0.05  rho= 7.1267e+04 P=-2.0744e+00 P1= 3.5635e+04 P2= 3.5635e+04  Tkk= 5.153e+04  3rho-P= 1.031e+05  dPdz=8.6e-08  T0i=1.2e-14
+  LN z-cut | LN z-cut                            0.25  rho= 2.1624e+02 P=-2.0744e+00 P1= 1.0915e+02 P2= 1.0915e+02  Tkk= 1.569e+02  3rho-P= 3.137e+02  dPdz=1.4e-11  T0i=6.3e-18
+  LN z-cut | LN z-cut                            0.50  rho= 2.8674e+01 P=-2.0744e+00 P1= 1.5374e+01 P2= 1.5374e+01  Tkk= 2.123e+01  3rho-P= 4.247e+01  dPdz=0.0e+00  T0i=4.2e-46
+  LN x-cut | LN x-cut (parallel)                 0.05  rho= 7.2103e+04 P=-2.0674e+00 P1= 3.6804e+04 P2= 3.5301e+04  Tkk= 5.195e+04  3rho-P= 1.046e+05  dPdz=1.2e-09  T0i=1.8e-14
+  LN x-cut | LN x-cut (parallel)                 0.25  rho= 2.1810e+02 P=-2.0674e+00 P1= 1.1364e+02 P2= 1.0653e+02  Tkk= 1.570e+02  3rho-P= 3.175e+02  dPdz=3.5e-11  T0i=1.3e-16
+  LN x-cut | LN x-cut (parallel)                 0.50  rho= 2.8934e+01 P=-2.0674e+00 P1= 1.6014e+01 P2= 1.4988e+01  Tkk= 2.125e+01  3rho-P= 4.299e+01  dPdz=0.0e+00  T0i=1.6e-42
+  LN x-cut | LN x-cut (45 deg)                   0.05  rho= 7.2103e+04 P=-2.0671e+00 P1= 3.6804e+04 P2= 3.5301e+04  Tkk= 5.196e+04  3rho-P= 1.046e+05  dPdz=1.6e-09  T0i=7.8e-15
+  LN x-cut | LN x-cut (45 deg)                   0.25  rho= 2.1810e+02 P=-2.0671e+00 P1= 1.1359e+02 P2= 1.0658e+02  Tkk= 1.571e+02  3rho-P= 3.175e+02  dPdz=5.3e-11  T0i=1.2e-16
+  LN x-cut | LN x-cut (45 deg)                   0.50  rho= 2.8934e+01 P=-2.0671e+00 P1= 1.5757e+01 P2= 1.5244e+01  Tkk= 2.137e+01  3rho-P= 4.299e+01  dPdz=7.4e-13  T0i=5.7e-18
+  LN x-cut | Au                                  0.05  rho= 7.2103e+04 P=-3.1841e+00 P1= 3.6804e+04 P2= 3.5302e+04  Tkk= 3.373e+04  3rho-P= 6.794e+04  dPdz=1.4e-09  T0i=3.2e-15
+  LN x-cut | Au                                  0.25  rho= 2.1780e+02 P=-3.1841e+00 P1= 1.1399e+02 P2= 1.0699e+02  Tkk= 1.020e+02  3rho-P= 2.062e+02  dPdz=2.5e-11  T0i=9.5e-18
+  LN x-cut | Au                                  0.50  rho= 2.9648e+01 P=-3.1841e+00 P1= 1.6674e+01 P2= 1.6158e+01  Tkk= 1.439e+01  3rho-P= 2.893e+01  dPdz=9.0e-14  T0i=3.0e-19
+  SiO2 | Si                                      0.05  rho= 4.7741e+04 P=-1.4331e+00 P1= 2.3871e+04 P2= 2.3871e+04  Tkk= 4.997e+04  3rho-P= 9.994e+04  dPdz=1.4e-08  T0i=2.1e-14
+  SiO2 | Si                                      0.25  rho= 1.3204e+02 P=-1.4331e+00 P1= 6.6738e+01 P2= 6.6738e+01  Tkk= 1.387e+02  3rho-P= 2.774e+02  dPdz=6.5e-12  T0i=3.4e-17
+  SiO2 | Si                                      0.50  rho= 2.5418e+01 P=-1.4331e+00 P1= 1.3425e+01 P2= 1.3425e+01  Tkk= 2.710e+01  3rho-P= 5.421e+01  dPdz=1.9e-12  T0i=3.4e-17
+  LNOI membrane (0.3um LN-x on vac) | Si, a=0.5  0.05  rho= 2.5319e+02 P=-4.7224e-03 P1= 1.2660e+02 P2= 1.2660e+02  Tkk= 8.042e+04  3rho-P= 1.608e+05  dPdz=8.9e-08  T0i=9.8e-16
+  LNOI membrane (0.3um LN-x on vac) | Si, a=0.5  0.25  rho= 4.4648e-01 P=-4.7224e-03 P1= 2.2572e-01 P2= 2.2548e-01  Tkk= 1.423e+02  3rho-P= 2.846e+02  dPdz=2.9e-11  T0i=2.1e-16
+  LNOI membrane (0.3um LN-x on vac) | Si, a=0.5  0.50  rho= 5.1879e-02 P=-4.7224e-03 P1= 2.8855e-02 P2= 2.7746e-02  Tkk= 1.686e+01  3rho-P= 3.396e+01  dPdz=3.8e-12  T0i=1.2e-17
+  eps 4 | PMC                                    0.05  rho= 1.3766e+05 P= 3.7334e+00 P1= 6.8827e+04 P2= 6.8827e+04  Tkk= 5.531e+04  3rho-P= 1.106e+05  dPdz=1.9e-08  T0i=3.5e-15
+  eps 4 | PMC                                    0.25  rho= 2.2142e+02 P= 3.7334e+00 P1= 1.0884e+02 P2= 1.0884e+02  Tkk= 8.846e+01  3rho-P= 1.769e+02  dPdz=9.3e-12  T0i=1.6e-16
+  eps 4 | PMC                                    0.50  rho= 1.5113e+01 P= 3.7334e+00 P1= 5.6896e+00 P2= 5.6896e+00  Tkk= 5.572e+00  3rho-P= 1.114e+01  dPdz=9.6e-14  T0i=3.4e-17
+# gaps: min T(k,k)/|P| = -9.059e-12 ; min (3rho-P)/|P| = -9.059e-12 ; max |dP/dz| a/|P| = 8.86e-08
+#
+# Isolated half-spaces: rho(z), P, P_t outside, in units of 1/z^4 (rho z^4, natural units), and T(k,k) z^4
+  PEC                z= 0.01 um  rho z^4= 0.00000e+00  P z^4= 0.0e+00  P1 z^4= 0.00000e+00  P2 z^4= 0.00000e+00  min T(k,k) z^4= 0.00000e+00  rho= 0.000e+00 J/m^3
+  PEC                z= 0.10 um  rho z^4= 0.00000e+00  P z^4= 0.0e+00  P1 z^4= 0.00000e+00  P2 z^4= 0.00000e+00  min T(k,k) z^4= 0.00000e+00  rho= 0.000e+00 J/m^3
+  PEC                z= 1.00 um  rho z^4= 0.00000e+00  P z^4= 0.0e+00  P1 z^4= 0.00000e+00  P2 z^4= 0.00000e+00  min T(k,k) z^4= 0.00000e+00  rho= 0.000e+00 J/m^3
+  eps 4              z= 0.01 um  rho z^4= 2.72134e-03  P z^4=-2.9e-18  P1 z^4= 1.36067e-03  P2 z^4= 1.36067e-03  min T(k,k) z^4= 4.08202e-03  rho= 8.604e+03 J/m^3
+  eps 4              z= 0.10 um  rho z^4= 2.72134e-03  P z^4= 8.9e-19  P1 z^4= 1.36067e-03  P2 z^4= 1.36067e-03  min T(k,k) z^4= 4.08202e-03  rho= 8.604e-01 J/m^3
+  eps 4              z= 1.00 um  rho z^4= 2.72134e-03  P z^4= 4.6e-18  P1 z^4= 1.36067e-03  P2 z^4= 1.36067e-03  min T(k,k) z^4= 4.08202e-03  rho= 8.604e-05 J/m^3
+  eps 100            z= 0.01 um  rho z^4= 2.71520e-03  P z^4=-4.7e-18  P1 z^4= 1.35760e-03  P2 z^4= 1.35760e-03  min T(k,k) z^4= 4.07280e-03  rho= 8.584e+03 J/m^3
+  eps 100            z= 0.10 um  rho z^4= 2.71520e-03  P z^4=-3.9e-18  P1 z^4= 1.35760e-03  P2 z^4= 1.35760e-03  min T(k,k) z^4= 4.07280e-03  rho= 8.584e-01 J/m^3
+  eps 100            z= 1.00 um  rho z^4= 2.71520e-03  P z^4= 5.6e-18  P1 z^4= 1.35760e-03  P2 z^4= 1.35760e-03  min T(k,k) z^4= 4.07280e-03  rho= 8.584e-05 J/m^3
+  plasma wp=10/um    z= 0.01 um  rho z^4= 6.26774e-04  P z^4= 9.7e-19  P1 z^4= 3.13387e-04  P2 z^4= 3.13387e-04  min T(k,k) z^4= 9.40161e-04  rho= 1.982e+03 J/m^3
+  plasma wp=10/um    z= 0.10 um  rho z^4= 2.83914e-03  P z^4=-4.0e-18  P1 z^4= 1.41957e-03  P2 z^4= 1.41957e-03  min T(k,k) z^4= 4.25872e-03  rho= 8.976e-01 J/m^3
+  plasma wp=10/um    z= 1.00 um  rho z^4= 1.52936e-03  P z^4= 0.0e+00  P1 z^4= 7.64681e-04  P2 z^4= 7.64681e-04  min T(k,k) z^4= 2.29404e-03  rho= 4.835e-05 J/m^3
+  Au Drude           z= 0.01 um  rho z^4= 2.00312e-03  P z^4=-1.5e-18  P1 z^4= 1.00156e-03  P2 z^4= 1.00156e-03  min T(k,k) z^4= 3.00468e-03  rho= 6.333e+03 J/m^3
+  Au Drude           z= 0.10 um  rho z^4= 2.52884e-03  P z^4=-3.6e-18  P1 z^4= 1.26442e-03  P2 z^4= 1.26442e-03  min T(k,k) z^4= 3.79327e-03  rho= 7.995e-01 J/m^3
+  Au Drude           z= 1.00 um  rho z^4= 5.36976e-04  P z^4= 8.7e-18  P1 z^4= 2.68488e-04  P2 z^4= 2.68488e-04  min T(k,k) z^4= 8.05464e-04  rho= 1.698e-05 J/m^3
+  LN z-cut           z= 0.01 um  rho z^4= 2.02034e-03  P z^4=-2.6e-17  P1 z^4= 1.01017e-03  P2 z^4= 1.01017e-03  min T(k,k) z^4= 3.03051e-03  rho= 6.387e+03 J/m^3
+  LN z-cut           z= 0.10 um  rho z^4= 2.98433e-03  P z^4=-1.8e-17  P1 z^4= 1.49216e-03  P2 z^4= 1.49216e-03  min T(k,k) z^4= 4.47649e-03  rho= 9.435e-01 J/m^3
+  LN z-cut           z= 1.00 um  rho z^4= 3.38747e-03  P z^4= 9.0e-17  P1 z^4= 1.69374e-03  P2 z^4= 1.69374e-03  min T(k,k) z^4= 5.08121e-03  rho= 1.071e-04 J/m^3
+  LN x-cut           z= 0.01 um  rho z^4= 2.04062e-03  P z^4=-2.2e-18  P1 z^4= 1.04759e-03  P2 z^4= 9.93029e-04  min T(k,k) z^4= 3.03365e-03  rho= 6.451e+03 J/m^3
+  LN x-cut           z= 0.10 um  rho z^4= 3.01093e-03  P z^4= 1.1e-18  P1 z^4= 1.56328e-03  P2 z^4= 1.44764e-03  min T(k,k) z^4= 4.45857e-03  rho= 9.519e-01 J/m^3
+  LN x-cut           z= 1.00 um  rho z^4= 3.43432e-03  P z^4=-2.0e-17  P1 z^4= 1.81034e-03  P2 z^4= 1.62397e-03  min T(k,k) z^4= 5.05829e-03  rho= 1.086e-04 J/m^3
+  SiO2               z= 0.01 um  rho z^4= 1.28279e-03  P z^4= 2.4e-18  P1 z^4= 6.41397e-04  P2 z^4= 6.41397e-04  min T(k,k) z^4= 1.92419e-03  rho= 4.056e+03 J/m^3
+  SiO2               z= 0.10 um  rho z^4= 1.78248e-03  P z^4= 4.4e-19  P1 z^4= 8.91242e-04  P2 z^4= 8.91242e-04  min T(k,k) z^4= 2.67373e-03  rho= 5.635e-01 J/m^3
+  SiO2               z= 1.00 um  rho z^4= 2.13604e-03  P z^4=-2.2e-18  P1 z^4= 1.06802e-03  P2 z^4= 1.06802e-03  min T(k,k) z^4= 3.20406e-03  rho= 6.753e-05 J/m^3
+  Si                 z= 0.01 um  rho z^4= 2.33621e-03  P z^4= 4.4e-18  P1 z^4= 1.16810e-03  P2 z^4= 1.16810e-03  min T(k,k) z^4= 3.50431e-03  rho= 7.386e+03 J/m^3
+  Si                 z= 0.10 um  rho z^4= 3.41409e-03  P z^4=-4.4e-18  P1 z^4= 1.70705e-03  P2 z^4= 1.70705e-03  min T(k,k) z^4= 5.12114e-03  rho= 1.079e+00 J/m^3
+  Si                 z= 1.00 um  rho z^4= 3.40803e-03  P z^4=-7.8e-18  P1 z^4= 1.70402e-03  P2 z^4= 1.70402e-03  min T(k,k) z^4= 5.11205e-03  rho= 1.077e-04 J/m^3
+  PMC                z= 0.01 um  rho z^4= 0.00000e+00  P z^4= 0.0e+00  P1 z^4= 0.00000e+00  P2 z^4= 0.00000e+00  min T(k,k) z^4= 0.00000e+00  rho= 0.000e+00 J/m^3
+  PMC                z= 0.10 um  rho z^4= 0.00000e+00  P z^4= 0.0e+00  P1 z^4= 0.00000e+00  P2 z^4= 0.00000e+00  min T(k,k) z^4= 0.00000e+00  rho= 0.000e+00 J/m^3
+  PMC                z= 1.00 um  rho z^4= 0.00000e+00  P z^4= 0.0e+00  P1 z^4= 0.00000e+00  P2 z^4= 0.00000e+00  min T(k,k) z^4= 0.00000e+00  rho= 0.000e+00 J/m^3
+# half-spaces: min rho z^4 = 0.000e+00 (natural units)
+# analytic: for an isotropic nonmagnetic half-space rho(z) = (1/4pi^2) Int dκ κ^3 Int_0^1 dt (1 - t^2)(r_s + r_p) e^{-2κz},
+#           and r_s + r_p = 2(eps-1)k^2 / [(κ+κm)(eps κ+κm)] >= 0 whenever eps(i xi) >= 1 (any passive medium).
+#  numeric check of the identity (min over test points of [r_s+r_p - formula]; 0 = exact): -3.46e-16

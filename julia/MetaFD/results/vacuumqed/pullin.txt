@@ -1,0 +1,25 @@
+# Suspended X-cut LNOI membrane (LiNbO3, thickness t) above a Si substrate, vacuum gap g (T = 0)
+# Casimir pressure P(g) (Lifshitz, Berreman for the LN film); clamped square plate of side L: D = E t^3/(12(1-ν^2)),
+# linearised areal stiffness k = D/(α L^4), α = 0.00126; parallel-plate pull-in when |dP/dg| >= k (E = 170 GPa, ν = 0.25)
+  t=0.3 um g=0.020 um  P=-9.2790e+02 Pa  P/P_PEC=0.1142
+  t=0.3 um g=0.050 um  P=-3.6134e+01 Pa  P/P_PEC=0.1737
+  t=0.3 um g=0.100 um  P=-2.6665e+00 Pa  P/P_PEC=0.2051
+  t=0.3 um g=0.200 um  P=-1.8006e-01 Pa  P/P_PEC=0.2216
+  t=0.3 um g=0.500 um  P=-4.7224e-03 Pa  P/P_PEC=0.2270
+  t=0.3 um g=1.000 um  P=-2.8600e-04 Pa  P/P_PEC=0.2200
+  t=0.3 um g=2.000 um  P=-1.6720e-05 Pa  P/P_PEC=0.2058
+    L=   10 um: k = 3.238e+13 Pa/m ; pull-in gap g_c ≈ < 20 nm
+    L=   30 um: k = 3.998e+11 Pa/m ; pull-in gap g_c ≈ < 20 nm
+    L=  100 um: k = 3.238e+09 Pa/m ; pull-in gap g_c ≈ 47 nm
+    L=  300 um: k = 3.998e+07 Pa/m ; pull-in gap g_c ≈ 122 nm
+  t=0.6 um g=0.020 um  P=-9.2792e+02 Pa  P/P_PEC=0.1142
+  t=0.6 um g=0.050 um  P=-3.6145e+01 Pa  P/P_PEC=0.1738
+  t=0.6 um g=0.100 um  P=-2.6712e+00 Pa  P/P_PEC=0.2055
+  t=0.6 um g=0.200 um  P=-1.8175e-01 Pa  P/P_PEC=0.2237
+  t=0.6 um g=0.500 um  P=-4.9674e-03 Pa  P/P_PEC=0.2388
+  t=0.6 um g=1.000 um  P=-3.2164e-04 Pa  P/P_PEC=0.2474
+  t=0.6 um g=2.000 um  P=-2.0378e-05 Pa  P/P_PEC=0.2508
+    L=   10 um: k = 2.590e+14 Pa/m ; pull-in gap g_c ≈ < 20 nm
+    L=   30 um: k = 3.198e+12 Pa/m ; pull-in gap g_c ≈ < 20 nm
+    L=  100 um: k = 2.590e+10 Pa/m ; pull-in gap g_c ≈ 30 nm
+    L=  300 um: k = 3.198e+08 Pa/m ; pull-in gap g_c ≈ 78 nm

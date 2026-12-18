@@ -63,13 +63,13 @@ XPPAUT runs from the container on 10.0.0.102:
   - Corrected-model bifurcation points: BP v = 0.654654, LP v = 0.661783. XPPAUT and Julia agree to 1e-7.
   - With laser forcing, the PDE phase-velocity shift needs the integration constant C (⟨D⟩ = 0). The C = 0 orbit family overestimates it by about 1.6×.
 - **Operator.**
-  - compact4 has 16× lower phase error than exp4 at the same order (4.6e-4 at 10 points per wavelength, vs 1.6e-2 for Yee).
+  - At 10 points per wavelength the phase error is 4.6e-4 for compact4, 7.1e-4 for exp4 (same order, 1.55× larger) and 1.6e-2 for Yee (36× larger); `results/convergence/summary.txt` (b), checked in `test/t_compact.jl`.
   - Its stability factor is ρ = 1.2, so the CFL limit is 1/(√d ρ). Measured 3D CFL equals theory to 3e-7.
   - Measured orders are 4.00 in 1D, 2D and 3D (with Yoshida composition in time) and 2 with plain leapfrog.
 - **Energy.**
   - With the discrete-gradient Kerr law the discrete energy is conserved to 3e-15 (1D) and 1.6e-13 (3D). The pointwise Kerr law drifts by 3.5e-5 and 5e-4.
   - With damping or Debye the energy decays monotonically.
-- **Laser sources.** The legacy `fdtd.jl` source had no carrier, used dz = 1 mm for λ = 1.55 µm, and put the nonlinearity in the H update. It is replaced by SI laser lines with calibrated intensity; the field reaching LN is within 0.04% of target.
+- **Laser sources.** The legacy `fdtd.jl` source had no carrier, used dz = 1 mm for λ = 1.55 µm, and put the nonlinearity in the H update. It is replaced by SI laser lines with calibrated intensity. The forward field inside an LN slab follows the Fabry–Perot (Airy) value t·E0/(1 − r²e^{2iφ}): for the 24 µm slab that is within 0.04% of the target, for an anti-resonant 8 µm slab it is 0.881× the target (`test/t_nl1d.jl`).
 - **Nonlinear optics.**
   - Harmonic power laws are 0.500, 0.984 and 1.480 (theory 0.5, 1, 1.5).
   - For LN 1064 → 532 nm: Lc = 3.409 µm. The Maker-fringe amplitude is 1.055× the analytic value. QPM growth is 1.008× (2/π)K.

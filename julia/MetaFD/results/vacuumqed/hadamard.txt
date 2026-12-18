@@ -1,0 +1,38 @@
+# 'Hadamard' audit: the vacuum-subtracted two-point function = scattered (image) part only, finite for z > 0.
+## near-field asymptotics of <E^2> (natural units)
+  PEC       z^4<E^2>16pi^2/3: 1.0000e+00 1.0000e+00 1.0000e+00 1.0000e+00   z^4<B^2>16pi^2/3: -1.0000e+00 -1.0000e+00 -1.0000e+00 -1.0000e+00
+  eps 4     z^4<E^2>16pi^2/3: 4.6210e-01 4.6210e-01 4.6210e-01 4.6210e-01   z^4<B^2>16pi^2/3: -1.7561e-01 -1.7561e-01 -1.7561e-01 -1.7561e-01
+  eps 100   z^4<E^2>16pi^2/3: 8.8466e-01 8.8466e-01 8.8466e-01 8.8466e-01   z^4<B^2>16pi^2/3: -5.9882e-01 -5.9882e-01 -5.9882e-01 -5.9882e-01
+  Au        z^4<E^2>16pi^2/3: 3.2494e-02 2.4656e-01 7.4861e-01 9.6412e-01   z^4<B^2>16pi^2/3: -5.4443e-04 -3.5677e-02 -4.8239e-01 -9.0758e-01
+  LN z-cut  z^4<E^2>16pi^2/3: 4.3952e-02 2.6577e-01 5.0274e-01 5.9693e-01   z^4<B^2>16pi^2/3: -1.5343e-03 -5.3081e-02 -1.8856e-01 -2.4031e-01
+  LN x-cut  z^4<E^2>16pi^2/3: 4.4533e-02 2.6668e-01 5.0188e-01 5.9438e-01   z^4<B^2>16pi^2/3: -1.4991e-03 -5.1851e-02 -1.8491e-01 -2.3283e-01
+  (z = 1e-3, 1e-2, 0.1, 1 um.  Nondispersive: exactly z^-4 (scale-free; Helfer-Lang); dispersive: z^-3 near field, 
+   z^-4 retarded far field with eps(0); PEC: 1 exactly)
+## quadrature convergence (exp-sinh step h in κ, Gauss nθ, trapezoid nφ): relative change of rho and P
+  Au|Au a=0.1 z=0.02       h=0.140 nθ= 16 nφ= 8  rel Δrho=2.61e-04 rel ΔP=1.35e-06
+  Au|Au a=0.1 z=0.02       h=0.070 nθ= 32 nφ=16  rel Δrho=2.74e-05 rel ΔP=5.83e-08
+  Au|Au a=0.1 z=0.02       h=0.050 nθ= 48 nφ=24  rel Δrho=3.17e-06 rel ΔP=2.17e-08
+  LNx|LNx45 a=0.1 z=0.05   h=0.140 nθ= 16 nφ= 8  rel Δrho=1.19e-04 rel ΔP=2.41e-05
+  LNx|LNx45 a=0.1 z=0.05   h=0.070 nθ= 32 nφ=16  rel Δrho=1.77e-05 rel ΔP=3.00e-07
+  LNx|LNx45 a=0.1 z=0.05   h=0.050 nθ= 48 nφ=24  rel Δrho=7.76e-07 rel ΔP=1.61e-08
+  LN x-cut half z=0.01     h=0.140 nθ= 16 nφ= 8  rel Δrho=1.98e-03 rel ΔP=1.57e-15
+  LN x-cut half z=0.01     h=0.070 nθ= 32 nφ=16  rel Δrho=3.93e-05 rel ΔP=6.77e-16
+  LN x-cut half z=0.01     h=0.050 nθ= 48 nφ=24  rel Δrho=3.99e-05 rel ΔP=6.74e-15
+## normal-split two-point function at z = 0.1 um (single plate): scattered tr<E(z)E(z')> is smooth as z' -> z,
+##   while the free (Hadamard) part 1/(pi^2 Δ^4) diverges
+  PEC      z'=z(1+5e-01)  scattered tr<EE> = 7.78146690e+01   free = 1.621e+04
+  PEC      z'=z(1+1e-01)  scattered tr<EE> = 1.56294728e+02   free = 1.013e+07
+  PEC      z'=z(1+1e-02)  scattered tr<EE> = 1.86224698e+02   free = 1.013e+11
+  PEC      z'=z(1+1e-03)  scattered tr<EE> = 1.89597739e+02   free = 1.013e+15
+  PEC      z'=z(1+0e+00)  scattered tr<EE> = 1.89977219e+02   free = inf
+  Au       z'=z(1+5e-01)  scattered tr<EE> = 6.12017703e+01   free = 1.621e+04
+  Au       z'=z(1+1e-01)  scattered tr<EE> = 1.18355419e+02   free = 1.013e+07
+  Au       z'=z(1+1e-02)  scattered tr<EE> = 1.39576504e+02   free = 1.013e+11
+  Au       z'=z(1+1e-03)  scattered tr<EE> = 1.41952324e+02   free = 1.013e+15
+  Au       z'=z(1+0e+00)  scattered tr<EE> = 1.42219425e+02   free = inf
+  LN z-cut z'=z(1+5e-01)  scattered tr<EE> = 3.97727099e+01   free = 1.621e+04
+  LN z-cut z'=z(1+1e-01)  scattered tr<EE> = 7.88799949e+01   free = 1.013e+07
+  LN z-cut z'=z(1+1e-02)  scattered tr<EE> = 9.36605381e+01   free = 1.013e+11
+  LN z-cut z'=z(1+1e-03)  scattered tr<EE> = 9.53224850e+01   free = 1.013e+15
+  LN z-cut z'=z(1+0e+00)  scattered tr<EE> = 9.55094146e+01   free = inf
+  PEC closed form (image method): scattered tr<E(z)E(z')> = 3/(pi^2 (z+z')^4) -> 3/(16 pi^2 z^4) at z' = z

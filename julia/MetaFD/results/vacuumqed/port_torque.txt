@@ -1,0 +1,28 @@
+# X-cut LiNbO3 | X-cut LiNbO3 Casimir energy and torque (optic axes in plane, relative twist θ), TGTG log-det (VacuumCell)
+# Three LiNbO3 models:
+#   Z3  Zelmon 1997 3-term Sellmeier (HADAMARD's `linbo3`; its third term is an effective IR pole at λ = 20.4/21.8 um, i.e.
+#       ONE lumped phonon, eps_e(0) = 13.5, eps_o(0) = 17.5 -- not 'no phonons' as the handoff says)
+#   UV  VacuumQED LN_eps(phonons = false): the two UV terms only, eps_e(0) = 4.58, eps_o(0) = 4.90
+#   PH  VacuumQED LN_eps(phonons = true): UV + Barker-Loudon damped Lorentz phonons (passive), eps_e(0) = 24.29, eps_o(0) = 41.18
+#   PHold  legacy UV x TO/LO product (Bernhardt 2024 modes; non-interlaced, fails check_material), eps_e(0) = 25.9, eps_o(0) = 43.5
+# Target (handoff, model Z3): a=100 nm E(0) = -7.189e-8 J/m^2, E(π/2)-E(0) = 2.393e-11 J/m^2; a=1 um -1.034e-10, 7.647e-14
+## birefringence on the imaginary axis, Δε(iξ) = eps_o - eps_e at ξ = 1/(2a):
+  a=  100 nm ξ=5.00 um^-1: Z3 Δε=0.3203 (eps_o=4.870)  UV Δε=0.3123 (eps_o=4.829)  PH Δε=0.3211 (eps_o=4.870)  PHold Δε=0.3209 (eps_o=4.871) 
+  a= 1000 nm ξ=0.50 um^-1: Z3 Δε=1.0095 (eps_o=8.051)  UV Δε=0.3238 (eps_o=4.902)  PH Δε=1.0869 (eps_o=8.126)  PHold Δε=1.1334 (eps_o=8.405) 
+  a=  100 nm Z3: E(0)=-7.18925e-08 J/m^2  E(π/2)-E(0)=2.39274e-11 J/m^2  τ(π/4)=-2.39274e-11 N m/m^2  (-2.393e-23 N m on 1 um^2)  ΔE/E0=-3.328e-04
+  a=  100 nm UV: E(0)=-6.64051e-08 J/m^2  E(π/2)-E(0)=2.15939e-11 J/m^2  τ(π/4)=-2.15939e-11 N m/m^2  (-2.159e-23 N m on 1 um^2)  ΔE/E0=-3.252e-04
+  a=  100 nm PH: E(0)=-7.23946e-08 J/m^2  E(π/2)-E(0)=2.43854e-11 J/m^2  τ(π/4)=-2.43853e-11 N m/m^2  (-2.439e-23 N m on 1 um^2)  ΔE/E0=-3.368e-04
+  a=  100 nm PHold: E(0)=-7.26858e-08 J/m^2  E(π/2)-E(0)=2.42738e-11 J/m^2  τ(π/4)=-2.42737e-11 N m/m^2  (-2.427e-23 N m on 1 um^2)  ΔE/E0=-3.340e-04
+  a=  100 nm PH via VacuumQED: E(0)=-7.23946e-08 J/m^2  E(π/2)-E(0)=2.43854e-11 J/m^2
+  a= 1000 nm Z3: E(0)=-1.03360e-10 J/m^2  E(π/2)-E(0)=7.64660e-14 J/m^2  τ(π/4)=-7.64659e-14 N m/m^2  (-7.647e-26 N m on 1 um^2)  ΔE/E0=-7.398e-04
+  a= 1000 nm UV: E(0)=-6.93586e-11 J/m^2  E(π/2)-E(0)=2.49562e-14 J/m^2  τ(π/4)=-2.49562e-14 N m/m^2  (-2.496e-26 N m on 1 um^2)  ΔE/E0=-3.598e-04
+  a= 1000 nm PH: E(0)=-1.08362e-10 J/m^2  E(π/2)-E(0)=9.58894e-14 J/m^2  τ(π/4)=-9.58887e-14 N m/m^2  (-9.589e-26 N m on 1 um^2)  ΔE/E0=-8.849e-04
+  a= 1000 nm PHold: E(0)=-1.10287e-10 J/m^2  E(π/2)-E(0)=9.63528e-14 J/m^2  τ(π/4)=-9.63522e-14 N m/m^2  (-9.635e-26 N m on 1 um^2)  ΔE/E0=-8.737e-04
+  a= 1000 nm PH via VacuumQED: E(0)=-1.08362e-10 J/m^2  E(π/2)-E(0)=9.58894e-14 J/m^2
+## explanation
+  The torque is set by the in-plane birefringence of eps(iξ) weighted over ξ ≲ 1/a.  At 100 nm the weight sits at
+  ξ ~ 5 um^-1 (≈ 1 eV), far above the LN phonons (TO 151-660 cm^-1 = 0.095-0.41 um^-1 angular), so all three models
+  agree to a few %; the IR enters only through the tail.  At 1 um the weight moves to ξ ~ 0.5 um^-1, just above the
+  phonon band (its tail weight e^{-2ξa} reaches into it): UV-only underestimates Δε(iξ) and the torque; the single effective IR pole of Z3 captures part; the
+  full TO/LO product (PH: eps_o(0) - eps_e(0) = 17.6) gives the largest torque.  PH should be used for µm gaps.
+  Numbers: PH/Z3 torque = 1.014 (100 nm), 1.260 (1 um); UV/Z3 = 0.902 (100 nm), 0.326 (1 um).  PH via VacuumCell == VacuumQED to 1e-6.

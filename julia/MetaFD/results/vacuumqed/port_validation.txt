@@ -1,0 +1,49 @@
+# HADAMARD -> NONLINEAR port: src/vacuumcell.jl (module VacuumCell, from DMRG hadamard-lifshitz 9b3bdbe), MetaFD units
+# (lengths um, xi um^-1, results in um^-4 x HBARC_J_UM4 = J/m^3 = Pa).  Targets = HANDOFF_HADAMARD.md §4.
+## (1) ideal plates (target rho = -4.333753 J/m^3 at 100 nm, -4.333753e-4 at 1 um; diag(-1,1,1,-3))
+  a=  100 nm  rho=-4.333753e+00 J/m^3  rel.err -3.3e-09  T/(pi^2/720a^4) = diag(-1.000000, 1.000000, 1.000000, -3.000000)
+  a= 1000 nm  rho=-4.333753e-04 J/m^3  rel.err -3.3e-09  T/(pi^2/720a^4) = diag(-1.000000, 1.000000, 1.000000, -3.000000)
+## (2) Lifshitz pressure eta = P/P_PEC: VacuumCell Green T^zz | VacuumCell TGTG (analytic d/da) | Fresnel | VacuumQED round trip
+##     targets: Au Drude 0.436577/0.877758, Au plasma 0.442448/0.893738, Si 0.269823/0.303960, SiO2 0.046883/0.067615
+  Au Drude 9.0/0.035 eV    a=  100 nm  0.436577  0.436577  0.436579  0.436578   P = -5.6760e+00 Pa
+  Au Drude 9.0/0.035 eV    a= 1000 nm  0.877758  0.877758  0.877721  0.877726   P = -1.1412e-03 Pa
+  Au plasma 9.0 eV         a=  100 nm  0.442448  0.442448  0.442448  0.442448   P = -5.7524e+00 Pa
+  Au plasma 9.0 eV         a= 1000 nm  0.893738  0.893738  0.893738  0.893738   P = -1.1620e-03 Pa
+  Si (w0 = 6.6e15 rad/s)   a=  100 nm  0.269823  0.269823  0.269823  0.269823   P = -3.5080e+00 Pa
+  Si (w0 = 6.6e15 rad/s)   a= 1000 nm  0.303960  0.303960  0.303960  0.303960   P = -3.9519e-04 Pa
+  SiO2 Malitson            a=  100 nm  0.046883  0.046883  0.046883  0.046883   P = -6.0954e-01 Pa
+  SiO2 Malitson            a= 1000 nm  0.067615  0.067615  0.067615  0.067615   P = -8.7908e-05 Pa
+  (VacuumQED's own si_eps uses w0 = 4.34 eV = 6.594e15 rad/s: eta(100 nm) = 0.269775; the port uses the source's 6.6e15)
+## (3) rho(z) across a 100 nm Au|Au gap (J/m^3); target 1.139e6 6.30e4 6.33e3 548 69.4 30.0, P = -5.676 Pa flat
+  z/a=0.02  rho=1.1388e+06  P=-5.6760 Pa  3rho-P=3.416e+06  | VacuumQED rho=1.1388e+06 P=-5.6761  rel.diff 3.9e-06
+  z/a=0.05  rho=6.2998e+04  P=-5.6760 Pa  3rho-P=1.890e+05  | VacuumQED rho=6.2998e+04 P=-5.6761  rel.diff 8.4e-06
+  z/a=0.10  rho=6.3336e+03  P=-5.6760 Pa  3rho-P=1.901e+04  | VacuumQED rho=6.3337e+03 P=-5.6761  rel.diff 1.5e-05
+  z/a=0.20  rho=5.4798e+02  P=-5.6760 Pa  3rho-P=1.650e+03  | VacuumQED rho=5.4800e+02 P=-5.6761  rel.diff 2.4e-05
+  z/a=0.35  rho=6.9389e+01  P=-5.6760 Pa  3rho-P=2.138e+02  | VacuumQED rho=6.9392e+01 P=-5.6761  rel.diff 3.9e-05
+  z/a=0.50  rho=3.0043e+01  P=-5.6760 Pa  3rho-P=9.580e+01  | VacuumQED rho=3.0045e+01 P=-5.6761  rel.diff 5.2e-05
+  single Au half-space (target z/100nm = 0.1 0.3 1 3 -> 6.33e3 118.7 0.799 5.15e-3 J/m^3):
+  z=   10 nm rho=6.3328e+03 J/m^3 P=-1.8e-12 | VacuumQED 6.3329e+03 (rel 1.5e-05)
+  z=   30 nm rho=1.1874e+02 J/m^3 P=4.3e-14 | VacuumQED 1.1874e+02 (rel 3.2e-05)
+  z=  100 nm rho=7.9941e-01 J/m^3 P=0.0e+00 | VacuumQED 7.9950e-01 (rel 1.1e-04)
+  z=  300 nm rho=5.1470e-03 J/m^3 P=-7.0e-18 | VacuumQED 5.1495e-03 (rel 4.9e-04)
+## (4) explicit Hadamard point splitting (Au|Au, a = 100 nm, z = 0.3a): G_full = H + G_scat, H = [2δτ² + 2ΔΔ − δσ]/(π²σ³)
+  coincidence tr<EE>_ren = 1.19601403e+04 um^-4 (VacuumQED: 1.19601403e+04)
+  τ=0.0200 um: tr full= 1.910482e+06  tr H= 1.899772e+06  tr(full-H)= 1.07100591e+04  rel.dev from coincidence -1.05e-01  (x 1/τ² -> -2.613)
+  τ=0.0100 um: tr full= 3.040798e+07  tr H= 3.039636e+07  tr(full-H)= 1.16248376e+04  rel.dev from coincidence -2.80e-02  (x 1/τ² -> -2.804)
+  τ=0.0050 um: tr full= 4.863536e+08  tr H= 4.863417e+08  tr(full-H)= 1.18747570e+04  rel.dev from coincidence -7.14e-03  (x 1/τ² -> -2.856)
+  τ=0.0025 um: tr full= 7.781479e+09  tr H= 7.781467e+09  tr(full-H)= 1.19386949e+04  rel.dev from coincidence -1.79e-03  (x 1/τ² -> -2.869)
+  Δx=0.0100 um: tr(full-H)= 1.09439959e+04 rel.dev -8.50e-02
+  Δx=0.0050 um: tr(full-H)= 1.16954013e+04 rel.dev -2.21e-02
+  Δx=0.0025 um: tr(full-H)= 1.18932578e+04 rel.dev -5.59e-03
+  -> the split-minus-parametrix converges to the coincidence value as O(τ²): Hadamard subtraction = vacuum subtraction in
+     a source-free vacuum region (VacuumQED hadamard.txt checks the same with a normal split).
+## (5) general / biaxial ε tensors (VacuumQED handles iso + uniaxial with ε_xz = ε_yz = 0 only)
+  (a) Biaxial(Si,Si,Si) film == isotropic: P -1.3462587191e+02 vs -1.3462587191e+02  rel 0.0e+00
+  (b) X-cut LN (Zelmon, c ∥ y) | Au, a=100 nm: VacuumCell Biaxial -3.17812052e+00  VacuumQED Uniaxial(:inplane) -3.17812052e+00  rel 8.8e-11
+  (c) synthetic biaxial (principal LN_o, LN_e, SiO2; tilted 0.5 rad about y, 0.3 about z): ε(iξ=2) offdiag xz=-1.1905 yz=-0.3683 xy=-0.0873
+      z/a=0.2 rho=4.2534e+02 P=-2.743226e+00 (TGTG -2.743226e+00, rel 5.8e-14) |T0i|=1.6e-14  min_tang T(k,k)=6.303e+02  min_all T(k,k)=4.227e+02  3rho-P=1.279e+03 J/m^3
+      z/a=0.5 rho=2.7344e+01 P=-2.743226e+00 (TGTG -2.743226e+00, rel 4.2e-15) |T0i|=1.8e-16  min_tang T(k,k)=4.180e+01  min_all T(k,k)=2.461e+01  3rho-P=8.477e+01 J/m^3
+      z/a=0.8 rho=5.4820e+02 P=-2.743226e+00 (TGTG -2.743226e+00, rel 2.6e-13) |T0i|=2.1e-14  min_tang T(k,k)=8.236e+02  min_all T(k,k)=5.456e+02  3rho-P=1.647e+03 J/m^3
+      (tilted axes break the z-mirror symmetry VacuumQED needs for its upper side; here both sides are solved directly)
+## (6) PEC null directions (consistency with verdict.txt): T(k,k) for k along the normal = 4 rho
+  PEC 100 nm: tangential min T(k,k) = -2.25e-14 J/m^3 (saturated), all-direction min = -17.3263 J/m^3 at n = (-0.02,0.02,1.00) (4rho = -17.3350)

@@ -1,0 +1,20 @@
+# Sopova & Ford, PRD 66, 045026 (2002) [quant-ph/0204125] single plasma half-space eps = 1 - wp^2/w^2:
+#   <E^2> ~ sqrt2 wp/(32 pi z^3), U ~ sqrt2 wp/(64 pi z^3) for wp z << 1 (as quoted from the paper);
+#   <B^2>: leading-order expansion of r_s ~ -wp^2/4u^2, t^2 r_p ~ wp^2(1 - t^2/2)/2u^2 gives -5 wp^2/(96 pi^2 z^2)
+#   (the transcription we had, -5 wp^2/(96 pi z^2), lacks one 1/pi; the numbers below use the pi^2 form)
+#   wp z = 1e-4 is below the resolution of the θ quadrature (the near-field E^2 comes from θ within wp z of pi/2)
+  wp z=1e-04  E2/asym=0.64685  B2/asym=0.99987  U/asym=0.64682  U>0: true
+  wp z=1e-03  E2/asym=1.00680  B2/asym=0.99867  U/asym=1.00643  U>0: true
+  wp z=1e-02  E2/asym=0.99182  B2/asym=0.98696  U/asym=0.98812  U>0: true
+  wp z=1e-01  E2/asym=0.92431  B2/asym=0.88531  U/asym=0.89110  U>0: true
+# Sopova & Ford, PRD 72, 033001 (2005) [quant-ph/0504143], gap between plasma half-spaces: U(a/2) sign vs wp a
+#   (paper: U at the centre becomes negative for wp a of order 100 at T = 0); also T00 + Txx >= 0 for finite reflectivity
+  wp a=      1  U(a/2) a^4= 6.81638e-02  (PEC: -1.37078e-02)  (T00+Txx) a^4= 1.0541e-01  Tzz/T_PEC=0.15383
+  wp a=      3  U(a/2) a^4= 9.64307e-02  (PEC: -1.37078e-02)  (T00+Txx) a^4= 1.5170e-01  Tzz/T_PEC=0.34284
+  wp a=     10  U(a/2) a^4= 6.86379e-02  (PEC: -1.37078e-02)  (T00+Txx) a^4= 1.1611e-01  Tzz/T_PEC=0.63969
+  wp a=     30  U(a/2) a^4= 2.51389e-02  (PEC: -1.37078e-02)  (T00+Txx) a^4= 5.5102e-02  Tzz/T_PEC=0.84594
+  wp a=     60  U(a/2) a^4= 7.59613e-03  (PEC: -1.37078e-02)  (T00+Txx) a^4= 3.0257e-02  Tzz/T_PEC=0.91739
+  wp a=    100  U(a/2) a^4=-4.39021e-04  (PEC: -1.37078e-02)  (T00+Txx) a^4= 1.8854e-02  Tzz/T_PEC=0.94898
+  wp a=    200  U(a/2) a^4=-6.88429e-03  (PEC: -1.37078e-02)  (T00+Txx) a^4= 9.6990e-03  Tzz/T_PEC=0.97392
+  wp a=   1000  U(a/2) a^4=-1.23120e-02  (PEC: -1.37078e-02)  (T00+Txx) a^4= 1.9845e-03  Tzz/T_PEC=0.99469
+  wp a=  10000  U(a/2) a^4=-1.35675e-02  (PEC: -1.37078e-02)  (T00+Txx) a^4= 1.9947e-04  Tzz/T_PEC=0.99947

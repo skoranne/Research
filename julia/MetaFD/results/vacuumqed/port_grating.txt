@@ -1,0 +1,10 @@
+# Periodic unit cell (RCWA + partition-of-unity Bloch integration), VacuumCell port.
+# Si grating (period 60 nm, 50% fill, 25 nm deep, on Si) facing Au, gap a = 100 nm; target rho(0.3a) = 91.46/90.69/90.50/90.43
+# J/m^3 for ±2/±4/±6/±8 orders, P = -3.352 Pa.  Quad(nθ=24, nφ=24, h=0.12) as in the source.
+  ±2 orders: rho(0.3a)=91.4621 rho(0.6a)=44.5226 J/m^3  P(0.3a)=-3.3598 P(0.6a)=-3.3598 Pa  3rho-P=277.75  |T0i|=1.4e-13  (19 s)
+  ±4 orders: rho(0.3a)=90.6915 rho(0.6a)=44.4853 J/m^3  P(0.3a)=-3.3542 P(0.6a)=-3.3542 Pa  3rho-P=275.43  |T0i|=2.1e-14  (33 s)
+      TGTG log-det pressure (analytic d/da), ±4: -3.3541 Pa
+  ±6 orders: rho(0.3a)=90.5039 rho(0.6a)=44.4761 J/m^3  P(0.3a)=-3.3527 P(0.6a)=-3.3527 Pa  3rho-P=274.86  |T0i|=5.8e-13  (80 s)
+  ±8 orders: rho(0.3a)=90.4302 rho(0.6a)=44.4725 J/m^3  P(0.3a)=-3.3522 P(0.6a)=-3.3522 Pa  3rho-P=274.64  |T0i|=2.3e-13  (146 s)
+  effective-medium limit (50% Si grating Λ = a/10, 30 nm thick, on Au, facing Au) vs homogeneous Biaxial EMT film:
+    grating -4.09219 Pa  EMT -4.11557 Pa  rel 5.68e-03 (source: 0.58% at Λ = a/10)
