@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MetaLens + Nonlinear Optics GUI</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+header{padding:16px 20px;background:#111827;border-bottom:1px solid #334155}
+h1{margin:0;font-size:20px} .sub{color:#94a3b8;font-size:13px}
+main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px}
+.card{background:#111827;border:1px solid #334155;border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:#94a3b8;margin-top:8px}
+input,select{width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0b1220;color:#e2e8f0}
+button{margin-top:10px;padding:9px 12px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
+button:hover{background:#1d4ed8}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+pre{white-space:pre-wrap;background:#020617;padding:10px;border-radius:8px;border:1px solid #334155;max-height:260px;overflow:auto}
+img{max-width:100%;border-radius:8px;border:1px solid #334155;background:#020617}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<header>
+  <h1>MetaLens / Nonlinear Optics Lab</h1>
+  <div class="sub">Inspired by JuliaXLS GUI — SHG geometric-phase metalens + Kerr soliton pillar dynamics (MetaFD compact4)</div>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h3>SHG Metalens Design</h3>
+      <div class="row">
+        <div><label>Pump wavelength (um)</label><input id="lp" value="0.8"></div>
+        <div><label>Focal length f (um)</label><input id="f" value="115"></div>
+      </div>
+      <div class="row">
+        <div><label>Aperture diameter D (um)</label><input id="D" value="38"></div>
+        <div><label>Grid N</label><input id="N" value="128"></div>
+      </div>
+      <label>Symmetry</label>
+      <select id="sym"><option value="3">C3 (SHG allowed)</option><option value="2">C2 (blocked)</option><option value="1">C1</option></select>
+      <button onclick="runMetalens()">Run metalens simulation</button>
+    </div>
+
+    <div class="card">
+      <h3>Kerr Soliton Nano-Pillar (4th order)</h3>
+      <div class="row">
+        <div><label>Pitch (um)</label><input id="pitch" value="1.0"></div>
+        <div><label>Radius fraction</label><input id="rf" value="0.35"></div>
+      </div>
+      <div class="row">
+        <div><label>Frequency (norm)</label><input id="freq" value="1.10"></div>
+        <div><label>LER sigma (um)</label><input id="ler" value="0.0"></div>
+      </div>
+      <div class="row">
+        <div><label>Steps</label><input id="steps" value="4000"></div>
+        <div><label>Seed</label><input id="seed" value="1"></div>
+      </div>
+      <button onclick="runPillar()">Run pillar soliton simulation</button>
+      <button onclick="runScan()" style="background:#475569">Run stability scan</button>
+    </div>
+    <div class="card">
+      <small>CMOS/laser mapping (normalized model): 850nm -> pitch~1.0um radius~0.35um; 532nm -> pitch~0.63um radius~0.22um.</small>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3>Result</h3>
+      <pre id="out">Ready.</pre>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Field / Focus</h3><img id="img1" alt="plot 1"/></div>
+      <div class="card"><h3>Probes / Intensity</h3><img id="img2" alt="plot 2"/></div>
+    </div>
+  </section>
+</main>
+<script>
+async function post(path, body){
+  const r = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return await r.json();
+}
+async function runMetalens(){
+  out.textContent='Running metalens simulation...';
+  const b={lp:+lp.value,f:+f.value,D:+D.value,N:+N.value,sym:+sym.value};
+  const r=await post('/api/metalens',b);
+  out.textContent=JSON.stringify(r,null,2);
+  img1.src=r.focus_png?('/plots/'+r.focus_png+'?t='+Date.now()):'';
+  img2.src=r.profile_png?('/plots/'+r.profile_png+'?t='+Date.now()):'';
+}
+async function runPillar(){
+  out.textContent='Running pillar soliton simulation...';
+  const b={pitch:+pitch.value,rf:+rf.value,freq:+freq.value,ler:+ler.value,steps:+steps.value,seed:+seed.value};
+  const r=await post('/api/pillar',b);
+  out.textContent=JSON.stringify(r,null,2);
+  img1.src=r.field_png?('/plots/'+r.field_png+'?t='+Date.now()):'';
+  img2.src=r.probe_png?('/plots/'+r.probe_png+'?t='+Date.now()):'';
+}
+async function runScan(){
+  out.textContent='Running stability scan...';
+  const r=await post('/api/scan',{});
+  out.textContent=JSON.stringify(r,null,2);
+}
+</script>
+</body>
+</html>
