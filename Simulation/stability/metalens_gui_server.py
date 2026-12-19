@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-META = ROOT.parents[1] / "julia" / "MetaFD"
+META = Path(os.environ.get("JULIA_PROJECT", str(ROOT.parents[1] / "julia" / "MetaFD"))).resolve()
 OUT = ROOT / "gui_out"
 OUT.mkdir(exist_ok=True)
 HTML = (ROOT / "metalens_gui.html").read_text()
