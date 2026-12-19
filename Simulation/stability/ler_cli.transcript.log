@@ -1,0 +1,12 @@
+┌ Warning: attempting to remove probably stale pidfile
+│   path = "/home/skoranne/.julia/compiled/v1.13/Qt6Base_jll/Lg7vK_25E5M.ji.pidfile"
+└ @ FileWatching.Pidfile ~/.julia/juliaup/julia-1.13.4+0.x64.linux.gnu/share/julia/stdlib/v1.13/FileWatching/src/pidfile.jl:251
+CMOS_LASER_MAPPING (normalized model, length unit=um):
+  850nm (VCSEL/CMOS illumination): pitch=1.0um radius=0.35um pillar_diameter=0.70um freq_norm~1.176
+  532nm (green laser module):      pitch=0.63um radius=0.22um pillar_diameter=0.44um freq_norm~1.88 (scaled)
+  stable design point from scan: pitch=1.0 radius_frac=0.35 freq=1.10
+LER=0.0000 um peak=0.05117 fwhm=0.860 reflect_ratio=1.0750
+LER=0.0020 um peak=0.05023 fwhm=0.860 reflect_ratio=1.0850
+LER=0.0050 um peak=0.05023 fwhm=0.860 reflect_ratio=1.0850
+LER=0.0100 um peak=0.05010 fwhm=0.860 reflect_ratio=1.0849
+OUTDIR=/home/skoranne/GITHUB/Research/Simulation/stability/out_ler
