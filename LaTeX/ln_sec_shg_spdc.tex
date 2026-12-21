@@ -1,0 +1,212 @@
+%==============================================================================
+\section{SHG design: 1550\,nm $\to$ 775\,nm in X-cut LNOI}
+\label{sec:shg}
+
+\paragraph{Set-up.} A $y$-polarised fundamental (FF), i.e.\ along the optic axis via $d_{33}$, is incident normally from
+air on an X-cut LN layer on SiO$_2$. We sum the SH over every propagating channel: both sides, all diffraction orders,
+both polarisations. Efficiencies are quoted as $\eta/I=P_\mathrm{SH}/(P_\mathrm{FF}I_\mathrm{FF})$ in cm$^2$/W, CW and
+undepleted. The \emph{fair baseline} is the unpatterned film of the same thickness on the same substrate:
+$\eta/I=4.62\times10^{-16}$ ($t=0.3\,\mu$m) and $1.68\times10^{-15}$\,cm$^2$/W ($0.6\,\mu$m), both sides
+(\res{results/ln_design/shg_design.txt}).
+
+\paragraph{Geometry.} The structure is a dimerised grating of two LN bars per period $\Lambda$ with fill fraction $f$,
+etch depth $e$ (full etch $e=t$) and width asymmetry $\alpha$. Breaking the symmetry opens a quasi-BIC with radiative
+quality factor $Q_\mathrm{rad}\propto\alpha^{-2}$~\cite{Koshelev2018}. For each $\alpha$, $\Lambda$ is retuned by secant
+iteration so that the resonance sits at $1550.000$\,nm. $Q$ is taken from the width of $\eta(\lambda)$. Loss
+(absorption, sidewall scattering, finite-array leakage) is modelled by capping $Q$ through
+$\operatorname{Im}\varepsilon=\operatorname{Re}\varepsilon/Q_m$ with $Q_m=10^4$, $2\times10^3$ and $500$. The
+radiative-only (lossless) numbers are upper bounds that a fabricated device does not reach.
+
+\begin{table}[t]\centering\small
+\caption{SHG quasi-BIC dimers on SiO$_2$, resonance tuned to 1550 nm (\res{shg_design.txt}). $\eta/I$ in cm$^2$/W, all
+channels. ``enh.'' = ratio to the same-thickness film. The 1-nm column averages $\eta$ over a 1 nm FF bandwidth (pulsed pump).
+Bold: the recommended design (maximum at $Q_m=2\times10^3$).}
+\label{tab:shg}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lccccccccc}\toprule
+family & $\alpha$ & $\Lambda$ ($\mu$m) & $Q$ & lossless & $Q_m=10^4$ & $Q_m=2\!\times\!10^3$ & $Q_m=500$ & enh.\ lossless / $2\!\times\!10^3$ & 1-nm\\\midrule
+A: $t=0.3$, full etch, $f=0.7$ & 0.05 & 0.90905 & 26200 & $2.03\times10^{-7}$ & $2.01\times10^{-9}$ & $1.04\times10^{-11}$ & $6.1\times10^{-14}$ & $4.4\times10^{8}$ / $2.2\times10^{4}$ & $8.7\times10^{-9}$\\
+ & 0.075 & 0.91067 & 10800 & $3.50\times10^{-8}$ & $2.68\times10^{-9}$ & $3.82\times10^{-11}$ & $2.9\times10^{-13}$ & $7.6\times10^{7}$ / $8.3\times10^{4}$ & $3.6\times10^{-9}$\\
+ & 0.10 & 0.91246 & 5650 & $9.69\times10^{-9}$ & $2.06\times10^{-9}$ & $7.56\times10^{-11}$ & $8.3\times10^{-13}$ & $2.1\times10^{7}$ / $1.6\times10^{5}$ & $1.8\times10^{-9}$\\
+ & \textbf{0.15} & \textbf{0.91659} & \textbf{2260} & $\mathbf{1.49\times10^{-9}}$ & $7.60\times10^{-10}$ & $\mathbf{1.10\times10^{-10}}$ & $3.2\times10^{-12}$ & $\mathbf{3.2\times10^{6}}$ / $\mathbf{2.4\times10^{5}}$ & $6.4\times10^{-10}$\\
+ & 0.20 & 0.92152 & 1080 & $3.75\times10^{-10}$ & $2.66\times10^{-10}$ & $8.47\times10^{-11}$ & $6.1\times10^{-12}$ & $8.1\times10^{5}$ / $1.8\times10^{5}$ & $2.5\times10^{-10}$\\
+ & 0.30 & 0.93425 & 378 & $4.92\times10^{-11}$ & $4.37\times10^{-11}$ & $2.79\times10^{-11}$ & $7.3\times10^{-12}$ & $1.1\times10^{5}$ / $6.0\times10^{4}$ & $4.5\times10^{-11}$\\
+ & 0.40 & 0.95138 & 166 & $1.11\times10^{-11}$ & $1.05\times10^{-11}$ & $8.60\times10^{-12}$ & $4.4\times10^{-12}$ & $2.4\times10^{4}$ / $1.9\times10^{4}$ & $1.1\times10^{-11}$\\\midrule
+B: $t=0.3$, $e=0.15$, $f=0.5$ & 0.10 & 0.92366 & 10400 & $4.83\times10^{-9}$ & $4.32\times10^{-10}$ & $7.11\times10^{-12}$ & $7.9\times10^{-14}$ & $1.0\times10^{7}$ / $1.5\times10^{4}$ & $5.2\times10^{-10}$\\
+ & 0.20 & 0.92838 & 2360 & $2.53\times10^{-10}$ & $1.27\times10^{-10}$ & $1.80\times10^{-11}$ & $5.5\times10^{-13}$ & $5.5\times10^{5}$ / $3.9\times10^{4}$ & $1.0\times10^{-10}$\\
+ & 0.30 & 0.93369 & 962 & $4.26\times10^{-11}$ & $3.17\times10^{-11}$ & $1.17\times10^{-11}$ & $1.1\times10^{-12}$ & $9.2\times10^{4}$ / $2.5\times10^{4}$ & $3.0\times10^{-11}$\\\midrule
+C: $t=0.6$, $e=0.3$, $f=0.7$ & 0.10 & 0.80106 & 9620 & $6.50\times10^{-9}$ & $4.59\times10^{-10}$ & $6.46\times10^{-12}$ & $8.0\times10^{-14}$ & $3.9\times10^{6}$ / $3.8\times10^{3}$ & $7.4\times10^{-10}$\\
+ & 0.20 & 0.80481 & 1890 & $2.56\times10^{-10}$ & $1.29\times10^{-10}$ & $1.83\times10^{-11}$ & $5.9\times10^{-13}$ & $1.5\times10^{5}$ / $1.1\times10^{4}$ & $1.2\times10^{-10}$\\
+ & 0.30 & 0.80981 & 693 & $3.23\times10^{-11}$ & $2.49\times10^{-11}$ & $1.01\times10^{-11}$ & $1.1\times10^{-12}$ & $1.9\times10^{4}$ / $6.0\times10^{3}$ & $2.6\times10^{-11}$\\\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.7cm},width=0.42\textwidth,height=0.38\textwidth]
+\nextgroupplot[xmode=log,ymode=log,xlabel={asymmetry $\alpha$},ylabel={$\eta/I$ (cm$^2$/W)},legend pos=south west,legend style={font=\scriptsize},ymin=1e-16]
+\addplot[mark=*,black] table[x=alpha,y=eta]{data/ln_shg_famA.dat};\addlegendentry{lossless}
+\addplot[mark=square*,blue] table[x=alpha,y=eta1e4]{data/ln_shg_famA.dat};\addlegendentry{$Q_m=10^4$}
+\addplot[mark=triangle*,red] table[x=alpha,y=eta2e3]{data/ln_shg_famA.dat};\addlegendentry{$Q_m=2\times10^3$}
+\addplot[mark=diamond*,orange] table[x=alpha,y=eta5e2]{data/ln_shg_famA.dat};\addlegendentry{$Q_m=500$}
+\addplot[dashed,gray] table[x=alpha,y=film]{data/ln_shg_famA.dat};\addlegendentry{film 0.3 $\mu$m}
+\nextgroupplot[ymode=log,xlabel={FF wavelength (nm)},ylabel={$\eta/I$ (cm$^2$/W)},legend pos=north east,legend style={font=\scriptsize},xmin=1545,xmax=1555]
+\addplot[blue,thick] table[x=lam_nm,y=eta]{data/ln_shg_twin12.dat};\addlegendentry{twin $Q=2664$}
+\addplot[red,thick] table[x=lam_nm,y=eta]{data/ln_shg_twin11.dat};\addlegendentry{twin $Q=1004$}
+\addplot[black,thick] table[x=lam_nm,y=eta]{data/ln_shg_twin10.dat};\addlegendentry{twin $Q=452$ (FDTD)}
+\addplot[only marks,mark=star,mark size=3pt,green!50!black] coordinates {(1551.16,7.5513e-11)};\addlegendentry{$\chi^{(2)}$ FDTD}
+\end{groupplot}\end{tikzpicture}
+\caption{Left: family-A SHG efficiency vs.\ asymmetry. The lossless efficiency grows as $\alpha^{-4}$ ($Q^2$). With a loss
+cap the optimum is at critical coupling, $Q_\mathrm{rad}\approx Q_m$. Right: RCWA spectra of the suspended, grid-aligned
+twins (\res{shg_twin_w2c*_spectrum.csv}) and the 2D $\chi^{(2)}$ FDTD point. The FDTD point is plotted at the FDTD
+resonance, which is shifted by 1.26 nm.}
+\label{fig:shg}
+\end{figure}
+
+\paragraph{Results.} Table~\ref{tab:shg} and Fig.~\ref{fig:shg} show three things.
+\begin{enumerate}
+\item \textbf{Radiative limit.} Lossless efficiency follows $Q^2$ ($\alpha^{-4}$) from $1.1\times10^{-11}$
+  ($\alpha=0.4$) to $2.0\times10^{-7}$\,cm$^2$/W ($\alpha=0.05$, $Q=2.6\times10^4$). That is up to $4.4\times10^{8}$
+  times the film. The number cannot be realised: it requires $Q\approx2.6\times10^{4}$, a 0.06\,nm line, and a
+  correspondingly narrow angular acceptance.
+\item \textbf{Critical coupling.} With loss, $\eta\propto Q_\mathrm{tot}^4/Q_\mathrm{rad}^2$ is maximal at
+  $Q_\mathrm{rad}=Q_\mathrm{loss}$. For $Q_m=2\times10^3$ the optimum is $\alpha=0.15$ ($Q_\mathrm{rad}=2260$), with
+  $\eta/I=1.10\times10^{-10}$\,cm$^2$/W, \textbf{$2.4\times10^{5}$ times the film}. Smaller $\alpha$ is
+  counter-productive: $\alpha=0.05$ gives only $1.0\times10^{-11}$. For $Q_m=10^4$ the optimum moves to
+  $\alpha\approx0.075$--$0.1$ ($2.7\times10^{-9}$, $5.8\times10^{6}\times$). For $Q_m=500$ it moves to $\alpha\approx0.3$.
+\item \textbf{Family choice.} Fully etched $300$\,nm bars (A) beat partially etched (B) and thicker (C) designs at equal
+  loss. B and C have a higher $Q_\mathrm{rad}$ at equal $\alpha$, which over-couples them. The $0.6\,\mu$m film is
+  $3.6\times$ more efficient than the $0.3\,\mu$m film, so its enhancement factors are smaller.
+\end{enumerate}
+
+\paragraph{Absolute numbers.} The efficiencies are undepleted and scale linearly with $I$.
+\begin{itemize}
+\item The quasi-BIC angular acceptance is narrow: the half-width is $\sin\theta\approx0.008$--$0.018$ at $\alpha=0.1$
+  (Sec.~\ref{sec:joint}). The beam must therefore be collimated, with a waist of order $\gtrsim50$--$100\,\mu$m.
+\item 1\,W CW in a 100\,$\mu$m-diameter spot ($I=1.3\times10^{4}$\,W/cm$^2$) gives $\eta\approx1.4\times10^{-6}$ for the
+  recommended design at $Q_m=2\times10^3$.
+\item For a pulsed FF of 1\,nm bandwidth, $\eta$ is averaged over the line (1-nm column of Table~\ref{tab:shg}): the
+  recommended design gives $6.4\times10^{-10}$\,cm$^2$/W lossless. Formally, $\eta/I\times I$ reaches $10^{-1}$ at
+  $10^{8}$--$10^{9}$\,W/cm$^2$. Long before that the undepleted, loss-free and damage-free assumptions fail: the intracavity
+  field is enhanced $\propto\sqrt{Q}$, so the LN damage threshold is reached at an incident intensity lower by about $Q$.
+  We therefore quote only $\eta/I$, valid in the low-conversion regime, and do not quote pulsed absolute efficiencies.
+\end{itemize}
+With $d_{33}=19.5$\,pm/V multiply all values by $0.599$.
+
+\paragraph{FDTD confirmation.} The 3D FDTD mask holds a single material, so the $\chi^{(2)}$ FDTD check uses a
+\emph{suspended} twin of family A. The twin has air on both sides, $t=13\Lambda/40$, bars of $14\Lambda/40$ and
+$w_2\Lambda/40$, and is aligned to the FDTD nodes. RCWA solves exactly the node-tiled geometry. Three twins were tuned to
+1550\,nm (\res{shg_design.txt}): $w_2=12$ ($\alpha=0.143$, $Q=2664$, $\eta/I=2.27\times10^{-9}$, $4.8\times10^{6}\times$
+the suspended film), $w_2=11$ ($Q=1004$) and $w_2=10$ ($Q=452$). The FDTD run uses the compact4 scheme, Zelmon LN as three
+Lorentz poles per axis, the full $3m$ tensor and a node-based Jacobi--Newton solve, on a $40\times207\times2$ cell
+(\res{shg_fdtd.txt}). For the $Q=452$ twin it gives:
+\begin{itemize}
+\item \emph{linear ringdown} (96\,617 steps): $\lambda_r=1551.16$\,nm (RCWA 1549.90, $\Delta=1.26$\,nm) and $Q=479$
+  (RCWA 452);
+\item \emph{nonlinear CW} at the FDTD resonance (169\,623 steps, 5.8 Jacobi iterations/step, no failures):
+  $\eta/I=7.551\times10^{-11}$\,cm$^2$/W, against $7.560\times10^{-11}$ from RCWA. The ratio is \textbf{0.999}. The SH
+  splits equally top/bottom ($3.80$, $3.75\times10^{-11}$) and is 98\% in the zeroth orders. Steady state is reached
+  (first/second-half ratio 0.9998). The incident amplitude is $10^{-3}$\,V/nm.
+\end{itemize}
+The 6\% larger FDTD $Q$ would predict $\sim12\%$ more peak efficiency if $\eta\propto Q^2$ held at a fixed overlap. The
+measured agreement of 0.1\% is therefore partly a cancellation with the $O(h^4)$ change of the mode overlap at
+$h=24$\,nm. We quote the confirmation as ``peak efficiency within 1\%, resonance within 1.3\,nm, $Q$ within 6\%''.
+
+%==============================================================================
+\section{SPDC design: photon pairs at 1550\,nm}
+\label{sec:spdc}
+
+\paragraph{Set-up and baselines.} A 775\,nm CW pump, $y$-polarised, is incident normally from air. We compute degenerate
+pairs at 1550\,nm with both photons emitted into air (the backward, pump side). Rates are pairs/s/mW, integrated over
+1.50--1.60\,$\mu$m and over a collection solid angle. Two baselines matter:
+\begin{itemize}
+\item the \emph{same-side} (air) emission of the unpatterned film, which is the usual but flattering baseline;
+\item the \emph{forward} (substrate-side) emission of the same film, which is the phase-matched direction and the
+  honest one.
+\end{itemize}
+
+\paragraph{Full 2D angular map of the best quasi-BIC} (\res{spdc_map.txt}, $\alpha=0.1$, $t=0.3$, $f=0.7$,
+$\Lambda=0.91246\,\mu$m, $M=20$). The rate is mapped on a $14\times14$ quadrant grid in $(\sin\theta_x,\sin\theta_y)$,
+using mirror symmetry, with the spectrum refined to the line at every point.
+\begin{itemize}
+\item At normal emission the peak density is $1.86\times10^{7}$\,pairs/s/sr/nm/mW and $\int d\lambda=3.86\times10^{6}$
+  pairs/s/sr/mW. That is $4.7\times10^{5}$ times the film's 8.28.
+\item The resonance is anisotropic. The $\lambda$-integrated rate halves at $\sin\theta_x\approx0.008$ (across the bars,
+  the periodic direction) and at $\sin\theta_y\approx0.018$ (along the bars) (\res{joint.txt}).
+\item Integrating over angle (Table~\ref{tab:na}, Fig.~\ref{fig:spdc}): within NA 0.3 the metasurface emits
+  \textbf{$3.60\times10^{3}$ pairs/s/mW} (both photons in 1.50--1.60\,$\mu$m, $d_{33}=25.2$\,pm/V). The air-side film
+  gives 1.04 ($3.5\times10^{3}\times$). The \textbf{forward film} gives $41.2$ pairs/s/mW within the same $|\sin\theta|$
+  square in SiO$_2$. \textbf{Fair enhancement: $87\times$.}
+\item Collection NA for 50\% / 90\% of the NA-0.3 rate: \textbf{0.025 / 0.081}.
+\item With $d_{33}=19.5$\,pm/V the rates scale by 0.5988, giving $2.16\times10^{3}$ pairs/s/mW.
+\end{itemize}
+This supersedes our earlier separable estimate in \res{results/spdc/design_post.txt}. That estimate took the product of
+two 1D angular cuts and reported $\sim17\times$ over the forward film. The separable product misjudges both integrals:
+the forward film in the $|\sin\theta|\le0.3$ square in SiO$_2$ comes out at 171.7 separable vs.\ 41.2 by full 2D
+integration.
+
+\begin{table}[t]\centering\small
+\caption{Angle- and $\lambda$-integrated pair rates (pairs/s/mW, both photons in 1.50--1.60 $\mu$m, $d_{33}=25.2$ pm/V) of
+the $\alpha=0.1$ quasi-BIC vs.\ the 0.3 $\mu$m film, from the full 2D map (\res{spdc_map.txt}). Lossless; with $Q_m=2\times10^3$
+the normal $\lambda$-integrated rate drops from $3.85\times10^{6}$ to $1.0\times10^{5}$ pairs/s/sr/mW (\res{joint.txt}).}
+\label{tab:na}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{cccc}\toprule
+NA & metasurface (air) & film (air side) & ratio\\\midrule
+0.01 & 515 & $1.32\times10^{-3}$ & $3.9\times10^{5}$\\
+0.03 & 1859 & $1.10\times10^{-2}$ & $1.7\times10^{5}$\\
+0.05 & 2624 & $2.74\times10^{-2}$ & $9.6\times10^{4}$\\
+0.10 & 3318 & 0.118 & $2.8\times10^{4}$\\
+0.14 & 3493 & 0.235 & $1.5\times10^{4}$\\
+0.30 & 3595 & 1.036 & $3.5\times10^{3}$\\\midrule
+$|\sin\theta_{x,y}|\le0.3$ & 3602 & 1.49 (air) / \textbf{41.2 (forward, SiO$_2$)} & $2.4\times10^{3}$ / \textbf{87}\\\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.7cm},width=0.42\textwidth,height=0.38\textwidth,unbounded coords=discard,filter discard warning=false]
+\nextgroupplot[xmode=log,ymode=log,xlabel={$\sin\theta$},ylabel={$\int d\lambda$ (pairs/s/sr/mW)},legend pos=south west,legend style={font=\scriptsize}]
+\addplot[mark=*,blue] table[x=s,y=meta]{data/ln_spdc_cut_x.dat};\addlegendentry{meta, $\theta_x$ cut}
+\addplot[mark=square*,red] table[x=s,y=meta]{data/ln_spdc_cut_y.dat};\addlegendentry{meta, $\theta_y$ cut}
+\addplot[dashed,gray] table[x=s,y=film]{data/ln_spdc_cut_y.dat};\addlegendentry{film (air)}
+\nextgroupplot[xmode=log,ymode=log,xlabel={collection NA},ylabel={pairs/s/mW},legend pos=south east,legend style={font=\scriptsize}]
+\addplot[mark=*,blue] table[x=NA,y=meta]{data/ln_spdc_na.dat};\addlegendentry{quasi-BIC (air)}
+\addplot[mark=o,gray] table[x=NA,y=film]{data/ln_spdc_na.dat};\addlegendentry{film (air side)}
+\addplot[dashed,black,domain=0.01:0.3] {41.2};\addlegendentry{film forward, NA$\le$0.3}
+\end{groupplot}\end{tikzpicture}
+\caption{SPDC from the $\alpha=0.1$ quasi-BIC. Left: $\lambda$-integrated rate density along the two angular axes ($\sin\theta=0$ omitted on the log axis).
+Right: rate inside a collection NA. The resonance saturates by NA $\approx0.1$. The fair baseline is the forward film
+(dashed). Data: \res{data/ln_spdc_*.dat}.}
+\label{fig:spdc}
+\end{figure}
+
+\paragraph{Mie pillars, extended scan.} The earlier square-pillar scan stopped at $\Lambda=1.0\,\mu$m, which was the
+scan edge. We extend it to $\Lambda=0.60$--$1.40\,\mu$m with $w/\Lambda=0.4$--$0.9$ and $t=0.3$, $0.6$, $0.9\,\mu$m
+(\res{spdc_pillars.txt}, Fig.~\ref{fig:pillars}). At normal emission, 1550\,nm:
+\begin{itemize}
+\item $t=0.3$: best at $\Lambda=1.00$ (now interior), $84\times$ the air-side film but only $1.40\times$ the forward film;
+\item $t=0.6$: best at $\Lambda=0.92$, $w=0.828$, giving $450\times$ air-side and $12.0\times$ forward at that single
+  wavelength. After $\lambda$ integration (FWHM 11.2\,nm) it is $52.9\times$ air-side but \textbf{$1.41\times$ forward};
+\item $t=0.9$: best at the new edge $\Lambda=1.40$, $13\times$ air-side, $0.26\times$ forward;
+\item into the substrate the best is $20\times$ the substrate-side film ($t=0.6$, $\Lambda=1.12$).
+\end{itemize}
+The extension does not change the conclusion. Low-$Q$ Mie pillars beat the air-side film by $10$--$10^2$ but are at best
+comparable to the forward film of the same thickness. A large effect needs a high-$Q$ collective mode.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth,height=0.36\textwidth,ymode=log,xlabel={period $\Lambda$ ($\mu$m)},ylabel={best enhancement over $w$},
+  legend pos=outer north east,legend style={font=\scriptsize}]
+\addplot[mark=*,blue] table[x=Lam,y=air03]{data/ln_pillars.dat};\addlegendentry{$t=0.3$ vs air film}
+\addplot[mark=*,red] table[x=Lam,y=air06]{data/ln_pillars.dat};\addlegendentry{$t=0.6$ vs air film}
+\addplot[mark=*,black] table[x=Lam,y=air09]{data/ln_pillars.dat};\addlegendentry{$t=0.9$ vs air film}
+\addplot[mark=o,blue,dashed] table[x=Lam,y=fwd03]{data/ln_pillars.dat};\addlegendentry{$t=0.3$ vs forward film}
+\addplot[mark=o,red,dashed] table[x=Lam,y=fwd06]{data/ln_pillars.dat};\addlegendentry{$t=0.6$ vs forward film}
+\addplot[mark=o,black,dashed] table[x=Lam,y=fwd09]{data/ln_pillars.dat};\addlegendentry{$t=0.9$ vs forward film}
+\addplot[gray,thin,domain=0.6:1.4] {1};
+\end{axis}\end{tikzpicture}
+\caption{Square LN pillars on SiO$_2$: best normal-emission pair density (over $w/\Lambda$) relative to the air-side and
+forward films. Substrate diffraction opens at $\Lambda>1.07\,\mu$m (1550 nm in SiO$_2$). Data: \res{data/ln_pillars.dat}.}
+\label{fig:pillars}
+\end{figure}
+
+\input{ln_sec_pyramid}

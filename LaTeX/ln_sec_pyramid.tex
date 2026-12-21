@@ -1,0 +1,61 @@
+\subsection{Santiago-Cruz configuration: truncated pyramids}
+\label{sec:pyramid}
+\input{ln_pyr_macros}
+\newcommand{\PYRROW}{50-nm band (normal): $86$--$96\times$ the backward film ($M=5$--9; the paper's baseline, reported 77$\times$ for QOM B), \textbf{$\approx39\times$ the forward film} ($M=5$); NA 0.14: $\approx13\times$ (under-resolved); peak $590$--$730\times$ at 1576 nm (reported 130$\times$)}
+
+\paragraph{The experiment.} Santiago-Cruz \emph{et al.}~\cite{SantiagoCruz2021} (arXiv:2103.08524) used the following
+set-up:
+\begin{itemize}
+\item a 680\,nm X-cut LNOI film with period $\approx900$\,nm, patterned into truncated pyramids of side $\approx700$\,nm;
+\item a CW pump at 788\,nm incident from the substrate along the optic axis;
+\item collection on the substrate side with NA 0.14 and a 50\,nm filter at 1575\,nm.
+\end{itemize}
+Their resonances are A 1591, B 1578, C 1566 and D 1546\,nm. They report $130\times$ spectral enhancement (QOM A) and
+$20\times$ / $77\times$ in the 50\,nm filter (QOM A / B) over the unpatterned film. The sidewall angle, residual layer and
+$Q$ values are in their supplementary information, which was not available to us. We therefore scanned them.
+Our earlier vertical-pillar model reached only $7.8\times$ (peak) and $5.3\times$ (filter) (\res{results/spdc/santiago_cruz.txt}).
+
+\paragraph{Truncated scan.} The planned scan covered 18 shapes ($\theta_\mathrm{sw}\in\{90,75,60\}^\circ$,
+residual layer $r\in\{0,0.1\}\,\mu$m, base width $w_b\in\{0.70,0.76,0.82\}\,\mu$m). It used 8-layer staircasing,
+$M=5$ (121 orders) and 2.5\,nm sampling, with the film the same 680\,nm unpatterned layer in the same configuration.
+\textbf{The scan was truncated by the 4\,h wall-clock limit of the shared host after 7 of 18 shapes}
+(\res{spdc_pyramid.txt}). Six of the seven are vertical-wall shapes. One shape stands out: $\theta_\mathrm{sw}=90^\circ$,
+$r=0.10$, $w_b=0.82$, i.e.\ a $0.58\,\mu$m square pillar on a $0.10\,\mu$m LN residual layer. It gives a $615\times$
+spectral peak at 1575\,nm and $82.6\times$ in the 50\,nm band. The other six give $\le14\times$. The remaining 11 shapes were run separately afterwards (\res{spdc_pyramid.txt}, ``continuation'').
+Five $60^\circ$ shapes are infeasible because their top width would be $<0.15\,\mu$m. The six feasible sloped-wall shapes
+($75^\circ$ and $60^\circ$) all give $\le0.9\times$. \PYRREST
+
+\paragraph{Convergence of the best shape} (\res{pyr_conv.txt}). The best shape was recomputed with a 0.5\,nm grid on
+1565--1585\,nm and $M=5,7,9$. Since $\theta_\mathrm{sw}=90^\circ$, a single layer represents it exactly.
+\PYRCONV
+
+\paragraph{Collection NA.} Integrating the substrate-side emission over NA 0.14 ($M=5$, 17 angle points on a quadrant
+grid with step $0.035$ in $\sin\theta$) gives a band-integrated enhancement of only $12.6\times$, against $79\times$ at
+normal emission on the same refined spectra. At $\sin\theta=0.035$ the band-integrated rate is already 3\% of its
+normal value, so \emph{the angular resonance is narrower than the grid step}. The NA-0.14 number is therefore not
+resolved; it shows only that most of the $\sim80\times$ normal-direction gain sits inside $\sin\theta\lesssim0.03$. The
+paper's $20\times$ (QOM A, NA 0.14, 50\,nm filter) lies between our NA-averaged and normal-direction values.
+
+\paragraph{Fair baseline} (\res{pyr_conv_fwd.txt}, $M=5$, normal emission, 1550--1600\,nm). The paper's baseline is the
+unpatterned film emitting into the substrate, the same side as the pump. That emission is the \emph{backward},
+phase-mismatched direction: 304 pairs/s/sr/mW. The same film emits $681$ forward into air. The metasurface emits
+$2.63\times10^{4}$ into the substrate, which is $86.7\times$ the backward film and \textbf{$38.6\times$ the forward film}.
+Into air it emits $8.26\times10^{3}$ ($12.1\times$ forward).
+
+Our model therefore reproduces the \emph{magnitude} of the reported filter enhancement against the paper's own baseline:
+$86$--$96\times$ vs.\ $77\times$, at a resonance at 1576\,nm close to their QOM B at 1578\,nm. It overshoots the spectral
+peak, $590$--$730\times$ vs.\ $130\times$. This is plausible for an ideal infinite lossless array: the measured peak is
+broadened by fabrication disorder, finite aperture, loss and the NA-0.14 angular average. Against the fair forward
+baseline the gain is about $39\times$. The geometry is a \emph{fitted} guess (a vertical pillar on a residual layer),
+not the published pyramid. A $\pm10$\,nm residual-layer or width variation was not scanned at convergence.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth,height=0.36\textwidth,ymode=log,xlabel={signal wavelength (nm)},ylabel={pair density (/s/sr/nm/mW)},legend pos=north east,legend style={font=\scriptsize}]
+\addplot[blue,thick] table[x=lam_nm,y=meta]{data/ln_pyr_conv_M5.dat};\addlegendentry{pillar on residual layer, $M=5$}
+\PYRCONVPLOTS
+\addplot[gray,dashed] table[x=lam_nm,y=film]{data/ln_pyr_conv_M5.dat};\addlegendentry{680 nm film (backward)}
+\end{axis}\end{tikzpicture}
+\caption{Santiago-Cruz configuration: pump 788 nm from the substrate, normal emission into the substrate. Data: \res{data/ln_pyr_conv_M*.dat}.}
+\label{fig:pyr}
+\end{figure}

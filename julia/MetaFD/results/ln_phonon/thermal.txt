@@ -1,0 +1,32 @@
+# Thermo-optic detuning budget of the quasi-BIC LN metasurfaces (X-cut LNOI: LN 0.3 um / SiO2 BOX / Si 500 um, sink at T0)
+  RCWA (82b): dλr/dn_e = 575 nm, dλr/dn_SiO2 = 150 nm (both designs; y-pol FF probes n_e); dλr/dn_o ≈ 0
+  expansion: period/widths (lab x = crystal y) follow the Si substrate (α_Si 2.6e-6 /K); thickness (crystal x) free, α_a 1.54e-5 /K
+  (tolerance.txt: dλr/dΛ = 1.38, dλr/dt = 0.85)
+  dλr/dT at 300 K: 0.0278 nm/K (n_e 0.0192, SiO2 0.0014, expansion 0.0072)
+## thermal resistance (beam-averaged ΔT per absorbed watt, K/W); LN film κ from phono3py (film, iso) scaled to κ_a(300 K) = 4.2;
+   SiO2 BOX 4.7 um (Zeller-Pohl / Cahill-Pohl), Si 500 um (Glassbrenner-Slack), isothermal sink below the Si; no Kapitza resistance
+   T0 = 300.0 K: κ_LN film (a, c) = 3.34, 4.45; κ_SiO2 = 1.38; κ_Si = 148 | R_th(w = 10/30/100 um) = 4.96e+03 / 656 / 68.2
+   T0 =  77.0 K: κ_LN film (a, c) = 17, 21.6; κ_SiO2 = 0.592; κ_Si = 1.43e+03 | R_th(w = 10/30/100 um) = 8.31e+03 / 1.31e+03 / 127
+   T0 =   4.0 K: κ_LN film (a, c) = 0.0444, 0.0444; κ_SiO2 = 0.11; κ_Si = 300 | R_th(w = 10/30/100 um) = 7.65e+04 / 9.29e+03 / 850
+   T0 =   1.0 K: κ_LN film (a, c) = 0.000693, 0.000693; κ_SiO2 = 0.025; κ_Si = 5 | R_th(w = 10/30/100 um) = 1.33e+06 / 1.52e+05 / 1.39e+04
+## max CW pump (W, incident) before the thermal shift exceeds one resonance linewidth λ/Q (self-consistent, κ(T), dn/dT(T))
+   absorbed fraction A: (i) intrinsic LN, Q_abs = 1e8 → A = 2Q/Q_abs; (ii) A = 1e-3 (surface/defect absorption); (iii) all non-radiative
+   loss of the Q-capped model absorptive (Q_loss = 2e3: A = 4 Q_r Q_l/(Q_r + Q_l)^2 ≈ 1 near critical coupling → take A = 0.5)
+  recommended dimer α=0.15 (Q = 2260, linewidth 0.686 nm)
+    T0 = 300.0 K: ΔT_max =   24.410 K; R_th(30 um) = 656 K/W; P_max (w = 30 um) i: 823 W, ii: 37.2 W, iii: 0.0744 W
+    T0 =  77.0 K: ΔT_max =   64.767 K; R_th(30 um) = 1.02e+03 K/W; P_max (w = 30 um) i: 1.41e+03 W, ii: 63.7 W, iii: 0.127 W
+    T0 =   4.0 K: ΔT_max =  130.737 K; R_th(30 um) = 1.42e+03 K/W; P_max (w = 30 um) i: 2.03e+03 W, ii: 91.9 W, iii: 0.184 W
+    T0 =   1.0 K: ΔT_max =  133.737 K; R_th(30 um) = 1.45e+03 K/W; P_max (w = 30 um) i: 2.05e+03 W, ii: 92.5 W, iii: 0.185 W
+  SPDC-best dimer α=0.1 (Q = 5650, linewidth 0.274 nm)
+    T0 = 300.0 K: ΔT_max =    9.815 K; R_th(30 um) = 656 K/W; P_max (w = 30 um) i: 132 W, ii: 15 W, iii: 0.0299 W
+    T0 =  77.0 K: ΔT_max =   34.160 K; R_th(30 um) = 1.12e+03 K/W; P_max (w = 30 um) i: 270 W, ii: 30.5 W, iii: 0.061 W
+    T0 =   4.0 K: ΔT_max =   96.513 K; R_th(30 um) = 1.74e+03 K/W; P_max (w = 30 um) i: 490 W, ii: 55.4 W, iii: 0.111 W
+    T0 =   1.0 K: ΔT_max =   99.513 K; R_th(30 um) = 1.78e+03 K/W; P_max (w = 30 um) i: 496 W, ii: 56 W, iii: 0.112 W
+## pulsed pump: single-pulse adiabatic heating of the illuminated LN film (ρ c_p V), V = π w² t_LN, A = 1e-3, w = 30 um
+   T0 = 300.0 K recommended dimer α=0.15   ΔT_max 24.4 K → incident pulse energy limit 6.3e-05 J (c_p(T0) = 648 J/kg/K); τ_diff(film→BOX) ≈ 8.1e-08 s
+   T0 = 300.0 K SPDC-best dimer α=0.1      ΔT_max 9.82 K → incident pulse energy limit 2.51e-05 J (c_p(T0) = 648 J/kg/K); τ_diff(film→BOX) ≈ 8.1e-08 s
+   T0 =   4.0 K recommended dimer α=0.15   ΔT_max 131 K → incident pulse energy limit 6.53e-05 J (c_p(T0) = 0.0198 J/kg/K); τ_diff(film→BOX) ≈ 1.9e-10 s
+   T0 =   4.0 K SPDC-best dimer α=0.1      ΔT_max 96.5 K → incident pulse energy limit 2.61e-05 J (c_p(T0) = 0.0198 J/kg/K); τ_diff(film→BOX) ≈ 1.9e-10 s
+## pyroelectric caution: p ≈ -83 µC/m²K (proper, Lang 2005); a uniform ΔT = 1 K on an X-cut film gives in-plane P_s change along c;
+   bound surface charge on the film ends σ = |p| ΔT = 8.3e-05 C/m² per K → field in LN ~ σ/(ε0 ε33) = 3.3e+05 V/m per K (if uncompensated);
+   Δn_e = -½ n_e³ r33 E ≈ 5e-05 per K (r33 = 30.8 pm/V) — exceeds dn_e/dT unless screened; at cryo pyro discharges dominate >100 K (Thiele et al. 2024).

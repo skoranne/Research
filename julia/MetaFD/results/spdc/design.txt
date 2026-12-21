@@ -1,0 +1,47 @@
+# X-cut LNOI design study, pump 775 nm normal incidence from air, y (c-axis) polarised, d33; degenerate 1550 nm pairs.
+# Figure of merit: pair-rate density at λs = λi = 1.55 um, both photons normal, into air (pairs/s/sr/nm/mW),
+# enhancement over the unpatterned LNOI film of the same thickness (same sides).
+  film t=0.3: air 8.2234e-02  substrate 4.9339e+00
+  film t=0.6: air 4.9455e-01  substrate 1.8569e+01
+## (A) dimerised 1D grating quasi-BIC (lines along y): t, etch e, fill f, asymmetry α; Λ scanned 0.60-1.10 um
+  t=0.3 e=0.15 f=0.5 α=0.10 : best Λ=0.92366  rate=9.7855e+06  enhancement=118996686.3
+  t=0.3 e=0.15 f=0.5 α=0.20 : best Λ=0.92838  rate=4.9832e+05  enhancement=6059815.7
+  t=0.3 e=0.15 f=0.5 α=0.35 : best Λ=0.93659  rate=4.0330e+04  enhancement=490431.7
+  t=0.3 e=0.15 f=0.7 α=0.10 : best Λ=1.05606  rate=6.7490e+04  enhancement=820713.9
+  t=0.3 e=0.15 f=0.7 α=0.20 : best Λ=1.05990  rate=3.5747e+03  enhancement=43469.7
+  t=0.3 e=0.15 f=0.7 α=0.35 : best Λ=0.91316  rate=3.2522e+04  enhancement=395482.3
+  t=0.3 e=0.30 f=0.5 α=0.10 : best Λ=0.96453  rate=6.1448e+06  enhancement=74724110.6
+  t=0.3 e=0.30 f=0.5 α=0.20 : best Λ=0.97673  rate=2.9779e+05  enhancement=3621254.7
+  t=0.3 e=0.30 f=0.5 α=0.35 : best Λ=0.99954  rate=2.2328e+04  enhancement=271516.4
+  t=0.3 e=0.30 f=0.7 α=0.10 : best Λ=0.91246  rate=1.8645e+07  enhancement=226734773.2
+  t=0.3 e=0.30 f=0.7 α=0.20 : best Λ=0.92155  rate=7.1756e+05  enhancement=8725907.4
+  t=0.3 e=0.30 f=0.7 α=0.35 : best Λ=0.94218  rate=4.1727e+04  enhancement=507421.2
+  t=0.6 e=0.30 f=0.5 α=0.10 : best Λ=0.82110  rate=8.2983e+06  enhancement=16779599.2
+  t=0.6 e=0.30 f=0.5 α=0.20 : best Λ=0.82526  rate=3.9698e+05  enhancement=802709.1
+  t=0.6 e=0.30 f=0.5 α=0.35 : best Λ=0.83259  rate=2.8948e+04  enhancement=58533.3
+  t=0.6 e=0.30 f=0.7 α=0.10 : best Λ=0.80106  rate=2.0944e+07  enhancement=42349096.8
+  t=0.6 e=0.30 f=0.7 α=0.20 : best Λ=0.80481  rate=7.8945e+05  enhancement=1596298.2
+  t=0.6 e=0.30 f=0.7 α=0.35 : best Λ=0.81284  rate=3.8728e+04  enhancement=78309.4
+  t=0.6 e=0.60 f=0.5 α=0.10 : best Λ=0.86498  rate=4.4825e+05  enhancement=906386.8
+  t=0.6 e=0.60 f=0.5 α=0.20 : best Λ=0.87858  rate=2.2957e+04  enhancement=46419.8
+  t=0.6 e=0.60 f=0.5 α=0.35 : best Λ=0.90605  rate=1.8773e+03  enhancement=3795.9
+  t=0.6 e=0.60 f=0.7 α=0.10 : best Λ=0.81199  rate=1.0805e+06  enhancement=2184726.9
+  t=0.6 e=0.60 f=0.7 α=0.20 : best Λ=0.82113  rate=4.5016e+04  enhancement=91025.3
+  t=0.6 e=0.60 f=0.7 α=0.35 : best Λ=0.84282  rate=3.0381e+03  enhancement=6143.2
+## (B) square LN pillars (fully etched), period Λ, side w, height t
+  t=0.3: best Λ=0.74 w=0.518  rate=3.1153e-01  enhancement=3.8
+  t=0.6: best Λ=1.00 w=0.800  rate=1.6019e+01  enhancement=32.4
+## ranking (top 5)
+  dimer   enh=226734773.2 rate=1.8645e+07  (t = 0.3, e = 0.3, f = 0.7, α = 0.1, Λ = 0.9124561076800916)
+  dimer   enh=118996686.3 rate=9.7855e+06  (t = 0.3, e = 0.15, f = 0.5, α = 0.1, Λ = 0.923662238106181)
+  dimer   enh=74724110.6 rate=6.1448e+06  (t = 0.3, e = 0.3, f = 0.5, α = 0.1, Λ = 0.9645348283765927)
+  dimer   enh=42349096.8 rate=2.0944e+07  (t = 0.6, e = 0.3, f = 0.7, α = 0.1, Λ = 0.8010573087746311)
+  dimer   enh=16779599.2 rate=8.2983e+06  (t = 0.6, e = 0.3, f = 0.5, α = 0.1, Λ = 0.8210966206147814)
+## best quasi-BIC design: (t = 0.3, e = 0.3, f = 0.7, α = 0.1, Λ = 0.9124561076800916)
+  normal-direction spectrum: peak 1.8645e+07 at λs=1.5500, FWHM(signal) ≈ 0.00 nm, film 8.2234e-02 -> peak enhancement 226734773.2
+  spectrally integrated (1.50-1.60, normal, per sr): metasurface 5.1533e+06, film 8.2982e+00 pairs/s/sr/mW -> 621011.4x
+  angular (λs=1.55): max over NA0.3 1.8645e+07 ; NA0.14 mean 2.4243e+05 vs film 8.1828e-02 -> 2962654.7x ; FW of angular peak along x/y: see design_angular.csv
+  θx cut (sinθ: rate): -0.300:1.99e-01 -0.225:2.02e-01 -0.150:1.85e-01 -0.075:6.34e-03 0.000:1.86e+07 0.075:6.34e-03 0.150:1.85e-01 0.225:2.02e-01 0.300:1.99e-01
+  θy cut (sinθ: rate): -0.300:1.55e-01 -0.225:8.65e-02 -0.150:1.26e-01 -0.075:1.53e+02 0.000:1.86e+07 0.075:1.53e+02 0.150:1.26e-01 0.225:8.65e-02 0.300:1.55e-01
+  sides (signal bottom, idler bottom): metasurface 2.7371e+07  film 4.9339e+00  -> 5547435.8x
+  sides (signal top, idler bottom): metasurface 1.5645e+07  film 4.5663e-02  -> 342617791.5x

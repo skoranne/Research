@@ -1,0 +1,7 @@
+# fc: material=bulk:GaAs:zincblende:5.653 model=MACE-MP-0 medium dist=0.03 A sc=[2, 2, 2] psc=[4, 4, 4]
+  relaxed: cell lengths [5.74081, 5.74081, 5.74081] angles [90.0, 90.0, 90.0] (start [5.653, 5.653, 5.653]), E=-33.283642 eV, max|F|=1.17e-14, vol/atom 23.6499 A^3 (18.2 s)
+  displacements: fc3 222 supercells x 64 atoms, fc2 2 x 512 atoms
+  MLIP forces: fc3 124.4 s (560.2 ms/cell), fc2 9.7 s; residual |F0| 1.4e-14 / 2.8e-14 eV/A (subtracted)
+  fc done in 153.5 s
+  kappa[cpu_rta_iso] T= 300.0 K: xx 23.7178 yy 23.7178 zz 23.7178 W/mK
+  kappa[cpu_rta_iso] timing: init 0.0 s, conductivity 36.9 s

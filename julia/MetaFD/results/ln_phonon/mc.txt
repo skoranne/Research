@@ -1,0 +1,46 @@
+# G4CMP 8.x Monte Carlo (phonon/g4cmp/lnoi_phonon): X-cut LNOI LN 0.3 um / SiO2 BOX / Si 500 um / Cu sink, 1 mm lateral,
+# NbN SNSPD pads 10x10 um on the LN surface (absorb p = 0.6 per hit), hot spot: Gaussian w = 3 um, one phonon per event,
+# mode drawn from the LN DOS fractions; LN lattice from g4cmp_LiNbO3_config.txt; BOX = isotropic SiO2 lattice; 1 K (phonon physics T-independent).
+# 'useful' phonon at a sensor: E > 2Δ(NbN) ≈ 3.0 meV.  Interfaces: specular/diffuse fraction 'spec', LN|SiO2 and SiO2|Si reflect with R, else transmit.
+## E15_B3       800000 events: 3.9 phonons/event after down-conversion; energy fractions: sensors 0.0218, sink 0.9782, timeout 0.0000, other 0.0000
+   x=20     hits/1000 ev   14.80  t median     15.9 ns (10%     5.8, 90%     94.2)  <E> 13.62 meV, E > 2Δ: 0.994; energy fraction on this pad 1.34e-02
+   x=50     hits/1000 ev    4.20  t median     55.6 ns (10%    18.3, 90%    301.1)  <E> 12.74 meV, E > 2Δ: 0.993; energy fraction on this pad 3.57e-03
+   x=100    hits/1000 ev    1.46  t median    154.4 ns (10%    48.2, 90%    828.0)  <E> 11.16 meV, E > 2Δ: 0.985; energy fraction on this pad 1.09e-03
+   x=200    hits/1000 ev    0.51  t median    493.0 ns (10%   133.5, 90%   1977.1)  <E> 8.95 meV, E > 2Δ: 0.973; energy fraction on this pad 3.02e-04
+   y(c)=50  hits/1000 ev    4.11  t median     54.8 ns (10%    18.4, 90%    286.1)  <E> 12.59 meV, E > 2Δ: 0.992; energy fraction on this pad 3.45e-03
+   spectra: mean E of created phonons 8.78 meV, absorbed in sensors 12.98 meV, in sink 6.07 meV
+## E15_R50      800000 events: 3.9 phonons/event after down-conversion; energy fractions: sensors 0.0179, sink 0.9821, timeout 0.0000, other 0.0000
+   x=20     hits/1000 ev   14.18  t median     15.2 ns (10%     6.2, 90%     77.9)  <E> 12.51 meV, E > 2Δ: 0.986; energy fraction on this pad 1.18e-02
+   x=50     hits/1000 ev    3.15  t median     58.9 ns (10%    19.9, 90%    275.4)  <E> 11.84 meV, E > 2Δ: 0.986; energy fraction on this pad 2.48e-03
+   x=100    hits/1000 ev    1.10  t median    142.0 ns (10%    50.7, 90%    823.7)  <E> 10.74 meV, E > 2Δ: 0.978; energy fraction on this pad 7.89e-04
+   x=200    hits/1000 ev    0.36  t median    416.1 ns (10%   132.0, 90%   1670.5)  <E> 8.54 meV, E > 2Δ: 0.965; energy fraction on this pad 2.04e-04
+   y(c)=50  hits/1000 ev    3.27  t median     55.5 ns (10%    19.1, 90%    262.2)  <E> 11.92 meV, E > 2Δ: 0.987; energy fraction on this pad 2.60e-03
+   spectra: mean E of created phonons 8.77 meV, absorbed in sensors 12.10 meV, in sink 6.06 meV
+## E15_box2     800000 events: 3.9 phonons/event after down-conversion; energy fractions: sensors 0.0211, sink 0.9789, timeout 0.0000, other 0.0000
+   x=20     hits/1000 ev   14.19  t median     16.0 ns (10%     5.9, 90%     93.9)  <E> 13.48 meV, E > 2Δ: 0.994; energy fraction on this pad 1.28e-02
+   x=50     hits/1000 ev    4.07  t median     55.9 ns (10%    18.9, 90%    276.5)  <E> 12.63 meV, E > 2Δ: 0.992; energy fraction on this pad 3.43e-03
+   x=100    hits/1000 ev    1.44  t median    135.2 ns (10%    43.9, 90%    862.5)  <E> 11.26 meV, E > 2Δ: 0.989; energy fraction on this pad 1.08e-03
+   x=200    hits/1000 ev    0.54  t median    454.7 ns (10%   129.9, 90%   1697.0)  <E> 8.62 meV, E > 2Δ: 0.963; energy fraction on this pad 3.10e-04
+   y(c)=50  hits/1000 ev    4.22  t median     53.5 ns (10%    18.3, 90%    302.0)  <E> 12.57 meV, E > 2Δ: 0.994; energy fraction on this pad 3.54e-03
+   spectra: mean E of created phonons 8.78 meV, absorbed in sensors 12.86 meV, in sink 6.07 meV
+## E15_box4p7   800000 events: 4.0 phonons/event after down-conversion; energy fractions: sensors 0.0202, sink 0.9798, timeout 0.0000, other 0.0000
+   x=20     hits/1000 ev   15.62  t median     16.5 ns (10%     6.5, 90%     78.4)  <E> 12.76 meV, E > 2Δ: 0.989; energy fraction on this pad 1.33e-02
+   x=50     hits/1000 ev    3.66  t median     57.6 ns (10%    22.1, 90%    309.7)  <E> 11.74 meV, E > 2Δ: 0.986; energy fraction on this pad 2.86e-03
+   x=100    hits/1000 ev    1.26  t median    157.9 ns (10%    54.3, 90%    809.2)  <E> 10.13 meV, E > 2Δ: 0.975; energy fraction on this pad 8.50e-04
+   x=200    hits/1000 ev    0.49  t median    416.0 ns (10%   114.1, 90%   1833.4)  <E> 8.19 meV, E > 2Δ: 0.949; energy fraction on this pad 2.69e-04
+   y(c)=50  hits/1000 ev    3.72  t median     58.7 ns (10%    21.0, 90%    313.5)  <E> 11.61 meV, E > 2Δ: 0.981; energy fraction on this pad 2.88e-03
+   spectra: mean E of created phonons 8.66 meV, absorbed in sensors 12.14 meV, in sink 5.90 meV
+## E15_spec1    800000 events: 3.9 phonons/event after down-conversion; energy fractions: sensors 0.0217, sink 0.9783, timeout 0.0000, other 0.0000
+   x=20     hits/1000 ev   14.97  t median     15.0 ns (10%     5.7, 90%     89.6)  <E> 13.41 meV, E > 2Δ: 0.994; energy fraction on this pad 1.34e-02
+   x=50     hits/1000 ev    4.05  t median     57.1 ns (10%    18.5, 90%    320.8)  <E> 12.44 meV, E > 2Δ: 0.993; energy fraction on this pad 3.36e-03
+   x=100    hits/1000 ev    1.52  t median    140.0 ns (10%    48.3, 90%    733.0)  <E> 11.20 meV, E > 2Δ: 0.988; energy fraction on this pad 1.13e-03
+   x=200    hits/1000 ev    0.51  t median    430.6 ns (10%   115.4, 90%   1806.7)  <E> 8.73 meV, E > 2Δ: 0.976; energy fraction on this pad 2.99e-04
+   y(c)=50  hits/1000 ev    4.16  t median     54.5 ns (10%    17.6, 90%    274.8)  <E> 12.53 meV, E > 2Δ: 0.991; energy fraction on this pad 3.48e-03
+   spectra: mean E of created phonons 8.78 meV, absorbed in sensors 12.79 meV, in sink 6.07 meV
+## T20_box2     800000 events: 1.5 phonons/event after down-conversion; energy fractions: sensors 0.0066, sink 0.9934, timeout 0.0000, other 0.0000
+   x=20     hits/1000 ev    2.52  t median     10.0 ns (10%     4.6, 90%     89.3)  <E> 9.83 meV, E > 2Δ: 0.958; energy fraction on this pad 3.76e-03
+   x=50     hits/1000 ev    0.68  t median     41.2 ns (10%    12.8, 90%    499.4)  <E> 9.62 meV, E > 2Δ: 0.959; energy fraction on this pad 9.90e-04
+   x=100    hits/1000 ev    0.38  t median    142.2 ns (10%    26.6, 90%   1098.3)  <E> 8.36 meV, E > 2Δ: 0.967; energy fraction on this pad 4.78e-04
+   x=200    hits/1000 ev    0.16  t median    264.8 ns (10%    69.8, 90%   1485.2)  <E> 7.66 meV, E > 2Δ: 0.937; energy fraction on this pad 1.84e-04
+   y(c)=50  hits/1000 ev    0.82  t median     40.7 ns (10%    13.1, 90%    398.7)  <E> 9.75 meV, E > 2Δ: 0.971; energy fraction on this pad 1.22e-03
+   spectra: mean E of created phonons 6.28 meV, absorbed in sensors 9.59 meV, in sink 5.35 meV

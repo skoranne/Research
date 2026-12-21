@@ -1,0 +1,24 @@
+# (b) Santiago-Cruz et al., Nano Lett. 21, 4423 (2021) / arXiv:2103.08524: 680 nm X-cut LNOI, period ~900 nm, truncated
+# pyramids with side ~700 nm, cw pump 788 nm from the substrate along the optic axis, backward (substrate-side) collection,
+# NA 0.14, 50 nm filter at 1575 nm; reported: 130x (QOM A, degenerate band, spectral), 20x / 77x (QOM A / B, 50 nm filter).
+# Top/bottom widths, sidewall angle and residual layer are only in their SI (not available) -> scanned here.
+# Pyramids staircased into 8 layers (M = 5, 121 orders); 18 shapes, signal 1.50-1.65 um (61 pts, 2.5 nm).  Film = unpatterned 680 nm (same total LN).  Normal direction.
+  θsw=90 r=0.00 wb=0.70 wt=0.70: peak enh    2.0 at 1.5450 um ; 50-nm (1550-1600)   1.8 ; at 1.576   1.6
+  θsw=90 r=0.00 wb=0.76 wt=0.76: peak enh    4.6 at 1.5750 um ; 50-nm (1550-1600)   2.9 ; at 1.576   4.6
+  θsw=90 r=0.00 wb=0.82 wt=0.82: peak enh    8.8 at 1.6025 um ; 50-nm (1550-1600)   2.6 ; at 1.576   0.9
+  θsw=90 r=0.10 wb=0.70 wt=0.70: peak enh   14.4 at 1.5750 um ; 50-nm (1550-1600)   9.6 ; at 1.576  14.4
+  θsw=90 r=0.10 wb=0.76 wt=0.76: peak enh    4.2 at 1.6150 um ; 50-nm (1550-1600)   0.7 ; at 1.576   0.4
+  θsw=90 r=0.10 wb=0.82 wt=0.82: peak enh  614.8 at 1.5750 um ; 50-nm (1550-1600)  82.6 ; at 1.576 614.8
+  θsw=75 r=0.00 wb=0.70 wt=0.34: peak enh    0.3 at 1.5000 um ; 50-nm (1550-1600)   0.3 ; at 1.576   0.3
+# continuation (pyr_rest): remaining shapes of the truncated scan
+  θsw=75 r=0.00 wb=0.76 wt=0.40: peak enh    0.6 at 1.5750 um ; 50-nm (1550-1600)   0.6 ; at 1.576   0.6
+  θsw=75 r=0.00 wb=0.82 wt=0.46: peak enh    0.4 at 1.5750 um ; 50-nm (1550-1600)   0.4 ; at 1.576   0.4
+  θsw=75 r=0.10 wb=0.70 wt=0.39: peak enh    0.4 at 1.5000 um ; 50-nm (1550-1600)   0.3 ; at 1.576   0.3
+  θsw=75 r=0.10 wb=0.76 wt=0.45: peak enh    0.2 at 1.5750 um ; 50-nm (1550-1600)   0.2 ; at 1.576   0.2
+  θsw=75 r=0.10 wb=0.82 wt=0.51: peak enh    0.9 at 1.5000 um ; 50-nm (1550-1600)   0.2 ; at 1.576   0.1
+  θsw=60 r=0.00 wb=0.70: skipped (top width -0.09 < 0.15)
+  θsw=60 r=0.00 wb=0.76: skipped (top width -0.03 < 0.15)
+  θsw=60 r=0.00 wb=0.82: skipped (top width 0.03 < 0.15)
+  θsw=60 r=0.10 wb=0.70: skipped (top width 0.03 < 0.15)
+  θsw=60 r=0.10 wb=0.76: skipped (top width 0.09 < 0.15)
+  θsw=60 r=0.10 wb=0.82 wt=0.15: peak enh    0.9 at 1.5000 um ; 50-nm (1550-1600)   0.8 ; at 1.576   0.8

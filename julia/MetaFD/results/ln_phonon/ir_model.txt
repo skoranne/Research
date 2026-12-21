@@ -1,0 +1,18 @@
+# LiNbO3 IR model: Barker & Loudon (PR 158, 433 (1967)) sum of damped Lorentz oscillators on top of the UV Sellmeier
+# eps(ω) = eps_UV(ω) + Σ S_j ω_j² / (ω_j² - ω² - i γ_j ω).  LO = zeros of Re eps (lossless).  Replaces the TO/LO product
+# of src/vacuumqed.jl, whose non-interlaced TO/LO lists gave negative oscillator strengths (check_material FLAG).
+## o (E, E ⊥ c): TO 152 236 265 322 363 431 586 cm^-1
+   LO (model) 198.7 238.9 296.5 342.4 422.9 457.2 872.8 | Raman LO 192 237 297 - 369 428 456 877
+   interlaced TO_j < LO_j < TO_{j+1}: true; eps(0) = 41.18, LST eps_UV(0) Π(LO²/TO²) = 41.18; eps_UV(0) = 4.902
+## e (A1, E || c): TO 248 274 307 628 cm^-1
+   LO (model) 272.0 306.1 423.4 855.8 | Raman LO 274 330 422 871
+   interlaced TO_j < LO_j < TO_{j+1}: true; eps(0) = 24.29, LST eps_UV(0) Π(LO²/TO²) = 24.29; eps_UV(0) = 4.579
+   clamped static permittivity (Kushibiki 1999): 44.9 (⊥), 26.7 (∥); mK: 47 / 28 (Zorzetti et al. 2023)
+   check_material: LiNbO3 Zelmon 3-term o (SPDC n_ln, VacuumCell linbo3)          minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+   check_material: LiNbO3 Zelmon 3-term e                                         minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+   check_material: LiNbO3 X-cut Zelmon (uniaxial tensor)                          minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+   check_material: LiNbO3 VacuumQED UV-only o                                     minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+   check_material: LiNbO3 VacuumQED UV-only e                                     minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+   check_material: LiNbO3 VacuumQED phonons o (LN_eps)                            minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  FLAG: negative oscillator strength Δε 
+   check_material: LiNbO3 VacuumQED phonons e (LN_eps)                            minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  FLAG: negative oscillator strength Δε 
+   check_material: ## LiNbO3 TO/LO oscillator strengths of the VacuumQED phonon model (Δε_j, after cancelling coincident TO = LO pairs)

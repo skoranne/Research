@@ -1,0 +1,10 @@
+# (a) confirmation of the SHG design with the nonlinear FDTD (src/fdtd3d.jl: compact4, Zelmon LN as 3 Lorentz poles per axis,
+# 3m chi2 tensor d33/d31/d22 = 25.2/4.4/2.1 pm/V, node-based Jacobi-Newton constitutive solve) on the suspended, grid-aligned
+# twin of the dimer quasi-BIC (air both sides; RCWA uses exactly the node-tiled geometry).  Quasi-2D: 40 x ny x 2 cells.
+  twin w2c=10: Λ=0.95928 um, h=0.02398 um; RCWA: λr=1.54990 um, Q=451.8, η/I=7.5597e-11 cm^2/W
+  (1) empty cell: incident FF amplitude 9.980689e-04 V/nm (source sheet, dt = 0.01038)
+  (2) linear ringdown (96617 steps, 136 s): FDTD λr = 1.55116 um (RCWA 1.54990, Δ = 1.26 nm), Q = 479.4 (RCWA 451.8)
+  (3) nonlinear CW at FDTD λr (λ = 1.55116, 169623 steps, 635 s, Jacobi iters/step 5.80, fails 0):
+      η/I = 7.5513e-11 cm^2/W  (top 3.799e-11, bottom 3.752e-11; orders top -1:7.27e-03 0:4.89e-01 1:7.27e-03 bottom -1:2.28e-03 0:4.92e-01 1:2.28e-03)  FF |t|^2 = 0.2215
+      steady state: bottom SH power, 1st vs 2nd half of the window: ratio 0.9998
+      FDTD / RCWA peak efficiency = 0.999 ; Q ratio = 1.061 ; expected η ∝ Q^2 -> Q-corrected ratio 0.887

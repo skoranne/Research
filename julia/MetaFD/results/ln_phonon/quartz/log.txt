@@ -1,0 +1,11 @@
+# fc: material=quartz model=MACE-MP-0 medium dist=0.03 A sc=[2, 2, 2] psc=[3, 3, 3]
+  relaxed: cell lengths [5.03721, 5.03721, 5.52076] angles [90.0, 90.0, 120.0] (start [4.9137, 4.9137, 5.4047]), E=-71.110022 eV, max|F|=8.35e-05, vol/atom 13.4793 A^3 (18.1 s)
+  displacements: fc3 3897 supercells x 72 atoms, fc2 9 x 243 atoms
+  MLIP forces: fc3 628.7 s (161.3 ms/cell), fc2 5.5 s; residual |F0| 8.4e-05 / 8.4e-05 eV/A (subtracted)
+  fc done in 653.2 s
+  kappa[cpu_rta_iso] T=  50.0 K: xx 11.4903 yy 11.4903 zz 26.5670 W/mK
+  kappa[cpu_rta_iso] T= 100.0 K: xx 6.7266 yy 6.7266 zz 13.5552 W/mK
+  kappa[cpu_rta_iso] T= 200.0 K: xx 4.3040 yy 4.3040 zz 7.2401 W/mK
+  kappa[cpu_rta_iso] T= 300.0 K: xx 3.1384 yy 3.1384 zz 5.0292 W/mK
+  kappa[cpu_rta_iso] T= 400.0 K: xx 2.4570 yy 2.4570 zz 3.8634 W/mK
+  kappa[cpu_rta_iso] timing: init 0.0 s, conductivity 80.7 s

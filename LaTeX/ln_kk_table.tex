@@ -1,0 +1,21 @@
+\begin{table}[t]\centering\small
+\caption{\texttt{check\_material} on every model (\res{results/vacuumqed/materials_check.txt}, \res{results/ln_design/audit.txt} \S1).}
+\label{tab:kk}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lll}\toprule
+model & used in & result\\\midrule
+LN Zelmon 3-term o, e; X-cut uniaxial tensor & RCWA, SPDC, VacuumCell & pass\\
+LN MetaFD \texttt{lithium\_niobate} (3 Lorentz poles) o, e & FDTD & pass\\
+LN VacuumQED UV-only o, e & torque comparison & pass\\
+LN VacuumQED UV + Barker--Loudon phonons o, e & torque, pull-in & pass (min Im $\varepsilon\approx10^{-10}$)\\
+LN legacy UV$\times$TO/LO product o (replaced) & comparison only & \textbf{flag}: $\Delta\varepsilon=-0.697$ (TO 367), $-0.033$ (TO 660 cm$^{-1}$)\\
+LN legacy UV$\times$TO/LO product e (replaced) & comparison only & \textbf{flag}: $\Delta\varepsilon=-0.195$ (TO 331 cm$^{-1}$)\\
+SiO$_2$ Malitson & substrate & pass\\
+Si single oscillator & pull-in substrate & pass\\
+Au Drude 9.0/0.035 eV & Casimir & pass (KK $3.8\times10^{-16}$)\\
+Au Raki\'c (Drude+5L), Drude+2CP, MEEP J--C & \texttt{gold.jl} & pass (KK $\le6\times10^{-13}$)\\
+water Debye & \texttt{materials.jl} & pass\\
+LN loss proxy $\varepsilon_Z(1+i/2000)$ & $Q$ cap (design only) & \textbf{flag} (by construction)\\
+control: $f<0$ & --- & \textbf{flag}: gain, $\varepsilon(i\xi)$ increasing\\
+control: $\gamma<0$ & --- & \textbf{flag}: acausal, KK mismatch 2.0\\\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}

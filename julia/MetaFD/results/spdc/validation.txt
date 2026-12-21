@@ -1,0 +1,28 @@
+# SPDC validation
+## (1) RCWA (uniform-layer path) overlap vs closed-form TE film overlap: 0.68 um X-cut LN on SiO2, pump 775 nm y-pol
+  top    θs=0.3 λs=1.50  |γ| RCWA 1.616004072667e+00  closed form 1.616004072667e+00
+  top    θs=0.6 λs=1.60  |γ| RCWA 1.305811265888e+00  closed form 1.305811265888e+00
+  bottom θs=0.2 λs=1.55  |γ| RCWA 1.487579768197e+01  closed form 1.487579768197e+01
+  bottom θs=0.5 λs=1.45  |γ| RCWA 1.168977047862e+01  closed form 1.168977047862e+01
+  max rel diff 2.2e-15
+## (2) classical SFG <-> overlap (reciprocity) with the independent 1D chi2 FDTD
+  1D chi2-FDTD (compact4, h=10 nm) SFG 1.50+1.60 um -> 0.7742 um, 1 um LN film:
+    transmitted |E_FDTD/E_overlap| = 0.99820  phase diff -0.0075 rad
+    reflected   |E_FDTD/E_overlap| = 1.00001  phase diff -0.0886 rad
+    (phase offset ≈ 2 k_p h/2 from the staircased film faces; amplitude is the overlap/reciprocity test)
+## (3) RCWA reciprocity on a patterned anisotropic metasurface (cross-polarised, oblique):
+##     e_b · E_refl[a in, k||]  ==  e_a · E_refl[b in, -k||]   (Lorentz reciprocity; checks the reverse fields)
+  λ=1.550 θ=0.3 φ=0.5 (1->2): -0.0514995026+0.1633263998i  vs  -0.0514995026+0.1633263998i  |Δ|=5.6e-13
+  λ=1.550 θ=0.3 φ=0.5 (2->1): 0.0514995026-0.1633263998i  vs  0.0514995026-0.1633263998i  |Δ|=7.7e-13
+  λ=1.550 θ=0.3 φ=0.5 (1->1): 0.2693281115+0.0825199359i  vs  0.2693281115+0.0825199359i  |Δ|=4.3e-13
+  λ=0.775 θ=0.2 φ=1.1 (1->2): 0.0773822651+0.0394086340i  vs  0.0773822651+0.0394086340i  |Δ|=6.1e-14
+  λ=0.775 θ=0.2 φ=1.1 (2->1): -0.0773822651-0.0394086340i  vs  -0.0773822651-0.0394086340i  |Δ|=5.7e-14
+  λ=0.775 θ=0.2 φ=1.1 (1->1): 0.0555135567+0.0904420208i  vs  0.0555135567+0.0904420208i  |Δ|=1.1e-13
+## (4) energy conservation |r|^2 + |t|^2 (lossless metasurface, normal incidence, all propagating orders)
+  λ=0.775  R+T = 1.000000000000
+  λ=1.550  R+T = 1.000000000000
+## (5) truncation convergence of the degenerate pair-rate density (pillars Λ=0.9, w=0.62, h=0.68 + 0.1 slab, normal)
+  M=3 (N=49)  rate=1.414570e+01  yy=1.380479e+01 pairs/s/sr/nm/mW
+  M=5 (N=121)  rate=1.208311e+01  yy=1.177041e+01 pairs/s/sr/nm/mW
+  M=7 (N=225)  rate=1.171700e+01  yy=1.144406e+01 pairs/s/sr/nm/mW
+  M=9 (N=361)  rate=1.132498e+01  yy=1.106128e+01 pairs/s/sr/nm/mW

@@ -1,0 +1,26 @@
+# (e) ±10 nm fabrication sensitivity.  Δλr = shift of the resonance; η(1550) = efficiency at the fixed design wavelength
+# relative to nominal; peak = efficiency at the shifted resonance (laser retuned) relative to nominal.  SHG FOM for
+# dimers (all channels), SPDC normal density for pillars.
+## recommended dimer α=0.15 (Λ=0.91659): nominal λr=1.55000 η/I=1.489e-09, FWHM(η)=0.475 nm
+  bar widths +10 nm        Δλr =   +5.55 nm  η(1550)/η0 = 2.01e-05  peak/η0 = 1.41
+  bar widths -10 nm        Δλr =   -6.14 nm  η(1550)/η0 = 1.99e-05  peak/η0 = 0.71
+  thickness +10 nm         Δλr =   +8.35 nm  η(1550)/η0 = 7.73e-06  peak/η0 = 0.97
+  thickness -10 nm         Δλr =   -8.65 nm  η(1550)/η0 = 6.17e-06  peak/η0 = 1.03
+  period +10 nm            Δλr =  +13.80 nm  η(1550)/η0 = 2.46e-06  peak/η0 = 1.01
+  period -10 nm            Δλr =  -13.85 nm  η(1550)/η0 = 2.15e-06  peak/η0 = 0.99
+  bar 2 only +10 nm (α)    Δλr =   +3.67 nm  η(1550)/η0 = 3.78e-05  peak/η0 = 2.95
+  bar 2 only -10 nm (α)    Δλr =   -4.10 nm  η(1550)/η0 = 1.27e-04  peak/η0 = 0.40
+## SPDC-best dimer α=0.1 (Λ=0.91246): nominal λr=1.55000 η/I=9.671e-09, FWHM(η)=0.2 nm
+  bar widths +10 nm        Δλr =   +4.98 nm  η(1550)/η0 = 1.07e-06  peak/η0 = 1.45
+  bar widths -10 nm        Δλr =   -5.60 nm  η(1550)/η0 = 1.09e-06  peak/η0 = 0.71
+  thickness +10 nm         Δλr =   +8.43 nm  η(1550)/η0 = 3.86e-07  peak/η0 = 0.96
+  thickness -10 nm         Δλr =   -8.73 nm  η(1550)/η0 = 3.25e-07  peak/η0 = 1.02
+  period +10 nm            Δλr =  +13.83 nm  η(1550)/η0 = 1.66e-07  peak/η0 = 1.01
+  period -10 nm            Δλr =  -13.87 nm  η(1550)/η0 = 1.53e-07  peak/η0 = 0.99
+  bar 2 only +10 nm (α)    Δλr =   +3.07 nm  η(1550)/η0 = 1.56e-06  peak/η0 = 5.33
+  bar 2 only -10 nm (α)    Δλr =   -3.46 nm  η(1550)/η0 = 9.53e-06  peak/η0 = 0.29
+## best pillar t=0.6 Λ=0.92 w=0.828: degenerate SPDC (λp = λs/2) peak at 1.5464, FWHM 3.6 nm, rate(1550) 2.223e+02
+  width +10 nm     Δλr =  +16.40 nm  rate(1550)/nominal = 0.01  peak/nominal-peak = 1.35
+  width -10 nm     Δλr =  -16.00 nm  rate(1550)/nominal = 0.01  peak/nominal-peak = 0.42
+  height +10 nm    Δλr =   +2.40 nm  rate(1550)/nominal = 5.00  peak/nominal-peak = 0.95
+  height -10 nm    Δλr =   -2.40 nm  rate(1550)/nominal = 0.30  peak/nominal-peak = 1.04

@@ -1,0 +1,65 @@
+# G4CMP phonon parameters from phono3py (MACE-MP-0 FC2/FC3).  G4CMP conventions (G4CMPPhononScattering / G4CMPAnharmonicDecay):
+# isotope rate = scat · ν⁴, anharmonic LA decay rate = decay · ν⁵, ν = E/h in Hz.  phono3py 1/τ = 2Γ·2π·1e12 (Γ = imag self-energy, THz).
+# Tamura 1985 (Si, 1 THz): scat 2.43e-42 s³, decay 7.41e-56 s⁴; G4CMP Si: decayTT 0.74; Tamura & Maris branching LA→TA+TA 0.796.
+## si     isotope: A = 1.24e-41 s³ (slope 4.51, ideal 4; per mode ST 1.23e-41 FT 1.2e-41 L 1.14e-41; fit below 3.15 THz)
+## si     LA decay (T = 0): B = 7.09e-55 s⁴ (log-log slope 5.12, ideal 5), decayTT = 0.955
+     dir [1 1 0] n=1: ν = 0.511 THz, rate = 1.93e+04 /s, B_loc = 5.58e-55, TT 0.990 LT 0.010 opt 0.000
+     dir [1 1 0] n=2: ν = 1.019 THz, rate = 7.47e+05 /s, B_loc = 6.81e-55, TT 0.967 LT 0.033 opt 0.000
+     dir [1 1 0] n=3: ν = 1.522 THz, rate = 5.62e+06 /s, B_loc = 6.88e-55, TT 0.968 LT 0.032 opt 0.000
+     dir [1 1 0] n=4: ν = 2.019 THz, rate = 2.26e+07 /s, B_loc = 6.74e-55, TT 0.969 LT 0.031 opt 0.000
+     dir [1 1 0] n=5: ν = 2.506 THz, rate = 6.56e+07 /s, B_loc = 6.64e-55, TT 0.970 LT 0.030 opt 0.000
+     dir [1 1 0] n=6: ν = 2.982 THz, rate = 1.54e+08 /s, B_loc = 6.54e-55, TT 0.971 LT 0.029 opt -0.000
+     dir [1 0 0] n=1: ν = 0.470 THz, rate = 1.34e+04 /s, B_loc = 5.86e-55, TT 0.994 LT 0.006 opt 0.000
+     dir [1 0 0] n=2: ν = 0.938 THz, rate = 5.16e+05 /s, B_loc = 7.11e-55, TT 0.960 LT 0.040 opt -0.000
+     dir [1 0 0] n=3: ν = 1.403 THz, rate = 4.12e+06 /s, B_loc = 7.57e-55, TT 0.935 LT 0.065 opt 0.000
+     dir [1 0 0] n=4: ν = 1.863 THz, rate = 1.75e+07 /s, B_loc = 7.78e-55, TT 0.930 LT 0.070 opt 0.000
+     dir [1 0 0] n=5: ν = 2.317 THz, rate = 5.21e+07 /s, B_loc = 7.81e-55, TT 0.928 LT 0.072 opt 0.000
+     dir [1 0 0] n=6: ν = 2.762 THz, rate = 1.26e+08 /s, B_loc = 7.85e-55, TT 0.928 LT 0.072 opt 0.000
+     dir [1 1 1] n=1: ν = 0.470 THz, rate = 1.39e+04 /s, B_loc = 6.07e-55, TT 0.994 LT 0.006 opt 0.000
+     dir [1 1 1] n=2: ν = 0.938 THz, rate = 5.14e+05 /s, B_loc = 7.07e-55, TT 0.960 LT 0.040 opt 0.000
+     dir [1 1 1] n=3: ν = 1.403 THz, rate = 4.15e+06 /s, B_loc = 7.64e-55, TT 0.936 LT 0.064 opt 0.000
+     dir [1 1 1] n=4: ν = 1.863 THz, rate = 1.74e+07 /s, B_loc = 7.73e-55, TT 0.930 LT 0.070 opt 0.000
+     dir [1 1 1] n=5: ν = 2.317 THz, rate = 5.23e+07 /s, B_loc = 7.84e-55, TT 0.928 LT 0.072 opt 0.000
+     dir [1 1 1] n=6: ν = 2.762 THz, rate = 1.26e+08 /s, B_loc = 7.85e-55, TT 0.928 LT 0.072 opt 0.000
+## ln_mp0 isotope: A = 3.17e-43 s³ (slope 4.38, ideal 4; per mode ST 3.4e-43 FT 3.04e-43 L 2.96e-43; fit below 1.45 THz)
+## ln_mp0 LA decay (T = 0): B = 2.46e-54 s⁴ (log-log slope 4.19, ideal 5), decayTT = 0.832
+     dir [1 0 0] n=1: ν = 0.692 THz, rate = 5.12e+05 /s, B_loc = 3.23e-54, TT 0.916 LT 0.084 opt 0.000
+     dir [1 0 0] n=2: ν = 1.298 THz, rate = 9.02e+06 /s, B_loc = 2.45e-54, TT 0.899 LT 0.101 opt 0.000
+     dir [1 0 0] n=3: ν = 1.875 THz, rate = 3.66e+07 /s, B_loc = 1.58e-54, TT 0.853 LT 0.147 opt 0.000
+     dir [1 0 0] n=4: ν = 2.396 THz, rate = 9.41e+07 /s, B_loc = 1.19e-54, TT 0.821 LT 0.179 opt -0.000
+     dir [0 0 1] n=1: ν = 0.692 THz, rate = 5.21e+05 /s, B_loc = 3.29e-54, TT 0.919 LT 0.081 opt 0.000
+     dir [0 0 1] n=2: ν = 1.298 THz, rate = 9.06e+06 /s, B_loc = 2.46e-54, TT 0.899 LT 0.101 opt 0.000
+     dir [0 0 1] n=3: ν = 1.875 THz, rate = 3.65e+07 /s, B_loc = 1.57e-54, TT 0.853 LT 0.147 opt 0.000
+     dir [0 0 1] n=4: ν = 2.396 THz, rate = 9.39e+07 /s, B_loc = 1.19e-54, TT 0.821 LT 0.179 opt 0.000
+     dir [1 1 0] n=1: ν = 0.692 THz, rate = 1.25e+06 /s, B_loc = 7.92e-54, TT 0.975 LT 0.025 opt 0.000
+     dir [1 1 0] n=2: ν = 1.339 THz, rate = 2.27e+07 /s, B_loc = 5.27e-54, TT 0.762 LT 0.238 opt 0.000
+     dir [1 1 0] n=3: ν = 2.025 THz, rate = 1.13e+08 /s, B_loc = 3.33e-54, TT 0.640 LT 0.360 opt 0.000
+     dir [1 1 0] n=4: ν = 2.691 THz, rate = 3.12e+08 /s, B_loc = 2.21e-54, TT 0.626 LT 0.373 opt 0.000
+   Si validation: A(phono3py, natural isotopes) / A(Tamura) = 5.12
+                  B(phono3py) / B(Tamura) = 9.57; decayTT 0.95 vs 0.74 (G4CMP) / 0.796 (Tamura)
+   MACE-MP-0 Si is soft: v_T[100] = 3679 (exp 5840), v_L[100] = 6681 (exp 8430) m/s; Raman 373 vs 520 cm^-1.
+   Correcting by the Debye scalings A ∝ <v^-3> (T-dominated: x 0.25) and B ∝ v_L^-5 (x 0.31): A_corr/A_Tamura = 1.28, B_corr/B_Tamura = 2.99
+## LiNbO3 G4CMP config (phonon/g4cmp/CrystalMaps/LiNbO3/config.txt):
+   # LiNbO3 (congruent, R3c) G4CMP lattice -- written by scripts/82_ln_phonon.jl g4cmp
+   # stiffness: effective piezo-stiffened fit to Ogi 2002 + Kushibiki 1999 (G4CMP has no piezo term)
+   # scat/decay/decayTT: phono3py (MACE-MP-0 FC3) 
+   # LDOS/STDOS/FTDOS: Debye-limit <v^-3> fractions of these Cij; dyn beta,gamma scaled from Si by mu (no LN data; flagged)
+   rhombohedral 5.4944 Ang 55.87 deg
+   stiffness 1 1 211.388 GPa
+   stiffness 1 2 28.085 GPa
+   stiffness 1 3 98.721 GPa
+   stiffness 1 4 -3.999 GPa
+   stiffness 3 3 253.935 GPa
+   stiffness 4 4 68.723 GPa
+   stiffness 6 6 91.651 GPa
+   dyn -46.72 -102.91 71.90 74.05 GPa
+   scat 3.167e-43 s3
+   decay 2.456e-54 s4
+   decayTT 0.832
+   LDOS 0.08592
+   STDOS 0.53108
+   FTDOS 0.38300
+   Debye 4.149 THz
+   vsound 6994 m/s
+   vtrans 3805 m/s
+## AMM normal-incidence energy transmission: LN/SiO2 T 0.869 L 0.821; SiO2/Si T 0.941 L 0.961

@@ -1,0 +1,39 @@
+# Fair metrics for the best quasi-BIC dimer (t = 0.3, e = 0.3, f = 0.7, α = 0.1, Λ = 0.9124561076800916)
+# Peak rate density at exact resonance scales ~Q^2 while the bandwidth scales ~1/Q, so the single-point 'enhancement'
+# in design.txt (vs the air-side film, which is itself suppressed) overstates what a detector integrating over
+# wavelength and angle sees.  Here: spectra resolved to the linewidth, M convergence, and λ x θx integrated rates.
+## (1) truncation: resonance re-located per M (normal direction, both photons into air)
+  M=10  peak 1.7683e+07 at λs=1.55000 um  FWHM 0.187 nm  ∫dλ (1.50-1.60) 3.7617e+06 pairs/s/sr/mW
+  M=15  peak 1.8642e+07 at λs=1.55000 um  FWHM 0.187 nm  ∫dλ (1.50-1.60) 3.8576e+06 pairs/s/sr/mW
+  M=20  peak 1.8645e+07 at λs=1.55000 um  FWHM 0.187 nm  ∫dλ (1.50-1.60) 3.8555e+06 pairs/s/sr/mW
+  M=30  peak 1.8648e+07 at λs=1.55000 um  FWHM 0.187 nm  ∫dλ (1.50-1.60) 3.8564e+06 pairs/s/sr/mW
+## (2) λ-integrated rate vs sinθx (θy = 0; signal at +θx, idler at -θx), metasurface vs film of the same thickness
+  top    sinθx=0.000  peak 1.865e+07 at 1.5500 um (FWHM 0.2 nm)  ∫dλ: meta 3.8600e+06 film 8.2773e+00  ratio 466339.19
+  top    sinθx=0.003  peak 1.827e+07 at 1.5500 um (FWHM 0.2 nm)  ∫dλ: meta 3.8209e+06 film 8.2773e+00  ratio 461610.56
+  top    sinθx=0.005  peak 1.379e+07 at 1.5500 um (FWHM 0.233 nm)  ∫dλ: meta 3.3197e+06 film 8.2772e+00  ratio 401065.72
+  top    sinθx=0.010  peak 1.789e+06 at 1.5498 um (FWHM 0.6 nm)  ∫dλ: meta 1.0767e+06 film 8.2770e+00  ratio 130087.88
+  top    sinθx=0.020  peak 1.115e+05 at 1.5508 um (FWHM 0.283 nm)  ∫dλ: meta 8.7884e+04 film 8.2761e+00  ratio 10619.03
+  top    sinθx=0.035  peak 1.175e+04 at 1.5526 um (FWHM 0.283 nm)  ∫dλ: meta 9.5023e+03 film 8.2736e+00  ratio 1148.52
+  top    sinθx=0.050  peak 2.796e+03 at 1.5448 um (FWHM 0.267 nm)  ∫dλ: meta 2.3554e+03 film 8.2696e+00  ratio 284.82
+  top    sinθx=0.075  peak 5.345e+02 at 1.5615 um (FWHM 0.267 nm)  ∫dλ: meta 4.3675e+02 film 8.2600e+00  ratio 52.87
+  top    sinθx=0.100  peak 1.610e+02 at 1.5699 um (FWHM 0.267 nm)  ∫dλ: meta 1.3899e+02 film 8.2464e+00  ratio 16.85
+  top    sinθx=0.150  peak 2.679e+01 at 1.5920 um (FWHM 0.25 nm)  ∫dλ: meta 3.6718e+01 film 8.2067e+00  ratio 4.47
+  top    sinθx=0.200  peak 2.279e-01 at 1.4995 um (FWHM 101 nm)  ∫dλ: meta 2.0121e+01 film 8.1494e+00  ratio 2.47
+  top    sinθx=0.300  peak 2.276e-01 at 1.4995 um (FWHM 101 nm)  ∫dλ: meta 2.0084e+01 film 7.9734e+00  ratio 2.52
+  top    ∫dλ dsinθx (0-0.3, θy=0): metasurface 3.6210e+04  film 2.4531e+00  -> integrated enhancement 14761.37x  (normal-only, λ-integrated: 466339.19x)
+## (3) λ-integrated rate vs sinθy (θx = 0, along the grating lines), into air
+  top    sinθy=0.0000  peak 1.865e+07 at 1.5500 um (FWHM 0.2 nm)  ∫dλ: meta 3.8600e+06 film 8.2773e+00  ratio 466339.19
+  top    sinθy=0.0025  peak 1.863e+07 at 1.5500 um (FWHM 0.2 nm)  ∫dλ: meta 3.8584e+06 film 8.2773e+00  ratio 466145.84
+  top    sinθy=0.0050  peak 1.840e+07 at 1.5500 um (FWHM 0.2 nm)  ∫dλ: meta 3.8345e+06 film 8.2772e+00  ratio 463267.56
+  top    sinθy=0.0100  peak 1.524e+07 at 1.5500 um (FWHM 0.2 nm)  ∫dλ: meta 3.4897e+06 film 8.2768e+00  ratio 421629.79
+  top    sinθy=0.0200  peak 2.738e+06 at 1.5499 um (FWHM 0.5 nm)  ∫dλ: meta 1.4347e+06 film 8.2752e+00  ratio 173373.01
+  top    sinθy=0.0350  peak 2.911e+05 at 1.5505 um (FWHM 0.3 nm)  ∫dλ: meta 2.3575e+05 film 8.2707e+00  ratio 28504.15
+  top    sinθy=0.0500  peak 7.004e+04 at 1.5511 um (FWHM 0.283 nm)  ∫dλ: meta 5.6985e+04 film 8.2639e+00  ratio 6895.61
+  top    sinθy=0.0750  peak 1.379e+04 at 1.5476 um (FWHM 0.283 nm)  ∫dλ: meta 1.1155e+04 film 8.2471e+00  ratio 1352.57
+  top    sinθy=0.1000  peak 4.363e+03 at 1.5543 um (FWHM 0.267 nm)  ∫dλ: meta 3.7042e+03 film 8.2236e+00  ratio 450.43
+  top    sinθy=0.1500  peak 8.554e+02 at 1.5596 um (FWHM 0.267 nm)  ∫dλ: meta 7.1605e+02 film 8.1565e+00  ratio 87.79
+  top    sinθy=0.2000  peak 2.671e+02 at 1.5328 um (FWHM 0.283 nm)  ∫dλ: meta 2.3620e+02 film 8.0625e+00  ratio 29.30
+  top    sinθy=0.3000  peak 5.108e+01 at 1.5871 um (FWHM 0.283 nm)  ∫dλ: meta 5.7940e+01 film 7.7937e+00  ratio 7.43
+  separable 2D estimate, |sinθx|,|sinθy| <= 0.3, into air: metasurface 2.9309e+03  film(air side) 2.8850e+00 pairs/s/mW  -> 1015.9x
+  forward film (substrate side, same |sinθ| <= 0.3 in SiO2, separable): 1.7169e+02 pairs/s/mW -> metasurface(air)/film(fwd) = 17.1x
+  (the pairs/s/mW numbers count photon-bins of the signal over 1.50-1.60 um; same convention for all entries)

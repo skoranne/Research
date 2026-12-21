@@ -1,0 +1,16 @@
+\begin{table}[t]\centering\small
+\caption{Validation of the optical solvers (\res{results/spdc/validation.txt}, \res{results/ln_design/shg_validation.txt}, \res{shg_fdtd.txt}).}
+\label{tab:valid}
+\begin{tabular}{p{0.52\textwidth}p{0.4\textwidth}}\toprule
+test & result\\\midrule
+RCWA overlap vs closed-form TE film overlap (0.68 $\mu$m X-cut LN/SiO$_2$) & max rel.\ diff.\ $2.2\times10^{-15}$\\
+Index-matched film rate vs $\chi^2L^2\operatorname{sinc}^2(\Delta kL/2)$, $L=0.1$--20 $\mu$m & $10^{-10}$\\
+Lorentz reciprocity of reverse fields, patterned anisotropic cell, oblique & $|\Delta|\le7.7\times10^{-13}$\\
+Energy conservation $R+T$, lossless metasurface & $1-10^{-12}$\\
+SFG $1.50+1.60\to0.774$ $\mu$m: overlap vs independent 1D $\chi^{(2)}$ FDTD & $|E_\mathrm{FDTD}/E_\mathrm{ov}|=0.9982$ (T), $1.0000$ (R)\\
+SHG $\eta/I$, overlap vs 1D $\chi^{(2)}$ FDTD, LN film on SiO$_2$: $t=0.3$ / $0.6$ / $1.0$ $\mu$m & R: 1.0008 / 0.9939 / 1.0065;\ T: 0.9998 / 1.0000 / 1.0019\\
+Quasi-BIC twin: 2D compact4 $\chi^{(2)}$ FDTD (3$m$ tensor) vs RCWA & $\lambda_r$ +1.26 nm, $Q$ 479 vs 452, peak $\eta/I$ ratio 0.999\\
+SPDC truncation, pillars, $M=3/5/7/9$ & 14.15 / 12.08 / 11.72 / 11.32 (3\% from 7 to 9)\\
+Reciprocity constant $K_{yy}/K_\mathrm{th}$ (yy channel) & 1.000000 (0.3 $\mu$m film, $\alpha=0.1$ dimer), 0.99959 (pillars)\\\bottomrule
+\end{tabular}
+\end{table}

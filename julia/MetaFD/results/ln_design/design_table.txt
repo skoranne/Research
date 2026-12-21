@@ -1,0 +1,16 @@
+# X-cut LNOI nonlinear-optics designs (1550 <-> 775 nm), d33 = 25.2 pm/V unless stated; all efficiencies CW, normal incidence.
+# η/I = SH power / (FF power x FF intensity), all SH channels, cm^2/W  (η at 1 GW/cm^2 = η/I x 1e9).  'Qm=2e3' = with an
+# LN loss cap Im eps = Re eps/2000 (realistic fabricated quasi-BIC).  Pair rates: pump 775 nm normal from air, both photons
+# into air; pairs/s/mW with both photons in 1.50-1.60 um.  d33 = 19.5 pm/V: multiply every SHG and pair number by 0.599.
+# Fair baseline = unpatterned X-cut LN film of the same thickness on SiO2 (SHG: both sides; SPDC: same side and forward).
+
+design | geometry (um) | Q | SHG η/I lossless | SHG η/I Qm=2e3 | enh. vs film (lossless / Qm=2e3) | pair density peak (/s/sr/nm/mW) | pairs/s/mW (angle+λ integrated) | collection NA (50%) | ±10 nm sensitivity (Δλr)
+film 0.3 on SiO2 (baseline) | t=0.3 | - | 4.62e-16 | - | 1 | 8.2e-2 (air side) | 1.04e+00 (NA 0.3, air) | any | -
+SPDC-best dimer (high Q) α=0.100 | Λ=0.9125 t=0.3 full etch f=0.7 | 5.65e+03 | 9.69e-09 | 7.56e-11 | 2.09e+07 / 1.63e+05 | 1.86e+07 | 3.60e+03 (full 2D map, NA 0.3) | 0.025 | bar widths +5.0 nm, thickness +8.4 nm, period +13.8 nm
+RECOMMENDED SHG/joint dimer α=0.150 | Λ=0.9166 t=0.3 full etch f=0.7 | 2.26e+03 | 1.49e-09 | 1.10e-10 | 3.22e+06 / 2.39e+05 | 2.86e+06 | 9.76e+02 (HWHM estimate) | ~0.059 | bar widths +5.5 nm, thickness +8.3 nm, period +13.8 nm
+low-Q dimer α=0.300 | Λ=0.9342 t=0.3 full etch f=0.7 | 378 | 4.92e-11 | 2.79e-11 | 1.06e+05 / 6.03e+04 | 9.32e+04 | 9.50e+02 (HWHM estimate) | ~0.134 | -
+best Mie pillars (air-side) | t=0.6 Λ=0.92 w=0.828 | low (FWHM 11.2 nm) | - | - | - | 2.61e+02 | - | broad | see tolerance.txt
+suspended twin (FDTD-confirmed) | twin w2c=10: Λ=0.95928 um, h=0.02398 um; RCWA: λr=1.54990 um, Q=451.8, η/I=7.5597e-11 cm^2/W | see shg_fdtd.txt | FDTD 7.55e-11 | - | - | - | - | - | -
+Santiago-Cruz-type pillar (θsw=90 r=0.10 wb=0.82, pump 788 from substrate, substrate-side) | Λ=0.9 0.58 pillar on 0.10 LN, t_total=0.68 | - | - | - | - | - | M=9 (361 orders, 1577 s): peak enh 729.0 at 1.5760 um (FWHM 6.00 nm); 50-nm band (1550-1600) 95.7 ; at 1.5750 699.5 ; peak density 4.4098e+03 | 0.14 (paper) | -
+
+# SPDC fair baseline: the alpha=0.1 dimer (air) vs the forward (substrate-side) film within |sinθ| <= 0.3: 87.3x (spdc_map.txt).

@@ -1,0 +1,425 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% File    : ln_nonlinear_design.tex
+%% Purpose : nonlinear-optics design for X-cut lithium-niobate-on-insulator
+%%           (SHG 1550->775 nm, SPDC 775->1550+1550 nm, joint gratings) with the
+%%           merged vacuum-QED / Hadamard audit layer.
+%% Code    : ../julia/MetaFD  (src/spdc.jl, src/vacuumqed.jl, src/vacuumcell.jl,
+%%           src/fdtd3d.jl; scripts/80_vacuum_spdc.jl, scripts/81_ln_design.jl)
+%% Data    : data/ln_*.dat written by julia/MetaFD/scripts/91_ln_export_tex.jl
+%%           from julia/MetaFD/results/{ln_design,vacuumqed,spdc}/*.txt
+%% Build   : pdflatex ln_nonlinear_design && bibtex ln_nonlinear_design
+%%           && pdflatex ln_nonlinear_design && pdflatex ln_nonlinear_design
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,multirow,adjustbox}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+\newcommand{\res}[1]{\nolinkurl{#1}}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\_\do\.}\makeatother
+\newcommand{\etaI}{\eta/I}
+\newcommand{\um}{\,\mu\mathrm{m}}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\emergencystretch}{3em}
+
+\title{Nonlinear optics in X-cut lithium-niobate metasurfaces:\\
+second-harmonic generation, photon pairs, and a vacuum-QED audit layer}
+\author{S.~Koranne\\ \small companion code: \texttt{julia/MetaFD} (results directories quoted with every number)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We design X-cut lithium-niobate-on-insulator (LNOI) metasurfaces for second-harmonic generation (SHG)
+$1550\to775$\,nm and for spontaneous parametric down-conversion (SPDC) $775\to1550+1550$\,nm, and we audit the
+designs with a vacuum quantum-electrodynamics (QED) layer. The optics use an anisotropic rigorous coupled-wave
+analysis (RCWA) with a reciprocity (reverse-field) overlap. This overlap gives absolute SHG efficiencies and absolute
+pair rates. It agrees with an independent $\chi^{(2)}$ finite-difference time-domain (FDTD) solver to $<1\%$, and with
+a 2D compact fourth-order $\chi^{(2)}$ FDTD run on the final quasi-bound-state-in-the-continuum (quasi-BIC) grating to
+$0.1\%$ in peak efficiency.
+
+The best SHG design is a dimerised $300$\,nm LN grating with asymmetry $\alpha=0.15$. It gives
+$\etaI=1.5\times10^{-9}$\,cm$^2$/W lossless, and $1.1\times10^{-10}$\,cm$^2$/W with a realistic loss cap
+$Q_\mathrm{loss}=2000$. That is $3.2\times10^{6}$ and $2.4\times10^{5}$ times the unpatterned film of the same
+thickness. The optimum sits at critical coupling $Q_\mathrm{rad}\approx Q_\mathrm{loss}$, not at the highest $Q$.
+
+For SPDC, a full two-dimensional angular map of the best quasi-BIC gives $3.6\times10^{3}$ pairs/s/mW into air. This is
+$87\times$ the \emph{forward} (phase-matched, substrate-side) emission of the same film, which is the fair baseline. It is
+$3.5\times10^{3}\times$ the same-side film. Peak spectral densities ($10^{5}$--$10^{8}\times$) are not the relevant figure.
+We prove numerically that SHG and SPDC are related channel by channel by an exact constant
+$K=c\,10^{-16}/\lambda_F^{4}$. In the Santiago-Cruz configuration, a vertical pillar on a residual layer reproduces the reported 50\,nm-filter
+enhancement over the paper's backward-film baseline ($86$--$96\times$ against $77\times$). Against the forward film the
+gain is about $39\times$. The 18-shape scan that found this pillar was truncated at 7 shapes by the host's time limit and
+completed afterwards.
+
+The vacuum layer merges our planar Lifshitz engine with the Hadamard point-split / periodic-cell solver of a parallel
+study~\cite{HadamardLifshitz}. Every reference number is reproduced to $\le5\times10^{-5}$. The layer confirms the
+tangential null energy condition, $3\rho\ge P$, and $\rho\ge0$ outside a half-space. It shows that the normal-direction
+null energy condition fails for perfect conductors ($T(k,k)=4\rho=-17.3$\,J/m$^3$ at 100\,nm), and it bounds Casimir
+pull-in of suspended variants. The vacuum stress is mechanically relevant only for suspended structures. It plays no
+role in the optics.
+\end{abstract}
+
+\tableofcontents
+
+%==============================================================================
+\section{Motivation and scope: classical nonlinear optics vs.\ vacuum-QED energy scales}
+\label{sec:scope}
+
+Lithium niobate (LN) combines a large $\chi^{(2)}$ ($d_{33}=25.2$\,pm/V at 1064\,nm and $19.5$\,pm/V at 1313\,nm in the
+absolute calibration of Shoji \emph{et al.}~\cite{Shoji1997}) with low loss and a mature thin-film (LNOI)
+platform. Sub-wavelength LN metasurfaces enhance SHG~\cite{Fedotova2020} and SPDC~\cite{SantiagoCruz2021,Okoth2019}
+through Mie and quasi-BIC resonances~\cite{Koshelev2018}. This report has two goals:
+\begin{enumerate}
+\item quantitative designs with \emph{absolute} efficiencies and rates, compared against fair unpatterned-film baselines;
+\item an honest placement of vacuum-QED effects (Casimir stresses, the renormalised $\langle T_{\mu\nu}\rangle$ near the
+  structures) relative to the optics.
+\end{enumerate}
+
+\paragraph{Energy scales.}
+A pump of intensity $I$ carries the energy density $u=I/c$ in vacuum ($nI/c$ inside LN, and about $Q$ times more inside a
+resonator). The ideal-plate Casimir energy density is $|\rho|=\pi^2\hbar c/(720a^4)$. It equals $4.334$\,J/m$^3$ at
+$a=100$\,nm and $4.33\times10^{4}$\,J/m$^3$ at 10\,nm, with $P=3|\rho|=13.0$\,Pa at 100\,nm
+(\res{results/vacuumqed/validation.txt}). A note we were asked to check quoted $|\rho|=4.3\times10^{-3}$\,J/m$^3$ and
+$P=1.3$\,Pa at 100\,nm. Both are wrong, and they are not even consistent with each other: the $\rho$ belongs to
+$a=563$\,nm and the $P$ to $a=178$\,nm (\res{verdict.txt}, item 1). The ``$10^{3}$ too small'' ideal-plate targets of
+the parallel Hadamard study were corrected in the same way (HANDOFF \S2).
+
+Near the real structures designed below, the cell-averaged vacuum energy density 100\,nm above the recommended
+metasurface is $\bar\rho\approx0.69$\,J/m$^3$ (the unpatterned film: 0.95\,J/m$^3$) (Sec.~\ref{sec:audit}). Table~\ref{tab:scales} compares it with
+representative pumps. The honest statement depends on the pump.
+\begin{itemize}
+\item For \emph{pulsed} SHG at 1--10\,GW/cm$^2$, the pump energy density is $4.9\times10^{4}$--$4.9\times10^{5}$ times
+  $\bar\rho$ in vacuum, and $\ge10^{6}$ times inside the LN resonator ($\times n\times Q$). The audited note's ``9--13
+  orders below the pump'' is wrong. Its own operating point, 80\,GW/cm$^2$ against ideal plates at 100\,nm, gives
+  $6\times10^{5}$, about 6 orders (\res{verdict.txt}, item 1).
+\item For \emph{continuous-wave} (CW) SPDC with mW pumps, the two energy densities are comparable.
+\end{itemize}
+The comparison of energy densities is not the physically decisive one, however. The vacuum stress is static: it carries no
+energy flux ($T^{0i}=0$ to $10^{-14}$) and has no frequency component at $\omega$ or $2\omega$, so it does not enter the
+optical response at all. Its only observable effect is mechanical. It produces a net force only between \emph{two} bodies
+(above a single body $P\equiv0$), and that force is relevant only for suspended variants
+(Sec.~\ref{sec:mech}). The vacuum layer is therefore an \emph{audit} of the material models and the mechanical design.
+It is not a correction to the optics.
+\input{ln_scales_table}
+
+%==============================================================================
+\section{Materials}
+\label{sec:materials}
+
+\paragraph{Lithium niobate.} Congruent LN uses the Zelmon \emph{et al.} Sellmeier equations~\cite{Zelmon1997} for $n_o$
+and $n_e$. They are written as three exact Lorentz poles, so the same model runs in RCWA and as auxiliary-differential-
+equation poles in FDTD (\texttt{materials.jl}, \texttt{lithium\_niobate}). At 1550\,nm the model reproduces Zelmon to
+$5\times10^{-4}$ in $n$ (\res{verdict.txt}, item 0). X-cut geometry places the optic axis in plane along lab $y$, so
+$y$-polarised light sees $n_e$ and couples through $d_{33}$.
+
+For Casimir calculations at $\mu$m gaps the infrared matters. The vacuum engine adds to the two UV Zelmon terms a
+Barker--Loudon sum of damped Lorentz oscillators~\cite{BarkerLoudon1967},
+\begin{equation}
+\varepsilon(\omega)=\varepsilon_\mathrm{UV}(\omega)+\sum_j\frac{S_j\,\omega_{TO,j}^2}{\omega_{TO,j}^2-\omega^2-i\gamma_j\omega},
+\qquad S_j>0,
+\end{equation}
+with four A$_1$ ($E\parallel c$) and seven E ($E\perp c$) modes (TO frequencies, strengths and widths of Barker and
+Loudon, consistent with the Raman data of~\cite{Margueron2012,Sanna2015,Bernhardt2024}). Every term is a positive
+damped Lorentzian, so the model is passive and Kramers--Kronig consistent by construction, and its LO frequencies (the
+zeros of $\operatorname{Re}\varepsilon$) interlace with the TO ones: LO$_e$ = 272, 306, 423, 856\,cm$^{-1}$ (Raman 274,
+330, 422, 871) and LO$_o$ = 199, 239, 297, 342, 423, 457, 873\,cm$^{-1}$ (Raman 192, 237, 297, --, 369, 428, 456,
+877). The static values are $\varepsilon_e(0)=24.3$ and $\varepsilon_o(0)=41.2$; the Lyddane--Sachs--Teller product of the
+model's own TO/LO frequencies reproduces them exactly (\res{results/ln_phonon/ir_model.txt}). This replaces an earlier
+factorised TO/LO product whose lists were not interlaced (see the audit below and Sec.~\ref{sec:phonon}).
+SiO$_2$ uses Malitson~\cite{Malitson1965}, Au a Drude model
+(9.0\,eV, 35\,meV), and Si a single oscillator.
+
+\paragraph{$\chi^{(2)}$ tensor.} Class $3m$ with $d_{33}=25.2$, $d_{31}=4.4$ and $d_{22}=2.1$\,pm/V, and $\chi=2d$.
+\emph{All rates scale as $d^2$.} With the 1313\,nm value $d_{33}=19.5$\,pm/V every SHG efficiency and pair rate is
+multiplied by $(19.5/25.2)^2=0.5988$. The SPDC code reproduces this ratio exactly
+(\res{spdc_map.txt}: $0.5988$; \res{spdc_pillars.txt}: $0.6001$, where $d_{31}$ is not rescaled).
+$d_{33}$ disperses (Miller's rule), and 25.2\,pm/V is an upper estimate at 1550\,nm. Quoting both values brackets the
+uncertainty.
+
+\paragraph{Kramers--Kronig and passivity audit.} \texttt{check\_material} is ported from the Hadamard study
+(Sec.~\ref{sec:port}). It tests four things:
+\begin{enumerate}
+\item passivity, i.e.\ the minimum eigenvalue of $\operatorname{Im}\varepsilon(\omega)$ on a real-frequency grid;
+\item that $\varepsilon(i\xi)\ge1$ and is non-increasing;
+\item numerical Kramers--Kronig consistency between $\operatorname{Im}\varepsilon(\omega)$ and $\varepsilon(i\xi)$ for lossy models;
+\item the signs of the oscillator strengths of lossless pole models.
+\end{enumerate}
+Table~\ref{tab:kk} lists every model used anywhere in this work. Two findings stand out.
+\begin{enumerate}
+\item The TO/LO lists of the factorised phonon product used in the first version of this work were not interlaced
+  ($\omega_{LO,j}>\omega_{TO,j+1}$). This gave negative oscillator strengths: $-0.697$ at TO\,367\,cm$^{-1}$ and $-0.033$
+  at TO\,660\,cm$^{-1}$ (ordinary), and $-0.195$ at TO\,331\,cm$^{-1}$ (extraordinary), i.e.\ gain once damped. The
+  model is now replaced by the Barker--Loudon oscillator sum above, which passes (minimum
+  $\operatorname{Im}\varepsilon\approx10^{-10}$, positive strengths); the legacy product is kept only as a labelled
+  comparison. Re-running the torque and pull-in calculations changes the torque by $+0.5\%$ (100\,nm) and $-0.5\%$
+  (1\,$\mu$m) and the pull-in pressures by $\le2\%$; the critical gaps do not change (Table~\ref{tab:torque},
+  \res{results/vacuumqed/pullin.txt}). The optics use Zelmon and are unaffected.
+\item The constant-loss proxy $\varepsilon_Z(1+i/2000)$, which we use to cap the quasi-BIC $Q$, is (correctly) flagged as
+  non-passive / KK-inconsistent. It is used only at the two design wavelengths, never on the imaginary axis.
+\end{enumerate}
+The deliberately bad controls are detected: a negative strength gives gain, and a negative damping gives a KK mismatch of 2.0.
+\input{ln_kk_table}
+
+%==============================================================================
+\section{Solvers and validation}
+\label{sec:solvers}
+
+\subsection{Compact fourth-order FDTD with $\chi^{(2)}$ and $\chi^{(3)}$}
+The time-domain reference is the compact fourth-order FDTD of the companion manuscript~\cite{KoranneCompact4}
+(\texttt{nlmaxwell1d.jl}, \texttt{fdtd3d.jl}). It has these components:
+\begin{itemize}
+\item Lorentz auxiliary-differential-equation (ADE) dispersion;
+\item a node-based Newton/Jacobi constitutive solve for $D=\varepsilon_0(\varepsilon_\infty E+P_\mathrm{lin})+P_\mathrm{NL}(E)$, with the full $3m$ $\chi^{(2)}$ tensor;
+\item an energy-conserving discrete-gradient Kerr law;
+\item a convolutional perfectly matched layer (CPML).
+\end{itemize}
+Validation (\res{results/fdtd3d/}):
+\begin{itemize}
+\item fourth-order convergence (errors $7.7\times10^{-3}\to9.5\times10^{-5}$, order 4.00, with Yoshida composition);
+\item discrete energy conserved to $1.6\times10^{-13}$ (3D Kerr);
+\item SHG coherence length $L_c$ within $0.02\%$ of the scheme's discrete dispersion;
+\item SH amplitude within $0.3\%$ of the slowly-varying-envelope result.
+\end{itemize}
+
+\subsection{Anisotropic RCWA and the reciprocity overlap}
+\texttt{spdc.jl} is an RCWA~\cite{Moharam1995} for diagonal anisotropic layers. It uses Li's inverse rule~\cite{Li1996}
+and a global-matrix internal-field solve. For a nonlinear process the radiated amplitude into an outgoing plane wave
+$\hat e$ follows from Lorentz reciprocity~\cite{Roke2004,OBrien2015}. It is the overlap of the source polarisation with
+the \emph{reverse} field: the linear field that a plane wave incident from the detector direction would produce. For SHG,
+\begin{equation}
+E_\mathrm{out}(2\omega)=C\,E_\mathrm{inc}^2,\qquad C=\frac{k_0^2\,|\gamma|}{4\,k_z A}\,10^{-12}\ \text{(m/V)},\qquad
+\gamma=\int_\mathrm{cell}\chi^{(2)}\!:\!\mathbf E_\omega\mathbf E_\omega\cdot\mathbf E^\mathrm{rev}_{2\omega}\,dV ,
+\end{equation}
+\begin{equation}
+\frac{\eta}{I}=\sum_\mathrm{channels}\frac{n\,|C|^2\cos\theta}{\tfrac12 c\varepsilon_0 n_\mathrm{in}^2}\,10^{4}\ \ \text{(cm}^2/\text{W)} .
+\end{equation}
+For SPDC, quantum--classical correspondence~\cite{Poddubny2016,Lenzini2018} gives the pair amplitude as the same
+overlap with \emph{two} reverse fields (signal and idler). It yields an absolute rate density in pairs/s/sr/nm/mW
+(\texttt{pair\_rate\_density}). Table~\ref{tab:valid} collects the validation.
+\input{ln_valid_table}
+
+\paragraph{Exact SHG$\leftrightarrow$SPDC reciprocity.}
+At degeneracy ($\lambda_F=2\lambda_P$), normal incidence and emission into air, the pair density in a polarisation
+channel equals the SHG efficiency of the same channel times a structure-independent constant:
+\begin{equation}
+\frac{dN_{ab}}{dt\,d\lambda\,d\Omega\,P_p}\Big[\tfrac{\text{pairs}}{\text{s nm sr mW}}\Big]=K\,
+\frac{\eta_{\mathrm{SHG},ab}}{I}\Big[\tfrac{\text{cm}^2}{\text{W}}\Big],\qquad K=\frac{c\,10^{-16}}{\lambda_F^4}=5.1939\times10^{15}\
+\text{at }1550\text{ nm}.
+\label{eq:K}
+\end{equation}
+We tested this on a $300$\,nm film, a suspended $600$\,nm film, two quasi-BIC dimers and a Mie pillar array
+(\res{joint.txt}, \res{joint_kcheck.txt}). For the $yy$ (d$_{33}$) channel, $K_{yy}/K_\mathrm{th}=1.000000$ (film and
+dimer) and $0.99959$ (pillars, truncation level). The \emph{polarisation-summed} pair rate exceeds $K\eta_{yy}$ by the
+$xx$ pair channel. That channel is driven by $d_{31}$ and has no counterpart in a $y$-polarised SHG measurement. Its share
+is $2.9\%$ for films ($(4.4/25.2)^2=3.0\%$), $1.5\times10^{-10}$ for the quasi-BIC, and $68\%$ for Mie pillars, which have an
+$x$-polarised resonance. A $y$-polarised SHG measurement thus calibrates the $yy$ pair rate of the same chip exactly.
+
+\subsection{Vacuum QED: planar Lifshitz engine (VacuumQED)}
+\texttt{vacuumqed.jl} computes the vacuum-subtracted correlators $\langle EE\rangle$, $\langle BB\rangle$ and
+$\langle EB\rangle$ and the full $T_{\mu\nu}(z)$ in the gap of a planar, possibly uniaxial, multilayer. It works at
+imaginary frequency~\cite{Lifshitz1956,LandauECM}, uses closed-form $4\times4$ Berreman modes~\cite{Berreman1972}, and
+includes Matsubara sums and a quantum-energy-inequality (QEI) worldline check. Validation
+(\res{results/vacuumqed/validation.txt}, \res{sopova_ford.txt}):
+\begin{itemize}
+\item Brown--Maclay $T^{\mu\nu}=\frac{\pi^2}{720a^4}\operatorname{diag}(-1,1,1,-3)$~\cite{BrownMaclay1969} to $7\times10^{-10}$, uniform in $z$;
+\item Boyer PEC|PMC $=-\tfrac78\times$PEC exactly~\cite{Boyer1974};
+\item Lifshitz pressure from $T^{zz}$ equals the round-trip formula to $10^{-15}$ (isotropic) and $7\times10^{-13}$
+  (twisted X-cut LN);
+\item dilute and plasma-model asymptotics ($1-\tfrac{16}{3}\tfrac{d}{a}+24\tfrac{d^2}{a^2}$~\cite{Bordag2009}) to
+  $O((d/a)^3)$;
+\item the Sopova--Ford sign change of $\rho(a/2)$ at $\omega_pa\approx100$ (computed $+7.6\times10^{-3}$ at 60,
+  $-4.4\times10^{-4}$ at 100, $-1.2\times10^{-2}$ at 1000, PEC limit $-1.37\times10^{-2}$ in units of
+  $a^{-4}$)~\cite{SopovaFord2005};
+\item the single-plasma-half-space asymptote of Ref.~\cite{SopovaFord2002}: $U/U_\mathrm{asym}=0.988$ at $\omega_pz=10^{-2}$.
+\end{itemize}
+
+\subsection{Merged Hadamard / periodic-cell layer (VacuumCell)}
+\label{sec:port}
+The parallel ``HADAMARD'' study~\cite{HadamardLifshitz} wrote a clean-room Casimir / point-split solver
+(DMRG repository, branch \texttt{hadamard-lifshitz}, commit \texttt{9b3bdbe}, \texttt{src/casimir/*.jl}). We keep
+VacuumQED as the planar engine. From that solver we port, as the add-on module \texttt{VacuumCell}
+(\texttt{src/vacuumcell.jl}), only the pieces MetaFD lacked, converted to $\mu$m and \texttt{HBARC\_J\_UM4}:
+\begin{enumerate}
+\item the periodic RCWA unit-cell Green's function (Li inverse rule) with a $C^\infty$ partition-of-unity Bloch
+  integration, giving cell averages $\bar\rho(z)$ and $\bar P(z)$;
+\item the explicit Hadamard parametrix and point splitting;
+\item general (biaxial, rotated) $\varepsilon$ tensors;
+\item TGTG log-det energy~\cite{LambrechtNetoReynaud2006,Rahi2009} with an analytic pressure $\operatorname{tr}[(I-M)^{-1}\partial_aM]$;
+\item \texttt{check\_material}.
+\end{enumerate}
+The source is credited in the file header, its module boundary is kept, and the DMRG repository is not modified. The
+merged results are the subject of Sec.~\ref{sec:vacuum}.
+
+%==============================================================================
+\section{Vacuum-boundary and Hadamard results: what holds and what does not}
+\label{sec:vacuum}
+
+This section merges the parallel study's results~\cite{HadamardLifshitz} (HANDOFF \S2, \S4) with our reproductions in
+\texttt{VacuumCell} and the independent VacuumQED numbers. Sources: \res{results/vacuumqed/port_validation.txt},
+\res{port_grating.txt}, \res{port_torque.txt}, \res{materials_check.txt}, \res{claims.txt}, \res{hadamard.txt}, \res{qei.txt}.
+
+\subsection{Hadamard subtraction equals vacuum subtraction in a vacuum region}
+In a source-free vacuum region the Hadamard parametrix depends only on the local flat geometry. It is therefore exactly
+the Minkowski two-point function~\cite{DecaniniFolacci2008}:
+\begin{equation}
+H^{EE}_{ij}=\frac{2\delta_{ij}\tau^2+2\Delta_i\Delta_j-\delta_{ij}\sigma}{\pi^2\sigma^3},\qquad\sigma=\tau^2+\Delta^2,
+\end{equation}
+and $G-H=G_\mathrm{scat}$. In an Au|Au gap ($a=100$\,nm, $z=0.3a$) the point-split $\operatorname{tr}(G_\mathrm{full}-H)$
+converges to the coincidence value $1.19601403\times10^{4}\,\mu$m$^{-4}$ (VacuumQED: identical to 9 digits) as
+$O(\tau^2)$. The relative deviation is $1.05\times10^{-1}$, $2.8\times10^{-2}$, $7.1\times10^{-3}$ and
+$1.79\times10^{-3}$ at $\tau=20$, $10$, $5$ and $2.5$\,nm (coefficient $-2.87\,\mu$m$^{-2}$). For an in-plane split
+$\Delta x$ it is $8.5\times10^{-2}\to5.6\times10^{-3}$, also $O(\Delta^2)$ (Fig.~\ref{fig:hadamard}). VacuumQED's
+independent normal-split audit (\res{hadamard.txt}) shows the same thing: the scattered part is smooth as $z'\to z$, while
+the free part $1/(\pi^2\Delta^4)$ carries the whole singularity. There is no separate ``state solve''. For a linear
+passive medium in equilibrium the state is fixed by the fluctuation--dissipation theorem.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.7cm},width=0.42\textwidth,height=0.36\textwidth]
+\nextgroupplot[xmode=log,ymode=log,xlabel={split $\tau$ or $\Delta x$ ($\mu$m)},ylabel={rel.\ dev.\ of $\operatorname{tr}(G-H)$},
+  legend pos=south east,legend style={font=\footnotesize}]
+\addplot[mark=*,blue] table[x=tau,y=reldev]{data/ln_hadamard_tau.dat};\addlegendentry{Euclidean time $\tau$}
+\addplot[mark=square*,red] table[x=dx,y=reldev]{data/ln_hadamard_dx.dat};\addlegendentry{in-plane $\Delta x$}
+\addplot[dashed,domain=0.0025:0.02] {2.87*x^2};\addlegendentry{$2.87\,\tau^2$}
+\nextgroupplot[xmode=log,ymode=log,xlabel={distance $z$ from Au (nm)},ylabel={$\rho$ (J/m$^3$)},legend pos=north east,legend style={font=\footnotesize}]
+\addplot[mark=*,blue] table[x expr=\thisrow{zfrac}*100,y=rho]{data/ln_rho_augap.dat};\addlegendentry{100 nm Au|Au gap}
+\addplot[mark=o,red] table[x=z_nm,y=rho]{data/ln_rho_half.dat};\addlegendentry{single Au half-space}
+\addplot[dashed,domain=2:300] {6.33e3*(10/x)^3};\addlegendentry{$z^{-3}$}
+\addplot[dotted,thick,domain=30:300] {118.7*(30/x)^4};\addlegendentry{$z^{-4}$}
+\end{groupplot}\end{tikzpicture}
+\caption{Left: Hadamard point splitting in an Au|Au gap ($a=100$\,nm, $z=0.3a$). $G_\mathrm{full}-H$ converges to the
+vacuum-subtracted coincidence value as $O(\tau^2)$ (\res{port_validation.txt} \S4). Right: renormalised energy density
+next to Au. In the gap it is symmetric about $a/2$, so only $z\le a/2$ is shown. The dispersive near field is
+$\propto z^{-3}$; a non-dispersive boundary would give a scale-free $z^{-4}$~\cite{HelferLang1999}. Data:
+\res{data/ln_hadamard_*.dat}, \res{ln_rho_*.dat}.}
+\label{fig:hadamard}
+\end{figure}
+
+\subsection{Reference numbers: parallel study vs.\ VacuumCell port vs.\ VacuumQED}
+Table~\ref{tab:eta} reproduces the Lifshitz $\eta=P/P_\mathrm{PEC}$ table, and Table~\ref{tab:rho} the energy density
+across a 100\,nm Au gap and outside a single Au half-space.
+\begin{itemize}
+\item The Green-function $T^{zz}$, TGTG and Fresnel routes in VacuumCell agree with the source to all six printed digits.
+\item VacuumQED, a different code with different quadrature, agrees to $\le4\times10^{-5}$.
+\item One genuine model difference: VacuumQED's own Si model uses $\omega_0=4.34$\,eV $=6.594\times10^{15}$\,rad/s,
+  where the source uses $6.6\times10^{15}$. With its own model VacuumQED gives $\eta(100\,\mathrm{nm})=0.269775$ against
+  $0.269823$. The port uses the source's value.
+\item Ideal plates: $\rho=-4.333753$\,J/m$^3$ (100\,nm) and $-4.333753\times10^{-4}$ (1\,$\mu$m), relative error
+  $3.3\times10^{-9}$, tensor $\operatorname{diag}(-1,1,1,-3)$ to six digits.
+\end{itemize}
+\input{ln_eta_table}
+
+\paragraph{$z^{-3}$ vs.\ $z^{-4}$.} The single-half-space data show a crossover
+(Fig.~\ref{fig:hadamard}, right): $\rho(10\,\mathrm{nm})/\rho(30\,\mathrm{nm})=53.3\approx3^{3.6}$, between the
+electrostatic $3^3=27$ and the retarded $3^4=81$. From 100 to 300\,nm it is $155\approx3^{4.6}$, steeper than $z^{-4}$.
+This is expected: outside a single \emph{perfect} conductor $\rho\equiv0$ ($\langle E^2\rangle=-\langle B^2\rangle$), and
+Au approaches that limit as $z$ grows past the plasma wavelength, so the $E^2$ and $B^2$ contributions cancel more and more. In units of the PEC value
+$3/(16\pi^2z^4)$, VacuumQED's $z^4\langle E^2\rangle$ (\res{hadamard.txt}) is the same constant at every $z$ for
+non-dispersive media ($0.4621$ for $\varepsilon=4$, $0.8847$ for $\varepsilon=100$: scale-free $z^{-4}$, the
+Helfer--Lang situation~\cite{HelferLang1999}). For Au it rises from $0.032$ at 1\,nm to $0.96$ at 1\,$\mu$m: the near
+field is $z^{-3}$ (electrostatic) and the far field retarded $z^{-4}$ with $\varepsilon(0)$. For LN it rises from
+$0.044$ to $0.60$.
+
+\subsection{Energy conditions}
+The energy-condition results are as follows.
+\begin{enumerate}
+\item \textbf{Tangential null energy condition} $T(k,k)\ge0$ for $k=(1,\pm\hat x)$ or $(1,\pm\hat y)$:
+  \emph{holds} for all 14 gap configurations (PEC, Boyer, $\varepsilon=4/100$, plasma, Au, Si, LN z-cut, LN x-cut at
+  0/30/45/90$^\circ$ twist, LN|Au, LN|SiO$_2$) $\times$ 5 heights and for 10 half-spaces $\times$ 3 heights. The minimum
+  is $T(k,k)/|P|=-9\times10^{-12}$ (round-off). PEC and Boyer saturate it: $\rho+P_t=0$. For a tilted biaxial pair
+  outside VacuumQED's scope the tangential minimum is $+630$\,J/m$^3$ at $z=0.2a$ (\res{port_validation.txt} \S5).
+\item \textbf{Normal-direction null energy condition} $k=(1,0,0,\pm1)$: \emph{fails} for PEC. Brown--Maclay gives
+  $T(k,k)=\rho+P=4\rho=-4\pi^2/(720a^4)=-17.33$\,J/m$^3$ at 100\,nm. The parallel study found this first. The
+  all-direction scan of the port gives $-17.3263$ at $\hat n\approx\hat z$, against $4\rho=-17.3350$. A verdict ``NEC
+  holds'' is therefore only meaningful together with the set of $k$ scanned. Our \texttt{vacuum\_invariants} gate scans
+  tangential $k$ only and labels the flag \texttt{nec\_tangential}. Pointwise violations are allowed. QEIs bound only
+  \emph{averages}: the worldline QEI with $g=\cos^4(\pi\tau/L)$, $L\le L_\mathrm{max}=2\min(z,a-z)$ is satisfied in all 13
+  configurations, worst ratio $-7.6\times10^{-4}$ (PEC) (\res{qei.txt}).
+\item \textbf{$3\rho\ge P$} holds, saturated by PEC. It is not independent: with tracelessness it is a sum of tangential
+  null contractions. For real media the margin is large because $\rho$ near a real surface is large and positive, e.g.\
+  Au|Au at 100\,nm: $\rho(a/2)=+30.0$\,J/m$^3$ against $-4.33$ for PEC.
+\item \textbf{$\rho\ge0$ outside a single half-space} holds for all 10 half-spaces, with $P=0$ outside to $10^{-17}$. For
+  isotropic media there is a short proof. The energy density is a positive-weight integral of $r_s+r_p$, and
+  $r_s+r_p=2(\varepsilon-1)k^2/[(\kappa+\kappa_m)(\varepsilon\kappa+\kappa_m)]\ge0$ for $\varepsilon(i\xi)\ge1$.
+\item \textbf{$\rho\ge0$ in gaps (weak energy condition)} \emph{fails}. It fails for PEC, and for the plasma model when
+  $\omega_pa\gtrsim100$~\cite{SopovaFord2005}. For Au, LN and $\varepsilon=4$ at 100\,nm, $\rho(a/2)>0$.
+\item $\partial_zP=0$ is local conservation $\partial_iT^{iz}=0$. It is true but trivial, and we use it as a numerical
+  check ($9\times10^{-8}$).
+\end{enumerate}
+Caveat: these statements are at $T=0$ for passive, reciprocal, stationary media. Sopova and Ford~\cite{SopovaFord2005}
+report NEC/WEC violations at finite reflectivity \emph{and} non-zero temperature. Our 300\,K runs
+(\res{thermal.txt}: Au|Au and LN|LN, blackbody included) still pass the tangential and trace checks.
+
+\paragraph{The ``Helfer--Lang theorem''.} The note we audited invoked a ``Helfer--Lang theorem'' claiming that
+boost-invariance of the walls is required for QEI/positivity arguments, and that a dielectric at rest therefore escapes
+them. This is a misattribution. Helfer and Lang~\cite{HelferLang1999} \emph{computed} $\langle E^2\rangle$,
+$\langle B^2\rangle$ and a positive energy density outside a \emph{non-dispersive} dielectric half-space (scale-free
+$z^{-4}$). They did not prove a positivity theorem. Pfenning~\cite{Pfenning2000} added frequency dependence. The
+boosted-double-cone QEI argument~\cite{FewsterOlumPfenning2007} needs a stationary Hadamard state, a free field locally in
+the vacuum region, and a worldline whose double cone stays in that region. It does \emph{not} need boost-invariant walls.
+Our numbers reproduce the actual Helfer--Lang result: exact $z^{-4}$ for a non-dispersive half-space with $\rho>0$.
+
+\subsection{Periodic cells: Si grating convergence and the effective-medium limit}
+The source benchmark is a Si grating (period 60\,nm, 50\% fill, 25\,nm deep, on Si) facing Au across a 100\,nm gap.
+Table~\ref{tab:grating} gives the result. $\bar\rho(0.3a)$ converges monotonically in the number of orders
+($91.46\to90.43$\,J/m$^3$ from $\pm2$ to $\pm8$). $\bar P$ is flat in $z$ ($-3.3522$\,Pa at $\pm8$) and agrees with the
+TGTG log-det pressure ($-3.3541$ at $\pm4$). Both match the source's $90.43$ and $-3.352$. In the effective-medium limit
+(50\% Si grating, $\Lambda=a/10$, 30\,nm thick, on Au) the grating and the homogeneous biaxial EMT film differ by
+$0.568\%$. The source gives $0.58\%$ at $\Lambda=a/10$ and $0.30\%$ at $a/20$.
+\input{ln_grating_table}
+
+\subsection{X-cut LN Casimir torque: why the two studies differ}
+For two X-cut LN half-spaces with in-plane optic axes twisted by $\theta$, $E(\theta)-E(0)\propto\sin^2\theta$ to
+$10^{-4}$ (\res{torque.txt}). The parallel study reports $E(0)=-7.189\times10^{-8}$\,J/m$^2$ and
+$\Delta E=2.393\times10^{-11}$\,J/m$^2$ at 100\,nm, and $-1.034\times10^{-10}$, $7.647\times10^{-14}$ at 1\,$\mu$m.
+VacuumCell reproduces these exactly with the source's LN model. Our VacuumQED gives $-7.23946\times10^{-8}$ and
+$2.43854\times10^{-11}$ (100\,nm), and $-1.08362\times10^{-10}$ and $9.58894\times10^{-14}$ (1\,$\mu$m). The difference is
+the LN model (Table~\ref{tab:torque}):
+\begin{itemize}
+\item \textbf{Z3} is the source's \texttt{linbo3}, the full 3-term Zelmon Sellmeier. The handoff calls it
+  ``no phonons'', but its third term is a single lumped IR pole ($\lambda\approx20$--22\,$\mu$m), so
+  $\varepsilon_e(0)=13.5$ and $\varepsilon_o(0)=17.5$.
+\item \textbf{UV} has the two UV terms only ($\varepsilon(0)\approx4.6$--$4.9$).
+\item \textbf{PH} is our UV + Barker--Loudon phonon model ($\varepsilon_e(0)=24.3$, $\varepsilon_o(0)=41.2$); PHold is the
+  replaced, non-passive TO/LO product ($25.9$, $43.5$).
+\end{itemize}
+The torque samples the in-plane birefringence $\Delta\varepsilon(i\xi)$ for $\xi\lesssim1/a$. At 100\,nm the weight sits
+at $\xi\approx5\,\mu$m$^{-1}$ ($\approx1$\,eV), far above the phonon band (TO 151--660\,cm$^{-1}$
+$=0.095$--$0.41\,\mu$m$^{-1}$). All models therefore agree to a few per cent: PH/Z3 $=1.019$, UV/Z3 $=0.902$. At
+1\,$\mu$m the weight moves to $\xi\approx0.5\,\mu$m$^{-1}$, whose $e^{-2\xi a}$ tail reaches the phonons. There UV-only
+underestimates (UV/Z3 $=0.326$), the single lumped pole captures part of the effect, and the full TO/LO model gives the
+largest torque (PH/Z3 $=1.254$; PHold 1.260). PH computed through VacuumCell equals VacuumQED to $10^{-6}$. The parallel study's
+expectation, ``ours larger, especially at 1\,$\mu$m'', is confirmed. For $\mu$m gaps the phonon model should be used,
+now in its passive Barker--Loudon form. The torque is $2.4\times10^{-23}$\,N\,m on a
+1\,$\mu$m$^2$ plate at 100\,nm. That is measurable only with liquid-crystal set-ups~\cite{Munday2005,Somers2018}.
+\input{ln_torque_table}
+
+\subsection{Quadrature convergence and use as audit gates}
+In the source solver the relative error of $P$ for Au at 100\,nm is $10^{-3}$, $1.3\times10^{-4}$, $5.7\times10^{-6}$ and
+$2.1\times10^{-6}$ for $(h,n_\theta)=(0.32,8)$, $(0.16,16)$, $(0.08,32)$ and $(0.04,48)$. In VacuumQED
+(\res{hadamard.txt}) it is $\Delta\rho/\rho=3\times10^{-6}$ and $\Delta P/P=2\times10^{-8}$ at production settings
+(Au|Au, $h=0.05$, $n_\theta=48$). PEC converges spectrally, from $7.9\times10^{-7}$ at $(0.2,12)$ to $2.4\times10^{-12}$
+at $(0.1,24)$.
+
+Everything above is turned into two gates that every proposed design must pass (Sec.~\ref{sec:audit}).
+\begin{itemize}
+\item \texttt{vacuum\_invariants(stack,z)} checks conservation, tangential NEC, $3\rho\ge P$, $\rho\ge0$ outside single
+  interfaces and $T^{0i}=0$.
+\item \texttt{check\_material} checks passivity and KK consistency.
+\end{itemize}
+A failure signals a non-causal or non-passive $\varepsilon(i\xi)$ model or a code bug, not new physics.
+
+%==============================================================================
+\input{ln_design_sections}
+\input{ln_phonon}
+
+\bibliographystyle{unsrt}
+\bibliography{ln_nonlinear_design}
+\end{document}

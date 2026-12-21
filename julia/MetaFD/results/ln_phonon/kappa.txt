@@ -1,0 +1,71 @@
+# Lattice thermal conductivity from MACE-MP-0 (medium) FC2/FC3, phono3py 4.13 + phono3py-gpu 1.1.0 on the GB10 (W/mK)
+## Si (diamond, 8-atom conventional cell, fc3 2x2x2, fc2 4x4x4, mesh 19^3, 300 K)
+  cpu_lbte     cpu      iso=0 lbte=1  κ = 43.26 (P 43.26, C 0.000)  t = 86.7 s
+  cpu_rta      cpu      iso=0 lbte=0  κ = 42.59 (P 42.59, C 0.000)  t = 24.4 s
+  gpu_lbte     GPU      iso=0 lbte=1  κ = 43.26 (P 43.26, C 0.000)  t = 29.3 s
+  gpu_rta      GPU      iso=0 lbte=0  κ = 42.59 (P 42.59, C 0.000)  t = 25.0 s
+  gpu_rta_iso  GPU      iso=1 lbte=0  κ = 40.89 (P 40.89, C 0.000)  t = 25.9 s
+  gpu_wte      WTE-GPU  iso=0 lbte=0  κ = 42.88 (P 42.82, C 0.067)  t = 25.0 s
+  RTA GPU/CPU parity: Δκ/κ = 5.49e-14, speed-up 1.0x
+## Matbench-Discovery kSRME subset (WTE-RTA + isotopes, 300 K, 19^3; ase bulk cells, NOT the phononDB supercells)
+   material  κ_DFT(PBE)  κ_MACE-MP-0(leaderboard, WTE)  this work
+   GaAs     32.140   23.960   BTE-RTA (CPU, MLIP on CPU)   23.718 (36.9 s): vs leaderboard -1.0%
+   KCl       6.145    4.865   BTE-RTA (CPU, MLIP on CPU)    4.752 (34.5 s): vs leaderboard -2.3%
+   LiF      14.150    9.410   WTE-GPU    9.410 (114.0 s) | RTA GPU    9.016 (119.1 s) CPU    9.016 (40.5 s): rel.diff 1.3e-14, speed-up 0.3x
+   MgO      47.930   29.980   WTE-GPU   29.920 (95.1 s) | RTA GPU   29.619 (90.5 s) CPU   29.619 (36.9 s): rel.diff 1.2e-14, speed-up 0.4x
+   NaCl      7.214    4.656   WTE-GPU    4.652 (115.7 s) | RTA GPU    4.521 (114.6 s) CPU    4.521 (40.5 s): rel.diff 6.5e-15, speed-up 0.4x
+## LiNbO3 (R3c, 10-atom primitive, MACE-MP-0 medium; fc3 2x2x2 (80 atoms), fc2 3x3x3 (270 atoms)); κ_a = xx, κ_c = zz
+  wte12 (WTE: κ = κ_P (Peierls, RTA) + κ_C (coherences))
+    T =    10 K  κ_a = 5978.912  κ_c = 4953.612  (coherence fraction a 0.000, c 0.000)
+    T =    20 K  κ_a = 1376.727  κ_c = 1461.271  (coherence fraction a 0.000, c 0.000)
+    T =    30 K  κ_a = 400.961  κ_c = 417.894  (coherence fraction a 0.000, c 0.000)
+    T =    50 K  κ_a =  74.598  κ_c =  85.962  (coherence fraction a 0.000, c 0.000)
+    T =    75 K  κ_a =  22.668  κ_c =  27.957  (coherence fraction a 0.002, c 0.001)
+    T =   100 K  κ_a =  11.598  κ_c =  14.738  (coherence fraction a 0.007, c 0.005)
+    T =   150 K  κ_a =   5.784  κ_c =   7.512  (coherence fraction a 0.033, c 0.024)
+    T =   200 K  κ_a =   4.071  κ_c =   5.302  (coherence fraction a 0.071, c 0.053)
+    T =   250 K  κ_a =   3.287  κ_c =   4.262  (coherence fraction a 0.113, c 0.086)
+    T =   300 K  κ_a =   2.836  κ_c =   3.651  (coherence fraction a 0.153, c 0.119)
+    T =   400 K  κ_a =   2.325  κ_c =   2.943  (coherence fraction a 0.227, c 0.180)
+    T =   500 K  κ_a =   2.035  κ_c =   2.533  (coherence fraction a 0.290, c 0.234)
+    T =   600 K  κ_a =   1.845  κ_c =   2.261  (coherence fraction a 0.345, c 0.282)
+  wte12_iso (WTE: κ = κ_P (Peierls, RTA) + κ_C (coherences))
+    T =    10 K  κ_a = 4080.640  κ_c = 3356.129  (coherence fraction a 0.000, c 0.000)
+    T =    20 K  κ_a = 1291.774  κ_c = 1348.997  (coherence fraction a 0.000, c 0.000)
+    T =    30 K  κ_a = 393.450  κ_c = 407.864  (coherence fraction a 0.000, c 0.000)
+    T =    50 K  κ_a =  74.276  κ_c =  85.492  (coherence fraction a 0.000, c 0.000)
+    T =    75 K  κ_a =  22.588  κ_c =  27.843  (coherence fraction a 0.002, c 0.001)
+    T =   100 K  κ_a =  11.549  κ_c =  14.666  (coherence fraction a 0.008, c 0.005)
+    T =   150 K  κ_a =   5.758  κ_c =   7.472  (coherence fraction a 0.035, c 0.026)
+    T =   200 K  κ_a =   4.056  κ_c =   5.279  (coherence fraction a 0.073, c 0.055)
+    T =   250 K  κ_a =   3.278  κ_c =   4.248  (coherence fraction a 0.115, c 0.088)
+    T =   300 K  κ_a =   2.830  κ_c =   3.642  (coherence fraction a 0.156, c 0.121)
+    T =   400 K  κ_a =   2.322  κ_c =   2.938  (coherence fraction a 0.229, c 0.182)
+    T =   500 K  κ_a =   2.033  κ_c =   2.529  (coherence fraction a 0.292, c 0.235)
+    T =   600 K  κ_a =   1.844  κ_c =   2.258  (coherence fraction a 0.346, c 0.283)
+  mesh 8^3                           T =   50 K  κ_a =  65.374  κ_c =  80.283  (t = 10 s)
+  mesh 8^3                           T =  300 K  κ_a =   2.710  κ_c =   3.624  (t = 10 s)
+  mesh 16^3                          T =   50 K  κ_a =  76.985  κ_c =  85.506  (t = 1291 s)
+  mesh 16^3                          T =  300 K  κ_a =   2.889  κ_c =   3.669  (t = 1291 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =    1 K  κ_a =   0.000  κ_c =   0.000  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =    2 K  κ_a =   0.000  κ_c =   0.000  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =    4 K  κ_a =   0.006  κ_c =   0.010  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =   10 K  κ_a =   0.536  κ_c =   0.495  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =   20 K  κ_a =   5.560  κ_c =   5.668  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =   50 K  κ_a =  19.697  κ_c =  24.790  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =  100 K  κ_a =   8.265  κ_c =  10.575  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =  200 K  κ_a =   3.390  κ_c =   4.468  (t = 286 s)
+  BTE-RTA (CPU) 12^3 + iso, boundary 0.3 um T =  300 K  κ_a =   2.248  κ_c =   2.997  (t = 286 s)
+  LiNbO3 MACE-MPA-0 medium       cpu_rta_iso T =   50 K  κ_a =  47.986  κ_c =  48.573
+  LiNbO3 MACE-MPA-0 medium       cpu_rta_iso T =  100 K  κ_a =   9.115  κ_c =  10.545
+  LiNbO3 MACE-MPA-0 medium       cpu_rta_iso T =  200 K  κ_a =   3.184  κ_c =   3.925
+  LiNbO3 MACE-MPA-0 medium       cpu_rta_iso T =  300 K  κ_a =   2.061  κ_c =   2.595
+  LiNbO3 MACE-MPA-0 medium       cpu_rta_iso T =  400 K  κ_a =   1.559  κ_c =   1.979
+  α-quartz MACE-MP-0 (12x12x10)  cpu_rta_iso T =   50 K  κ_a =  11.490  κ_c =  26.567
+  α-quartz MACE-MP-0 (12x12x10)  cpu_rta_iso T =  100 K  κ_a =   6.727  κ_c =  13.555
+  α-quartz MACE-MP-0 (12x12x10)  cpu_rta_iso T =  200 K  κ_a =   4.304  κ_c =   7.240
+  α-quartz MACE-MP-0 (12x12x10)  cpu_rta_iso T =  300 K  κ_a =   3.138  κ_c =   5.029
+  α-quartz MACE-MP-0 (12x12x10)  cpu_rta_iso T =  400 K  κ_a =   2.457  κ_c =   3.863
+  LN BTE-RTA+iso 12^3 (5 temperatures), 300 K: GPU κ_a 2.3721 κ_c 3.2011 (266.6 s) vs CPU (16 threads) κ_a 2.3721 κ_c 3.2011 (156.0 s): speed-up 0.6x
+  experiment 300 K: congruent LN κ_a ≈ 3.9-4.4, κ_c ≈ 4.6-5.2 (Yao et al. 2008); stoichiometric κ_ab = 4.0±0.8 (FDTR, Zhou et al. 2026);
+  α-quartz κ_a = 6.2, κ_c = 10.4 (300 K); fused silica 1.38.

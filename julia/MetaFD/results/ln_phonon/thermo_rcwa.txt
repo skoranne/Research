@@ -1,0 +1,5 @@
+# dλr/dn of the quasi-BIC SHG resonance (RCWA M = 15, SHG all channels, peak-refined), δ = 1e-3 per index
+## recommended dimer α=0.15 (Q≈2260): λr = 1.550000 um, FWHM(η) = 0.4750 nm
+  dλr/dn_e = 575.00 nm  dλr/dn_o = 0.00 nm  dλr/dn_SiO2 = 150.00 nm  (per unit index)
+## SPDC-best dimer α=0.1 (Q≈5650): λr = 1.550000 um, FWHM(η) = 0.2000 nm
+  dλr/dn_e = 575.00 nm  dλr/dn_o = 0.00 nm  dλr/dn_SiO2 = 150.00 nm  (per unit index)

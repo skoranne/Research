@@ -1,0 +1,11 @@
+# fc: material=ln model=MACE-MP-0 medium-mpa-0 dist=0.03 A sc=[2, 2, 2] psc=[3, 3, 3]
+  relaxed: cell lengths [5.61314, 5.61314, 5.61314] angles [55.4458, 55.4458, 55.4458] (start [5.49445, 5.49445, 5.49445]), E=-78.510560 eV, max|F|=7.30e-05, vol/atom 11.1829 A^3 (14.0 s)
+  displacements: fc3 4810 supercells x 80 atoms, fc2 10 x 270 atoms
+  MLIP forces: fc3 969.7 s (201.6 ms/cell), fc2 7.5 s; residual |F0| 7.3e-05 / 7.3e-05 eV/A (subtracted)
+  fc done in 992.5 s
+  kappa[cpu_rta_iso] T=  50.0 K: xx 47.9861 yy 47.9861 zz 48.5727 W/mK
+  kappa[cpu_rta_iso] T= 100.0 K: xx 9.1148 yy 9.1148 zz 10.5449 W/mK
+  kappa[cpu_rta_iso] T= 200.0 K: xx 3.1837 yy 3.1837 zz 3.9253 W/mK
+  kappa[cpu_rta_iso] T= 300.0 K: xx 2.0607 yy 2.0607 zz 2.5953 W/mK
+  kappa[cpu_rta_iso] T= 400.0 K: xx 1.5587 yy 1.5587 zz 1.9794 W/mK
+  kappa[cpu_rta_iso] timing: init 0.0 s, conductivity 206.3 s

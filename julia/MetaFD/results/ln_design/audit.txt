@@ -1,0 +1,56 @@
+# (d) vacuum-QED audit gates for the LN designs.  These are constraints / sanity checks, not part of the optics.
+## (1) check_material on every model used in the optics and in the vacuum calculations
+  LN Zelmon e/o (optics: SPDC eps_ln_xcut, RCWA)          PASS
+  SiO2 Malitson (substrate)                               PASS
+  MetaFD lithium_niobate e (FDTD)                         PASS
+  MetaFD lithium_niobate o (FDTD)                         PASS
+  Si single oscillator (pull-in substrate)                PASS
+  Au Drude (tuning mirror)                                PASS
+  VacuumQED LN e with phonons (Casimir torque/pull-in)    FLAG: negative oscillator strength Δε = -0.195 at TO = 331 cm^-1 (lossless model non-passive: Im ε < 0 at that pole once damped)
+  LN loss proxy eps_Z (1 + i/2000) (design only)          FLAG: Im ε(ω) has a negative eigenvalue (min -7.413e-01): gain / non-passive
+  The constant-loss proxy fails KK by construction (constant Im/Re); it is used only at the two design wavelengths to
+  cap Q and never in a vacuum calculation.  The VacuumQED phonon flags are explained in results/vacuumqed/materials_check.txt.
+## (2) vacuum_invariants (VacuumQED planar engine) on the planar analogues of the designs (tangential NEC, 3rho >= P,
+##     dP/dz = 0, rho >= 0 outside a single interface, T0i = 0)
+  LN 0.3 on SiO2, vacuum above                       z=0.05 rho= 1.4639e+01 J/m^3 P=-4.4928e-14 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  LN 0.3 on SiO2, vacuum above                       z=0.10 rho= 9.5271e-01 J/m^3 P= 3.0888e-16 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  LN 0.3 on SiO2, vacuum above                       z=0.20 rho= 6.1434e-02 J/m^3 P= 5.1597e-16 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  suspended LN 0.29 over Si, g = 0.2                 z=0.05 rho= 1.7200e+01 J/m^3 P=-1.8031e-01 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  suspended LN 0.29 over Si, g = 0.2                 z=0.10 rho= 1.9978e+00 J/m^3 P=-1.8031e-01 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  suspended LN 0.29 over Si, g = 0.2                 z=0.15 rho= 1.4821e+01 J/m^3 P=-1.8031e-01 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  LN 0.3/SiO2 metasurface film over Au mirror g = 0.5 z=0.10 rho= 8.0223e-01 J/m^3 P=-6.9191e-03 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  LN 0.3/SiO2 metasurface film over Au mirror g = 0.5 z=0.25 rho= 3.6046e-02 J/m^3 P=-6.9191e-03 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+  LN 0.3/SiO2 metasurface film over Au mirror g = 0.5 z=0.40 rho= 9.5274e-01 J/m^3 P=-6.9191e-03 Pa flags: nec_tangential=true three_rho_P=true dPdz=true rho_nonneg=true T0i=true
+## (3) cell-averaged rho(z), P(z) above the final metasurfaces (VacuumCell, RCWA unit cell + partition-of-unity Bloch sum)
+  recommended dimer α=0.15 on SiO2       ±4 orders: rhō(50/100/200 nm) = 6.1662e+00 6.7922e-01 4.7207e-02 J/m^3  P̄ = -2.1e-14 4.4e-15 4.9e-17 Pa  3rho-P >= 0: true
+  recommended dimer α=0.15 on SiO2       ±8 orders: rhō(50/100/200 nm) = 7.7914e+00 6.8548e-01 4.6753e-02 J/m^3  P̄ = -2.8e-14 -9.0e-16 -7.0e-17 Pa  3rho-P >= 0: true
+  SPDC-best dimer α=0.1 on SiO2          ±4 orders: rhō(50/100/200 nm) = 6.3484e+00 6.9593e-01 4.8192e-02 J/m^3  P̄ = -3.1e-14 3.3e-15 3.7e-16 Pa  3rho-P >= 0: true
+  SPDC-best dimer α=0.1 on SiO2          ±8 orders: rhō(50/100/200 nm) = 8.0154e+00 7.0198e-01 4.7685e-02 J/m^3  P̄ = -2.4e-14 -2.6e-15 -2.0e-16 Pa  3rho-P >= 0: true
+  unpatterned LN 0.3/SiO2 film (VacuumQED): rho(100 nm) = 9.5271e-01 J/m^3
+## (4) Casimir pull-in of the suspended / tunable variants (T = 0)
+  suspended twin grating (Λ=0.944, t=0.307) over Si, g=0.05 um: P̄ = -1.6568e+01 Pa  (unpatterned membrane -3.6162e+01 Pa, ratio 0.458)
+  suspended twin grating (Λ=0.944, t=0.307) over Si, g=0.10 um: P̄ = -1.8074e+00 Pa  (unpatterned membrane -2.6702e+00 Pa, ratio 0.677)
+  suspended twin grating (Λ=0.944, t=0.307) over Si, g=0.20 um: P̄ = -1.2689e-01 Pa  (unpatterned membrane -1.8059e-01 Pa, ratio 0.703)
+  suspended twin grating (Λ=0.944, t=0.307) over Si, g=0.50 um: P̄ = -3.2323e-03 Pa  (unpatterned membrane -4.7623e-03 Pa, ratio 0.679)
+  suspended twin grating (Λ=0.944, t=0.307) over Si, g=1.00 um: P̄ = -1.8203e-04 Pa  (unpatterned membrane -2.9087e-04 Pa, ratio 0.626)
+  Doubly clamped LN bars (width w, thickness t, span L) loaded by q = P̄ Λ w/(w1+w2) per unit length: linearised pull-in when
+  |dq/dg| >= 384 E I / L^4 (I = w t^3/12, E = 170 GPa).  Critical span L_c(g) = (384 E I / |dq/dg|)^(1/4):
+    g ≈ 0.071 um: |dP̄/dg| = 2.952e+08 Pa/m -> bar L_c = 136.3 um
+    g ≈ 0.141 um: |dP̄/dg| = 1.680e+07 Pa/m -> bar L_c = 279.1 um
+    g ≈ 0.316 um: |dP̄/dg| = 4.122e+05 Pa/m -> bar L_c = 705.3 um
+    g ≈ 0.707 um: |dP̄/dg| = 6.101e+03 Pa/m -> bar L_c = 2022.0 um
+  Continuous membrane variant (partially etched, clamped square plate): see results/vacuumqed/pullin.txt (rule: gaps > ~150 nm or spans
+  < ~100 um).  Tunable variant (metasurface on a membrane over a Si/Au mirror with an electrostatic gap): the same P̄(g) table
+  sets the minimum safe gap for a given span.
+## (5) scale of the vacuum stress vs the optics
+  SHG pulsed 10 GW/cm^2            pump u = I/c = 3.336e+05 J/m^3 (inside LN x n, at resonance x ~Q more) ; |rhō(100 nm)| = 6.855e-01 J/m^3 ; ratio 4.9e+05
+  SHG pulsed 1 GW/cm^2             pump u = I/c = 3.336e+04 J/m^3 (inside LN x n, at resonance x ~Q more) ; |rhō(100 nm)| = 6.855e-01 J/m^3 ; ratio 4.9e+04
+  CW SPDC 10 mW in a 6 um spot     pump u = I/c = 1.180e+00 J/m^3 (inside LN x n, at resonance x ~Q more) ; |rhō(100 nm)| = 6.855e-01 J/m^3 ; ratio 1.7e+00
+  CW SPDC 1 mW in a 100 um spot    pump u = I/c = 4.247e-04 J/m^3 (inside LN x n, at resonance x ~Q more) ; |rhō(100 nm)| = 6.855e-01 J/m^3 ; ratio 6.2e-04
+  Plainly: at pulsed SHG intensities (1-10 GW/cm^2) the pump energy density exceeds |rhō(100 nm)| by 4.7-5.7 orders in
+  vacuum and by >= 6 orders inside the LN resonator (x n x Q), so the vacuum stress plays no role in the optics; it enters
+  only as an audit (material passivity /
+  causality, conservation, positivity checks) and as a mechanical constraint (Casimir pull-in of suspended / tunable variants).
+  For weak CW pumping (mW) u_pump can be comparable to |rhō| near the surface, but that comparison is not a coupling: the
+  vacuum stress is the ground-state expectation already contained in the linear eps(ω) used by the optics; it does not
+  modify the chi2 overlap at any order relevant here.  It remains audit/constraint only.

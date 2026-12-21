@@ -20,11 +20,15 @@ derivations, the energy proofs and all results tables.
 | `src/fdtd3d.jl` | 3D GPU compact4 FDTD with ADEs, the LiNbO3 χ2 tensor (3m) and the vector energy-Kerr law. |
 | `src/nlse.jl` | GPU split-step NLSE (SSFM and RK4IP via CUFFT), with GVD from the full Sellmeier, self-steepening and Raman. Coupled SHG equations with QPM. |
 | `src/subgrid1d.jl` | 1D energy-conserving space–time subgridding (SBP-SAT), refinement ratio 2–4. |
+| `src/vacuumqed.jl` | `VacuumQED`: planar Lifshitz/Green's-function engine at imaginary frequency. Isotropic and uniaxial layers (closed-form 4×4 Berreman modes), PEC/PMC, LiNbO3 (Zelmon UV + Barker–Loudon IR oscillators, passive; the old non-interlaced TO/LO product is kept as `LN_PH_LEGACY` / `phonons=:legacy`), Au, Si, SiO2. Vacuum-subtracted ⟨EE⟩, ⟨BB⟩, ⟨EB⟩, T_μν(z), Lifshitz pressure/energy/torque, Matsubara sums, `vacuum_invariants` audit gate, worldline QEI check. |
+| `src/spdc.jl` | `SPDC`: anisotropic (diagonal ε) RCWA with internal fields (global-matrix solve, Li factorization from `rcwa.jl`), χ2 overlap of pump and reverse fields, absolute pair-rate density (pairs/s/sr/nm/mW), closed-form TE film overlap. |
+| `src/vacuumcell.jl` | `VacuumCell` (add-on, ported from DMRG `hadamard-lifshitz` 9b3bdbe `src/casimir/`, converted to µm / `HBARC_J_UM4`): periodic RCWA unit-cell Green's function (Li inverse rule) with partition-of-unity Bloch integration for cell-averaged ρ̄(z), P̄(z); Hadamard point-split; isotropic/uniaxial/biaxial/rotated ε tensors; TGTG log-det energy with analytic pressure and torque; `check_material` (Kramers–Kronig on the imaginary axis and passivity). Use as `const VC = VacuumCell`. |
+| `phonon/` | LN phonon / thermal add-on (not part of the module). `LNPhonon.jl`: Christoffel with piezo stiffening, group velocities, Debye mode fractions, caustics, effective Cij fit, G4CMP config writer, Hankel multilayer heat conduction. `ph3/`: GB10-side phono3py / phono3py-gpu tools (`ph3tools.py` fc + κ with MACE-MP-0, `harmonic.py`, `make_nac.py`, `g4params.py` G4CMP isotope/decay constants, `collect.py`, run scripts). `g4cmp/`: Geant4/G4CMP LNOI phonon Monte Carlo (`lnoi_phonon.cc`, `CMakeLists.txt`, `run_mc.sh`, `CrystalMaps/{LiNbO3,SiO2_iso}`). |
 | `legacy/*.jl` | Julia-1.x ports of the original scripts. The bugs fixed are listed in each file header. |
 | `xpp/` | Corrected `kink_corrected.ode`; XPPAUT case files and their outputs. |
 | `meep/` | Independent MEEP 1.36 references for the unit cell, the lens and the Au rod. |
 
-`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl` and `subgrid1d.jl` are add-on files. A script
+`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl`, `subgrid1d.jl`, `vacuumqed.jl`, `spdc.jl` and `vacuumcell.jl` are add-on files. A script
 does `using MetaFD` and then `include`s them, the same way the scripts in `scripts/` do.
 
 ## Running
@@ -47,6 +51,9 @@ Scripts, in order:
 - `30_gold <stage>`
 - `40_fdtd3d <section>`
 - `50_subgrid`
+- `80_vacuum_spdc <section>` (vacuum QED claim tests and SPDC; sections in the script header; writes `results/vacuumqed/`, `results/spdc/`)
+- `82_ln_phonon <section>` (LN phonons, κ, G4CMP parameters, MC post-processing, thermo-optic limits: `elastic ir kappa g4cmp thermal mc export summary`; heavy parts run on the GB10 via `phonon/ph3` and `phonon/g4cmp`; `82b_ln_thermo_rcwa` gives dλr/dn by RCWA; writes `results/ln_phonon/`)
+- `81_ln_design <section>` (X-cut LNOI SHG/SPDC design: `shg_valid shg_design shg_fdtd spdc_map spdc_pyramid spdc_pillars joint tolerance audit summary`; writes `results/ln_design/`)
 - `90_export_tex` (writes the pgfplots tables into `LaTeX/data/`)
 
 Each script writes its output to `results/<topic>/summary.txt` plus PNGs.
@@ -86,6 +93,24 @@ XPPAUT runs from the container on 10.0.0.102:
 - **Metalens.**
   - The GPU unit-cell library is 400 LHS + 100 Sobol geometries × 21 wavelengths.
   - The MLP surrogate's hold-out error is |Δt| = 0.027 mean and 0.023 rad in phase.
-  - D = 20 µm, f = 10 µm: focus at 9.94 µm, FWHM 0.366 µm (MEEP: 9.976 and 0.348).
-  - D = 60 µm, f = 30 µm: focus at 29.94 µm, FWHM 0.347 µm vs a diffraction limit of 0.376 µm, 74% focusing efficiency.
+  - D = 20 µm, f = 10 µm: focus at 9.93 µm, FWHM 0.367 µm, 74% focusing efficiency, 88% transmission (aperture-limited source; with the full-width source used by MEEP: 9.94 / 0.366, MEEP 9.976 / 0.348).
+  - D = 60 µm, f = 30 µm: focus at 29.94 µm, FWHM 0.349 µm vs a diffraction limit of 0.376 µm, 74% focusing efficiency, 89% transmission.
   - The surrogate plus angular-spectrum prediction correlates 0.999 with the FDTD result.
+- **Vacuum QED / SPDC (`80_vacuum_spdc`, verdict in `results/vacuumqed/verdict.txt`).**
+  - Lifshitz engine reproduces Brown–Maclay to 7e-10, Boyer exactly, Lifshitz pressure from T_μν vs round-trip formula to 1e-15, Sopova–Ford sign change of ρ(a/2) at ω_p a ≈ 100.
+  - T(k,k) ≥ 0, 3ρ ≥ P and ρ ≥ 0 outside a single half-space hold for all tested media (worst −9e-12, roundoff); ρ < 0 in PEC/high-ω_p gaps. Worldline QEI satisfied with ratio ≥ −7.6e-4.
+  - SPDC rate matches the closed-form L² sinc² film result to 1e-10. The earlier separable estimate (~17× over the forward film) is superseded by the full 2D angular map in `results/ln_design/spdc_map.txt`: 3.6e3 pairs/s/mW (NA 0.3), 87× the forward film (peak spectral density ~1e5–1e8×, which is not the relevant number).
+  - HADAMARD merge (`src/vacuumcell.jl`, from DMRG `hadamard-lifshitz` 9b3bdbe): every handoff number reproduced (η Au 0.436577/0.877758, Si 0.269823/0.303960, SiO2 0.046883/0.067615; Au-gap ρ(z) to ≤5e-5 vs VacuumQED; Si grating ρ̄ 90.43 J/m³, P̄ −3.352 Pa); point-split G−H → coincidence as O(τ²); X-cut LN torque with TO/LO phonons is 1.014× (100 nm) / 1.260× (1 µm) the handoff's 3-term-Sellmeier value. `check_material` flags non-interlaced TO/LO in VacuumQED's LN phonon model (≤2% effect on ε(iξ)).
+- **LN phonons and thermal transport (`82_ln_phonon`, `results/ln_phonon/summary.txt`, chapter `LaTeX/ln_phonon.tex`).**
+  - IR model: Barker–Loudon oscillators replace the non-interlaced TO/LO product (check_material now passes); torque changes ±0.5 %, pull-in pressures ≤ 2 %, critical gaps unchanged.
+  - MACE-MP-0 + phono3py-gpu on the GB10: Si κ 42.6 W/mK (GPU = CPU to 5e-14; LBTE 3.0× faster on GPU, RTA no gain). Matbench subset (MgO, NaCl, LiF, KCl, GaAs) within 1–4 % of the MACE-MP-0 leaderboard values.
+  - LiNbO3 (WTE, isotopes, 12³): κ_a 2.83, κ_c 3.64 W/mK at 300 K (exp. ≈ 4, ≈ 5), coherence 15 % → 35 % (300 → 600 K); TO modes 8–12 % soft.
+  - G4CMP LN lattice (`phonon/g4cmp/CrystalMaps/LiNbO3/config.txt`): A = 3.2e-43 s³, B = 2.5e-54 s⁴, decayTT 0.83 (Si check: A ×1.3, B ×3 vs Tamura after velocity correction).
+  - G4CMP MC of the LNOI chip: ~2 % of pump-deposited phonon energy reaches five 10 µm NbN pads; 1.3 % at 20 µm, 3e-4 at 200 µm; arrivals 16–450 ns; > 96 % above 2Δ.
+  - Thermo-optic: dλr/dT = 0.028 nm/K at 300 K → one linewidth at ΔT = 24 K (Q 2260) / 9.8 K (Q 5650); with A = 1e-3 and w = 30 µm, P_max ≈ 37 W / 15 W CW at 300 K.
+- **LN nonlinear-optics design (`81_ln_design`, `results/ln_design/`, write-up `LaTeX/ln_nonlinear_design.tex`).**
+  - SHG reciprocity formula vs 1D χ2 FDTD: ratios 0.994–1.007. 2D compact4 χ2 FDTD on the suspended quasi-BIC twin (Q 452): peak η/I 7.551e-11 vs RCWA 7.560e-11 (0.999), λr +1.26 nm, Q 479.
+  - SHG: dimer quasi-BIC (t = 0.3, full etch, f = 0.7). Lossless η/I ∝ Q² up to 2e-7 cm²/W. With a Q_loss = 2e3 cap the optimum is critical coupling, α = 0.15 (Q_rad 2260): 1.1e-10 cm²/W, 2.4e5× the same-thickness film.
+  - SPDC: α = 0.1 quasi-BIC gives 3.6e3 pairs/s/mW into air (NA 0.3; 50% within NA 0.025), 87× the forward film. Mie pillars (Λ up to 1.4 µm) are ≤1.4× the forward film. A Santiago-Cruz-type pillar on a 0.1 µm residual layer gives 87× the backward film over the 50 nm band (paper: 77×), 39× the forward film. That pyramid scan was truncated at 7/18 shapes.
+  - Exact SHG↔SPDC reciprocity per polarisation channel: K = c·1e-16/λF⁴ (K_yy/K_th = 1.000000).
+  - Audit: all optical models pass `check_material`; ρ̄(100 nm) above the metasurface is 0.69 J/m³. Suspended grating bars over Si have pull-in spans L_c = 136 µm at g ≈ 70 nm and 279 µm at 140 nm.

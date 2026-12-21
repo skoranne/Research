@@ -1,0 +1,5 @@
+# 300 K (T = 0.13101 um^-1, thermal wavelength 1/T = 7.63 um): Matsubara scattered part + blackbody
+  Au|Au a=0.1  T=0: rho= 3.0045e+01 P=-5.6761e+00 Tkk= 4.790e+01 | 300K(+BB): rho= 3.0380e+01 P=-5.6322e+00 Tkk= 4.839e+01 3rho-P= 9.677e+01 | Lifshitz P(300K)/P(0)=0.9923
+  Au|Au a=1    T=0: rho= 5.5850e-04 P=-1.1412e-03 Tkk= 1.408e-03 | 300K(+BB): rho= 1.7141e-03 P=-9.8119e-04 Tkk= 3.062e-03 3rho-P= 6.123e-03 | Lifshitz P(300K)/P(0)=0.8616
+  Au|Au a=3    T=0: rho= 5.9010e-09 P=-1.5208e-05 Tkk= 7.613e-06 | 300K(+BB): rho= 5.7162e-05 P=-8.2866e-06 Tkk= 8.989e-05 3rho-P= 1.798e-04 | Lifshitz P(300K)/P(0)=0.6792
+  LNz|LNz a=1  T=0: rho= 3.2713e-03 P=-3.0626e-04 Tkk= 5.060e-03 | 300K(+BB): rho= 2.8418e-03 P=-3.5056e-04 Tkk= 4.424e-03 3rho-P= 8.876e-03 | Lifshitz P(300K)/P(0)=1.1631

@@ -1,0 +1,28 @@
+# (c) one grating as SHG source and pair source.  Reciprocity (time reversal of the out-modes): the SPDC amplitude for a
+# degenerate pair emitted normally into air from a 775 nm normal pump IS the SFG/SHG overlap for a 1550 nm FF incident
+# normally from air with SH collected normally into air.  Exact relation (y-pol, air, normal, degenerate λF = 2 λP):
+#   dN/(dt dλ dΩ P_p) [pairs/s/nm/sr/mW] = K η_SHG,0/I [cm^2/W],  K = c 1e-16 / λF^4  (λF in m)  = 5.1939e15 at 1550 nm
+## (1) K evaluated numerically on very different structures (must be structure independent)
+  film 0.3                     η0/I = 1.53926e-17 cm^2/W  SPDC = 8.22336e-02  K = 5.342414e+15  K/K_th = 1.02859324
+  film 0.6 suspended           η0/I = 2.45094e-16 cm^2/W  SPDC = 1.31558e+00  K = 5.367676e+15  K/K_th = 1.03345702
+  dimer α=0.1                  η0/I = 3.58983e-09 cm^2/W  SPDC = 1.86452e+07  K = 5.193904e+15  K/K_th = 1.00000000
+  dimer α=0.3, 1.5503 um       η0/I = 1.80081e-13 cm^2/W  SPDC = 9.35325e+02  K = 5.193918e+15  K/K_th = 1.00000275
+  pillars Λ=1.0 w=0.8 t=0.6    η0/I = 9.65659e-16 cm^2/W  SPDC = 1.60193e+01  K = 1.658902e+16  K/K_th = 3.19394120
+## (FWHM column: printed in um by a units bug in the run, converted to nm here; the script is fixed)
+## (2) trade-offs along the asymmetry α (dimer t = 0.3 fully etched, f = 0.7, Λ retuned to 1550; SHG numbers from shg_design)
+##     SPDC: pump 775 nm normal from air, both photons into air.  Integrated rates in pairs/s/mW (= 1/2 signal-bin integral).
+  α=0.050 Q=2.62e+04 FWHM=0.0591 nm | SHG η/I 2.03e-07 (Qm 2e3: 1.04e-11, 1-nm pump 8.74e-09) | SPDC peak 3.91e+08 /s/sr/nm/mW, ∫dλ normal 1.776e+07 /s/sr/mW (Qm 2e3: 1.078e+04) | HWHM sinθx 0.0039 sinθy 0.0082 -> resonant pairs ≈ 8.963e+02 /s/mW
+  α=0.075 Q=1.08e+04 FWHM=0.143 nm | SHG η/I 3.50e-08 (Qm 2e3: 3.82e-11, 1-nm pump 3.58e-09) | SPDC peak 6.75e+07 /s/sr/nm/mW, ∫dλ normal 7.343e+06 /s/sr/mW (Qm 2e3: 4.424e+04) | HWHM sinθx 0.0062 sinθy 0.0138 -> resonant pairs ≈ 9.915e+02 /s/mW
+  α=0.100 Q=5.65e+03 FWHM=0.274 nm | SHG η/I 9.69e-09 (Qm 2e3: 7.56e-11, 1-nm pump 1.84e-09) | SPDC peak 1.86e+07 /s/sr/nm/mW, ∫dλ normal 3.850e+06 /s/sr/mW (Qm 2e3: 1.015e+05) | HWHM sinθx 0.0079 sinθy 0.0180 -> resonant pairs ≈ 8.621e+02 /s/mW
+  α=0.150 Q=2.26e+03 FWHM=0.686 nm | SHG η/I 1.49e-09 (Qm 2e3: 1.10e-10, 1-nm pump 6.39e-10) | SPDC peak 2.86e+06 /s/sr/nm/mW, ∫dλ normal 1.516e+06 /s/sr/mW (Qm 2e3: 2.157e+05) | HWHM sinθx 0.0140 sinθy 0.0293 -> resonant pairs ≈ 9.758e+02 /s/mW
+  α=0.200 Q=1.08e+03 FWHM=1.43 nm | SHG η/I 3.75e-10 (Qm 2e3: 8.47e-11, 1-nm pump 2.51e-10) | SPDC peak 7.13e+05 /s/sr/nm/mW, ∫dλ normal 7.654e+05 /s/sr/mW (Qm 2e3: 2.518e+05) | HWHM sinθx 0.0184 sinθy 0.0382 -> resonant pairs ≈ 8.463e+02 /s/mW
+  α=0.300 Q=378 FWHM=4.1 nm | SHG η/I 4.92e-11 (Qm 2e3: 2.79e-11, 1-nm pump 4.54e-11) | SPDC peak 9.32e+04 /s/sr/nm/mW, ∫dλ normal 2.905e+05 /s/sr/mW (Qm 2e3: 1.902e+05) | HWHM sinθx 0.0310 sinθy 0.0671 -> resonant pairs ≈ 9.500e+02 /s/mW
+  α=0.400 Q=166 FWHM=9.32 nm | SHG η/I 1.11e-11 (Qm 2e3: 8.60e-12, 1-nm pump 1.09e-11) | SPDC peak 2.06e+04 /s/sr/nm/mW, ∫dλ normal 1.467e+05 /s/sr/mW (Qm 2e3: 1.214e+05) | HWHM sinθx 0.0431 sinθy 0.0800 -> resonant pairs ≈ 7.950e+02 /s/mW
+## reading the table
+  * CW SHG (lossless) grows ~Q^2 (field |E|^4 ~ Q^2); the peak pair density grows the same way (same overlap, K above).
+  * What a detector integrates grows much more slowly: ∫dλ ~ Q, and the angular acceptance shrinks ~1/Q in each
+    direction, so the angle- and λ-integrated pair rate is roughly Q-independent or falls; high Q mostly buys spectral
+    and angular brightness (pairs per mode), not pairs per second.
+  * With any realistic loss (Qm = 2e3 cap) both SHG and SPDC peak at critical coupling Q_rad ≈ Q_loss: very small α is
+    counter-productive.  A pulsed (1 nm) FF averages η over the line: η_pulse ≈ η_CW x (linewidth / pump width).
+  * One grating serves both roles; SHG measured into the normal reflected order calibrates the pair rate through K.

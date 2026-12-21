@@ -1,0 +1,166 @@
+\input{ln_sec_shg_spdc}
+
+%==============================================================================
+\section{Joint SHG/SPDC grating}
+\label{sec:joint}
+
+By Eq.~\eqref{eq:K}, \emph{one} grating is both an SHG source and a pair source. Its SHG into the normal reflected
+order calibrates its $yy$ pair density exactly. Table~\ref{tab:joint} follows the family-A dimers along the asymmetry
+$\alpha$, with $\Lambda$ retuned to 1550\,nm (\res{joint.txt}).
+
+\begin{table}[t]\centering\small
+\caption{Trade-offs along $\alpha$ (family A, $t=0.3$, full etch, $f=0.7$). SHG in cm$^2$/W; SPDC: pump 775 nm normal from
+air, both photons into air, $d_{33}=25.2$ pm/V. ``Resonant pairs'' is a 2D Lorentzian estimate
+$\pi\,\mathrm{HWHM}_x\,\mathrm{HWHM}_y\int d\lambda/2$. For $\alpha=0.1$ the full 2D map gives $3.6\times10^{3}$ (NA 0.3), so the
+estimate captures the trend, not the wings.}
+\label{tab:joint}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{cccccccccc}\toprule
+$\alpha$ & $Q$ & FWHM & SHG & SHG & peak density & $\int d\lambda$ normal & $\int d\lambda$, $Q_m=2\!\times\!10^3$ & HWHM & resonant pairs\\
+ & & (nm) & lossless & $Q_m=2\!\times\!10^3$ & (/s/sr/nm/mW) & (/s/sr/mW) & (/s/sr/mW) & $\sin\theta_x$ / $\sin\theta_y$ & (/s/mW)\\\midrule
+0.05 & 26200 & 0.059 & $2.03\times10^{-7}$ & $1.04\times10^{-11}$ & $3.91\times10^{8}$ & $1.78\times10^{7}$ & $1.08\times10^{4}$ & 0.0039 / 0.0082 & 896\\
+0.075 & 10800 & 0.143 & $3.50\times10^{-8}$ & $3.82\times10^{-11}$ & $6.75\times10^{7}$ & $7.34\times10^{6}$ & $4.42\times10^{4}$ & 0.0062 / 0.0138 & 992\\
+0.10 & 5650 & 0.274 & $9.69\times10^{-9}$ & $7.56\times10^{-11}$ & $1.86\times10^{7}$ & $3.85\times10^{6}$ & $1.02\times10^{5}$ & 0.0079 / 0.0180 & 862\\
+\textbf{0.15} & 2260 & 0.686 & $1.49\times10^{-9}$ & $\mathbf{1.10\times10^{-10}}$ & $2.86\times10^{6}$ & $1.52\times10^{6}$ & $2.16\times10^{5}$ & 0.0140 / 0.0293 & 976\\
+0.20 & 1080 & 1.43 & $3.75\times10^{-10}$ & $8.47\times10^{-11}$ & $7.13\times10^{5}$ & $7.65\times10^{5}$ & $\mathbf{2.52\times10^{5}}$ & 0.0184 / 0.0382 & 846\\
+0.30 & 378 & 4.1 & $4.92\times10^{-11}$ & $2.79\times10^{-11}$ & $9.32\times10^{4}$ & $2.91\times10^{5}$ & $1.90\times10^{5}$ & 0.0310 / 0.0671 & 950\\
+0.40 & 166 & 9.3 & $1.11\times10^{-11}$ & $8.60\times10^{-12}$ & $2.06\times10^{4}$ & $1.47\times10^{5}$ & $1.21\times10^{5}$ & 0.0431 / 0.0800 & 795\\\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\paragraph{Reading the trade-offs.}
+\begin{itemize}
+\item \emph{Peak quantities} (SHG lossless, pair density) grow as $Q^2$: $2\times10^{4}$ times from $\alpha=0.4$ to
+  $0.05$. They share the same overlap, as Eq.~\eqref{eq:K} requires.
+\item \emph{What a detector integrates} grows much more slowly. $\int d\lambda$ grows as $\sim Q$, and the angular
+  acceptance shrinks as $\sim1/Q$ in each direction. The angle- and $\lambda$-integrated resonant pair rate is therefore
+  nearly \emph{independent} of $\alpha$: 800--1000 pairs/s/mW in the Lorentzian estimate. High $Q$ buys spectral and
+  angular brightness (pairs per mode), not pairs per second.
+\item \emph{With loss} ($Q_m=2\times10^3$) both figures peak near critical coupling. SHG peaks at $\alpha=0.15$, and the
+  normal $\lambda$-integrated pair density at $\alpha=0.2$ ($2.5\times10^{5}$, against $1.0\times10^{5}$ at
+  $\alpha=0.1$). Very small $\alpha$ is counter-productive for both.
+\end{itemize}
+\textbf{Joint recommendation: $\alpha=0.15$--$0.2$, $\Lambda=0.917$--$0.922\,\mu$m.} At $\alpha=0.15$ the grating gives
+the maximal lossy SHG and within 15\% of the maximal lossy pair density. Its line width (0.7\,nm) and acceptance
+($\sin\theta\approx0.014/0.029$) are compatible with a 1\,nm pump and an NA$\approx0.05$ collection. The pure-SPDC choice
+is $\alpha=0.1$ only if $Q_\mathrm{loss}\gtrsim10^4$ can be reached.
+
+%==============================================================================
+\section{Mechanical and Casimir constraints}
+\label{sec:mech}\label{sec:audit}
+
+\paragraph{Audit gates on the final designs} (\res{results/ln_design/audit.txt}).
+\begin{enumerate}
+\item \texttt{check\_material} passes for every optical model. The only flags are the two known, understood ones in
+  Table~\ref{tab:kk}.
+\item \texttt{vacuum\_invariants} passes on three planar analogues at three heights each, with all five flags true:
+  \begin{itemize}
+  \item LN 0.3 on SiO$_2$: $\rho(100\,\mathrm{nm})=0.953$\,J/m$^3$, $P=3\times10^{-16}$;
+  \item a suspended 0.29\,$\mu$m LN membrane 200\,nm above Si: $P=-0.180$\,Pa, flat;
+  \item an LN film 0.5\,$\mu$m from an Au mirror: $P=-6.9\times10^{-3}$\,Pa.
+  \end{itemize}
+\item Cell averages above the final metasurfaces (VacuumCell). For the recommended $\alpha=0.15$ dimer,
+  $\bar\rho(50/100/200\,\mathrm{nm})=7.79$, $0.685$ and $0.0468$\,J/m$^3$ at $\pm8$ orders ($6.17$, $0.679$, $0.0472$ at
+  $\pm4$). The $\alpha=0.1$ dimer gives $8.02$, $0.702$ and $0.0477$. $\bar P=O(10^{-14})$\,Pa, i.e.\ zero, as it must be
+  above a single body. $3\bar\rho-\bar P\ge0$ everywhere. The grating lowers $\bar\rho(100\,\mathrm{nm})$ by 28\% relative
+  to the film (0.953) because less LN is near the probe point. At 50\,nm the $\pm4$/$\pm8$ difference is 21\%: the
+  near-field cell average needs more orders, while 100--200\,nm is converged to 1\%.
+\end{enumerate}
+
+\paragraph{Pull-in of suspended variants.} Suspension is needed for the FDTD twin and for any tunable (MEMS) version.
+Table~\ref{tab:pullin} and Fig.~\ref{fig:pullin} give the Casimir pressure of the suspended twin grating
+($\Lambda=0.944$, $t=0.307\,\mu$m) over Si, computed with VacuumCell (periodic cell, $\pm4$ orders), and of the
+unpatterned membrane (VacuumQED). The grating feels $0.46$--$0.70$ of the membrane pressure, because it has less material.
+
+For doubly clamped bars of width $w_1$, thickness $t$ and span $L$, loaded by $q=\bar P\Lambda w_1/(w_1+w_2)$, the
+linearised pull-in occurs when $|\partial_gq|\ge384EI/L^4$, with $E=170$\,GPa and $I=w_1t^3/12$. The critical span is
+$L_c=136\,\mu$m at $g\approx71$\,nm, $279\,\mu$m at 141\,nm, $705\,\mu$m at 316\,nm and $2.0$\,mm at 707\,nm. For
+continuous membranes (\res{results/vacuumqed/pullin.txt}) the clamped-plate pull-in gap is $<20$\,nm for $L\le30\,\mu$m,
+47\,nm ($t=0.3$, $L=100\,\mu$m), 122\,nm ($t=0.3$, $L=300\,\mu$m) and 78\,nm ($t=0.6$, $L=300\,\mu$m).
+\textbf{Design rule: suspended LNOI gratings over Si need gaps $\gtrsim150$\,nm for spans up to $\sim300\,\mu$m.} Bars of
+$\lesssim100\,\mu$m are safe down to $\sim70$\,nm. These estimates cover Casimir only, linearised, at $T=0$. Patch
+potentials and electrostatic actuation add to the load, and adhesion after contact (stiction~\cite{BuksRoukes2001}) is not
+modelled. Casimir actuation of MEMS at these scales has been demonstrated~\cite{Chan2001}.
+
+\begin{table}[t]\centering\small
+\caption{Casimir pressure on the suspended twin grating and on the unpatterned membrane over Si (\res{audit.txt} \S4).}
+\label{tab:pullin}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{cccc}\toprule
+$g$ ($\mu$m) & grating $\bar P$ (Pa) & membrane $P$ (Pa) & ratio\\\midrule
+0.05 & $-16.57$ & $-36.16$ & 0.458\\
+0.10 & $-1.807$ & $-2.670$ & 0.677\\
+0.20 & $-0.1269$ & $-0.1806$ & 0.703\\
+0.50 & $-3.232\times10^{-3}$ & $-4.762\times10^{-3}$ & 0.679\\
+1.00 & $-1.820\times10^{-4}$ & $-2.909\times10^{-4}$ & 0.626\\\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.6\textwidth,height=0.38\textwidth,xmode=log,ymode=log,xlabel={gap $g$ ($\mu$m)},ylabel={$|P|$ (Pa)},legend pos=north east,legend style={font=\scriptsize}]
+\addplot[mark=*,blue] table[x=g,y=Pgrating]{data/ln_pullin.dat};\addlegendentry{suspended twin grating (VacuumCell)}
+\addplot[mark=o,red] table[x=g,y=Pfilm]{data/ln_pullin.dat};\addlegendentry{unpatterned LN membrane (VacuumQED)}
+\addplot[dashed,black,domain=0.05:1] {1.3*(0.1/x)^4*10};\addlegendentry{ideal plates}
+\end{axis}\end{tikzpicture}
+\caption{Casimir pressure vs.\ gap for the suspended variant over Si. Data: \res{data/ln_pullin.dat}.}
+\label{fig:pullin}
+\end{figure}
+
+\paragraph{Torque and temperature.} The Casimir torque between twisted X-cut LN plates (Sec.~\ref{sec:vacuum},
+Table~\ref{tab:torque}) is $2.4\times10^{-23}$\,N\,m per $\mu$m$^2$ at 100\,nm. It is irrelevant to any of the designs,
+because X-cut LN on SiO$_2$ (isotropic) has no torque, and two LN chips are never this close. At 300\,K
+(\res{thermal.txt}) the Au|Au pressure is $0.99$, $0.86$ and $0.68$ of the $T=0$ value at $0.1$, $1$ and $3\,\mu$m. The
+LN|LN pressure at $1\,\mu$m rises by a factor 1.17, because of the large static $\varepsilon(0)$ of the phonon model. At
+the $\lesssim200$\,nm gaps where pull-in matters, the thermal correction is $\lesssim1\%$. All positivity checks still pass
+with the blackbody part included.
+
+%==============================================================================
+\section{Design table, fabrication tolerances, open gaps}
+\label{sec:table}
+
+\input{ln_design_table}
+
+\paragraph{Fabrication tolerances} (\res{tolerance.txt}).
+\begin{itemize}
+\item For the recommended dimer, a $+10$\,nm change shifts the resonance by:
+  \begin{itemize}
+  \item both bar widths: $+5.6$ / $-6.1$\,nm;
+  \item thickness: $+8.4$ / $-8.7$\,nm;
+  \item period: $\pm13.8$\,nm;
+  \item bar 2 only (an $\alpha$ error): $+3.7$ / $-4.1$\,nm.
+  \end{itemize}
+  These shifts are 8--30 linewidths. At a fixed 1550\,nm laser the efficiency collapses to $10^{-4}$--$10^{-6}$ of
+  nominal. After retuning the laser, the peak efficiency is preserved within $0.7$--$1.4\times$ for widths, thickness and
+  period. An $\alpha$ error changes $Q$, so bar 2 at $\pm10$\,nm gives $2.95\times$ and $0.40\times$.
+\item The $\alpha=0.1$ dimer behaves the same way, with peak changes of $5.3\times$ / $0.29\times$ for bar 2.
+\item The best Mie pillar ($t=0.6$, $\Lambda=0.92$, $w=0.828$) has a degenerate FWHM of 3.6\,nm. Width errors of
+  $\pm10$\,nm shift it by $\pm16$\,nm; height errors by $\pm2.4$\,nm.
+\end{itemize}
+\textbf{Consequence:} no quasi-BIC design survives $\pm10$\,nm fabrication at a fixed wavelength. Every design must be
+\emph{tuned after fabrication}: by laser wavelength (SHG), by period chirp across a die array, or by angle (the resonance
+disperses with $\sin\theta_x$, Sec.~\ref{sec:spdc}). The tolerance that matters is on $\alpha$, i.e.\ the
+\emph{difference} of the two bar widths, because it sets $Q$ and hence the coupling regime. Keeping the efficiency within
+a factor 2 needs that difference controlled to about $\pm3$--$5$\,nm.
+
+\paragraph{Open gaps.}
+\begin{enumerate}
+\item \textbf{Santiago-Cruz geometry.} The 18-shape pyramid scan hit the shared host's 4\,h limit after 7 shapes; the
+  other 11 were completed separately, and five of those are geometrically infeasible. Sloped walls do not resonate in our
+  family (base width $\le0.82\,\mu$m). The match ($86$--$96\times$ vs.\ 77$\times$) is for a vertical pillar on a
+  $0.10\,\mu$m residual layer, a surrogate rather than the published shape. Amplitudes converge to only $\pm6\%$
+  ($M=5$--9), and the NA-0.14 integral is under-resolved in angle. Their sidewall angle, residual layer and $Q$ values are
+  only in their supplementary information, which we did not have.
+\item \textbf{Loss model.} $Q_m$ is a phenomenological cap (constant $\operatorname{Im}\varepsilon/\operatorname{Re}\varepsilon$).
+  It is not causal and not derived from sidewall roughness, absorption or finite-array size. Finite arrays (Gaussian beams
+  of $50$--$100\,\mu$m) are not simulated.
+\item \textbf{Angular map with loss.} The full 2D SPDC map exists for the lossless $\alpha=0.1$ dimer only. The lossy
+  and $\alpha=0.15$/$0.2$ maps use the Lorentzian estimate.
+\item \textbf{Non-degenerate and $xx$ channels.} The pair rates are $1.50$--$1.60\,\mu$m band integrals. The $d_{31}$ $xx$
+  channel is included in the totals, but no polarisation-entanglement analysis is done.
+\item \textbf{FDTD.} The 3D mask supports a single material, so the confirmation uses a suspended twin ($Q=452$). A
+  substrate-supported and high-$Q$ ($>10^3$) FDTD check is not done (runtime $\propto Q$).
+\item \textbf{$d_{33}$ dispersion.} Rates are given for $25.2$ and $19.5$\,pm/V. The true value at 1550\,nm lies in this bracket.
+\item \textbf{Phonon model passivity.} Resolved: the non-interlaced TO/LO product is replaced by a passive Barker--Loudon
+  oscillator model (Secs.~\ref{sec:materials} and~\ref{sec:ph_ir}); torque and pull-in numbers changed by $\le2\%$.
+\item \textbf{Vacuum layer.} Statements hold at $T=0$ (and at 300\,K for the planar cases tested). The QEI analysis is
+  planar. The periodic-cell near field ($<50$\,nm) needs $>\pm8$ orders.
+\end{enumerate}

@@ -1,0 +1,35 @@
+\begin{table}[t]\centering\small
+\caption{Lifshitz pressure ratio $\eta=P/P_\mathrm{PEC}$. ``Source'' = parallel Hadamard study~\cite{HadamardLifshitz}
+(HANDOFF \S4); ``Green'', ``TGTG'' = VacuumCell port (stress tensor $T^{zz}$ / log-det with analytic $\partial_a$);
+``Fresnel'' = Lifshitz round-trip formula; ``VacuumQED'' = our independent planar engine (\res{port_validation.txt} \S2).}
+\label{tab:eta}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{llcccccr}\toprule
+material & $a$ & source & Green & TGTG & Fresnel & VacuumQED & $P$ (Pa)\\\midrule
+Au Drude 9.0/0.035 eV & 100 nm & 0.436577 & 0.436577 & 0.436577 & 0.436579 & 0.436578 & $-5.676$\\
+                      & 1 $\mu$m & 0.877758 & 0.877758 & 0.877758 & 0.877721 & 0.877726 & $-1.141\times10^{-3}$\\
+Au plasma 9.0 eV      & 100 nm & 0.442448 & 0.442448 & 0.442448 & 0.442448 & 0.442448 & $-5.752$\\
+                      & 1 $\mu$m & 0.893738 & 0.893738 & 0.893738 & 0.893738 & 0.893738 & $-1.162\times10^{-3}$\\
+Si ($\omega_0=6.6\times10^{15}$ s$^{-1}$) & 100 nm & 0.269823 & 0.269823 & 0.269823 & 0.269823 & 0.269823$^\ast$ & $-3.508$\\
+                      & 1 $\mu$m & 0.303960 & 0.303960 & 0.303960 & 0.303960 & 0.303960 & $-3.952\times10^{-4}$\\
+SiO$_2$ Malitson      & 100 nm & 0.046883 & 0.046883 & 0.046883 & 0.046883 & 0.046883 & $-0.6095$\\
+                      & 1 $\mu$m & 0.067615 & 0.067615 & 0.067615 & 0.067615 & 0.067615 & $-8.791\times10^{-5}$\\\bottomrule
+\end{tabular}\end{adjustbox}\\[2pt]
+{\footnotesize $^\ast$ with the source's $\omega_0$; VacuumQED's own \texttt{si\_eps} ($\omega_0=4.34$ eV $=6.594\times10^{15}$ s$^{-1}$) gives 0.269775.
+Literature: Lambrecht \& Reynaud~\cite{LambrechtReynaud2000} Au $\approx0.45/0.88$ (read from plots).}
+
+\vspace{6pt}
+\caption{Energy density $\rho(z)$ (J/m$^3$) across a 100 nm Au|Au gap and outside a single Au half-space: source vs.\ port vs.\ VacuumQED.
+In the gap $P=-5.676$ Pa is flat in $z$ and $3\rho-P>0$ everywhere.}
+\label{tab:rho}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lcccccc}\toprule
+gap, $z/a$ & 0.02 & 0.05 & 0.1 & 0.2 & 0.35 & 0.5\\\midrule
+source & $1.139\times10^{6}$ & $6.30\times10^{4}$ & $6.33\times10^{3}$ & 548 & 69.4 & 30.0\\
+VacuumCell & $1.1388\times10^{6}$ & $6.2998\times10^{4}$ & $6.3336\times10^{3}$ & 547.98 & 69.389 & 30.043\\
+VacuumQED & $1.1388\times10^{6}$ & $6.2998\times10^{4}$ & $6.3337\times10^{3}$ & 548.00 & 69.392 & 30.045\\
+rel.\ diff. & $3.9\times10^{-6}$ & $8.4\times10^{-6}$ & $1.5\times10^{-5}$ & $2.4\times10^{-5}$ & $3.9\times10^{-5}$ & $5.2\times10^{-5}$\\\midrule
+half-space, $z$ & 10 nm & 30 nm & 100 nm & 300 nm & &\\\midrule
+source & $6.33\times10^{3}$ & 118.7 & 0.799 & $5.15\times10^{-3}$ & &\\
+VacuumCell & $6.3328\times10^{3}$ & 118.74 & 0.79941 & $5.1470\times10^{-3}$ & &\\
+VacuumQED & $6.3329\times10^{3}$ & 118.74 & 0.79950 & $5.1495\times10^{-3}$ & &\\\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}

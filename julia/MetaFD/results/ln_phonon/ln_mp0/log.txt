@@ -1,0 +1,96 @@
+# fc: material=ln model=MACE-MP-0 medium dist=0.03 A sc=[2, 2, 2] psc=[3, 3, 3]
+  relaxed: cell lengths [5.59653, 5.59653, 5.59653] angles [55.4993, 55.4993, 55.4993] (start [5.49445, 5.49445, 5.49445]), E=-78.449071 eV, max|F|=5.16e-05, vol/atom 11.0996 A^3 (9.0 s)
+  displacements: fc3 4810 supercells x 80 atoms, fc2 10 x 270 atoms
+  MLIP forces: fc3 953.2 s (198.2 ms/cell), fc2 7.2 s; residual |F0| 5.2e-05 / 5.2e-05 eV/A (subtracted)
+  fc done in 970.7 s
+# NAC (approximate, paraelectric BECs, DFPT eps_inf): Li zz 1.100, Nb zz 9.190; eps_inf [5.51, 5.51, 5.35]
+# harmonic_nac: Gamma modes (cm^-1, degeneracy, irrep): -0.0/3/None; 133.2/2/E; 188.1/1/A2; 202.9/2/E; 227.1/1/A1; 237.0/2/E; 239.0/1/A1; 272.3/1/A2; 282.6/2/E; 304.8/1/A1; 312.2/2/E; 322.4/2/E; 353.8/1/A2; 382.3/2/E; 401.9/1/A2; 529.0/2/E; 582.2/1/A1; 602.9/2/E; 831.6/1/A2
+  Gamma with NAC q || c: -0.0 0.0 0.0 133.2 133.2 188.1 202.9 202.9 237.0 237.0 238.7 272.3 282.6 282.6 304.7 312.2 312.2 322.4 322.4 353.8 382.3 382.3 401.9 529.0 529.0 534.7 602.9 602.9 806.2 831.6
+  Gamma with NAC q || a: -0.0 0.0 0.0 133.2 172.0 188.1 202.9 203.0 227.1 237.0 239.0 258.4 272.3 282.6 304.4 304.8 312.2 322.4 322.4 353.8 381.8 382.3 401.9 482.4 529.0 582.2 584.7 602.9 763.9 831.6
+  sound velocities (ST, FT, L) m/s from FC2: x: -4235 1506 6107 | y: -4235 1575 6090 | z: 1678 1678 7084
+  mesh 24^3: f range -0.896 .. 24.929 THz (832 cm^-1); acoustic max 4.26 THz
+# harmonic: Gamma modes (cm^-1, degeneracy, irrep): -0.0/3/None; 133.2/2/E; 188.1/1/A2; 202.9/2/E; 227.1/1/A1; 237.0/2/E; 239.0/1/A1; 272.3/1/A2; 282.6/2/E; 304.8/1/A1; 312.2/2/E; 322.4/2/E; 353.8/1/A2; 382.3/2/E; 401.9/1/A2; 529.0/2/E; 582.2/1/A1; 602.9/2/E; 831.6/1/A2
+  sound velocities (ST, FT, L) m/s from FC2: x: 3156 4358 6954 | y: 3325 4123 7020 | z: 3628 3628 6305
+  mesh 24^3: f range 0.160 .. 24.927 THz (831 cm^-1); acoustic max 4.15 THz
+  kappa[wte12] T=  10.0 K: xx 5978.9115 yy 5978.9115 zz 4953.6121 W/mK | P xx,zz 5978.9115 4953.6121  C xx,zz 0.0000 0.0000
+  kappa[wte12] T=  20.0 K: xx 1376.7267 yy 1376.7267 zz 1461.2706 W/mK | P xx,zz 1376.7265 1461.2705  C xx,zz 0.0001 0.0001
+  kappa[wte12] T=  30.0 K: xx 400.9609 yy 400.9609 zz 417.8944 W/mK | P xx,zz 400.9601 417.8940  C xx,zz 0.0008 0.0004
+  kappa[wte12] T=  50.0 K: xx 74.5976 yy 74.5976 zz 85.9625 W/mK | P xx,zz 74.5892 85.9578  C xx,zz 0.0084 0.0047
+  kappa[wte12] T=  75.0 K: xx 22.6684 yy 22.6684 zz 27.9568 W/mK | P xx,zz 22.6321 27.9287  C xx,zz 0.0363 0.0281
+  kappa[wte12] T= 100.0 K: xx 11.5983 yy 11.5983 zz 14.7383 W/mK | P xx,zz 11.5166 14.6664  C xx,zz 0.0816 0.0719
+  kappa[wte12] T= 150.0 K: xx 5.7842 yy 5.7842 zz 7.5116 W/mK | P xx,zz 5.5936 7.3303  C xx,zz 0.1906 0.1813
+  kappa[wte12] T= 200.0 K: xx 4.0711 yy 4.0711 zz 5.3016 W/mK | P xx,zz 3.7811 5.0181  C xx,zz 0.2900 0.2835
+  kappa[wte12] T= 250.0 K: xx 3.2874 yy 3.2874 zz 4.2625 W/mK | P xx,zz 2.9168 3.8952  C xx,zz 0.3705 0.3673
+  kappa[wte12] T= 300.0 K: xx 2.8362 yy 2.8362 zz 3.6512 W/mK | P xx,zz 2.4018 3.2174  C xx,zz 0.4344 0.4338
+  kappa[wte12] T= 400.0 K: xx 2.3248 yy 2.3248 zz 2.9432 W/mK | P xx,zz 1.7979 2.4139  C xx,zz 0.5269 0.5293
+  kappa[wte12] T= 500.0 K: xx 2.0346 yy 2.0346 zz 2.5330 W/mK | P xx,zz 1.4445 1.9403  C xx,zz 0.5901 0.5927
+  kappa[wte12] T= 600.0 K: xx 1.8450 yy 1.8450 zz 2.2608 W/mK | P xx,zz 1.2088 1.6237  C xx,zz 0.6362 0.6370
+  kappa[wte12] timing: init 0.0 s, conductivity 88.4 s
+  kappa[wte12_iso] T=  10.0 K: xx 4080.6403 yy 4080.6403 zz 3356.1291 W/mK | P xx,zz 4080.6403 3356.1291  C xx,zz 0.0000 0.0000
+  kappa[wte12_iso] T=  20.0 K: xx 1291.7744 yy 1291.7744 zz 1348.9972 W/mK | P xx,zz 1291.7742 1348.9971  C xx,zz 0.0002 0.0001
+  kappa[wte12_iso] T=  30.0 K: xx 393.4505 yy 393.4505 zz 407.8643 W/mK | P xx,zz 393.4496 407.8638  C xx,zz 0.0009 0.0005
+  kappa[wte12_iso] T=  50.0 K: xx 74.2762 yy 74.2762 zz 85.4924 W/mK | P xx,zz 74.2669 85.4868  C xx,zz 0.0093 0.0057
+  kappa[wte12_iso] T=  75.0 K: xx 22.5878 yy 22.5878 zz 27.8430 W/mK | P xx,zz 22.5479 27.8109  C xx,zz 0.0398 0.0321
+  kappa[wte12_iso] T= 100.0 K: xx 11.5486 yy 11.5486 zz 14.6664 W/mK | P xx,zz 11.4608 14.5875  C xx,zz 0.0878 0.0788
+  kappa[wte12_iso] T= 150.0 K: xx 5.7582 yy 5.7582 zz 7.4723 W/mK | P xx,zz 5.5591 7.2816  C xx,zz 0.1991 0.1907
+  kappa[wte12_iso] T= 200.0 K: xx 4.0564 yy 4.0564 zz 5.2786 W/mK | P xx,zz 3.7583 4.9861  C xx,zz 0.2981 0.2925
+  kappa[wte12_iso] T= 250.0 K: xx 3.2785 yy 3.2785 zz 4.2481 W/mK | P xx,zz 2.9009 3.8730  C xx,zz 0.3776 0.3751
+  kappa[wte12_iso] T= 300.0 K: xx 2.8304 yy 2.8304 zz 3.6415 W/mK | P xx,zz 2.3902 3.2012  C xx,zz 0.4403 0.4403
+  kappa[wte12_iso] T= 400.0 K: xx 2.3219 yy 2.3219 zz 2.9379 W/mK | P xx,zz 1.7910 2.4043  C xx,zz 0.5309 0.5336
+  kappa[wte12_iso] T= 500.0 K: xx 2.0327 yy 2.0327 zz 2.5294 W/mK | P xx,zz 1.4399 1.9340  C xx,zz 0.5928 0.5954
+  kappa[wte12_iso] T= 600.0 K: xx 1.8436 yy 1.8436 zz 2.2580 W/mK | P xx,zz 1.2055 1.6193  C xx,zz 0.6380 0.6387
+  kappa[wte12_iso] timing: init 0.0 s, conductivity 91.0 s
+# isotope (natural abundance) mesh [16, 16, 16]: A = 3.167e-43 s^3 (log-fit slope 4.378, ideal 4), per mode ST/FT/L = 3.4e-43/3.04e-43/2.96e-43; fit nu < 1.45 THz, 34 modes, 1106 s
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=1: nu_LA=0.6919 THz Gamma=4.0783e-08 THz rate=5.1249e+05 /s B_loc=3.232e-54 s^4 TT=0.916 LT=0.084 opt=0.000 (6 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=2: nu_LA=1.2977 THz Gamma=7.1743e-07 THz rate=9.0154e+06 /s B_loc=2.45e-54 s^4 TT=0.899 LT=0.101 opt=0.000 (4 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=3: nu_LA=1.8747 THz Gamma=2.9154e-06 THz rate=3.6636e+07 /s B_loc=1.582e-54 s^4 TT=0.853 LT=0.147 opt=0.000 (5 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=4: nu_LA=2.3960 THz Gamma=7.4856e-06 THz rate=9.4067e+07 /s B_loc=1.191e-54 s^4 TT=0.821 LT=0.179 opt=-0.000 (4 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(0), np.int64(0), np.int64(1)) n=1: nu_LA=0.6919 THz Gamma=4.1470e-08 THz rate=5.2112e+05 /s B_loc=3.286e-54 s^4 TT=0.919 LT=0.081 opt=0.000 (7 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(0), np.int64(0), np.int64(1)) n=2: nu_LA=1.2977 THz Gamma=7.2116e-07 THz rate=9.0623e+06 /s B_loc=2.462e-54 s^4 TT=0.899 LT=0.101 opt=0.000 (4 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(0), np.int64(0), np.int64(1)) n=3: nu_LA=1.8747 THz Gamma=2.9007e-06 THz rate=3.6452e+07 /s B_loc=1.574e-54 s^4 TT=0.853 LT=0.147 opt=0.000 (5 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(0), np.int64(0), np.int64(1)) n=4: nu_LA=2.3960 THz Gamma=7.4704e-06 THz rate=9.3875e+07 /s B_loc=1.189e-54 s^4 TT=0.821 LT=0.179 opt=0.000 (9 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=1: nu_LA=0.6917 THz Gamma=9.9754e-08 THz rate=1.2536e+06 /s B_loc=7.919e-54 s^4 TT=0.975 LT=0.025 opt=0.000 (6 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=2: nu_LA=1.3386 THz Gamma=1.8035e-06 THz rate=2.2663e+07 /s B_loc=5.273e-54 s^4 TT=0.762 LT=0.238 opt=0.000 (8 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=3: nu_LA=2.0251 THz Gamma=9.0176e-06 THz rate=1.1332e+08 /s B_loc=3.327e-54 s^4 TT=0.640 LT=0.360 opt=0.000 (6 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=4: nu_LA=2.6910 THz Gamma=2.4816e-05 THz rate=3.1185e+08 /s B_loc=2.21e-54 s^4 TT=0.626 LT=0.373 opt=0.000 (7 s)
+# decay (T = 0, LA) mesh [24, 24, 24]: B = 2.456e-54 s^4 (median of rate/nu^5; log-log slope 4.19, ideal 5), decayTT = 0.832, 72 s
+  kappa[wte8] T=  50.0 K: xx 65.3741 yy 65.3741 zz 80.2829 W/mK | P xx,zz 65.3681 80.2787  C xx,zz 0.0060 0.0042
+  kappa[wte8] T= 300.0 K: xx 2.7103 yy 2.7103 zz 3.6242 W/mK | P xx,zz 2.2861 3.2182  C xx,zz 0.4242 0.4060
+  kappa[wte8] timing: init 0.0 s, conductivity 9.6 s
+  kappa[cpu_rta12_film] T=   1.0 K: xx 0.0000 yy 0.0000 zz 0.0000 W/mK
+  kappa[cpu_rta12_film] T=   2.0 K: xx 0.0000 yy 0.0000 zz 0.0000 W/mK
+  kappa[cpu_rta12_film] T=   4.0 K: xx 0.0059 yy 0.0059 zz 0.0096 W/mK
+  kappa[cpu_rta12_film] T=  10.0 K: xx 0.5360 yy 0.5360 zz 0.4953 W/mK
+  kappa[cpu_rta12_film] T=  20.0 K: xx 5.5604 yy 5.5604 zz 5.6676 W/mK
+  kappa[cpu_rta12_film] T=  50.0 K: xx 19.6972 yy 19.6972 zz 24.7899 W/mK
+  kappa[cpu_rta12_film] T= 100.0 K: xx 8.2654 yy 8.2654 zz 10.5754 W/mK
+  kappa[cpu_rta12_film] T= 200.0 K: xx 3.3899 yy 3.3899 zz 4.4675 W/mK
+  kappa[cpu_rta12_film] T= 300.0 K: xx 2.2476 yy 2.2476 zz 2.9969 W/mK
+  kappa[cpu_rta12_film] timing: init 0.0 s, conductivity 286.4 s
+  kappa[cpu_rta12_iso] T=  50.0 K: xx 73.7525 yy 73.7525 zz 85.4865 W/mK
+  kappa[cpu_rta12_iso] T= 100.0 K: xx 11.3734 yy 11.3734 zz 14.5874 W/mK
+  kappa[cpu_rta12_iso] T= 200.0 K: xx 3.7296 yy 3.7296 zz 4.9860 W/mK
+  kappa[cpu_rta12_iso] T= 300.0 K: xx 2.3721 yy 2.3721 zz 3.2011 W/mK
+  kappa[cpu_rta12_iso] T= 400.0 K: xx 1.7776 yy 1.7776 zz 2.4043 W/mK
+  kappa[cpu_rta12_iso] timing: init 0.0 s, conductivity 156.0 s
+  kappa[wte16] T=  50.0 K: xx 76.9853 yy 76.9853 zz 85.5062 W/mK | P xx,zz 76.9600 85.4983  C xx,zz 0.0253 0.0080
+  kappa[wte16] T= 300.0 K: xx 2.8893 yy 2.8893 zz 3.6687 W/mK | P xx,zz 2.4611 3.2180  C xx,zz 0.4282 0.4507
+  kappa[wte16] timing: init 0.0 s, conductivity 1291.3 s
+  kappa[gpu_rta12_iso] T=  50.0 K: xx 73.7525 yy 73.7525 zz 85.4865 W/mK
+  kappa[gpu_rta12_iso] T= 100.0 K: xx 11.3734 yy 11.3734 zz 14.5874 W/mK
+  kappa[gpu_rta12_iso] T= 200.0 K: xx 3.7296 yy 3.7296 zz 4.9860 W/mK
+  kappa[gpu_rta12_iso] T= 300.0 K: xx 2.3721 yy 2.3721 zz 3.2011 W/mK
+  kappa[gpu_rta12_iso] T= 400.0 K: xx 1.7776 yy 1.7776 zz 2.4043 W/mK
+  kappa[gpu_rta12_iso] timing: init 0.0 s, conductivity 266.6 s

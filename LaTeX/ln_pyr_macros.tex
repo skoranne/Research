@@ -1,0 +1,15 @@
+\newcommand{\PYRREST}{Within this family, only \emph{vertical} walls on a residual layer support the strong resonance. The
+published sloped-pyramid shape is therefore not reproduced as such, and the agreement discussed below concerns a fitted
+vertical-pillar surrogate.}
+\newcommand{\PYRCONV}{\begin{center}\small\begin{tabular}{cccccc}\toprule
+$M$ (orders) & peak enh. & at (nm) & FWHM (nm) & 50-nm band enh. & peak density (/s/sr/nm/mW)\\\midrule
+5 (121) & 635.9 & 1576.0 & 6.5 & 86.6 & $3.85\times10^{3}$\\
+7 (225) & 591.6 & 1576.0 & 7.0 & 85.9 & $3.58\times10^{3}$\\
+9 (361) & 729.0 & 1576.0 & 6.0 & 95.7 & $4.41\times10^{3}$\\\bottomrule
+\end{tabular}\end{center}
+The resonance position (1576 nm) and width (6--7 nm) are converged. The amplitudes are not monotone in $M$ (the staircased
+pillar edge converges slowly in a 2D Laurent/Li basis): the band enhancement is $86$--$96\times$ ($\pm6\%$ about the mean) and
+the spectral peak $590$--$730\times$. The film reference at 1575 nm is 6.06 pairs/s/sr/nm/mW. Integration also matters:
+on the adaptive grid of the NA run the normal-direction $M=5$ band enhancement is $79\times$ instead of $87\times$.}
+\newcommand{\PYRCONVPLOTS}{\addplot[red] table[x=lam_nm,y=meta]{data/ln_pyr_conv_M7.dat};\addlegendentry{$M=7$}
+\addplot[black,densely dotted,thick] table[x=lam_nm,y=meta]{data/ln_pyr_conv_M9.dat};\addlegendentry{$M=9$}}

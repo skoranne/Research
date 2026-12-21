@@ -1,0 +1,9 @@
+# SHG by reciprocity (RCWA reverse fields, P(2w) = eps0 (chi/2) E E) vs the 1D chi2 FDTD (src/nlmaxwell1d.jl, compact4,
+# CW FF from air, undepleted).  X-cut LN film (c-axis = E) on SiO2, Zelmon + Malitson as exact Lorentz poles, d33 = 25.2 pm/V.
+  t=0.300 um λ=1.55: η/I reflected  FDTD 1.54049e-17  RCWA 1.53926e-17 cm^2/W  ratio 1.0008
+                    η/I transmitted FDTD 4.47007e-16  RCWA 4.47094e-16 cm^2/W  ratio 0.9998
+  t=0.600 um λ=1.55: η/I reflected  FDTD 9.16286e-17  RCWA 9.21908e-17 cm^2/W  ratio 0.9939
+                    η/I transmitted FDTD 1.59236e-15  RCWA 1.59243e-15 cm^2/W  ratio 1.0000
+  t=1.000 um λ=1.50: η/I reflected  FDTD 2.50750e-16  RCWA 2.49131e-16 cm^2/W  ratio 1.0065
+                    η/I transmitted FDTD 7.16815e-15  RCWA 7.15440e-15 cm^2/W  ratio 1.0019
+  (FDTD: amplitude 1e-3 V/nm, h = 5 nm, last 100 time units demodulated; the residual is the O(h^4) / staircase error)

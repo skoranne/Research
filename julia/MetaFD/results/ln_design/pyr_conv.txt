@@ -1,0 +1,9 @@
+# convergence of the best shape of the (truncated, 7/18) spdc_pyramid scan: θsw=90 r=0.10 wb=0.82 (vertical square pillar
+# 0.58 um on a 0.10 um LN residual layer, Λ = 0.9, on SiO2), pump 788 nm normal from the substrate, both photons into the
+# substrate, normal; film = unpatterned 0.68 um.  θsw = 90 -> one layer (identical geometry to the 8-layer staircase).
+  λ grid: 53 points (2.5 nm on 1.550-1.600, 0.5 nm on 1.565-1.585); film at 1.575 = 6.0647e+00 pairs/s/sr/nm/mW
+  M=5 (121 orders, 51 s): peak enh 635.9 at 1.5760 um (FWHM 6.50 nm); 50-nm band (1550-1600) 86.6 ; at 1.5750 614.8 ; peak density 3.8465e+03
+  NA 0.14 (M=5, 17 angle points, 983 s): band-integrated enhancement 12.6 (normal-only band 79.2); 50% of the NA-0.14 rate within sinθ ≈ 0.000:1.00 0.035:0.03 0.070:0.03 0.105:0.01 0.140:0.01
+  M=7 (225 orders, 431 s): peak enh 591.6 at 1.5760 um (FWHM 7.00 nm); 50-nm band (1550-1600) 85.9 ; at 1.5750 582.0 ; peak density 3.5790e+03
+  M=9 (361 orders, 1577 s): peak enh 729.0 at 1.5760 um (FWHM 6.00 nm); 50-nm band (1550-1600) 95.7 ; at 1.5750 699.5 ; peak density 4.4098e+03
+  Reported (Santiago-Cruz et al. 2021): 130x spectral (QOM A, degenerate), 20x / 77x in the 50 nm filter (QOM A / B), NA 0.14.

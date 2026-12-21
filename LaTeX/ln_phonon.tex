@@ -1,0 +1,437 @@
+%==============================================================================
+\section{Phonons and thermal transport}
+\label{sec:phonon}
+The designs above are optical; this section adds the lattice. Three questions matter for an X-cut LNOI SPDC chip: (i)
+how much of the pump that is absorbed heats the resonator, and how far the quasi-BIC then detunes; (ii) where the
+phonons created by that absorption go, and what a superconducting detector on the same chip sees of them at 1--4\,K;
+(iii) whether the infrared dielectric model used for the Casimir audit is physical. We use a foundation machine-learned
+interatomic potential (MACE-MP-0~\cite{Batatia2023}) for second- and third-order force constants, phono3py~\cite{Togo2015}
+with its GPU plug-in phono3py-gpu~\cite{LiLiu2026} for the Boltzmann (BTE) and Wigner (WTE)~\cite{Simoncelli2019}
+transport equations, and G4CMP~\cite{Kelsey2023} on Geant4~\cite{Agostinelli2003} for ballistic and quasi-diffusive phonon
+Monte Carlo. Results are in \res{results/ln_phonon/} (\res{summary.txt}); the driver is \res{scripts/82_ln_phonon.jl}
+and the GB10-side tools are in \res{phonon/ph3/} and \res{phonon/g4cmp/}.
+
+\subsection{GPU phonon stack on the GB10 and its validation}
+\label{sec:ph_tools}
+phonopy~4.13, phono3py~4.13 and phono3py-gpu~1.1.0~\cite{LiLiu2026} (CuPy~14 on CUDA~13, aarch64) run on the GB10 GPU;
+phono3py-gpu needs phono3py$\le$4.13 (4.14 removed an internal it uses). Its test suite gives 295 passed, 32 skipped (two-GPU
+tests) and 2 failed (an FC3 CPU-path comparison at $10^{-10}$ tolerance). The CPU Wigner plugin
+(phono3py-wte~0.1.0) imports a module that exists neither in 4.13 nor in 4.14/development, so CPU-vs-GPU parity is checked on
+the Boltzmann (BTE) parts, which the Wigner Peierls term shares. MACE-MP-0 (medium, float64, CUDA) supplies the forces;
+structures are relaxed with symmetry-constrained FIRE to $10^{-4}$\,eV/\AA\ (the kSRME protocol~\cite{Pota2026}), with
+0.03\,\AA\ displacements.
+
+\emph{Silicon smoke test} ($19^3$, 300\,K; \res{kappa.txt}): GPU and CPU BTE-RTA give $\kappa=42.585$\,W/mK to
+$5\times10^{-14}$ relative, LBTE $43.259$ on both; WTE-GPU gives 42.88 with a coherence term of 0.067. GPU times are
+25.0\,s (RTA, WTE) and 29.3\,s (LBTE), versus 24.4\,s and 86.7\,s on 16 Grace cores, i.e.\ no gain for RTA and 3.0$\times$ for
+LBTE on this small problem (the host was shared, load 20--40 on 20 cores; the plug-in README quotes 26.9\,s on a V100 for
+the same benchmark). MACE-MP-0 is known to under-predict $\kappa$ of stiff covalent crystals; our silicon is soft
+(Sec.~\ref{sec:ph_g4}) and 42.6\,W/mK is far below experiment ($\approx148$).
+
+\emph{Matbench-Discovery subset.} We rebuilt five kSRME materials (MgO, NaCl, LiF, KCl rock-salt; GaAs zinc-blende) from
+\texttt{ase} cells at the experimental lattice constants (the phononDB structures and supercells of the benchmark could not be
+downloaded, so we used $2\times2\times2$/$4\times4\times4$ conventional supercells), relaxed and computed FCs with MACE-MP-0 as
+above and $\kappa$ at 300\,K with isotopes on a $19^3$ mesh. BTE-RTA gives 29.62, 4.52, 9.02, 4.75 and 23.72\,W/mK, i.e.\ $-1.2$,
+$-2.9$, $-4.2$, $-2.3$ and $-1.0\%$ from the MACE-MP-0 values of the leaderboard (29.98, 4.66, 9.41, 4.87, 23.96; Wigner RTA with
+phononDB supercells) and, like them, 20--37\% below PBE (47.9, 7.21, 14.2, 6.15, 32.1). For these simple crystals the coherence
+term is negligible, so the residual 1--4\% reflects supercell and method differences. With phono3py-gpu's Wigner solver the agreement with the leaderboard becomes essentially exact: MgO 29.92 ($-0.2\%$), NaCl 4.652
+($-0.1\%$) and LiF 9.410 ($0.0\%$)\,W/mK; the GPU and CPU BTE-RTA values agree to $10^{-14}$. (KCl and GaAs GPU runs were still queued
+behind other jobs on the shared GPU at the time of writing.) On this shared host the GPU was not faster: other jobs
+occupied the GB10 GPU outside the lock, and the GPU runs took 90--120\,s against 37--41\,s for the 12-thread CPU BTE-RTA (LN, 5
+temperatures: 267 vs 156\,s), whereas on an idle GPU the Si benchmark matched a V100. The paper's global
+numbers (diagonal-$\kappa$ RMSE 0.05 against CPU phono3py over 103 materials, 4.8$\times$ against 64 CPU cores, 1.8--8.1$\times$
+per material) were not re-run in full: the shared GPU was occupied by other jobs for most of this session, so our speed
+comparison rests on Si and LN only.
+
+\subsection{Harmonic phonons of LiNbO$_3$ from a foundation potential}
+\label{sec:ph_harm}
+The 10-atom rhombohedral cell relaxes to $a_R=5.597$\,\AA, $\alpha=55.50^\circ$ (experiment 5.494\,\AA, $55.87^\circ$), i.e.\ a
+volume 4.5\% too large, the usual PBE-like expansion of MACE-MP-0. Force constants: FC3 from 4810 displaced $2\times2\times2$
+supercells (80 atoms; 16\,min on the GB10 at 0.2\,s per cell), FC2 from a $3\times3\times3$ supercell (270 atoms); the
+MACE-MPA-0 model was run for comparison. The dispersion (Fig.~\ref{fig:ph_band}) is dynamically stable on a $24^3$ mesh
+(smallest frequency 0.16\,THz; a $-0.14$\,THz value at the first path point (2.5\%) along $\Gamma$L is a finite-supercell
+artefact), with acoustic branches up to 4.15\,THz and optical branches to 24.9\,THz (831\,cm$^{-1}$).
+The $\Gamma$-point TO modes have the right symmetry content ($4A_1+9E+5A_2$; \res{ln_mp0/log.txt}) and are uniformly
+soft: A$_1$(TO) 227, 239, 305, 582\,cm$^{-1}$ against Raman 253, 275, 333, 633, and E(TO) 133, 203, 237, 283, 312, 322, 382,
+529, 603 against 150, 237, 262, 320, 368, 432, 580, 664~\cite{Sanna2015,Margueron2012}, i.e.\ mostly 8--12\% low.
+The acoustic velocities agree with the piezo-free Christoffel values to 3--12\% (Table~\ref{tab:ph_el}). The MLIP has no
+long-range electrostatics; adding a non-analytic correction with approximate Born charges (paraelectric DFT
+values~\cite{Khedidji2020}, $\varepsilon_\infty$ from DFPT~\cite{Bernhardt2024}) produces LO modes at 806 and 832\,cm$^{-1}$
+($q\parallel c$) and 764, 832 ($q\parallel a$) vs.\ 871--877 measured, but also unphysical acoustic slopes near $\Gamma$,
+because those charges are not consistent with the MLIP force constants; the NAC is therefore used only as a
+sensitivity test and the transport results are without NAC.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth,height=6cm,xmin=0,xmax=0.4699,ymin=0,ymax=900,ylabel={$\tilde\nu$ (cm$^{-1}$)},
+  xtick={0,0.105958,0.222234,0.35362,0.469896},xticklabels={$\Gamma$,Z,F,$\Gamma$,L},xmajorgrids,no markers]
+\foreach \b in {1,...,30}{\addplot[blue,thin] table[x=x,y=b\b]{data/ln_ph_band.dat};}
+\addplot[only marks,mark=o,red,mark size=1.5pt] coordinates {(0,253)(0,275)(0,333)(0,633)(0,150)(0,237)(0,262)(0,320)(0,368)(0,432)(0,580)(0,664)};
+\end{axis}
+\end{tikzpicture}
+\caption{LiNbO$_3$ phonon dispersion from MACE-MP-0 FC2 (no NAC; \res{band_ln_mp0.csv}); circles: Raman TO
+frequencies at $\Gamma$~\cite{Sanna2015,Margueron2012}.}
+\label{fig:ph_band}
+\end{figure}
+
+\subsection{Infrared dielectric model}
+\label{sec:ph_ir}
+The Casimir and pull-in calculations of Secs.~\ref{sec:materials} and~\ref{sec:port} need $\varepsilon(i\xi)$ down to
+$\xi\sim0.1\,\mu$m$^{-1}$, i.e.\ the polar-phonon band. The first version used the factorised TO/LO product with tabulated
+mode frequencies; because the lists were not interlaced, three partial-fraction strengths were negative and
+\texttt{check\_material} flagged the model. It is replaced by the Barker--Loudon oscillator sum
+(Sec.~\ref{sec:materials}), whose LO frequencies are computed rather than tabulated. Figure~\ref{fig:ph_ir} compares
+the two; Table~\ref{tab:ph_lo} lists the LO frequencies against Raman data. The LO$_o$ mode near 369\,cm$^{-1}$ is the
+weakest agreement (model 342\,cm$^{-1}$): the E(TO$_5$) oscillator at 363\,cm$^{-1}$ carries $S=2.3$ but is broad
+($\gamma=33$\,cm$^{-1}$), and its LO partner is pushed down. The static permittivities, $\varepsilon_o(0)=41.2$ and
+$\varepsilon_e(0)=24.3$, are 8--9\% below the clamped values (44.9, 26.7)~\cite{Kushibiki1999} and 12--13\% below the
+mK values (47, 28)~\cite{Zorzetti2023}; the missing strength sits in weak modes (e.g.\ the E(TO$_8$) near
+660\,cm$^{-1}$) that Barker and Loudon did not resolve. For the torque this is immaterial (Table~\ref{tab:torque}: the
+replacement changes $\Delta E$ by $\pm0.5\%$); the pull-in pressures change by $\le2\%$ and the critical gaps (47 and
+122\,nm for $t=0.3\,\mu$m, 30 and 78\,nm for $t=0.6\,\mu$m at $L=100$, 300\,$\mu$m) do not change.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.6cm},width=0.48\textwidth,height=5.2cm,
+  xlabel={$\tilde\nu$ (cm$^{-1}$)},xmin=100,xmax=1000,ymin=-60,ymax=120,legend style={font=\scriptsize}]
+\nextgroupplot[ylabel={$\varepsilon_o$},title={ordinary ($E\perp c$)}]
+\addplot[blue,thick] table[x=nu,y=re]{data/ln_ph_ir_o.dat};\addlegendentry{Re, Barker--Loudon}
+\addplot[red] table[x=nu,y=im]{data/ln_ph_ir_o.dat};\addlegendentry{Im}
+\addplot[black,dashed] table[x=nu,y=reold]{data/ln_ph_ir_o.dat};\addlegendentry{Re, legacy product}
+\nextgroupplot[ylabel={$\varepsilon_e$},title={extraordinary ($E\parallel c$)}]
+\addplot[blue,thick] table[x=nu,y=re]{data/ln_ph_ir_e.dat};
+\addplot[red] table[x=nu,y=im]{data/ln_ph_ir_e.dat};
+\addplot[black,dashed] table[x=nu,y=reold]{data/ln_ph_ir_e.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{LiNbO$_3$ infrared permittivity: passive Barker--Loudon sum (solid) vs the replaced TO/LO product (dashed,
+lossless). Values clipped to $[-60,120]$ (\res{results/ln_phonon/ir_eps_*.csv}).}
+\label{fig:ph_ir}
+\end{figure}
+
+\begin{table}[t]\centering\small
+\caption{LO frequencies (cm$^{-1}$) of the Barker--Loudon model (zeros of $\operatorname{Re}\varepsilon$) and Raman
+data~\cite{Sanna2015,Margueron2012}; $\varepsilon(0)$ from the model and from the LST relation with the model's own
+frequencies (\res{ir_model.txt}).}
+\label{tab:ph_lo}
+\begin{tabular}{lll}\toprule
+ & ordinary (E) & extraordinary (A$_1$)\\\midrule
+TO (input) & 152, 236, 265, 322, 363, 431, 586 & 248, 274, 307, 628\\
+LO model & 199, 239, 297, 342, 423, 457, 873 & 272, 306, 423, 856\\
+LO Raman & 192, 237, 297, --, 369, 428, 456, 877 & 274, 330, 422, 871\\
+$\varepsilon(0)$ model / LST & 41.18 / 41.18 & 24.29 / 24.29\\
+$\varepsilon$ clamped~\cite{Kushibiki1999} & 44.9 & 26.7\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lattice thermal conductivity of LiNbO$_3$}
+\label{sec:ph_kappa}
+Figure~\ref{fig:ph_kappa} shows $\kappa_a$ ($\perp c$) and $\kappa_c$ from the Wigner equation~\cite{Simoncelli2019} in the
+relaxation-time approximation on a $12^3$ mesh (88\,s for 13 temperatures on the GPU). At 300\,K, $\kappa_a=2.83$ and
+$\kappa_c=3.64$\,W/mK with natural isotopes (2.84, 3.65 without: isotope scattering is negligible above 50\,K), i.e.\ 25--30\%
+below the measured 3.9--4.4 and 4.6--5.2\,W/mK of congruent and near-stoichiometric crystals~\cite{Yao2008} and
+$4.0\pm0.8$\,W/mK (FDTR, stoichiometric, $\perp c$)~\cite{Zhou2026}. The anisotropy $\kappa_c/\kappa_a=1.29$ matches
+experiment (1.2--1.3). The under-prediction is consistent with the 8--12\% optical softening above and with the
+systematic under-estimate of MACE-MP-0 in the kSRME benchmark~\cite{Pota2026}. The coherence (inter-band) term is
+substantial: 15\% of $\kappa_a$ (12\% of $\kappa_c$) at 300\,K, rising to 35\% (28\%) at 600\,K, because the 30 branches of
+LN are dense and broad; a pure Boltzmann treatment would make $\kappa$ fall too steeply with temperature. Mesh
+convergence: $8^3$ gives 2.71/3.62 at 300\,K (4\% and 1\% below $12^3$) and $16^3$ gives 2.89/3.67 (2\% and 0.5\% above; 50\,K: 77.0/85.5 vs 74.6/86.0), so the $12^3$
+values are converged to a few per cent above 50\,K.
+Below $\sim$50\,K the bulk value is dominated by long-wavelength phonons that a $12^3$ mesh cannot resolve; those numbers
+(e.g.\ $\kappa\sim10^3$\,W/mK at 20\,K) are not converged and are not used. What matters for a 0.3\,$\mu$m film is the
+boundary-limited value: with a boundary mean free path of 0.3\,$\mu$m (BTE-RTA, isotopes) $\kappa_a=2.25$, 3.39, 8.27,
+19.7, 5.56, 0.54\,W/mK at 300, 200, 100, 50, 20, 10\,K (peak near 50\,K); below 10\,K we use the Casimir limit
+$\kappa=\tfrac13C_Vv_m\ell$ with the Debye heat capacity, which joins the phono3py value at 10\,K (0.69 vs 0.54) and gives
+0.044\,W/mK at 4\,K and $7\times10^{-4}$ at 1\,K. The newer MACE-MPA-0 potential does not help: its relaxed volume is a further 0.7\% larger and BTE-RTA gives
+$\kappa_a=2.06$, $\kappa_c=2.60$\,W/mK at 300\,K, against 2.37 and 3.20 for MACE-MP-0 with the same settings. For the substrate
+materials the same route gives $\alpha$-quartz $\kappa_a=3.14$, $\kappa_c=5.03$\,W/mK (BTE-RTA, 300\,K; experiment 6.2 and 10.4)
+and silicon 42.6\,W/mK (experiment 148), so for the thermal design we use experimental bulk values for SiO$_2$ and Si and anchor
+the LN film to the measured $\kappa_a(300\,{\rm K})$ (scale factor 1.48 applied to the computed film $\kappa$ above 10\,K).
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.7cm},width=0.48\textwidth,height=5.6cm,xlabel={$T$ (K)},
+  legend style={font=\scriptsize}]
+\nextgroupplot[xmin=50,xmax=600,ymin=0,ymax=16,restrict x to domain=50:600,ylabel={$\kappa$ (W/mK)},title={bulk (WTE, isotopes)}]
+\addplot[blue,thick,mark=*] table[x=T,y=ka]{data/ln_ph_kappa_wte12_iso.dat};\addlegendentry{$\kappa_a$ total}
+\addplot[red,thick,mark=square*] table[x=T,y=kc]{data/ln_ph_kappa_wte12_iso.dat};\addlegendentry{$\kappa_c$ total}
+\addplot[blue,dashed] table[x=T,y=kCa]{data/ln_ph_kappa_wte12_iso.dat};\addlegendentry{$\kappa_a$ coherence}
+\addplot[red,dashed] table[x=T,y=kCc]{data/ln_ph_kappa_wte12_iso.dat};\addlegendentry{$\kappa_c$ coherence}
+\addplot[only marks,mark=triangle*,black,mark size=2.5pt,error bars/.cd,y dir=both,y explicit] coordinates {(300,4.0) +- (0,0.8)};\addlegendentry{exp.\ $\kappa_{a}$ (FDTR)}
+\addplot[only marks,mark=diamond*,black,mark size=2.5pt] coordinates {(300,5.2)};\addlegendentry{exp.\ $\kappa_c$}
+\nextgroupplot[xmode=log,ymode=log,xmin=1,xmax=300,ymin=1e-4,ymax=50,title={0.3\,$\mu$m film}]
+\addplot[blue,thick,mark=*] table[x=T,y=ka]{data/ln_ph_kappa_film.dat};\addlegendentry{$\kappa_a$ (BTE, $\ell_b=0.3\,\mu$m)}
+\addplot[red,thick,mark=square*] table[x=T,y=kc]{data/ln_ph_kappa_film.dat};\addlegendentry{$\kappa_c$}
+\addplot[black,dashed] table[x=T,y=k]{data/ln_ph_kappa_casimir.dat};\addlegendentry{Casimir, Debye $C_V$}
+\end{groupplot}
+\end{tikzpicture}
+\caption{LiNbO$_3$ lattice thermal conductivity from MACE-MP-0 force constants. Left: bulk, Wigner RTA with natural isotopes
+($12^3$), with the coherence contribution; experiment at 300\,K~\cite{Yao2008,Zhou2026}. Right: thin-film (boundary mean free
+path 0.3\,$\mu$m) and the Casimir limit used below 10\,K (\res{kappa.txt}).}
+\label{fig:ph_kappa}
+\end{figure}
+
+\subsection{Acoustic phonons, phonon focusing and the X-cut caustics}
+\label{sec:ph_el}
+Below $\sim$1\,THz the phonons that carry heat at 1--4\,K and that reach a detector ballistically are long-wavelength
+acoustic modes, described by the Christoffel equation. LiNbO$_3$ is strongly piezoelectric, so the stiffness seen by a
+plane wave is $c_{ijkl}+e_{pij}e_{qkl}n_pn_q/(n\cdot\varepsilon^S\cdot n)$; we use the resonant-ultrasound constants of
+Ogi \emph{et al.}~\cite{Ogi2002} (Kovacs \emph{et al.}~\cite{Kovacs1990} as a cross-check) and the clamped permittivity of
+Kushibiki \emph{et al.}~\cite{Kushibiki1999}. Table~\ref{tab:ph_el} summarises \res{elastic.txt}. The same code reproduces
+the G4CMP silicon density-of-states fractions (ST/FT/L $=0.531/0.376/0.093$~\cite{Tamura1991}) to three digits and gives
+$\theta_D=645$\,K for Si, which validates the Debye-limit averaging $f_i\propto\langle v_i^{-3}\rangle$.
+Piezoelectric stiffening raises the mean sound speed of LN by 5.6\% and the elastic Debye temperature from 570 to
+602\,K (calorimetric/acoustic 580\,K~\cite{Tarumi2011}, DFPT 574\,K~\cite{Friedrich2015}); it changes the fast-transverse
+velocity along $x$ by 16\%, so it cannot be ignored for focusing. G4CMP has no piezoelectric term, so we fit an
+effective (piezo-free) trigonal $C_{ij}$ that reproduces the stiffened phase velocities over the sphere (r.m.s.\ error
+3.4\%) and use it in the G4CMP lattice.
+
+The caustic pattern of Fig.~\ref{fig:ph_caustic} is the flux of a point source through a 1\,mm X-cut plate (group-velocity
+rays from uniformly distributed wave vectors). It is strongly anisotropic: the peak-to-mean flux enhancement is 34 for
+FT, 10 for ST and 6 for L with piezo stiffening (19, 50, 4 without), so a detector placed on a caustic receives an
+order of magnitude more ballistic phonons than one placed off it, and the pattern differs qualitatively between the
+piezo and non-piezo descriptions. Ballistic transit through 1\,mm takes 179 (L), 259 (FT) and 302\,ns (ST).
+
+\begin{table}[t]\centering\small
+\caption{Long-wavelength acoustics of LiNbO$_3$ (Christoffel; \res{elastic.txt}). Phase velocities (m/s) along the
+crystal axes (ST, FT, L); DOS fractions in the Debye limit; $\theta_D$ from the mean velocity and the atom density.}
+\label{tab:ph_el}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lccccc}\toprule
+model & $x$ (film normal) & $y$ (in plane) & $z=c$ (in plane) & ST/FT/L & $\theta_D$ (K)\\\midrule
+Ogi, no piezo & 3446, 4063, 6560 & 3566, 3944, 6569 & 3582, 3582, 7123 & 0.513/0.401/0.086 & 570\\
+Ogi, piezo-stiffened & 4052, 4722, 6560 & 3944, 4444, 6815 & 3582, 3582, 7310 & 0.522/0.393/0.086 & 602\\
+Kovacs, piezo-stiffened & 4031, 4769, 6547 & 3940, 4462, 6814 & 3590, 3590, 7219 & 0.521/0.392/0.087 & 602\\
+MACE-MP-0 FC2 (no NAC) & 3156, 4358, 6954 & 3325, 4123, 7020 & 3628, 3628, 6305 & -- & --\\
+Si (check) & \multicolumn{3}{c}{G4CMP: 0.531/0.376/0.093} & 0.531/0.376/0.093 & 645\\\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.4cm},width=0.47\textwidth,height=0.47\textwidth,
+  view={0}{90},xlabel={lab $y$ ($=c$) / thickness},ylabel={lab $x$ / thickness},xmin=-1,xmax=1,ymin=-1,ymax=1,
+  colormap/viridis,point meta min=-1,point meta max=1.5]
+\nextgroupplot[title={piezo-stiffened}]
+\addplot3[surf,shader=flat corner,mesh/rows=60] table[x=x,y=y,z=logI]{data/ln_ph_caustic_piezo.dat};
+\nextgroupplot[title={no piezo},ylabel={},colorbar,colorbar style={ylabel={$\log_{10}$ flux / mean}}]
+\addplot3[surf,shader=flat corner,mesh/rows=60] table[x=x,y=y,z=logI]{data/ln_ph_caustic_nopiezo.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Phonon focusing in X-cut LiNbO$_3$: ballistic flux (all three acoustic branches) through a plate from a point
+source on the opposite face, in units of the plate thickness (\res{caustic_*_all.csv}).}
+\label{fig:ph_caustic}
+\end{figure}
+
+\subsection{G4CMP parameters from phono3py}
+\label{sec:ph_g4}
+G4CMP describes phonon scattering by two constants: an isotope (Rayleigh) rate $\Gamma_{\rm iso}=A\nu^4$ and an
+anharmonic LA down-conversion rate $\Gamma_{\rm anh}=B\nu^5$, with a branching fraction \texttt{decayTT} for
+LA$\to$TA+TA~\cite{Tamura1985}. We extract both from the same MLIP force constants
+(\res{phonon/ph3/g4params.py}): $A$ from phono3py's isotope self-energy at natural abundances over the acoustic
+modes of a $32^3$ (Si) or $16^3$ (LN) mesh, $B$ from the $T=0$ imaginary self-energy of LA phonons at small $q$ along
+three directions (Si $48^3$, LN $24^3$), and \texttt{decayTT} from the triplet-weighted final-state decomposition of that
+self-energy ($1/\tau=4\pi\Gamma$; a sum rule over the detailed contributions holds to $10^{-4}$).
+
+\emph{Validation on Si.} The raw MLIP values are $A=1.24\times10^{-41}$\,s$^3$ and $B=7.1\times10^{-55}$\,s$^4$, 5.1 and
+9.6 times Tamura's values used in G4CMP ($2.43\times10^{-42}$, $7.41\times10^{-56}$), and \texttt{decayTT} is
+0.93--0.97 instead of 0.74--0.80. Most of the discrepancy is the MLIP, not the method: MACE-MP-0 silicon is soft
+($v_T[100]=3679$\,m/s vs 5840, $v_L=6681$ vs 8430, Raman mode 373 vs 520\,cm$^{-1}$; it also gives $\kappa=42.6$\,W/mK
+instead of $\approx140$). Rescaling with the Debye-model dependences $A\propto\langle v^{-3}\rangle$ and $B\propto v_L^{-5}$
+brings the ratios to 1.3 ($A$) and 3.0 ($B$). The MLIP $A$ is therefore usable once the velocities are right, while
+$B$ carries a factor-of-3 uncertainty (Tamura's $B$ itself rests on an isotropic third-order elastic model). For LN the
+MLIP sound velocities are within $\sim$10\% of experiment (Table~\ref{tab:ph_el}), so no rescaling is applied, and the
+Monte Carlo below is repeated with $B/3$.
+
+\emph{LiNbO$_3$.} $A=3.2\times10^{-43}$\,s$^3$ (only $^6$Li/$^7$Li and the O isotopes contribute; Nb is mono-isotopic) and
+$B=2.5\times10^{-54}$\,s$^4$ with \texttt{decayTT} $=0.83$ (log-log slope 4.2 on the $24^3$ mesh, i.e.\ the $\nu^5$ regime
+is not fully reached; the local $B$ falls from $7.9\times10^{-54}$ at 0.7\,THz to $1.2\times10^{-54}$ at 2.4\,THz). LN
+down-converts 30 times faster than Si at equal frequency, and isotope scattering is 8 times weaker. The full lattice file is
+\res{phonon/g4cmp/CrystalMaps/LiNbO3/config.txt} (Table~\ref{tab:ph_g4}).
+
+\begin{table}[t]\centering\small
+\caption{G4CMP lattice parameters. LN: this work (\res{g4cmp_params.txt}); Si: G4CMP distribution (Tamura) vs our
+MLIP extraction. The LN $\beta,\gamma$ (third-order constants of the decay kinematics) are scaled from Si by the shear
+modulus and are not measured values.}
+\label{tab:ph_g4}
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lccc}\toprule
+ & LiNbO$_3$ (this work) & Si (G4CMP) & Si (MLIP, raw / velocity-corrected)\\\midrule
+lattice & rhombohedral 5.4944\,\AA, 55.87$^\circ$ & cubic 5.431\,\AA & \\
+$C_{11},C_{12},C_{13},C_{14},C_{33},C_{44},C_{66}$ (GPa) & 211.4, 28.1, 98.7, $-4.0$, 253.9, 68.7, 91.7$^a$ & 165.6, 63.9, --, --, --, 79.5, -- & \\
+\texttt{scat} $A$ (s$^3$) & $3.17\times10^{-43}$ & $2.43\times10^{-42}$ & $1.24\times10^{-41}$ / $3.1\times10^{-42}$\\
+\texttt{decay} $B$ (s$^4$) & $2.46\times10^{-54}$ & $7.41\times10^{-56}$ & $7.09\times10^{-55}$ / $2.2\times10^{-55}$\\
+\texttt{decayTT} & 0.83 & 0.74 & 0.95\\
+LDOS / STDOS / FTDOS & 0.086 / 0.531 / 0.383 & 0.093 / 0.531 / 0.376 & 0.093 / 0.531 / 0.376 (Christoffel)\\
+Debye & 4.15\,THz (MLIP acoustic cut-off) & 15\,THz & \\
+\texttt{dyn} $\beta,\gamma,\lambda,\mu$ (GPa) & $-46.7, -102.9, 71.9, 74.1$ & $-42.9,-94.5,52.4,68.0$ & \\
+AMM transmission (normal) & LN$|$SiO$_2$: T 0.87, L 0.82 & SiO$_2|$Si: T 0.94, L 0.96 & \\\bottomrule
+\multicolumn{4}{l}{\footnotesize $^a$ effective piezo-free fit to the piezo-stiffened velocities (Sec.~\ref{sec:ph_el}); Ogi: 199.5, 55.3, 67.7, 8.7, 235.2, 59.5, 72.1.}
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\subsection{Monte Carlo phonon transport in the cryogenic LNOI SPDC chip}
+\label{sec:ph_mc}
+A cryogenic SPDC source with on-chip SNSPDs shares one substrate between the pump-absorbing metasurface and the
+detectors, so athermal phonons from pump absorption can break Cooper pairs in the detector and produce dark counts or
+a recovery-time penalty. We simulate this with a Geant4/G4CMP application (\res{phonon/g4cmp/lnoi_phonon.cc}, built
+against our G4CMP installation on the GB10) that follows the pattern of the TSV phonon bridge used in our VLSI work:
+a 0.3\,$\mu$m X-cut LN film (crystal $x$ along the film normal, $c$ in plane along lab $y$; the orientation is set by
+\texttt{G4LatticePhysical::SetMillerOrientation} and checked numerically), a SiO$_2$ BOX (2 or 4.7\,$\mu$m), a 500\,$\mu$m
+Si handle on a Cu sink, all 1\,mm wide, and five 10\,$\mu$m NbN pads on the LN surface at 20, 50, 100 and 200\,$\mu$m along
+lab $x$ and 50\,$\mu$m along $c$. The LN lattice is the one written above
+(\res{g4cmp_LiNbO3_config.txt}); G4CMP's amorphous-SiO$_2$ lattice cannot be used for a BOX between two crystals
+(its transmission step fails the outward-velocity test), so the BOX uses an isotropic lattice with fused-silica
+velocities and G4CMP's amorphous-silica scattering constants. Phonons are launched one per event from a Gaussian
+hot spot ($w=3\,\mu$m) uniformly through the film depth, with polarisation drawn from the LN density of states. Two
+source spectra bracket what pump absorption delivers after the (sub-ps) decay of the optical phonons: monochromatic
+15\,meV (just below the 17\,meV acoustic cut-off of the MLIP dispersion) and a 20\,K Planck spectrum. Interfaces
+reflect with $R_{\rm LN|SiO_2}=0.28$ and $R_{\rm SiO_2|Si}=0.10$ (acoustic-mismatch normal-incidence transmission is
+0.82--0.87 and 0.94--0.96, Table~\ref{tab:ph_g4}), otherwise transmit; bare faces reflect (50\% specular); pads absorb
+with probability 0.6 per hit, the sink with 0.5. G4CMP's phonon physics does not depend on the bath temperature, so
+the results apply to 1--4\,K. We ran 4 seeds $\times$ 200\,000 events per case (\res{results/ln_phonon/mc.txt}).
+
+\emph{Results} (Table~\ref{tab:ph_mc}, Fig.~\ref{fig:ph_mc}). A 15\,meV phonon produces on average 3.9 phonons (about 1.5
+down-conversions) before absorption: the film is so thin that most phonons cross into the BOX and the Si handle within
+nanoseconds, where down-conversion is slow, and 98\% of the energy ends in the sink. The five pads together collect 2.1\% of
+the deposited energy; the pad 20\,$\mu$m from the hot spot alone collects 1.3\%, falling to $3.4\times10^{-3}$ at 50\,$\mu$m,
+$1.1\times10^{-3}$ at 100\,$\mu$m and $3\times10^{-4}$ at 200\,$\mu$m (roughly $r^{-1.6}$). Arrival times are short: median 16\,ns
+at 20\,$\mu$m and 450\,ns at 200\,$\mu$m, with tails to $\sim$2\,$\mu$s from phonons returning from the handle. The phonons that
+arrive are still hot (mean 13.5\,meV at 20\,$\mu$m, 8.6\,meV at 200\,$\mu$m; 96--99\% above the 3\,meV NbN gap), so every hit can
+break pairs. The pad along $c$ (50\,$\mu$m) and the one along lab $x$ at the same distance see the same flux within 4\%: in this
+geometry the substrate round trip randomises direction and the in-plane focusing of the film is not visible. The results are
+insensitive to the uncertain parameters: dividing the LN decay constant by 3, raising the interface reflectivities to 0.5,
+making bare faces fully specular or thickening the BOX to 4.7\,$\mu$m changes the pad fractions by $\le35\%$ (largest for the far pads and $R=0.5$) and the median
+arrival times by $\le20\%$. A thermal (20\,K Planck) source puts 3 times less energy on the pads (0.66\% in total): low-energy
+phonons scatter less in the film and leave it faster.
+
+\emph{Consequence for an integrated SPDC/SNSPD chip.} Each absorbed 775\,nm pump photon (1.6\,eV) becomes $\sim$100
+acoustic phonons of $\sim$15\,meV; with the per-pad hit probabilities above, a 10\,$\mu$m detector 20\,$\mu$m from the absorbing
+spot receives $\approx1.5$ pair-breaking phonons per absorbed pump photon, and one 200\,$\mu$m away $\approx0.06$. One microwatt
+of absorbed pump ($3.9\times10^{12}$ photons/s) therefore delivers $6\times10^{12}$ (20\,$\mu$m) to $2\times10^{11}$ (200\,$\mu$m)
+pair-breaking phonons per second to a pad, i.e.\ 13 to 0.3\,nW: enough to suppress the switching current of an NbN nanowire and
+far above any tolerable dark-count rate. Phonon-mediated cross-talk thus sets a minimum pump--detector separation of order
+millimetres on a monolithic LNOI chip, or requires phonon isolation (suspended detector islands, trenches through the BOX, or
+phonon-absorbing normal-metal traps between pump and detector). The absorbed fraction (Sec.~\ref{sec:ph_thermal}) enters
+linearly: at $A=10^{-5}$ of a 10\,mW pump the numbers above apply per 0.1\,$\mu$W.
+
+\begin{table}[t]\centering\small
+\caption{G4CMP Monte Carlo, 15\,meV source, BOX 2\,$\mu$m, $4\times2\times10^5$ events (\res{mc.txt}, \res{mc_summary.csv}).
+Energy fraction = phonon energy absorbed in the pad per unit deposited energy.}
+\label{tab:ph_mc}
+\begin{tabular}{lccccc}\toprule
+pad (distance) & hits / $10^3$ phonons & energy fraction & median $t$ (ns) & 10--90\% $t$ (ns) & $\langle E\rangle$ (meV)\\\midrule
+$x=20\,\mu$m & 14.2 & $1.3\times10^{-2}$ & 16 & 6--94 & 13.5\\
+$x=50\,\mu$m & 4.07 & $3.4\times10^{-3}$ & 56 & 19--277 & 12.6\\
+$x=100\,\mu$m & 1.44 & $1.1\times10^{-3}$ & 135 & 44--863 & 11.3\\
+$x=200\,\mu$m & 0.54 & $3.1\times10^{-4}$ & 455 & 130--1700 & 8.6\\
+$y\,(c)=50\,\mu$m & 4.22 & $3.5\times10^{-3}$ & 54 & 18--302 & 12.6\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.6cm},width=0.48\textwidth,height=5.4cm,legend style={font=\scriptsize},unbounded coords=jump,filter discard warning=false]
+\nextgroupplot[xmode=log,ymode=log,xmin=1,xmax=2e4,ymin=1e-7,ymax=1e-2,xlabel={arrival time (ns)},ylabel={hits per phonon per bin}]
+\addplot[blue,thick,const plot] table[x=t,y=d0]{data/ln_ph_mc_t_E15_box2.dat};\addlegendentry{$x=20\,\mu$m}
+\addplot[red,thick,const plot] table[x=t,y=d1]{data/ln_ph_mc_t_E15_box2.dat};\addlegendentry{$x=50\,\mu$m}
+\addplot[green!50!black,thick,const plot] table[x=t,y=d2]{data/ln_ph_mc_t_E15_box2.dat};\addlegendentry{$x=100\,\mu$m}
+\addplot[black,thick,const plot] table[x=t,y=d3]{data/ln_ph_mc_t_E15_box2.dat};\addlegendentry{$x=200\,\mu$m}
+\addplot[orange,dashed,const plot] table[x=t,y=d4]{data/ln_ph_mc_t_E15_box2.dat};\addlegendentry{$c=50\,\mu$m}
+\nextgroupplot[ymode=log,xmin=0,xmax=20,ymin=1e-6,ymax=1,xlabel={phonon energy (meV)},ylabel={per primary per 0.25 meV}]
+\addplot[black,thick,const plot] table[x=E,y=created]{data/ln_ph_mc_spec_E15_box2.dat};\addlegendentry{all created}
+\addplot[blue,thick,const plot] table[x=E,y=sink]{data/ln_ph_mc_spec_E15_box2.dat};\addlegendentry{absorbed in sink}
+\addplot[red,thick,const plot] table[x=E,y=det]{data/ln_ph_mc_spec_E15_box2.dat};\addlegendentry{absorbed in pads}
+\addplot[gray,dashed] coordinates {(3,1e-6)(3,1)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{G4CMP Monte Carlo of the LNOI chip (15\,meV source). Left: arrival-time distributions at the five NbN pads. Right:
+energy spectra of all phonons created (primaries plus down-conversion products), of those absorbed in the Cu sink and in the
+pads; dashed: NbN $2\Delta\approx3$\,meV.}
+\label{fig:ph_mc}
+\end{figure}
+
+
+\subsection{Thermo-optic limits of the two designs}
+\label{sec:ph_thermal}
+\emph{Sensitivity.} RCWA with perturbed indices (\res{scripts/82b_ln_thermo_rcwa.jl}, \res{thermo_rcwa.txt}) gives for both
+dimer designs $d\lambda_r/dn_e=575$\,nm and $d\lambda_r/dn_{\rm SiO_2}=150$\,nm per unit index, and no measurable
+dependence on $n_o$ (the $y$-polarised fundamental sees $n_e$; the peak is resolved to 0.025\,nm, i.e.\ $\pm25$\,nm per
+unit index). With $dn_e/dT=3.34\times10^{-5}$\,K$^{-1}$ at 1.55\,$\mu$m~\cite{Moretti2005}, fused-silica
+$0.95\times10^{-5}$~\cite{LevitonFrey2006}, the period/width sensitivity $d\lambda_r/d\Lambda=1.38$ and thickness sensitivity
+0.85 (\res{tolerance.txt}) with in-plane expansion clamped to the Si handle ($2.6\times10^{-6}$) and free out-of-plane
+expansion ($\alpha_a=1.54\times10^{-5}$), the resonance moves by $d\lambda_r/dT=0.028$\,nm/K at 300\,K (0.019 from $n_e$,
+0.0014 from the BOX, 0.007 from expansion). One linewidth ($\lambda/Q$: 0.686\,nm for the recommended $Q=2260$ design,
+0.274\,nm for the SPDC-best $Q=5650$ design) therefore corresponds to $\Delta T=24$\,K and 9.8\,K.
+
+\emph{Heat flow.} The temperature rise of the illuminated region is computed by a Hankel-transform thermal-impedance
+solution for a Gaussian surface source on the stack LN film (in-plane $\sqrt{\kappa_a\kappa_c}$, normal $\kappa_a$, both
+reduced by the 0.65 fill factor of the etched dimers)/SiO$_2$ BOX 4.7\,$\mu$m/Si 500\,$\mu$m/isothermal sink, averaged
+over the beam profile (\res{thermal.txt}). With a beam radius $w=30\,\mu$m the thermal resistance is 656\,K/W at 300\,K;
+it is set by the BOX (1.38\,W/mK; the film spreads little), so it scales roughly as $t_{\rm BOX}/w^2$ for $w\gg t_{\rm BOX}$
+(4960 and 68\,K/W for $w=10$ and $100\,\mu$m). At 4\,K the film is boundary-limited (0.044\,W/mK) and the BOX is on its
+plateau (0.11\,W/mK), so $R_{\rm th}$ rises to $9.3\times10^3$\,K/W.
+
+\emph{Absorbed fraction.} This is the real unknown, and we bracket it: (i) intrinsic LN absorption at 1.55\,$\mu$m
+(material $Q_{\rm abs}\sim10^8$ as in the best TFLN resonators) gives $A\approx2Q/Q_{\rm abs}=4.5\times10^{-5}$ and
+$1.1\times10^{-4}$; (ii) $A=10^{-3}$ for surface and defect absorption after etching; (iii) if the whole non-radiative loss
+behind the $Q_m=2000$ cap of the design study were absorption, $A\approx0.5$.
+
+\emph{Limits.} Table~\ref{tab:ph_thermal} gives the CW pump power at which the self-consistent shift (with $\kappa(T)$ and
+$dn/dT(T)$) reaches one linewidth. At room temperature and $A=10^{-3}$ the recommended design tolerates 37\,W and the SPDC-best
+design 15\,W of incident CW pump in a 30\,$\mu$m beam, far above any SPDC or SHG operating point; only the pessimistic case (iii)
+limits the pump to 74 and 30\,mW. At cryogenic temperature the thermo-optic coefficient collapses: $dn_e/dT$ follows the
+lattice heat capacity (Debye, $\theta=580$\,K). This is consistent in magnitude with the effective TOC measured on a TFLN
+interferometer, which drops by three orders of magnitude to $5.3\times10^{-8}$\,K$^{-1}$ at 10\,K~\cite{Han2025} (Debye scaling
+gives $1.6\times10^{-8}$, a factor 3 lower; since the shift integral is dominated by 50--130\,K, where the scaling is better, this
+changes $\Delta T_{\max}$ by only a few kelvin). A one-linewidth shift then needs the
+film to warm from 4\,K to $\approx135$\,K (recommended) or $\approx100$\,K (SPDC-best), and the detuning limit moves to 92 and
+55\,W for $A=10^{-3}$. At cryo the binding constraints are instead the heat load on the cold stage (a 1\,mW absorbed load
+raises the illuminated film by up to $\sim9$\,K at 4\,K) and the athermal phonons reaching the detectors
+(Sec.~\ref{sec:ph_mc}). For pulsed pumping, a single pulse heats the illuminated film adiabatically when it is shorter than the
+film-to-BOX diffusion time (80\,ns at 300\,K, 0.2\,ns at 4\,K); with $A=10^{-3}$ and $w=30\,\mu$m the one-linewidth pulse energy is
+63\,$\mu$J (recommended) and 25\,$\mu$J (SPDC-best) at both 300 and 4\,K: at 4\,K the heat capacity is $3\times10^4$ times smaller,
+but the required temperature excursion is correspondingly larger.
+
+\emph{Pyroelectric caution.} LN's pyroelectric coefficient ($p\approx-83\,\mu$C/m$^2$K~\cite{Lang2005}) acts on the in-plane $c$
+axis of X-cut films. An unscreened 1\,K change produces $\sim3\times10^5$\,V/m along $c$ and, through $r_{33}$, an index change of
+order $5\times10^{-5}$ per kelvin, larger than the thermo-optic effect itself. In practice the charge is screened on a timescale
+set by the film and BOX conductivity, so the effect appears as slow drift and occasional discharges, which in TFLN are observed
+mainly during cool-down and warm-up above $\sim$100\,K~\cite{Thiele2024}. Designs should provide a conductive path (e.g.\
+grounded electrodes or a weakly conducting overlayer) along $c$, and cryogenic operation should avoid thermal cycling through
+that range once aligned.
+
+\begin{table}[t]\centering\small
+\caption{Maximum incident CW pump (W) before the thermal shift exceeds one resonance linewidth, beam radius 30\,$\mu$m, for
+three absorbed fractions $A$ (\res{thermal_limits.csv}); $\Delta T_{\max}$ is the film temperature rise that shifts the resonance by
+one linewidth.}
+\label{tab:ph_thermal}
+\begin{tabular}{llcccc}\toprule
+design & $T_0$ & $\Delta T_{\max}$ (K) & $A=2Q/10^8$ & $A=10^{-3}$ & $A=0.5$\\\midrule
+recommended, $Q=2260$ & 300\,K & 24.4 & 823 & 37.2 & 0.074\\
+ & 77\,K & 64.8 & 1410 & 63.7 & 0.127\\
+ & 4\,K & 131 & 2030 & 91.9 & 0.184\\
+SPDC-best, $Q=5650$ & 300\,K & 9.8 & 132 & 15.0 & 0.030\\
+ & 77\,K & 34.2 & 270 & 30.5 & 0.061\\
+ & 4\,K & 96.5 & 490 & 55.4 & 0.111\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Summary and open gaps}
+\label{sec:ph_open}
+\begin{itemize}
+\item The broken IR model is replaced by a passive Barker--Loudon model; torque and pull-in numbers move by $\le2\%$.
+\item The MLIP route gives LN $\kappa$ 25--30\% below experiment with the right anisotropy and a 12--35\% coherence term; a
+  fine-tuned or higher-level potential (or DFT FC3 on the 10-atom cell) is needed for quantitative $\kappa$, and the low-$T$ bulk
+  $\kappa$ needs much finer meshes than used here.
+\item The Born charges used for the NAC test are paraelectric-phase values; DFPT charges for the R3c phase would allow a
+  consistent LO--TO treatment of both dispersion and transport.
+\item The MLIP-derived G4CMP constants inherit the potential's errors (Si: $A$ within 30\%, $B$ a factor 3 high after velocity
+  correction); the LN $\beta,\gamma$ decay-kinematics constants are not measured, and G4CMP has no piezoelectric stiffening, so an
+  effective stiffness is used. Low-temperature LN elastic and phonon-focusing measurements would test these directly.
+\item The Monte Carlo uses fixed interface reflectivities rather than angle-resolved AMM/DMM transmission, a simplified BOX
+  lattice, and probability-based pad absorption; quasiparticle dynamics in the NbN is not modelled. The conclusion (mm-scale
+  separation or phonon isolation) is robust to the variations we tried.
+\item Thermal limits depend linearly on the unknown absorbed fraction; a measurement of the absorption of etched TFLN
+  metasurfaces at 1.55\,$\mu$m and 775\,nm would replace the brackets. Kapitza resistances (film/BOX/handle/sink) are not
+  included and lower the cryogenic limits.
+\end{itemize}
+

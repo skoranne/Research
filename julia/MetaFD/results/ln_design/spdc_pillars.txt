@@ -1,0 +1,17 @@
+# (b) square LN pillars on SiO2 (fully etched, M = 5), pump 775 normal from air; degenerate 1550 normal pair density
+# (pairs/s/sr/nm/mW, d33 = 25.2).  Λ extended to 1.40 um (previous scan stopped at 1.00 = scan edge).
+# Note Λ > 1.55/n_SiO2 = 1.07 um opens substrate diffraction at 1550; Λ > 0.775 opens it in air at the pump.
+  t=0.3 film: air 8.2234e-02 substrate 4.9339e+00
+    best into air:       Λ=1.00 w=0.900 rate 6.9247e+00 -> 84.2x air film, 1.40x forward film
+    best into substrate: Λ=0.84 w=0.336 rate 2.5819e+01 -> 5.2x substrate film
+    (restricted to Λ <= 1.00 as before: best air 6.9247e+00 -> 84.2x)
+  t=0.6 film: air 4.9455e-01 substrate 1.8569e+01
+    best into air:       Λ=0.92 w=0.828 rate 2.2235e+02 -> 449.6x air film, 11.97x forward film
+    best into substrate: Λ=1.12 w=0.784 rate 3.7240e+02 -> 20.1x substrate film
+    (restricted to Λ <= 1.00 as before: best air 2.2235e+02 -> 449.6x)
+  t=0.9 film: air 1.0509e+00 substrate 5.3421e+01
+    best into air:       Λ=1.40 w=1.120 rate 1.3824e+01 -> 13.2x air film, 0.26x forward film
+    best into substrate: Λ=0.60 w=0.420 rate 1.2934e+02 -> 2.4x substrate film
+    (restricted to Λ <= 1.00 as before: best air 1.2861e+01 -> 12.2x)
+## best pillar (air-side enhancement) t=0.6 Λ=0.92 w=0.828: peak 2.609e+02 at 1.5472 (FWHM 11.2 nm); ∫dλ meta 2.6488e+03, film air 5.0069e+01 (52.9x), film forward 1.8731e+03 (1.41x)
+  d33 = 19.5: 1.3343e+02 vs 2.2235e+02 at 25.2 (ratio 0.6001)

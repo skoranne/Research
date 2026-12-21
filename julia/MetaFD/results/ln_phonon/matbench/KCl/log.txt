@@ -1,0 +1,7 @@
+# fc: material=bulk:KCl:rocksalt:6.293 model=MACE-MP-0 medium dist=0.03 A sc=[2, 2, 2] psc=[4, 4, 4]
+  relaxed: cell lengths [6.35518, 6.35518, 6.35518] angles [90.0, 90.0, 90.0] (start [6.293, 6.293, 6.293]), E=-27.319168 eV, max|F|=2.19e-15, vol/atom 32.0844 A^3 (16.8 s)
+  displacements: fc3 146 supercells x 64 atoms, fc2 2 x 512 atoms
+  MLIP forces: fc3 78.1 s (535.2 ms/cell), fc2 8.9 s; residual |F0| 3.0e-15 / 3.9e-15 eV/A (subtracted)
+  fc done in 106.2 s
+  kappa[cpu_rta_iso] T= 300.0 K: xx 4.7521 yy 4.7521 zz 4.7521 W/mK
+  kappa[cpu_rta_iso] timing: init 0.0 s, conductivity 34.5 s

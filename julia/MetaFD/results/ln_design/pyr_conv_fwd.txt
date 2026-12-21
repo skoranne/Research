@@ -1,0 +1,4 @@
+# Santiago-Cruz-type best shape (θsw=90 r=0.10 wb=0.82, M=5), pump 788 nm from the substrate; normal emission, 50-nm band 1550-1600
+  band-integrated density (pairs/s/sr/mW): meta->substrate 2.6315e+04 ; meta->air 8.2631e+03 ; film->substrate (backward) 3.0367e+02 ; film->air (forward) 6.8140e+02
+  enhancement vs backward film (paper's baseline) 86.7 ; vs forward film (phase-matched) 38.62 ; meta->air vs forward film 12.13
+  (absolute band integrals: the run integrated over λ in um; values above converted to the nm-based unit, ratios unchanged)

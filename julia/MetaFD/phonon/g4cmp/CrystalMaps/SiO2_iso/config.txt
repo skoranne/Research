@@ -1,0 +1,19 @@
+# Thermal-oxide / amorphous SiO2 as an elastically ISOTROPIC "cubic" lattice (G4CMP's amorphous lattice cannot be used
+# for phonon transmission between volumes: G4CMP::PhononVelocityIsOutward fails for it -- G4CMP V10-07-01).
+# Isotropic stiffness from the sound speeds of the G4CMP SiO2_amorph config (vL = 5970, vT = 3760 m/s) and
+# rho = 2200 kg/m^3: C11 = rho vL^2, C44 = rho vT^2, C12 = C11 - 2 C44.  Phonon parameters copied from
+# G4CMP CrystalMaps/SiO2_amorph (C. Stone-Whitehead; S. Tamura, PRB 31, 2574 (1985)).
+cubic 5.0 Ang
+stiffness 1 1 78.41 GPa
+stiffness 1 2 16.21 GPa
+stiffness 4 4 31.10 GPa
+dyn 54.18 -13.14 16.10 31.20 GPa
+scat 4.65e-42 s3
+decay 7.99e-55 s4
+decayTT 0.54
+LDOS 0.10001
+STDOS 0.53333
+FTDOS 0.36666
+Debye 4.2 THz
+vsound 5970 m/s
+vtrans 3760 m/s

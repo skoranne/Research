@@ -1,0 +1,7 @@
+# (c') SPDC pair-rate density split by photon polarisations (a,b) in (x,y) vs the y-pol SHG eta0/I into the normal
+#      reflected order; K/K_th per channel.  Normal, degenerate 1550 nm, both photons into air, pump 775 y-pol.
+  film 0.3                   rate xx 2.2860e-03 xy 0.0000e+00 yx 0.0000e+00 yy 7.9948e-02 | K_yy/K_th = 1.000000 ; total/(K_th η) = 1.0286 ; xx share 0.028
+  dimer α=0.1                rate xx 2.7634e-03 xy 0.0000e+00 yx 0.0000e+00 yy 1.8645e+07 | K_yy/K_th = 1.000000 ; total/(K_th η) = 1.0000 ; xx share 0.000
+  pillars Λ=1.0 w=0.8 t=0.6  rate xx 1.0958e+01 xy 2.4067e-02 yx 2.4067e-02 yy 5.0135e+00 | K_yy/K_th = 0.999591 ; total/(K_th η) = 3.1939 ; xx share 0.684
+  -> the reciprocity relation SPDC_yy = K eta_SHG,yy holds to the truncation level; the totals in joint.txt exceed
+     K eta by the xx (d31 = 4.4 pm/V) channel: 2.9% for films ((4.4/25.2)^2 = 3.0%), x2.2 for Mie pillars (x-pol resonance).

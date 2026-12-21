@@ -1,0 +1,27 @@
+# (a) SHG 1550 -> 775 nm in X-cut LNOI quasi-BIC metasurfaces (RCWA + reciprocity; FF y-pol normal from air, CW).
+# η/I = P_SH/(P_FF I_FF) summed over every propagating SH channel (both sides, all orders, both pols), cm^2/W.
+# Period Λ is tuned (secant) so the quasi-BIC sits at 1550.000 nm.  Q from the width of η(λ) (∝ |L|^2 of a Lorentzian).
+# Loss cap: LN given Im eps = Re eps / Qm (proxy for absorption, roughness scattering and finite-array leakage); the
+# lossless Q is radiative only and grows ~1/α^2; real devices saturate at Q ~ 1e3-1e4.
+  film t=0.3 on SiO2: η/I = 4.6249e-16 cm^2/W (both sides)
+  film t=0.6 on SiO2: η/I = 1.6846e-15 cm^2/W (both sides)
+## dimer t0.3 full f0.7 on SiO2
+  α=0.050 Λ=0.90905 λr=1.55000 Q=2.62e+04  η/I: lossless 2.033e-07 | Qm=1e4 2.009e-09 | 2e3 1.037e-11 | 5e2 6.149e-14 cm^2/W  film-enh 4.39e+08 (Qm=2e3: 2.24e+04)  1nm-pump avg 8.737e-09  order0 1.00 top 0.37
+  α=0.075 Λ=0.91067 λr=1.55000 Q=1.08e+04  η/I: lossless 3.495e-08 | Qm=1e4 2.678e-09 | 2e3 3.818e-11 | 5e2 2.850e-13 cm^2/W  film-enh 7.56e+07 (Qm=2e3: 8.26e+04)  1nm-pump avg 3.582e-09  order0 1.00 top 0.37
+  α=0.100 Λ=0.91246 λr=1.55001 Q=5.65e+03  η/I: lossless 9.685e-09 | Qm=1e4 2.057e-09 | 2e3 7.558e-11 | 5e2 8.329e-13 cm^2/W  film-enh 2.09e+07 (Qm=2e3: 1.63e+05)  1nm-pump avg 1.839e-09  order0 1.00 top 0.37
+  α=0.150 Λ=0.91659 λr=1.54998 Q=2.26e+03  η/I: lossless 1.489e-09 | Qm=1e4 7.597e-10 | 2e3 1.104e-10 | 5e2 3.161e-12 cm^2/W  film-enh 3.22e+06 (Qm=2e3: 2.39e+05)  1nm-pump avg 6.391e-10  order0 1.00 top 0.37
+  α=0.200 Λ=0.92152 λr=1.54996 Q=1.08e+03  η/I: lossless 3.750e-10 | Qm=1e4 2.656e-10 | 2e3 8.474e-11 | 5e2 6.093e-12 cm^2/W  film-enh 8.11e+05 (Qm=2e3: 1.83e+05)  1nm-pump avg 2.513e-10  order0 0.99 top 0.37
+  α=0.300 Λ=0.93425 λr=1.55000 Q=378  η/I: lossless 4.922e-11 | Qm=1e4 4.365e-11 | 2e3 2.791e-11 | 5e2 7.323e-12 cm^2/W  film-enh 1.06e+05 (Qm=2e3: 6.03e+04)  1nm-pump avg 4.539e-11  order0 0.98 top 0.38
+  α=0.400 Λ=0.95138 λr=1.55000 Q=166  η/I: lossless 1.106e-11 | Qm=1e4 1.050e-11 | 2e3 8.601e-12 | 5e2 4.392e-12 cm^2/W  film-enh 2.39e+04 (Qm=2e3: 1.86e+04)  1nm-pump avg 1.087e-11  order0 0.97 top 0.38
+## dimer t0.3 e0.15 f0.5 on SiO2
+  α=0.100 Λ=0.92366 λr=1.55000 Q=1.04e+04  η/I: lossless 4.831e-09 | Qm=1e4 4.318e-10 | 2e3 7.113e-12 | 5e2 7.895e-14 cm^2/W  film-enh 1.04e+07 (Qm=2e3: 1.54e+04)  1nm-pump avg 5.191e-10  order0 1.00 top 0.39
+  α=0.200 Λ=0.92838 λr=1.55000 Q=2.36e+03  η/I: lossless 2.532e-10 | Qm=1e4 1.271e-10 | 2e3 1.800e-11 | 5e2 5.532e-13 cm^2/W  film-enh 5.47e+05 (Qm=2e3: 3.89e+04)  1nm-pump avg 1.037e-10  order0 1.00 top 0.38
+  α=0.300 Λ=0.93369 λr=1.54996 Q=962  η/I: lossless 4.257e-11 | Qm=1e4 3.174e-11 | 2e3 1.173e-11 | 5e2 1.099e-12 cm^2/W  film-enh 9.2e+04 (Qm=2e3: 2.54e+04)  1nm-pump avg 3.033e-11  order0 1.00 top 0.37
+## dimer t0.6 e0.3 f0.7 on SiO2
+  α=0.100 Λ=0.80106 λr=1.55000 Q=9.62e+03  η/I: lossless 6.497e-09 | Qm=1e4 4.594e-10 | 2e3 6.462e-12 | 5e2 7.973e-14 cm^2/W  film-enh 3.86e+06 (Qm=2e3: 3.84e+03)  1nm-pump avg 7.393e-10  order0 0.99 top 0.62
+  α=0.200 Λ=0.80481 λr=1.55000 Q=1.89e+03  η/I: lossless 2.555e-10 | Qm=1e4 1.286e-10 | 2e3 1.833e-11 | 5e2 5.871e-13 cm^2/W  film-enh 1.52e+05 (Qm=2e3: 1.09e+04)  1nm-pump avg 1.210e-10  order0 0.98 top 0.60
+  α=0.300 Λ=0.80981 λr=1.55000 Q=693  η/I: lossless 3.231e-11 | Qm=1e4 2.485e-11 | 2e3 1.007e-11 | 5e2 1.111e-12 cm^2/W  film-enh 1.92e+04 (Qm=2e3: 5.98e+03)  1nm-pump avg 2.594e-11  order0 0.95 top 0.57
+## suspended twin (FDTD-grid aligned, air both sides; t = 13Λ/40, bars 14Λ/40 and w2c Λ/40)
+  w2c=12 (α=0.143) Λ=0.94360 h=0.02359 λr=1.55000 Q=2664 η/I=2.2739e-09 cm^2/W (suspended film 4.765e-16 -> 4.77e+06 x)
+  w2c=11 (α=0.214) Λ=0.95070 h=0.02377 λr=1.54996 Q=1004 η/I=3.2654e-10 cm^2/W (suspended film 5.084e-16 -> 6.42e+05 x)
+  w2c=10 (α=0.286) Λ=0.95928 h=0.02398 λr=1.54990 Q=451.8 η/I=7.5597e-11 cm^2/W (suspended film 5.520e-16 -> 1.37e+05 x)

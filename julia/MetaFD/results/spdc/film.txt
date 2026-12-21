@@ -1,0 +1,26 @@
+# Unpatterned X-cut LiNbO3 films on SiO2: pump y-pol (c-axis, d33), normal incidence from air.
+# Coherence lengths Lc = pi/|Δk| (collinear degenerate, extraordinary):
+  λp=0.405 fwd: Lc = 1.338 um
+  λp=0.500 fwd: Lc = 2.795 um
+  λp=0.775 fwd: Lc = 9.495 um
+  λp=0.775 bwd: Lc = 0.090 um
+  (Okoth et al. PRL 123, 263602 (2019) quote Lc = 1.37 um for 405 -> 810 nm forward in MgO:LN; congruent Zelmon above)
+# thickness scan: degenerate normal-direction rate density (pairs/s/sr/nm/mW), λp = 0.775, both photons forward (substrate)
+#   vs |Int_0^L e^{iΔk z}dz|^2 scaling (Okoth: P ∝ d^2 L^2 sinc^2(ΔkL/2))
+  L= 0.10 um  fwd=1.1995e+00 (yy 1.1673e+00)  bwd=1.6548e-01  fwd_yy/[L^2 sinc^2] normalised=1.000
+  L= 0.20 um  fwd=2.8524e+00 (yy 2.7772e+00)  bwd=1.1190e-01  fwd_yy/[L^2 sinc^2] normalised=0.595
+  L= 0.30 um  fwd=4.9339e+00 (yy 4.7941e+00)  bwd=8.2234e-02  fwd_yy/[L^2 sinc^2] normalised=0.457
+  L= 0.50 um  fwd=1.5819e+01 (yy 1.5422e+01)  bwd=3.1219e-01  fwd_yy/[L^2 sinc^2] normalised=0.530
+  L= 0.68 um  fwd=3.8657e+01 (yy 3.7463e+01)  bwd=5.0427e-01  fwd_yy/[L^2 sinc^2] normalised=0.697
+  L= 1.00 um  fwd=5.6185e+01 (yy 5.4372e+01)  bwd=9.9746e-01  fwd_yy/[L^2 sinc^2] normalised=0.470
+  L= 1.50 um  fwd=1.6816e+02 (yy 1.6472e+02)  bwd=4.3586e+00  fwd_yy/[L^2 sinc^2] normalised=0.640
+  L= 2.00 um  fwd=2.1829e+02 (yy 2.1178e+02)  bwd=4.2645e+00  fwd_yy/[L^2 sinc^2] normalised=0.470
+  L= 3.00 um  fwd=6.0985e+02 (yy 5.9568e+02)  bwd=1.0436e+01  fwd_yy/[L^2 sinc^2] normalised=0.616
+  L= 6.00 um  fwd=1.3319e+03 (yy 1.2602e+03)  bwd=1.7504e+01  fwd_yy/[L^2 sinc^2] normalised=0.421
+# Okoth-type source: 6.0 um X-cut LN on fused silica, 500 nm pump y-pol; total pair generation (both photons into the
+#   substrate half-space, all angles, λs in [0.7, 1.7] um)
+  generated pairs (signal λ < 1.0 um side, all substrate angles < asin 0.95): 4.241e+05 pairs/s/mW
+  -> 4.241e+07 pairs/s at 100 mW; at normal, degenerate: 1.416e+03 pairs/s/sr/nm/mW
+  Okoth et al. report > 1000 detected pairs/s at moderate power (CAR 1400 at 100 mW, 500 nm), with fibre-coupled detection
+  of a limited angular and spectral (~200 nm) range: detected/generated ~ 1e-2..1e-1 is typical, so the order of magnitude
+  is consistent if the generated rate is ~1e4-1e5 pairs/s.

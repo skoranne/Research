@@ -1,0 +1,16 @@
+# Model of Santiago-Cruz et al., Nano Lett. 21, 4423 (2021): X-cut LN 680 nm on SiO2, square pillars (truncated pyramids
+# in the paper, modelled as vertical square pillars), period 0.9 um, pump 788 nm from the substrate, y (c-axis) polarised,
+# pairs collected in reflection = substrate side (also given: air side).  Degenerate 1576 nm.
+# Paper: resonances 1546-1591 nm; enhancement over the unpatterned film 130x (spectral, QOM A), 20x / 77x (50 nm filter).
+## collection side: substrate (paper's reflection geometry)
+  w=0.62 um: peak enh 0.8 at λs=1.7150 um ; at 1.576: 0.1 ; 50-nm (1551-1601) averaged: 0.1 ; film(1.576)=6.065e+00
+  w=0.66 um: peak enh 1.1 at λs=1.6550 um ; at 1.576: 0.3 ; 50-nm (1551-1601) averaged: 0.3 ; film(1.576)=6.065e+00
+  w=0.70 um: peak enh 2.0 at λs=1.5450 um ; at 1.576: 1.6 ; 50-nm (1551-1601) averaged: 1.8 ; film(1.576)=6.065e+00
+  w=0.74 um: peak enh 7.8 at λs=1.5750 um ; at 1.576: 7.8 ; 50-nm (1551-1601) averaged: 5.3 ; film(1.576)=6.065e+00
+  best filter-averaged enhancement 5.3 (w = 0.74, spectral peak 7.8)
+## collection side: air
+  w=0.62 um: peak enh 0.7 at λs=1.6300 um ; at 1.576: 0.7 ; 50-nm (1551-1601) averaged: 0.7 ; film(1.576)=1.363e+01
+  w=0.66 um: peak enh 0.8 at λs=1.5750 um ; at 1.576: 0.8 ; 50-nm (1551-1601) averaged: 0.8 ; film(1.576)=1.363e+01
+  w=0.70 um: peak enh 0.7 at λs=1.5750 um ; at 1.576: 0.7 ; 50-nm (1551-1601) averaged: 0.6 ; film(1.576)=1.363e+01
+  w=0.74 um: peak enh 0.4 at λs=1.6800 um ; at 1.576: 0.1 ; 50-nm (1551-1601) averaged: 0.1 ; film(1.576)=1.363e+01
+  best filter-averaged enhancement 0.8 (w = 0.66, spectral peak 0.8)

@@ -1,0 +1,12 @@
+# Index-matched X-cut film (superstrate = substrate = isotropic n_e(λ)): no Fresnel reflections, so for y-polarised
+# pump/signal/idler at normal incidence gamma/A = chi_yyy Int_0^L e^{iΔk z} dz exactly, and the forward rate density is
+#   dN/(dt dλ dΩ P) = w_s^3 w_i |chi L sinc(ΔkL/2)|^2 n_s / (2 (2pi)^3 eps0 c^5 n_i n_p) x (2 pi c/λ_s^2)   [closed form]
+# (Okoth et al.: P ∝ d^2 L^2 sinc^2(Δk L/2)).  Columns: L, RCWA+overlap, closed form, ratio
+  L=  0.1 um  numeric(yy) 1.874477e+00  closed form 1.874477e+00  ratio 1.0000000000  pairs/s/sr/nm/mW
+  L=  0.5 um  numeric(yy) 4.675941e+01  closed form 4.675941e+01  ratio 1.0000000000  pairs/s/sr/nm/mW
+  L=  1.0 um  numeric(yy) 1.857607e+02  closed form 1.857607e+02  ratio 1.0000000000  pairs/s/sr/nm/mW
+  L=  3.0 um  numeric(yy) 1.553116e+03  closed form 1.553116e+03  ratio 1.0000000000  pairs/s/sr/nm/mW
+  L=  9.5 um  numeric(yy) 6.849094e+03  closed form 6.849094e+03  ratio 1.0000000000  pairs/s/sr/nm/mW
+  L= 20.0 um  numeric(yy) 1.897564e+02  closed form 1.897564e+02  ratio 1.0000000000  pairs/s/sr/nm/mW
+  Δk = 0.3309 um^-1, Lc = π/Δk = 9.495 um
+  hand estimate (n = 1, L = 1 um, |E| = 1, Δk = 0): 4.0837e+02 pairs/s/sr/nm/mW

@@ -1,0 +1,18 @@
+\begin{table}[p]\centering\footnotesize
+\caption{Design table (generated from \res{results/ln_design/design_table.txt} and the section files). X-cut LNOI, 1550$\leftrightarrow$775 nm,
+$d_{33}=25.2$ pm/V (multiply every SHG and pair number by 0.599 for 19.5 pm/V). SHG: $\eta/I$ in cm$^2$/W, CW, all channels.
+SPDC: pump 775 nm normal from air, both photons into air, pairs/s/mW with both photons in 1.50--1.60 $\mu$m, unless stated.
+``Fair'' enhancement: SHG vs the same-thickness film; SPDC vs the forward film.}
+\label{tab:design}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{2.0cm}}\toprule
+design & geometry ($\mu$m) & $Q$ & SHG $\eta/I$ (lossless; $Q_m=2\!\times\!10^3$) [enh.] & pair rate [fair enh.] & collection NA (50\%) & $\pm10$ nm: $\Delta\lambda_r$ (nm)\\\midrule
+film baseline & X-cut LN $t=0.3$ on SiO$_2$ & --- & $4.62\times10^{-16}$ & 1.04 (air, NA 0.3); forward 41.2 & any & ---\\
+\textbf{recommended SHG / joint} & dimer $\alpha=0.15$, $\Lambda=0.9166$, $t=0.3$ full etch, $f=0.7$ & 2260 & $1.49\times10^{-9}$; $\mathbf{1.10\times10^{-10}}$ [$3.2\times10^{6}$; $\mathbf{2.4\times10^{5}}$] & peak $2.86\times10^{6}$/s/sr/nm/mW; $\approx10^{3}$ (Lorentzian est.) & $\approx0.03$--$0.06$ & widths $+5.6/-6.1$; $t$ $\pm8.5$; $\Lambda$ $\pm13.8$; $\alpha$ $+3.7/-4.1$\\
+\textbf{SPDC best (high $Q$)} & dimer $\alpha=0.10$, $\Lambda=0.9125$, $t=0.3$ full etch, $f=0.7$ & 5650 & $9.69\times10^{-9}$; $7.56\times10^{-11}$ [$2.1\times10^{7}$; $1.6\times10^{5}$] & $\mathbf{3.60\times10^{3}}$ (full 2D map, NA 0.3) [$\mathbf{87\times}$ forward film] & \textbf{0.025} (90\%: 0.081) & widths $+5.0/-5.6$; $t$ $\pm8.6$; $\Lambda$ $\pm13.9$; $\alpha$ $+3.1/-3.5$\\
+low-$Q$ dimer & $\alpha=0.30$, $\Lambda=0.9342$ & 378 & $4.92\times10^{-11}$; $2.79\times10^{-11}$ [$1.1\times10^{5}$; $6.0\times10^{4}$] & $\approx950$ (est.) & $\approx0.06$--$0.13$ & ---\\
+suspended twin (FDTD-confirmed) & air-clad, $\Lambda=0.9593$, $t=0.312$, bars $14\Lambda/40$, $10\Lambda/40$ & 452 (FDTD 479) & RCWA $7.56\times10^{-11}$, FDTD $7.55\times10^{-11}$ [$1.4\times10^{5}$ vs suspended film] & --- & --- & ---\\
+best Mie pillars & square, $t=0.6$, $\Lambda=0.92$, $w=0.828$ & FWHM 11 nm & --- & peak 261/s/sr/nm/mW; $\int d\lambda$ $52.9\times$ air film, $\mathbf{1.41\times}$ forward & broad & width $\pm16$; height $\pm2.4$\\
+Santiago-Cruz-type & 0.58 square pillar on 0.10 LN, $\Lambda=0.9$, $w=0.82$; pump 788 from substrate & FWHM 6.5 nm & --- & 50-nm band, normal: $86$--$96\times$ backward film (paper 77$\times$), $\approx39\times$ forward; NA 0.14 $\approx13\times$ (unresolved) & 0.14 (paper) & ---\\\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,36 @@
+# check_material (VacuumCell): passivity (min eigenvalue of Im eps(ω) on a real-ω grid 3e-4..500 um^-1), eps(iξ) >= 1 and
+# non-increasing, Kramers-Kronig (lossy models, numerical) and oscillator-strength signs (lossless pole models).
+# Every material model used by MetaFD / VacuumQED / SPDC / scripts/81_ln_design.jl is listed.
+  Au Drude 9.0/0.035 eV (VacuumCell/VacuumQED)                   minIm= 2.93e-06  eps(iξ) ok=true  KK=3.8e-16  PASS
+  Si single oscillator                                           minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  SiO2 Malitson Sellmeier (SPDC eps_sio2, VacuumQED sio2_eps)    minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  LiNbO3 Zelmon 3-term o (SPDC n_ln, VacuumCell linbo3)          minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  LiNbO3 Zelmon 3-term e                                         minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  LiNbO3 X-cut Zelmon (uniaxial tensor)                          minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  LiNbO3 VacuumQED UV-only o                                     minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  LiNbO3 VacuumQED UV-only e                                     minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  LiNbO3 VacuumQED phonons o (LN_eps)                            minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  FLAG: negative oscillator strength Δε = -0.697 at TO = 367 cm^-1 (lossless model non-passive: Im ε < 0 at that pole once damped); negative oscillator strength Δε = -0.0329 at TO = 660 cm^-1 (lossless model non-passive: Im ε < 0 at that pole once damped)
+  LiNbO3 VacuumQED phonons e (LN_eps)                            minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  FLAG: negative oscillator strength Δε = -0.195 at TO = 331 cm^-1 (lossless model non-passive: Im ε < 0 at that pole once damped)
+  MetaFD materials.jl lithium_niobate(:e) (3 Lorentz poles)      minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  MetaFD materials.jl lithium_niobate(:o)                        minIm= 0.00e+00  eps(iξ) ok=true  KK=0.0e+00  PASS
+  MetaFD materials.jl water_debye                                minIm= 5.89e-05  eps(iξ) ok=true  KK=6.4e-13  PASS
+  MetaFD gold.jl rakic_au (Drude + 5 Lorentz)                    minIm= 9.84e-04  eps(iξ) ok=true  KK=1.1e-15  PASS
+  MetaFD gold.jl meep_au_jc_visible                              minIm= 2.61e-05  eps(iξ) ok=true  KK=5.5e-15  PASS
+  MetaFD gold.jl gold_drude_cp (Drude + 2 CP)                    minIm= 1.71e-01  eps(iξ) ok=true  KK=6.0e-13  PASS
+  Au + lossy Lorentz (control)                                   minIm= 1.07e-05  eps(iξ) ok=true  KK=1.7e-15  PASS
+  bad fit: f < 0 (control)                                       minIm=-4.95e+00  eps(iξ) ok=false KK=4.1e-13  FLAG: negative oscillator strength f < 0 (gain: Im ε < 0 near that pole); Im ε(ω) has a negative eigenvalue (min -4.953e+00): gain / non-passive; ε(iξ) increasing with ξ (first at ξ = 1.82e-03 um^-1): violates KK + passivity
+  bad fit: γ < 0 (control)                                       minIm=-5.76e+01  eps(iξ) ok=false KK=2.0e+00  FLAG: Lorentz damping γ < 0 (acausal / gain); Im ε(ω) has a negative eigenvalue (min -5.763e+01): gain / non-passive; ε(iξ) increasing with ξ (first at ξ = 1.82e-03 um^-1): violates KK + passivity; Kramers–Kronig mismatch 2.00e+00 between Im ε(ω) and ε(iξ)
+## model consistency: VacuumCell FactorizedTOLO == VacuumQED LN_eps on the imaginary axis
+  o ξ= 0.05  37.706817680620  37.706817680620
+  o ξ= 1.00  5.923101574598  5.923101574598
+  o ξ=20.00  4.038787320518  4.038787320518
+  e ξ= 0.05  24.147967512815  24.147967512815
+  e ξ= 1.00  5.383719134346  5.383719134346
+  e ξ=20.00  3.827382659137  3.827382659137
+## LiNbO3 TO/LO oscillator strengths of the VacuumQED phonon model (Δε_j, after cancelling coincident TO = LO pairs)
+  o: TO 151: 22.2, TO 236: 0.704, TO 265: 7.06, TO 321: 3.24, TO 360: 2.65, TO 367: -0.697, TO 431: 0.132, TO 579: 3.39, TO 660: -0.0329
+  e: TO 250: 18.9, TO 331: -0.195, TO 632: 2.66
+  A negative Δε at a TO means the product form is not a sum of positive Lorentz oscillators: with any damping the
+  model has Im eps < 0 (gain) in a narrow band at that TO.  Cause: non-interlaced TO/LO lists (LO_j > TO_{j+1}).
+  The effect on eps(iξ) (and hence on Casimir numbers) is tiny, because the offending strengths are small;
+  it does not matter at optical/telecom wavelengths (all optics in this repo use the Zelmon Sellmeier).

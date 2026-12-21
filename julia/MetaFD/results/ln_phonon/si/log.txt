@@ -1,0 +1,60 @@
+# fc: material=si model=MACE-MP-0 medium dist=0.03 A sc=[2, 2, 2] psc=[4, 4, 4]
+  relaxed: cell lengths [5.45548, 5.45548, 5.45548] angles [90.0, 90.0, 90.0] (start [5.43, 5.43, 5.43]), E=-42.736323 eV, max|F|=3.54e-15, vol/atom 20.2959 A^3 (18.6 s)
+  displacements: fc3 111 supercells x 64 atoms, fc2 1 x 512 atoms
+  MLIP forces: fc3 14.5 s (130.5 ms/cell), fc2 2.6 s; residual |F0| 3.3e-15 / 8.8e-15 eV/A (subtracted)
+# bench_si Thu Dec 17 11:34:19 AM PST 2026 host load: 32.02 33.30 26.87 46/974 4765
+  kappa[gpu_rta] T= 300.0 K: xx 42.5854 yy 42.5854 zz 42.5854 W/mK
+  kappa[gpu_rta] timing: init 0.0 s, conductivity 25.0 s
+  kappa[gpu_wte] T= 300.0 K: xx 42.8834 yy 42.8834 zz 42.8834 W/mK | P xx,zz 42.8165 42.8165  C xx,zz 0.0669 0.0669
+  kappa[gpu_wte] timing: init 0.0 s, conductivity 25.0 s
+  kappa[gpu_lbte] T= 300.0 K: xx 43.2590 yy 43.2590 zz 43.2590 W/mK
+  kappa[gpu_lbte] timing: init 0.0 s, conductivity 29.3 s
+  kappa[gpu_rta_iso] T= 300.0 K: xx 40.8942 yy 40.8942 zz 40.8942 W/mK
+  kappa[gpu_rta_iso] timing: init 0.0 s, conductivity 25.9 s
+# CPU runs, OMP_NUM_THREADS=16, load: 22.73 17.70 17.25 14/1069 365406
+  kappa[cpu_rta] T= 300.0 K: xx 42.5854 yy 42.5854 zz 42.5854 W/mK
+  kappa[cpu_rta] timing: init 0.0 s, conductivity 24.4 s
+  kappa[cpu_lbte] T= 300.0 K: xx 43.2590 yy 43.2590 zz 43.2590 W/mK
+  kappa[cpu_lbte] timing: init 0.0 s, conductivity 86.7 s
+# bench_si done Thu Dec 17 12:11:08 PM PST 2026
+# isotope (natural abundance) mesh [32, 32, 32]: A = 1.244e-41 s^3 (log-fit slope 4.510, ideal 4), per mode ST/FT/L = 1.23e-41/1.2e-41/1.14e-41; fit nu < 3.15 THz, 423 modes, 970 s
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=1: nu_LA=0.5105 THz Gamma=1.5392e-09 THz rate=1.9342e+04 /s B_loc=5.577e-55 s^4 TT=0.990 LT=0.010 opt=0.000 (3 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=2: nu_LA=1.0187 THz Gamma=5.9470e-08 THz rate=7.4732e+05 /s B_loc=6.813e-55 s^4 TT=0.967 LT=0.033 opt=0.000 (1 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=3: nu_LA=1.5221 THz Gamma=4.4706e-07 THz rate=5.6179e+06 /s B_loc=6.875e-55 s^4 TT=0.968 LT=0.032 opt=0.000 (1 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=4: nu_LA=2.0186 THz Gamma=1.7977e-06 THz rate=2.2591e+07 /s B_loc=6.74e-55 s^4 TT=0.969 LT=0.031 opt=0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=5: nu_LA=2.5059 THz Gamma=5.2179e-06 THz rate=6.5571e+07 /s B_loc=6.635e-55 s^4 TT=0.970 LT=0.030 opt=0.000 (1 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(0)) n=6: nu_LA=2.9820 THz Gamma=1.2266e-05 THz rate=1.5414e+08 /s B_loc=6.537e-55 s^4 TT=0.971 LT=0.029 opt=-0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=1: nu_LA=0.4699 THz Gamma=1.0687e-09 THz rate=1.3430e+04 /s B_loc=5.864e-55 s^4 TT=0.994 LT=0.006 opt=0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=2: nu_LA=0.9381 THz Gamma=4.1081e-08 THz rate=5.1623e+05 /s B_loc=7.106e-55 s^4 TT=0.960 LT=0.040 opt=-0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=3: nu_LA=1.4030 THz Gamma=3.2762e-07 THz rate=4.1170e+06 /s B_loc=7.573e-55 s^4 TT=0.935 LT=0.065 opt=0.000 (1 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=4: nu_LA=1.8630 THz Gamma=1.3889e-06 THz rate=1.7453e+07 /s B_loc=7.777e-55 s^4 TT=0.930 LT=0.070 opt=0.000 (1 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=5: nu_LA=2.3165 THz Gamma=4.1484e-06 THz rate=5.2130e+07 /s B_loc=7.815e-55 s^4 TT=0.928 LT=0.072 opt=0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(0), np.int64(0)) n=6: nu_LA=2.7619 THz Gamma=1.0045e-05 THz rate=1.2623e+08 /s B_loc=7.854e-55 s^4 TT=0.928 LT=0.072 opt=0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(1)) n=1: nu_LA=0.4699 THz Gamma=1.1060e-09 THz rate=1.3899e+04 /s B_loc=6.069e-55 s^4 TT=0.994 LT=0.006 opt=0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(1)) n=2: nu_LA=0.9381 THz Gamma=4.0892e-08 THz rate=5.1387e+05 /s B_loc=7.074e-55 s^4 TT=0.960 LT=0.040 opt=0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(1)) n=3: nu_LA=1.4030 THz Gamma=3.3062e-07 THz rate=4.1547e+06 /s B_loc=7.643e-55 s^4 TT=0.936 LT=0.064 opt=0.000 (3 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(1)) n=4: nu_LA=1.8630 THz Gamma=1.3814e-06 THz rate=1.7359e+07 /s B_loc=7.735e-55 s^4 TT=0.930 LT=0.070 opt=0.000 (3 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(1)) n=5: nu_LA=2.3165 THz Gamma=4.1595e-06 THz rate=5.2269e+07 /s B_loc=7.836e-55 s^4 TT=0.928 LT=0.072 opt=0.000 (2 s)
+    (detail check: sum detailed / gamma = 1.0000)
+  decay (np.int64(1), np.int64(1), np.int64(1)) n=6: nu_LA=2.7619 THz Gamma=1.0040e-05 THz rate=1.2617e+08 /s B_loc=7.851e-55 s^4 TT=0.928 LT=0.072 opt=0.000 (2 s)
+# decay (T = 0, LA) mesh [48, 48, 48]: B = 7.09e-55 s^4 (median of rate/nu^5; log-log slope 5.12, ideal 5), decayTT = 0.955, 33 s
+# harmonic: Gamma modes (cm^-1, degeneracy, irrep): 0.0/3/T1u; 373.2/3/T2g
+  sound velocities (ST, FT, L) m/s from FC2: x: 3679 3679 6681 | y: 3679 3679 6681 | z: 3679 3679 6681
+  mesh 24^3: f range 0.216 .. 11.188 THz (373 cm^-1); acoustic max 8.87 THz

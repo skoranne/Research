@@ -1,0 +1,11 @@
+# fc: material=bulk:LiF:rocksalt:4.027 model=MACE-MP-0 medium dist=0.03 A sc=[2, 2, 2] psc=[4, 4, 4]
+  relaxed: cell lengths [4.09339, 4.09339, 4.09339] angles [90.0, 90.0, 90.0] (start [4.027, 4.027, 4.027]), E=-38.643647 eV, max|F|=3.09e-15, vol/atom 8.5735 A^3 (12.9 s)
+  displacements: fc3 146 supercells x 64 atoms, fc2 2 x 512 atoms
+  MLIP forces: fc3 106.9 s (732.1 ms/cell), fc2 13.9 s; residual |F0| 5.1e-15 / 5.5e-15 eV/A (subtracted)
+  fc done in 136.2 s
+  kappa[cpu_rta_iso] T= 300.0 K: xx 9.0162 yy 9.0162 zz 9.0162 W/mK
+  kappa[cpu_rta_iso] timing: init 0.0 s, conductivity 40.5 s
+  kappa[gpu_rta_iso] T= 300.0 K: xx 9.0162 yy 9.0162 zz 9.0162 W/mK
+  kappa[gpu_rta_iso] timing: init 0.0 s, conductivity 119.1 s
+  kappa[gpu_wte_iso] T= 300.0 K: xx 9.4098 yy 9.4098 zz 9.4098 W/mK | P xx,zz 9.0389 9.0389  C xx,zz 0.3709 0.3709
+  kappa[gpu_wte_iso] timing: init 0.0 s, conductivity 114.0 s
