@@ -18,6 +18,6 @@
 backend: CUDABackend(false, false, false, false) (NVIDIA GB10)
   yee2      errors 4.03e-02 1.01e-02 2.52e-03 6.31e-04  rates 2.00 2.00 2.00
   exp4      errors 6.94e-04 4.37e-05 2.73e-06 1.71e-07  rates 3.99 4.00 4.00
-  compact4  errors 4.41e-04 2.76e-05 1.73e-06 1.09e-07  rates 4.00 4.00 3.99
-  compact6  errors 3.95e-06 6.23e-08 1.43e-09 2.41e-10  rates 5.99 5.45 2.57
-  CPU vs GPU, compact6 N=32: 6.232e-08 vs 6.232e-08 (rel diff 3.5e-08)
+  compact4  errors 4.41e-04 2.76e-05 1.72e-06 1.08e-07  rates 4.00 4.00 4.00
+  compact6  errors 3.96e-06 6.14e-08 9.58e-10 1.50e-11  rates 6.01 6.00 6.00
+  CPU vs GPU, compact6 N=32: 6.141e-08 vs 6.141e-08 (rel diff 1.1e-08)

@@ -100,8 +100,10 @@ $0.3$--$5\%$.
 \emph{(III) An efficient GPU implementation.} The Julia/KernelAbstractions code reaches
 $0.2$--$3.2$\,Gcell-updates/s on one GPU. A nested data-parallel NESL/VCODE implementation of the full
 nonlinear compact4 step agrees with it to $10^{-14}$. Its scan-based tridiagonal solve wins only on
-few, long grid lines (2.6--47$\times$); on many short lines it is 2--20$\times$ slower than the
-line-parallel kernels.
+few, long grid lines (2.6--47$\times$); on many short lines it is 8--19$\times$ slower than the
+line-parallel kernels. Rewritten so that each compact derivative is one fixed-width truncated
+Green-function stencil (constant depth, about 9 fused kernels and no host--device copies per step),
+NESL is 0.36--3.4$\times$ KA's Thomas kernels on many short lines and up to $470\times$ on long ones.
 \end{abstract}
 
 \tableofcontents
@@ -219,7 +221,7 @@ $\chi^{(2)}=2d$. LiNbO$_3$ has point group $3m$ with the optic axis along $z$. U
 d=\begin{pmatrix}0&0&0&0&d_{31}&-d_{22}\\ -d_{22}&d_{22}&0&d_{31}&0&0\\ d_{31}&d_{31}&d_{33}&0&0&0\end{pmatrix},\qquad
 d_{33}=25,\ d_{31}=4.4,\ d_{22}=2.1\ \text{pm/V},
 \end{equation}
-acting on $(E_x^2,E_y^2,E_z^2,2E_yE_z,2E_xE_z,2E_xE_y)$; values as in \cite{Boyd2008}. Written out,
+acting on $(E_x^2,E_y^2,E_z^2,2E_yE_z,2E_xE_z,2E_xE_y)$; magnitudes as in \cite{Boyd2008}, with $d_{15}=d_{31}$ (Kleinman). Only magnitudes are used here. In the IEEE convention $d_{31}$ and $d_{33}$ are negative and $d_{22}$ is positive; the relative sign of $d_{22}$ matters for ordinary-wave and mixed-polarisation mixing, but not for the $e\!+\!e\to e$ ($d_{33}$) interaction used in all results below. Written out,
 \begin{align*}
 P^{(2)}_x&=4d_{31}E_xE_z-4d_{22}E_xE_y,\\
 P^{(2)}_y&=-2d_{22}E_x^2+2d_{22}E_y^2+4d_{31}E_yE_z,\\
@@ -377,7 +379,7 @@ v_{LP}=\Big(\varepsilon_s-\frac{\beta^2}{4\gamma}\Big)^{-1/2}.
 For the test medium $\varepsilon_\infty=2.25$, $\chi=3$, $\omega_0=1$, $\beta=0.15$, $\gamma=0.05$:
 $v_{BP}=0.436436$, $v_{LP}=0.441188$, and the LP lies at $E=-\beta/(2\gamma)=-1.5$. In the rescaled
 variables of \cite{KoranneNLWave} ($v_r=\sqrt{\varepsilon_\infty}v$) these are $0.654654$ and
-$0.661783$. BifurcationKit continuation \cite{Veltz2020} gives $0.654765$ and $0.661783$
+$0.661783$. BifurcationKit continuation \cite{Veltz2020} gives $0.654765$ (relative error $1.7\times10^{-4}$, set by the continuation step tolerance) and $0.661783$
 (Table~\ref{tab:bp}).
 
 \begin{figure}[ht]\centering
@@ -435,7 +437,7 @@ On the corrected ODE, XPPAUT (RK4, $\dt=10^{-3}$) and Julia (Vern9 \cite{Rackauc
 tolerance $10^{-12}$) agree to $10^{-8}$--$1.5\times10^{-7}$. The first integral drifts by
 $5\times10^{-13}$--$7\times10^{-11}$ relative (Table~\ref{tab:xpp}). The quadratic $r=E^2+W^2$ used as
 a ``Lyapunov function'' in \cite{KoranneNLWave} oscillates along orbits and does not decay. For
-example, from $(0,0.1)$ it stays within $r\in[8.2\times10^{-3},1.01\times10^{-2}]$ over $\xi\in[0,30]$
+example, on the original \texttt{aut\_optics.ode} right-hand side at $v=0.5659$, from $(0,0.1)$ it stays within $r\in[8.2\times10^{-3},1.01\times10^{-2}]$ over $\xi\in[0,30]$
 (Figure~\ref{fig:kinkpng}).
 
 \begin{table}[ht]\centering\small
@@ -511,7 +513,7 @@ overestimate $|\delta v|$.
 \paragraph{Evidence.}
 \texttt{results/nonlinear1d} (part D) drives the PDE at $\omega=0.5$ ($v_{\rm lin}=1/n(\omega)=0.4$) and
 measures the phase velocity. Table~\ref{tab:phasevel} and Figure~\ref{fig:phasevel} show that the PDE
-agrees with the $\langle D\rangle=0$ theory to $O(a^4)$. The $C=0$ kink family has the right sign and
+agrees with the $\langle D\rangle=0$ theory to about 10\%. The residual PDE$-$theory scales as $a^2$, not $a^4$ (residual$/a^2\approx-1.05\times10^{-4}$ at every amplitude, against the theory coefficient $-1.063\times10^{-3}$), so the theory captures the $a^2$ coefficient to about 10\%; the remainder is either a missing $O(a^2)$ term or an amplitude-dependent bias of the phase-velocity measurement. The $C=0$ kink family has the right sign and
 $a^2$ scaling but is too large by a factor of about 1.6. This refines Claim~\ref{claim:ds}: the
 reduction is quantitatively predictive once the integration constant is fixed by the conservation law
 of the PDE.
@@ -555,7 +557,7 @@ $\chi=(\alpha_a+\alpha_b)\chi_d$ and $\omega_0=\omega_a$, not the paper's
 $\omega_0^2=\omega_a^2+\omega_b^2$ with $\varepsilon_s=\varepsilon_\infty+\chi_d(\alpha_a\omega_a^2+\alpha_b\omega_b^2)/\omega_0^2$,
 which is wrong by a factor 2 even when $\omega_a=\omega_b$. The paper set $\alpha_aF=\Phi$ \emph{and}
 $\alpha_bG=\Phi$, double-counting the constraint. System \eqref{eq:4d} is a reversible four-dimensional
-system: its travelling waves are quasi-periodic, or periodic on resonance tori. The PDE test confirms
+system. Reversibility alone does not give invariant tori: without a second first integral its bounded travelling waves may be periodic, quasi-periodic or chaotic. The PDE test confirms
 this: starting from the merged-model orbit gives a relative error of $1.54$ for all $N$
 (Figure~\ref{fig:pdecheck}). Here the analysis tells us precisely why the reduction fails.
 
@@ -589,11 +591,13 @@ fundamental polarisation amplitude is $\tfrac34\chi^{(3)}|A|^2A$. The third-harm
 \item \emph{Frequency domain.} For $\tilde A(z,\Omega)$ with $\omega=\omega_0+\Omega$:
 $\partial_z^2(\tilde Ae^{i\beta_0z})+k(\omega)^2\tilde Ae^{i\beta_0z}+\omega^2\tfrac34\chi^{(3)}\widetilde{|A|^2A}e^{i\beta_0z}=0$,
 with $k(\omega)^2=\omega^2\varepsilon(\omega)$.
-\item \emph{Slowly varying envelope.} Neglect $\partial_z^2\tilde A$ against $2i\beta_0\partial_z\tilde A$,
-use $k^2-\beta_0^2\approx2\beta_0(k-\beta_0)$, and replace $\omega^2/\beta_0$ by $\omega_0/n_0$:
+\item \emph{Unidirectional slowly varying envelope.} Factor $\partial_z^2+k^2=(\partial_z-ik)(\partial_z+ik)$ and keep the forward wave,
+$\partial_z\tilde A\approx i(k-\beta_0)\tilde A+\tfrac{i\omega^2}{2k(\omega)}\tfrac34\chi^{(3)}\widetilde{|A|^2A}$.
+With $\omega^2/k(\omega)=\omega/n(\omega)\approx(\omega_0+\Omega)/n_0$ (neglecting the dispersion of $n$ in the nonlinear term),
 \[
-\partial_z\tilde A=i(k(\omega)-\beta_0)\tilde A+i\frac{3\omega_0\chi^{(3)}}{8n_0}\widetilde{|A|^2A}.
+\partial_z\tilde A=i(k(\omega)-\beta_0)\tilde A+i\frac{3\omega_0\chi^{(3)}}{8n_0}\Big(1+\frac\Omega{\omega_0}\Big)\widetilde{|A|^2A}.
 \]
+(The cruder SVEA that divides by $2\beta_0$ instead of $2k(\omega)$ would give $1+2\Omega/\omega_0$; the factor $1+\Omega/\omega_0$ is the standard one \cite{Agrawal2013}.)
 \item \emph{Dispersion expansion.} Write $k=\beta_0+\beta_1\Omega+\tfrac{\beta_2}2\Omega^2+\tfrac{\beta_3}6\Omega^3+\dots$,
 replace $\Omega\to i\partial_t$, and pass to the retarded time $T=t-\beta_1z$:
 \begin{equation}\label{eq:nlse}
@@ -841,9 +845,9 @@ The multidimensional scheme applies the same 1D operators along each axis. Every
 runs as one work-item per grid line. The 2D TM code (\texttt{fdtd2d.jl}) and the 3D code
 (\texttt{fdtd3d}) are written with KernelAbstractions, so the same source runs on CPU threads and on
 CUDA. In 3D the constitutive step is a $3\times3$ nonlinear system per node, solved by a Jacobi or
-Newton iteration (7--12 iterations per step to $10^{-15}$). For linear lossless convergence studies the
+Newton iteration (6--12 iterations per step to $10^{-15}$). For linear lossless convergence studies the
 symmetric KDK step $\Psi_\dt$ is composed with Yoshida weights \cite{Yoshida1990,HairerLubichWanner2006}:
-$w_1=1/(2-2^{1/3})$, $w_0=1-2w_1$ (order 4), or seven stages (order 6).
+$w_1=1/(2-2^{1/3})$, $w_0=1-2w_1$ (order 4), or seven stages $(w_3,w_2,w_1,w_0,w_1,w_2,w_3)$ with Yoshida's solution~A, $w_1=-1.17767998417887$, $w_2=0.235573213359357$, $w_3=0.784513610477560$, $w_0=1-2(w_1+w_2+w_3)$ (order 6; the outer weight is $w_3$).
 
 %==============================================================================
 \section{Claim II(c): discrete energy, stability, CFL and order}\label{sec:energy}
@@ -903,7 +907,7 @@ Sum (ii)--(iv) over nodes and equate with (i).
 The pointwise laws satisfy
 \[
 \chi^{(3)}(\mathsf a^3-\mathsf b^3)\tfrac{\mathsf a+\mathsf b}2=\tfrac34\chi^{(3)}(\mathsf a^4-\mathsf b^4)-\tfrac{\chi^{(3)}}4(\mathsf a+\mathsf b)(\mathsf a-\mathsf b)^3,\qquad
-\chi^{(2)}(\mathsf a^2-\mathsf b^2)\tfrac{\mathsf a+\mathsf b}2=\tfrac23\chi^{(2)}(\mathsf a^3-\mathsf b^3)+\tfrac{\chi^{(2)}}6(\mathsf a-\mathsf b)^3 .
+\chi^{(2)}(\mathsf a^2-\mathsf b^2)\tfrac{\mathsf a+\mathsf b}2=\tfrac23\chi^{(2)}(\mathsf a^3-\mathsf b^3)-\tfrac{\chi^{(2)}}6(\mathsf a-\mathsf b)^3 .
 \]
 Each therefore adds a sign-indefinite defect of $O(\dt^3)$ per step. This is observed:
 $3.5\times10^{-5}$ for pointwise Kerr in 1D and $5.0\times10^{-4}$ in 3D (Table~\ref{tab:energy}).
@@ -914,7 +918,7 @@ $3.5\times10^{-5}$ for pointwise Kerr in 1D and $5.0\times10^{-4}$ in 3D (Table~
 (i)~No increment law $F(\mathsf a,\mathsf b)$ bounded near $\mathsf a=-\mathsf b$ satisfies
 $F\cdot\tfrac{\mathsf a+\mathsf b}2=\tfrac23\chi^{(2)}(\mathsf a^3-\mathsf b^3)$.
 (ii)~$U(E)=\tfrac12\varepsilon_\infty E^2+\tfrac23\chi^{(2)}E^3+\tfrac34\chi^{(3)}E^4\ge0$ for all $E$ iff
-$\chi^{(2)}=0$, or $\chi^{(3)}>0$ and $(\chi^{(2)})^2<\tfrac{27}8\varepsilon_\infty\chi^{(3)}$. If
+$\chi^{(2)}=0$, or $\chi^{(3)}>0$ and $(\chi^{(2)})^2\le\tfrac{27}8\varepsilon_\infty\chi^{(3)}$. If
 $\chi^{(3)}\ge0$, then $U\ge\tfrac14\varepsilon_\infty E^2$ for $|E|\le E_*:=3\varepsilon_\infty/(8|\chi^{(2)}|)$.
 \end{proposition}
 \begin{proof}
@@ -997,7 +1001,7 @@ period-doubling (flip) bifurcation, a Krein collision of the symplectic map.
 \begin{axis}[width=0.46\textwidth,height=0.38\textwidth,xlabel={$s=\nu\kappa(\theta)/2$},ylabel={$\max|\lambda|$},xmin=0,xmax=1.3,ymin=0.9,ymax=3.2,grid=major,grid style={black!10}]
 \addplot[blue,thick,domain=0:1]{1};
 \addplot[red,thick,domain=1:1.3,samples=60]{2*x^2-1+2*x*sqrt(x^2-1)};
-\addplot[only marks,mark=*,black] coordinates{(1.02,1.4896)};
+\addplot[only marks,mark=*,black] coordinates{(1.02,1.4908)};
 \node[font=\scriptsize,anchor=west] at (axis cs:1.03,1.4){$\nu\rho=1.02$: $1.49$};
 \draw[dashed] (axis cs:1,0.9)--(axis cs:1,3.2);
 \end{axis}
@@ -1016,7 +1020,7 @@ Right: per-step amplification of a linear centre. RK4 contracts for $0<y<2\sqrt2
 spirals) and Euler/RK2 expand (outward spirals); symmetric schemes stay on the unit circle.}\label{fig:amp}
 \end{figure}
 For $\nu\rho=1.02$ the predicted growth is $1.49$ per step. In the subgrid runs of
-Section~\ref{sec:subgrid}, round-off reaches $10^6$ after 68--75 steps, consistent with this. With
+Section~\ref{sec:subgrid}, round-off reaches $10^6$ after 68--75 steps. At $1.49$ per step this would take 127 steps from $10^{-16}$; the observed rate is about $2.0$ per coarse step, between the single-step prediction and the $1.49^r$ bound when the $r$ fine substeps compound, so the flip mechanism is confirmed but the growth rate is not predicted quantitatively. With
 Lorentz poles, CN sees the bilinear frequency $\Omega_h=\tfrac2\dt\tan\tfrac{\omega\dt}2$, and the
 relation becomes
 $\tfrac4{\dt^2}\sin^2\tfrac{\omega\dt}2\,\varepsilon_h(\omega)=\kappa(\theta)^2/h^2$ with
@@ -1102,15 +1106,16 @@ interior rows $(\alpha,1,\alpha)$, end rows $(1+\alpha,\alpha)$, explicit rows $
 (i)~$\ip{\Db H}{E}_{M_E}+\ip{H}{\Df E}_{M_H}=E_N\lambda_R-E_0\lambda_L$.
 (ii)~$A$ is SPD.
 (iii)~$\Df$ and $\Db$ are consistent. In the interior they agree with the periodic compact4 operators
-up to boundary-layer terms that decay by a factor of about 0.046 per cell. At the end node, $\Db$
-reduces to the Yee SBP row $(H_{1/2}-\lambda_L)/(h/2)$.
+up to boundary-layer terms that decay by a factor of about 0.046 per cell. If the $n_{\rm exp}\ge1$ rows next to each end are explicit, $\Db$ at the end node
+reduces to the Yee SBP row $(H_{1/2}-\lambda_L)/(h/2)$; for the default $n_{\rm exp}=0$ it is a different, still $O(h)$-consistent, row
+(weights $1.0455,-0.0476,0.0022$ on $H_{1/2},H_{3/2},H_{5/2}$).
 \end{lemma}
 \begin{proof}
 (i)~$\ip H{\Df E}_{M_H}=H^{\mathsf T}A^{-1}BE$ ($A$ symmetric) and
 $\ip{\Db H}E_{M_E}=-E^{\mathsf T}B^{\mathsf T}A^{-1}H+E_N\lambda_R-E_0\lambda_L$.
 (ii)~$A$ is strictly diagonally dominant ($1>2\alpha$).
 (iii)~A row with sum $a$ applied to smooth $g$ gives $ag+O(h)$, and $O(h^2)$ for symmetric rows. With
-$G=A^{-1}H=H/(1+2\alpha)+O(h^2)$ plus modes $\propto(-\alpha/(1+\sqrt{1-4\alpha^2}))^j$, the operator
+$G=A^{-1}H=H/(1+2\alpha)+O(h^2)$ plus modes $\propto(-2\alpha/(1+\sqrt{1-4\alpha^2}))^j$, the operator
 $a\Delta G/h$ is consistent with $H_x$, to $O(h)$ near the ends and $O(h^4)$ in the interior.
 \end{proof}
 The normalised CFL factor of a closed block, $\rho_{\rm eff}=\tfrac h2\nrm{M_H^{1/2}\Df M_E^{-1/2}}$, is
@@ -1231,7 +1236,7 @@ as Proposition~\ref{prop:chi2} and Remark~\ref{rem:pointwise} predict.}
 \addplot[red,mark=*] table[x=N,y=yee2leapfrog]{\dat{conv3d.dat}}; \addlegendentry{yee2 LF (2.01)}
 \addplot[orange,mark=square*] table[x=N,y=compact4leapfrog]{\dat{conv3d.dat}}; \addlegendentry{compact4 LF (1.9, time-limited)}
 \addplot[blue,mark=triangle*] table[x=N,y=compact4Yoshida4]{\dat{conv3d.dat}}; \addlegendentry{compact4 Yoshida4 (4.00)}
-\addplot[green!50!black,mark=diamond*] table[x=N,y=compact4Yoshida6]{\dat{conv3d.dat}}; \addlegendentry{compact4 Yoshida6 (3.99)}
+\addplot[green!50!black,mark=diamond*] table[x=N,y=compact4Yoshida6]{\dat{conv3d.dat}}; \addlegendentry{compact4 Yoshida6 (4.00)}
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
@@ -1250,8 +1255,8 @@ Right: NLSE split-step solvers (\texttt{results/nlse}).}\label{fig:conv3d}
 \resizebox{\textwidth}{!}{\begin{tabular}{llcc}\toprule
 test & quantity & measured & theory\\\midrule
 1D operator truncation & yee2 / exp4 / compact4 / compact6 & 2.00 / 4.00 / 4.00 / 6.00 & 2 / 4 / 4 / 6\\
-2D TM GPU, Yoshida-6 & compact4: $4.41\mathrm e{-4}\to1.09\mathrm e{-7}$ & 4.00, 4.00, 3.99 & 4\\
-2D TM GPU, Yoshida-6 & compact6 & 5.99, 5.45 (round-off) & 6\\
+2D TM GPU, Yoshida-6 & compact4: $4.41\mathrm e{-4}\to1.08\mathrm e{-7}$ & 4.00, 4.00, 4.00 & 4\\
+2D TM GPU, Yoshida-6 & compact6: $3.96\mathrm e{-6}\to1.50\mathrm e{-11}$ & 6.01, 6.00, 6.00 & 6\\
 3D GPU, Yoshida-4 & compact4: $7.68\mathrm e{-3}\to9.47\mathrm e{-5}$ & 4.00, 4.00, 4.00 & 4\\
 3D GPU, leapfrog & yee2 & 2.01 & 2\\
 kink PDE (1D, LF) & orbit translation & 1.75, 1.95, 1.99 & 2 (time)\\
@@ -1485,13 +1490,14 @@ on the GPU. Table~\ref{tab:lens} compares the results with MEEP \cite{Oskooi2010
 \caption{Metalens at $\lambda=0.6\,\mu$m (\texttt{results/metalens/summary.txt}, \texttt{meep/lens\_meep\_res*.log}).}\label{tab:lens}
 \resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
 case & cells & focal dist.\ (design) & FWHM & diffr.\ limit & efficiency & surrogate+AS corr.\\\midrule
-$D=20\,\mu$m, compact4 GPU & 1.7 M & 9.943 (10) & 0.366 & 0.375 & 74.4\% & 0.958\\
-$D=60\,\mu$m, compact4 GPU & 9.4 M & 29.943 (30) & 0.347 & 0.376 & 74.1\% & 0.999\\
+$D=20\,\mu$m, compact4 GPU & 1.7 M & 9.927 (10) & 0.367 & 0.375 & 74.1\% & 0.961\\
+$D=20\,\mu$m, compact4 GPU, full-width source & 1.7 M & 9.943 (10) & 0.366 & 0.375 & -- & --\\
+$D=60\,\mu$m, compact4 GPU & 9.4 M & 29.943 (30) & 0.349 & 0.376 & 73.8\% & 0.999\\
 $D=20\,\mu$m, MEEP res 40 & -- & 9.943 & 0.351 & 0.375 & -- & --\\
 $D=20\,\mu$m, MEEP res 60 & -- & 9.972 & 0.352 & 0.375 & -- & --\\
 $D=20\,\mu$m, MEEP res 120 & -- & 9.976 & 0.348 & 0.375 & -- & --\\\bottomrule
 \end{tabular}}\\[2pt]
-{\footnotesize The GPU runs took 48.9\,s (126\,Mcell-updates/s) and 387.8\,s (154\,Mcell-updates/s) on
+{\footnotesize The source illuminates only the aperture, and the efficiency is the power within $3\times$FWHM of the focus divided by the power incident on the lens; total transmission is 87.6\% ($D=20$) and 88.8\% ($D=60$). (An earlier version lit the full width including the side margins and divided the transmitted power over the whole width by the incident power over the aperture only, which gave an unphysical transmission of 116.6\%; the focusing efficiency was not materially affected.) The full-width row is the like-for-like comparison with MEEP, which lights the full width. The GPU runs took 28.4\,s (216\,Mcell-updates/s) and 254.3\,s (235\,Mcell-updates/s) on
 an NVIDIA GB10. MEEP is serial on the CPU: 7.9, 26.1 and 220.6\,s.}
 \end{table}
 \begin{figure}[ht]\centering
@@ -1499,10 +1505,10 @@ an NVIDIA GB10. MEEP is serial on the CPU: 7.9, 26.1 and 220.6\,s.}
 \maybefig[0.48\textwidth]{\figroot/metalens/lens_D60.png}{lens D60}
 \caption{Metalens field and focal line, $D=20$ and $60\,\mu$m (compact4, GPU).}
 \end{figure}
-Against the converged MEEP result (res 120), MetaFD compact4 at res 60 is off by $-0.33\%$ in focal
-distance and $+5.2\%$ in FWHM ($0.366$ vs $0.348\,\mu$m). The FWHM is the more sensitive quantity, since
+Against the converged MEEP result (res 120), MetaFD compact4 at res 60 with the same full-width source is off by $-0.33\%$ in focal
+distance and $+5.2\%$ in FWHM ($0.366$ vs $0.348\,\mu$m). Lighting only the aperture moves the D20 focus by $-0.16\%$ (9.927\,$\mu$m). The FWHM is the more sensitive quantity, since
 its sampling is $h=17$\,nm against a $0.35\,\mu$m spot. The larger $D=60$ lens, at the same resolution,
-lands at $0.347\,\mu$m. Both codes give a sub-diffraction-limit FWHM ratio (0.92--0.98) because the
+lands at $0.349\,\mu$m. Both codes give a sub-diffraction-limit FWHM ratio (0.93--0.98) because the
 NA$\approx0.71$ focus is non-paraxial.
 
 \paragraph{Gold.} Gold is fitted with a Drude pole and two critical points to Raki\'c et al.\
@@ -1565,7 +1571,7 @@ Figure~\ref{fig:goldconv} and Table~\ref{tab:goldconv} show the results.
 \end{figure}
 \begin{table}[ht]\centering\small
 \caption{Au rod, host $n=1.33$: $Q_{\rm ext}$ error and plasmon-peak shift $\delta\lambda_{\rm ext}$ vs
-Mie, compact4 (yee2 is within $10^{-3}$ of these numbers), with observed orders.}\label{tab:goldconv}
+Mie, compact4, with observed orders. yee2 differs by up to $0.02$ at $h=4$\,nm (Kottke) and $0.004$--$0.009$ (volume) at $h=2$--4\,nm.}\label{tab:goldconv}
 \resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}\toprule
 law & err $h=4$ & err $h=2$ & err $h=1$ & orders & $\delta\lambda_{\rm ext}$ at $h=4,2,1$ [nm] & err, yee2 $h=0.5$\\\midrule
 staircase & 0.0254 & 0.0431 & 0.0184 & $-0.76$, 1.23 & $+0.49$, $+1.33$, $+0.76$ & 0.0171\\
@@ -1585,8 +1591,8 @@ therefore becomes a sub-wavelength resonator. These spurious resonances shift th
 dielectrics the arithmetic mean is harmless, because $\bar\varepsilon$ stays between the two values. The
 \emph{series} (harmonic) and \emph{Kottke} laws respect the normal-$D$ continuity condition that
 controls the plasmon. They are second order on coarse grids and best at the finest grid
-($0.93\%$ for Kottke, yee2, $h=0.5$\,nm). However, all laws saturate near $1$--$2\%$ by
-$h\approx1$\,nm, where the Drude--CP fit error ($0.4\%$ rms) and Float32 round-off become comparable.
+($0.93\%$ for Kottke, yee2, $h=0.5$\,nm). However, the staircase, series and Kottke laws saturate near $2$--$3\%$ by
+$h\approx1$\,nm, where the Drude--CP fit error ($0.4\%$ rms) and Float32 round-off become comparable; the volume law is still at $8.4\%$ there (and $3.4\%$ at $h=0.5$\,nm).
 \emph{Staircase} is accurate by cancellation, not by convergence: its errors are non-monotone, with
 orders $-0.8$, $1.2$ and $0.1$. The lesson for the energy-stable framework is that interface laws for
 negative-$\varepsilon$ media must keep each cell's effective permittivity away from the plasmon
@@ -1596,7 +1602,7 @@ resonances are physical modes of the \emph{discretised} geometry, not instabilit
 \paragraph{Code-to-code check against MEEP.} MEEP \cite{Oskooi2010} with its built-in Raki\'c
 Lorentz--Drude Au is compared with MetaFD compact4 using the same 6-pole model and staircase
 geometry (Table~\ref{tab:meepau}). On identical grids the two codes agree to $\le0.61\%$ ($h=1$\,nm) and
-$\le1.27\%$ ($h=2$\,nm) in $Q_{\rm ext}$. Against Mie, both converge to about $1.8\%$ with peaks within
+$\le1.15\%$ ($h=2$\,nm) in $Q_{\rm ext}$ ($\le0.37\%$ and $\le1.27\%$ in $Q_{\rm abs}$). Against Mie, both converge to about $1.8\%$ with peaks within
 0.7--0.9\,nm. MEEP at res 1000 took 355--472\,s serially per run; MetaFD took seconds on the GPU.
 \begin{table}[ht]\centering\small
 \caption{Au rod with the Raki\'c 6-pole model: MEEP vs MetaFD compact4 (staircase) vs Mie.}\label{tab:meepau}
@@ -1642,7 +1648,7 @@ lens material.
 transfer-matrix method (TMM). Figure~\ref{fig:slab} shows $\max|t_{\rm FDTD}-t_{\rm TMM}|$ over four
 heights and 21 wavelengths. At the coarse resolution compact4 and compact6 are $10$--$18\times$ more
 accurate than Yee, which is dominated by bulk dispersion error. At finer grids all operators converge
-at second order to the same error ($3.6\times10^{-3}$ at res 120). The pixel-averaged material
+at second order: exp4, compact4 and compact6 reach the same error ($3.6\times10^{-3}$ at res 120), while Yee is still at $5.3\times10^{-2}$. The pixel-averaged material
 interface becomes the accuracy limit, which is the same interface-dominance seen in the subgrid (Section~\ref{sec:subgrid}) and gold results. For
 ridges, the comparison against MEEP res 240 is limited by MEEP itself: near sharp guided-mode (Fano)
 resonances MEEP res 60/120 differ from res 240 by $0.94/1.03$ in $|t|$. MetaFD self-converges
@@ -1867,9 +1873,73 @@ $O(\log n)$-depth scan wins decisively: $2.6\times$ at $16\times65\,536$ and $47
 $2^{20}$, where one-thread-per-line Thomas leaves the GPU idle. For the many short lines typical of a
 2D/3D grid ($\ge1024$ lines of 256), flattening costs dominate: there are about $20\,000$ kernel
 launches per step for the log-depth recursion, plus host--device copies below VCODE's GPU threshold.
-NESL is then $5$--$20\times$ slower, and $9\times$ slower for the full nonlinear step. Explicit
+NESL is then $8$--$19\times$ slower, and $9\times$ slower for the full nonlinear step. Explicit
 stencils are within $0.4$--$2\times$ of KA. On the CPU (2 threads) vx-cpp is $0.02$--$0.2\times$ KA,
 and the vx-julia GPU back-end is a further $10$--$100\times$ slower than vx-cpp.
+
+\subsection{Constant-depth rewrite of the NESL kernels}\label{sec:neslopt}
+Profiling the step with \texttt{--emit-stats} (lin, $1024\times256$) located the slowdown. The even/odd
+scan ran about 12\,100 host and 1\,740 device operations per step, with 13.4\,MB of host-to-device copies.
+In addition, every NESL gather (\texttt{->}) and float division carries an argument check that compiles to a
+reduction plus a device-to-host synchronisation. The fix is algorithmic. The compact4 matrix is
+constant-coefficient and strongly diagonally dominant: its boundary modes decay by $0.0455$ per cell
+(Lemma~\ref{lem:sbp}). The periodic inverse is therefore a Green's function that can be truncated at
+$K=13$ terms with tail error below $10^{-18}$. Folded into the RHS stencil, each compact derivative
+becomes one $(2K+4)$-point periodic stencil. All node$\times$term products are formed as one flat vector
+and reduced with one segmented sum, so the VCODE is the same for every line length and batch shape.
+Inside the time loop the gathers and divisions are unchecked; the material ids are validated once
+before it. One runtime fix was needed as well: vx-cpp forced lazy values at \texttt{START\_TIMER} but not at
+\texttt{STOP\_TIMER}, so deferred work could escape NESL's \texttt{time()}. This is fixed on branch
+\texttt{nesl-slowdown-opt}.
+
+After the rewrite the lin step needs 16 host and 55 device operations (about 9 fused kernels) and copies
+nothing; the nl step needs 89 and 319 (about 11 fused kernels). All 73 new benchmark rows pass
+validation, and the new kernels agree with MetaFD to $9.0\times10^{-15}$ on vx-cpp CPU and GPU, with and
+without DAG fusion. This includes $N=70\,000$ in whole-DAG mode, where the scan kernels fail.
+Table~\ref{tab:neslopt} gives the ratios against KA's Thomas kernels, and also against KA running the
+same Green stencil. The latter separates the gain from the algorithm and the gain from NESL itself.
+\begin{table}[ht]\centering\small
+\caption{Constant-depth NESL kernels on vx-cpp GPU (\texttt{nesl/results/perf\_tables\_opt.txt}),
+M cell-steps/s, Float64. ``vs KA'' is against the best KA Thomas layout; ``vs KA-Green'' against KA with
+the same stencil. Another user's process shared the GPU, so run-to-run variation is 30--50\%.}\label{tab:neslopt}
+\begin{tabular}{lrrrrr}\toprule
+workload & old NESL & new NESL & speed-up & vs KA & vs KA-Green\\\midrule
+lin $256\times256$ & 26.8 & 820 & 31 & 3.4 & 0.56\\
+lin $1024\times256$ & 73.5 & 638 & 8.7 & 1.0 & 0.34\\
+lin $4096\times256$ & 29.2 & 642 & 22 & 0.36 & 0.35\\
+lin $65\,536\times16$ & 36.9 & 427 & 12 & 0.24 & 0.32\\
+lin $1\times2^{20}$ & 40.5 & 401 & 9.9 & 467 & 0.19\\
+CN Newton, $2^{20}$ nodes & 213 & 372 & 1.75 & 0.31 & --\\
+nl $1024\times256$ & 3.5 & 151 & 43 & 1.32 & 0.19\\
+nl $4096\times256$ & 26.8 & 196 & 7.3 & 0.76 & 0.24\\
+nl $1\times65\,536$ & 2.8 & 114 & 42 & 70 & 0.16\\\bottomrule
+\end{tabular}
+\end{table}
+The rewrite removes the 8--19$\times$ penalty: NESL now matches or beats KA's Thomas kernels for
+$256$--$1024$ lines of 256, and stays within $0.24$--$0.36\times$ for the largest short-line batches. KA running the
+same stencil is still $2$--$6\times$ faster than NESL. The remaining costs are about 30 gathers per node,
+host-synchronised convergence tests in the Newton rounds, and vectors below 4\,096 elements that are not
+fused. The loop-JIT also re-traces self-recursive loops on every call (about $6\times$ for the Newton loop),
+which the NESL code now avoids. One of three GPU gate runs showed an intermittent failure in
+\texttt{--dag=0} mode (nl, $N=256$ and $1000$). It did not recur in later runs.
+
+A second round fixed the remaining runtime defects. First, vx-cpp's fused-program compiler cached each expression's
+register by node address. A gather later in the same program could force its source and free that
+expression tree, after which a new node allocated at the freed address reused the stale register. This gave
+wrong results from 64\,K elements up, which is the whole-DAG fusion bug behind the failing scan rows. The fix keeps
+inlined trees alive for the life of the program; all 83 benchmark rows now validate, the old scan kernels
+included. The same allocator-dependent bug exists without fusion and is the likely cause of the
+intermittent \texttt{--dag=0} failure, which did not recur in 60 repeats. Second, the loop JIT now caches
+its trace per function and argument shape (9 of 10 calls hit in an nl run). With the cache, the Newton
+rounds compile into one loop kernel together with the convergence reduction: 31 host and 45 device
+operations per update instead of 75 and 255, with one host synchronisation. In this round the nl step
+reaches 241\,M cell-steps/s at $1024\times256$ ($2.1\times$ KA) and 172 at $64\times4096$ ($2.95\times$ KA). The lin step
+reaches 700 at $1024\times256$ ($1.1\times$ KA) and 1\,034 at $16\times65\,536$ ($1.3\times$ the KA run of the same stencil)
+(\texttt{nesl/results/perf\_tables\_opt2.txt}; the GPU was shared at about 96\% load, so compare only
+within a round). The CN update (0.14--0.25$\times$ KA) and the largest short-line batches
+(0.4--0.56$\times$ KA's Thomas kernels at $4096\times256$ and $65\,536\times16$) remain slower. Unrolled stencils are
+limited by per-instruction host overhead, and the loop JIT cannot trace a scalar extraction with a
+loop-varying index.
 
 \subsection{Julia/KA throughput on the GPU}
 \begin{table}[ht]\centering\small
@@ -1890,14 +1960,17 @@ Other measured throughputs:
 \begin{itemize}[leftmargin=1.5em]
 \item 2D TM Au runs (3 poles, Float32, $h=2$\,nm, DFT monitors excluded): 3203 (yee2) and 213
 (compact4) Mcell-updates/s on the GPU, against 263 and 71 on 2 CPU threads;
-\item metalens runs: 126--154 Mcell-updates/s;
+\item metalens runs: 216--235 Mcell-updates/s;
 \item NLSE on CUFFT: $16\times$ (F64) and $90\times$ (F32) over FFTW.
 \end{itemize}
-Compact4 costs $2$--$15\times$ Yee per cell update, because of the line solves. This buys a
-fourth-order spatial error: at 10 points per wavelength the phase error is $4.6\times10^{-4}$ against
-$1.6\times10^{-2}$ (Table~\ref{tab:ops}). To match compact4 at 10 points per wavelength, Yee needs
-$h$ about $\sqrt{1.6\times10^{-2}/4.6\times10^{-4}}\approx6\times$ smaller. That is about $200\times$ more
-cells in 3D and $6\times$ more steps, far more than the $2$--$15\times$ per-update cost.
+Compact4 costs $1.1$--$15\times$ Yee per cell update (Table~\ref{tab:perf3d}), because of the line solves. This buys a
+fourth-order \emph{spatial} error: at 10 points per wavelength the semi-discrete phase error is $4.6\times10^{-4}$ against
+$1.6\times10^{-2}$ (Table~\ref{tab:ops}). The fully discrete error is a different matter. With plain leapfrog
+at $\nu\rho=0.9$ and 10 points per wavelength the total phase errors are $9.0\times10^{-3}$ (compact4) and
+$3.2\times10^{-3}$ (Yee): the leapfrog time error has the opposite sign to the space error and largely cancels
+Yee's (exactly at $\nu=1$ in 1D), while compact4's small space error leaves it uncancelled (Section~\ref{sec:dynsys-scheme}); at $\nu\rho=0.5$ they are
+$2.4\times10^{-3}$ and $1.24\times10^{-2}$. The spatial advantage, $h$ about $\sqrt{1.6\times10^{-2}/4.6\times10^{-4}}\approx6\times$ larger
+for compact4, is therefore realised only when the time error is also reduced: by Yoshida composition, or by a small Courant number.
 
 %==============================================================================
 \section{Benchmarks from the literature}\label{sec:benchmarks}
@@ -1981,9 +2054,12 @@ unit cells, gold) cap the practical order at 2.
 \begin{itemize}
 \item KA reaches $0.2$--$3.2$\,Gcell-updates/s, with GPU and CPU agreeing to round-off.
 \item NESL expresses the entire nonlinear compact step in about 250 lines and is correct to
-$10^{-14}$. However, it is faster only for few, long lines (up to $47\times$) and 2--20$\times$ slower
-in the common many-short-lines regime, where launch and flattening overhead dominate.
-\item A hybrid (KA for many lines, scan for long ones) is the natural next step.
+$10^{-14}$. However, it is faster only for few, long lines (up to $47\times$) and 8--19$\times$ slower
+in the common many-short-lines regime, where launch and flattening overhead dominate. The
+constant-depth rewrite (Section~\ref{sec:neslopt}) brings this to $0.24$--$3.4\times$ KA's Thomas kernels;
+after the second round (runtime fixes) the full nonlinear step is $2.1$--$2.95\times$ KA at $1024\times256$ and $64\times4096$,
+and the pointwise Newton update ($0.14$--$0.25\times$ KA) is the bottleneck.
+\item The constant-depth stencil rewrite (Section~\ref{sec:neslopt}) replaces the planned scan/line-parallel hybrid; fusing the Newton rounds is the next step.
 \end{itemize}
 
 
@@ -2002,8 +2078,9 @@ polynomial in time, and a nonlinear $\lambda$-solve for nonlinear media at the i
 extension is future work.
 \item Interface laws for negative-$\varepsilon$ media: volume averaging creates spurious cell
 resonances. No law converges beyond $\sim1\%$ at $h\approx1$\,nm (Table~\ref{tab:goldconv}).
-\item NESL/VCODE: the vx-cpp whole-DAG fusion bug ($\ge65\,537$-element segments) is open, and there
-is no hybrid scan/line-parallel solver yet.
+\item NESL/VCODE: the fusion bug and the loop-JIT re-tracing are fixed (Section~\ref{sec:neslopt}). The CN update
+(0.14--0.25$\times$ KA) and the largest short-line batches (0.4--0.56$\times$ KA) remain slower. Unrolled stencils are
+limited by per-instruction host overhead, and the loop JIT cannot trace scalar extraction with a loop-varying index.
 \item Proposition~\ref{prop:rev} still lacks a rigorous proof; the $\chi^{(2)}$ energy stability is
 open; and the reproduction of benchmarks B1--B5 with compact4 is pending.
 \end{enumerate}
@@ -2085,6 +2162,17 @@ round-off.
 \item Julia 0.6 syntax (\texttt{2.*c0}, \texttt{diagm(v,k)}, \texttt{eye}, \texttt{eig}) was ported
 to Julia 1.x.
 \end{enumerate}
+
+\subsection{Corrections to MetaFD found by review (this version)}
+An adversarial review of MetaFD, with symbolic checks in the Wolfram Language, found the following defects. All are fixed, and the affected results were recomputed for this version.
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{YOSHIDA6} listed the stage weights in reverse order. The outer weight was $-1.1777$ instead of $0.7845$, so the composition was only fourth order, with 33--1000$\times$ larger time error. The 2D and 3D results labelled Yoshida-6 were dominated by the spatial error and change by less than 1\%.
+\item The 2D line-solve kernels stored the Sherman--Morrison scalars of the cyclic tridiagonal solve in Float32 even in Float64 runs. This error floor near $10^{-10}$ was previously attributed to round-off. Compact6 now converges at 6.00 down to $1.5\times10^{-11}$ (Table~\ref{tab:conv}).
+\item The metalens transmission integrated the transmitted power over the full width but the incident power over the aperture only, and the source lit the side margins. The source is now aperture-limited and both integrals share one range (Table~\ref{tab:lens}).
+\item The CPML conductivity was scaled by the background index. The stretched coordinate already attenuates in proportion to $n$, so this scaling made the layer more reflective in dense media. It is removed.
+\item The per-node Newton solves (1D and 3D) did not check convergence or the fold condition $\partial D/\partial E\le0$. They now raise an error on a non-finite $E$, and count and warn on non-convergence.
+\item NLSE: resolved QPM domains now force $\Delta z$ to divide $\Lambda/2$, and the Raman response is normalised on the grid.
+\end{itemize}
 
 \bibliographystyle{plain}
 \bibliography{compact4_nonlinear_maxwell}

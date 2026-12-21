@@ -1,9 +1,9 @@
 backend: CUDABackend(false, false, false, false) (NVIDIA GB10)
 == 5. throughput (Mcell-updates/s = N^3 * steps / wall time), periodic box ==
-  GPU Float32 N=128 yee2      vacuum  1206.1 | LiNbO3 linear (3 Lorentz poles/axis)   654.9 | + chi2 tensor   225.8 Mcell/s (4.0 Jacobi it/step)
-  GPU Float32 N=128 compact4  vacuum   490.4 | LiNbO3 linear (3 Lorentz poles/axis)   366.2 | + chi2 tensor   172.9 Mcell/s (4.0 Jacobi it/step)
-  GPU Float64 N=128 yee2      vacuum   526.0 | LiNbO3 linear (3 Lorentz poles/axis)   241.6 | + chi2 tensor    62.7 Mcell/s (7.0 Jacobi it/step)
-  GPU Float64 N=128 compact4  vacuum   275.4 | LiNbO3 linear (3 Lorentz poles/axis)   169.8 | + chi2 tensor    55.8 Mcell/s (7.0 Jacobi it/step)
-  GPU Float32 N= 64 yee2      vacuum  2402.3 | LiNbO3 linear (3 Lorentz poles/axis)   847.1 | + chi2 tensor   220.0 Mcell/s (4.0 Jacobi it/step)
-  GPU Float32 N= 64 compact4  vacuum   197.3 | LiNbO3 linear (3 Lorentz poles/axis)   174.9 | + chi2 tensor   110.3 Mcell/s (4.0 Jacobi it/step)
-[perf: 192^3 case dropped (guard: host MemAvailable < 25 GB on the shared machine)]
+  GPU Float32 N=128 yee2      vacuum  1169.6 | LiNbO3 linear (3 Lorentz poles/axis)   627.2 | + chi2 tensor   205.6 Mcell/s (4.0 Jacobi it/step)
+  GPU Float32 N=128 compact4  vacuum   484.4 | LiNbO3 linear (3 Lorentz poles/axis)   357.1 | + chi2 tensor   158.7 Mcell/s (4.0 Jacobi it/step)
+  GPU Float64 N=128 yee2      vacuum   500.9 | LiNbO3 linear (3 Lorentz poles/axis)   234.3 | + chi2 tensor    61.2 Mcell/s (7.0 Jacobi it/step)
+  GPU Float64 N=128 compact4  vacuum   268.7 | LiNbO3 linear (3 Lorentz poles/axis)   166.2 | + chi2 tensor    53.9 Mcell/s (7.0 Jacobi it/step)
+  GPU Float32 N= 64 yee2      vacuum  1522.1 | LiNbO3 linear (3 Lorentz poles/axis)   850.4 | + chi2 tensor   253.6 Mcell/s (4.0 Jacobi it/step)
+  GPU Float32 N= 64 compact4  vacuum   196.7 | LiNbO3 linear (3 Lorentz poles/axis)   174.3 | + chi2 tensor    99.1 Mcell/s (4.0 Jacobi it/step)
+[perf done in 6.1 s]

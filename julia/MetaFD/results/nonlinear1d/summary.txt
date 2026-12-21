@@ -5,11 +5,11 @@
     no optical carrier; 'frequency = 1.5 eV/hbar' is computed but never used), amplitude 1 in arbitrary units,
     and the nonlinearity multiplied the H update. legacy first_order/kozul/nlcv use spatial-only initial pulses.
   intensity scan (output spectrum peaks at f, 2f, 3f):
-    I = 1e+09 W/cm^2: |E(f)| 6.905e+01  |E(2f)|/|E(f)| 3.262e-03  |E(3f)|/|E(f)| 5.466e-06
-    I = 3e+09 W/cm^2: |E(f)| 1.196e+02  |E(2f)|/|E(f)| 5.642e-03  |E(3f)|/|E(f)| 1.637e-05
-    I = 1e+10 W/cm^2: |E(f)| 2.184e+02  |E(2f)|/|E(f)| 1.025e-02  |E(3f)|/|E(f)| 5.423e-05
-    I = 3e+10 W/cm^2: |E(f)| 3.782e+02  |E(2f)|/|E(f)| 1.747e-02  |E(3f)|/|E(f)| 1.596e-04
-    I = 1e+11 W/cm^2: |E(f)| 6.902e+02  |E(2f)|/|E(f)| 3.009e-02  |E(3f)|/|E(f)| 4.943e-04
+    I = 1e+09 W/cm^2: |E(f)| 6.905e+01  |E(2f)|/|E(f)| 3.262e-03  |E(3f)|/|E(f)| 5.519e-06
+    I = 3e+09 W/cm^2: |E(f)| 1.196e+02  |E(2f)|/|E(f)| 5.642e-03  |E(3f)|/|E(f)| 1.652e-05
+    I = 1e+10 W/cm^2: |E(f)| 2.184e+02  |E(2f)|/|E(f)| 1.025e-02  |E(3f)|/|E(f)| 5.473e-05
+    I = 3e+10 W/cm^2: |E(f)| 3.782e+02  |E(2f)|/|E(f)| 1.748e-02  |E(3f)|/|E(f)| 1.611e-04
+    I = 1e+11 W/cm^2: |E(f)| 6.903e+02  |E(2f)|/|E(f)| 3.013e-02  |E(3f)|/|E(f)| 4.997e-04
   power-law slopes vs intensity (field amplitudes): fundamental 0.500 (theory 0.5), SH 0.984 (theory 1.0), TH 1.480 (theory 1.5)
   legacy spatial-only pulse: spectral weight above 0.5 f_pump = 9.67e-07 of total (no carrier -> no harmonics at 2f, 3f)
 
@@ -41,5 +41,5 @@
     a=0.150  weakly-nonlinear dv=-2.39e-05   PDE -2.89e-05   K=0 orbit -4.32e-05
     a=0.300  weakly-nonlinear dv=-9.57e-05   PDE -1.08e-04   K=0 orbit -1.73e-04
     a=0.450  weakly-nonlinear dv=-2.15e-04   PDE -2.39e-04   K=0 orbit -3.90e-04
-  -> the PDE agrees with the zero-mean-D theory (to O(a^4)); the reduced ODE predicts the right sign and a^2 scaling but
+  -> the PDE agrees with the zero-mean-D theory to ~10% (residual PDE-theory ~ -1.05e-4 a^2, i.e. O(a^2), not O(a^4)); the reduced ODE predicts the right sign and a^2 scaling but
      needs the integration constant D = E/v^2 + C with C fixed by <D>=0 (the paper sets C = 0) to be quantitative.

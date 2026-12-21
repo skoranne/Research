@@ -10,15 +10,15 @@
 == (2) ridges H=0.6, widths [0.06, 0.1, 0.14, 0.18, 0.22, 0.26, 0.3], vs MEEP res 240 (max over widths and 21 wavelengths) ==
    MEEP      res 60 : max|t - t_MEEP240| = 9.440e-01
    MEEP      res120 : max|t - t_MEEP240| = 1.033e+00
-   MetaFD yee2      res 60 : max|t - t_MEEP240| = 2.924e-01   mean = 1.521e-01  (0.23 s GPU)
-   MetaFD yee2      res120 : max|t - t_MEEP240| = 5.553e-01   mean = 1.124e-01  (0.67 s GPU)
-   MetaFD yee2      res240 : max|t - t_MEEP240| = 6.245e-01   mean = 1.081e-01  (4.96 s GPU)
-   MetaFD compact4  res 60 : max|t - t_MEEP240| = 6.376e-01   mean = 1.016e-01  (2.54 s GPU)
-   MetaFD compact4  res120 : max|t - t_MEEP240| = 6.421e-01   mean = 1.040e-01  (10.34 s GPU)
-   MetaFD compact4  res240 : max|t - t_MEEP240| = 6.404e-01   mean = 1.063e-01  (46.57 s GPU)
-   MetaFD compact6  res 60 : max|t - t_MEEP240| = 6.405e-01   mean = 1.013e-01  (2.78 s GPU)
-   MetaFD compact6  res120 : max|t - t_MEEP240| = 6.421e-01   mean = 1.039e-01  (11.65 s GPU)
-   MetaFD compact6  res240 : max|t - t_MEEP240| = 6.403e-01   mean = 1.063e-01  (49.96 s GPU)
+   MetaFD yee2      res 60 : max|t - t_MEEP240| = 2.924e-01   mean = 1.521e-01  (0.16 s GPU)
+   MetaFD yee2      res120 : max|t - t_MEEP240| = 5.553e-01   mean = 1.124e-01  (0.49 s GPU)
+   MetaFD yee2      res240 : max|t - t_MEEP240| = 6.245e-01   mean = 1.081e-01  (3.96 s GPU)
+   MetaFD compact4  res 60 : max|t - t_MEEP240| = 6.376e-01   mean = 1.016e-01  (2.16 s GPU)
+   MetaFD compact4  res120 : max|t - t_MEEP240| = 6.421e-01   mean = 1.040e-01  (7.63 s GPU)
+   MetaFD compact4  res240 : max|t - t_MEEP240| = 6.404e-01   mean = 1.063e-01  (52.98 s GPU)
+   MetaFD compact6  res 60 : max|t - t_MEEP240| = 6.405e-01   mean = 1.013e-01  (3.82 s GPU)
+   MetaFD compact6  res120 : max|t - t_MEEP240| = 6.421e-01   mean = 1.039e-01  (13.57 s GPU)
+   MetaFD compact6  res240 : max|t - t_MEEP240| = 6.403e-01   mean = 1.063e-01  (61.78 s GPU)
    MetaFD compact6 res240 vs compact4 res240: 3.35e-04  (self-convergence)
    slab (w=P) MEEP res240 vs TMM, lambda=0.6: 3.125e-02
    NOTE: the max-norm ridge differences are dominated by a few wavelengths at sharp guided-mode (Fano)

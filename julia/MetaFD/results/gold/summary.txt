@@ -74,19 +74,22 @@
    yee2      staircase  1.33   2.00    0.0440    0.0529    0.0292     +1.32    +0.0000     +1.32    +0.0045
    yee2      staircase  1.33   1.00    0.0187    0.0225    0.0112     +0.78    +0.0049     +0.84    +0.0066
    yee2      staircase  1.33   0.50    0.0171    0.0199    0.0118     +0.44    +0.0048     +0.48    +0.0056
-   yee2      staircase  1.46   4.00    0.0288    0.0211    0.0473     +1.06    -0.0266     +0.89    -0.0197
+   yee2      staircase  1.46   4.00    0.0288    0.0211    0.0473     +1.06    -0.0267     +0.89    -0.0197
    yee2      staircase  1.46   2.00    0.0483    0.0623    0.0399     +1.02    -0.0102     +1.17    -0.0025
    yee2      staircase  1.46   1.00    0.0185    0.0234    0.0107     +0.87    +0.0023     +0.93    +0.0042
    yee2      staircase  1.46   0.50    0.0170    0.0209    0.0110     +0.43    +0.0023     +0.48    +0.0034
    yee2      volume     1.00   4.00    0.6294    0.7156    0.3210
    yee2      volume     1.00   2.00    0.2441    0.2652    0.1521
    yee2      volume     1.00   1.00    0.1028    0.1145    0.0530
+   yee2      volume     1.00   0.50    0.0456    0.0510    0.0218
    yee2      volume     1.33   4.00    0.5346    0.6505    0.2732     +3.18    +0.0248     +5.28    +0.0619
    yee2      volume     1.33   2.00    0.2136    0.2515    0.1336     +7.63    +0.0619     +7.63    +0.0752
    yee2      volume     1.33   1.00    0.0832    0.1018    0.0431     +2.35    +0.0208     +2.51    +0.0275
+   yee2      volume     1.33   0.50    0.0341    0.0417    0.0156     +1.22    +0.0131     +1.29    +0.0155
    yee2      volume     1.46   4.00    0.4941    0.6318    0.2339     +2.33    -0.0164     +5.21    +0.0248
    yee2      volume     1.46   2.00    0.2057    0.2585    0.1162     +7.08    +0.0199     +7.72    +0.0402
    yee2      volume     1.46   1.00    0.0759    0.1006    0.0383     +2.18    +0.0049     +2.51    +0.0139
+   yee2      volume     1.46   0.50    0.0304    0.0396    0.0132     +1.34    +0.0069     +1.42    +0.0097
 
    observed convergence order of err Qext between successive grids (log2 ratio):
    compact4  kottke     n=1.00  4->2: 1.76   2->1: 0.78
@@ -110,16 +113,16 @@
    yee2      staircase  n=1.00  4->2: -0.91   2->1: 0.95   1->0.5: 0.11
    yee2      staircase  n=1.33  4->2: -0.84   2->1: 1.23   1->0.5: 0.13
    yee2      staircase  n=1.46  4->2: -0.75   2->1: 1.38   1->0.5: 0.12
-   yee2      volume     n=1.00  4->2: 1.37   2->1: 1.25
-   yee2      volume     n=1.33  4->2: 1.32   2->1: 1.36
-   yee2      volume     n=1.46  4->2: 1.26   2->1: 1.44
-   conv_h0.50_yee2: nx=ny=761 nb=9 dt=0.00030229 steps=93547  GPU 318.5 s  1530.8 Mcell-updates/s (incl. DFT monitors)
-   conv_h1.00_compact4: nx=ny=381 nb=12 dt=0.00050381 steps=56130  GPU 307.8 s  317.6 Mcell-updates/s (incl. DFT monitors)
-   conv_h1.00_yee2: nx=ny=381 nb=12 dt=0.00060458 steps=46775  GPU 99.7 s  817.2 Mcell-updates/s (incl. DFT monitors)
-   conv_h2.00_compact4: nx=ny=191 nb=12 dt=0.0010076 steps=28067  GPU 90.2 s  136.2 Mcell-updates/s (incl. DFT monitors)
-   conv_h2.00_yee2: nx=ny=191 nb=12 dt=0.0012092 steps=23389  GPU 12.1 s  846.6 Mcell-updates/s (incl. DFT monitors)
-   conv_h4.00_compact4: nx=ny=95 nb=12 dt=0.0020153 steps=14034  GPU 16.8 s  90.5 Mcell-updates/s (incl. DFT monitors)
-   conv_h4.00_yee2: nx=ny=95 nb=12 dt=0.0024183 steps=11695  GPU 7.2 s  174.9 Mcell-updates/s (incl. DFT monitors)
+   yee2      volume     n=1.00  4->2: 1.37   2->1: 1.25   1->0.5: 1.17
+   yee2      volume     n=1.33  4->2: 1.32   2->1: 1.36   1->0.5: 1.28
+   yee2      volume     n=1.46  4->2: 1.26   2->1: 1.44   1->0.5: 1.32
+   conv_h0.50_yee2: nx=ny=761 nb=12 dt=0.00030229 steps=93547  GPU 683.1 s  951.7 Mcell-updates/s (incl. DFT monitors)
+   conv_h1.00_compact4: nx=ny=381 nb=12 dt=0.00050381 steps=56130  GPU 233.1 s  419.5 Mcell-updates/s (incl. DFT monitors)
+   conv_h1.00_yee2: nx=ny=381 nb=12 dt=0.00060458 steps=46775  GPU 59.3 s  1373.2 Mcell-updates/s (incl. DFT monitors)
+   conv_h2.00_compact4: nx=ny=191 nb=12 dt=0.0010076 steps=28067  GPU 67.9 s  180.9 Mcell-updates/s (incl. DFT monitors)
+   conv_h2.00_yee2: nx=ny=191 nb=12 dt=0.0012092 steps=23389  GPU 14.2 s  719.5 Mcell-updates/s (incl. DFT monitors)
+   conv_h4.00_compact4: nx=ny=95 nb=12 dt=0.0020153 steps=14034  GPU 10.1 s  151.1 Mcell-updates/s (incl. DFT monitors)
+   conv_h4.00_yee2: nx=ny=95 nb=12 dt=0.0024183 steps=11695  GPU 3.5 s  364.8 Mcell-updates/s (incl. DFT monitors)
 
 == MEEP 1.36 (mp.materials.Au = Rakic LD, serial) vs Mie with the Rakic eps, r = 25 nm ==
    res  host   err Qext  err Qabs   peak λ_ext (MEEP / Mie)  Qext_pk (MEEP / Mie)
@@ -187,18 +190,18 @@ res=1000 r=0.025 nh=1.46 cells=679^2 empty 147.9s rod 355.4s peak lambda=0.51 Qe
 == Au nanopillar library (800 nm, TE, periodic 300 nm, H = 50 nm, n = 1.46)
 w,H,abs_t,phase_t
 0.020,0.050,0.998484,0.036419
-0.040,0.050,0.991832,0.098144
-0.060,0.050,0.973501,0.187878
-0.080,0.050,0.933655,0.308360
-0.100,0.050,0.862272,0.455993
-0.120,0.050,0.756567,0.618134
-0.140,0.050,0.626883,0.775805
-0.160,0.050,0.491789,0.911590
-0.180,0.050,0.366702,1.014951
-0.200,0.050,0.258392,1.079528
-0.220,0.050,0.166888,1.091395
-0.240,0.050,0.089683,0.981183
-0.260,0.050,0.034960,0.137739
-0.280,0.050,0.073511,-1.167584
+0.040,0.050,0.991832,0.098142
+0.060,0.050,0.973502,0.187874
+0.080,0.050,0.933655,0.308358
+0.100,0.050,0.862267,0.456000
+0.120,0.050,0.756555,0.618147
+0.140,0.050,0.626865,0.775814
+0.160,0.050,0.491771,0.911588
+0.180,0.050,0.366688,1.014937
+0.200,0.050,0.258382,1.079501
+0.220,0.050,0.166883,1.091356
+0.240,0.050,0.089680,0.981124
+0.260,0.050,0.034962,0.137617
+0.280,0.050,0.073514,-1.167579
 0.300,0.050,0.193898,-1.359022
 

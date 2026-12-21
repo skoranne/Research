@@ -1,16 +1,17 @@
 design height H = 0.84 um (phase coverage 7.12 rad, 10%-quantile |t| = 0.896) at lambda = 0.60 um
 
-[D20] D=20 um f=10 um NA=0.709, 67 pillars, grid 1566x1058 (1.7 Mcells), 3715 steps, GPU 48.9 s (126 Mcell-upd/s)
-   focal distance 9.943 um (design 10.0), FWHM 0.366 um (diffraction limit 0.886*lambda/2NA = 0.375), Strehl-like FWHM ratio 0.98
-   focusing efficiency (power in 3xFWHM / incident through aperture) 74.4%, total transmission 116.6%
-   surrogate+angular-spectrum focal-line profile vs FDTD: correlation 0.958
+[D20] D=20 um f=10 um NA=0.709, 67 pillars, grid 1566x1058 (1.7 Mcells), 3715 steps, GPU 28.4 s (216 Mcell-upd/s)
+   focal distance 9.927 um (design 10.0), FWHM 0.367 um (diffraction limit 0.886*lambda/2NA = 0.375), Strehl-like FWHM ratio 0.98
+   focusing efficiency (power in 3xFWHM / incident through aperture) 74.1%, total transmission 87.6%
+   full-width illumination (as in the MEEP check): focal distance 9.943 um, FWHM 0.366 um, eff(3xFWHM / aperture) 74.4% (includes margin background)
+   surrogate+angular-spectrum focal-line profile vs FDTD: correlation 0.961
    predicted focal distance (surrogate+AS) 10.030 um
 
-[D60] D=60 um f=30 um NA=0.707, 200 pillars, grid 3960x2378 (9.4 Mcells), 6335 steps, GPU 387.8 s (154 Mcell-upd/s)
-   focal distance 29.943 um (design 30.0), FWHM 0.347 um (diffraction limit 0.886*lambda/2NA = 0.376), Strehl-like FWHM ratio 0.92
-   focusing efficiency (power in 3xFWHM / incident through aperture) 74.1%, total transmission 98.7%
+[D60] D=60 um f=30 um NA=0.707, 200 pillars, grid 3960x2378 (9.4 Mcells), 6335 steps, GPU 254.3 s (235 Mcell-upd/s)
+   focal distance 29.943 um (design 30.0), FWHM 0.349 um (diffraction limit 0.886*lambda/2NA = 0.376), Strehl-like FWHM ratio 0.93
+   focusing efficiency (power in 3xFWHM / incident through aperture) 73.8%, total transmission 88.8%
    surrogate+angular-spectrum focal-line profile vs FDTD: correlation 0.999
-   predicted focal distance (surrogate+AS) 29.766 um
+   predicted focal distance (surrogate+AS) 30.237 um
 
 [MEEP 1.36 independent check of the D20 lens, same widths, H=0.84 (meep/lens_meep.py), serial CPU]
    res  40: focal distance 9.943 um, FWHM 0.351 um   (7.9 s)
