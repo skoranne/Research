@@ -12,6 +12,8 @@ Research material for publications on nonlinear/dispersive Maxwell solvers and m
 
 The companion paper is `LaTeX/compact4_nonlinear_maxwell.tex`. Its pgfplots figures read `LaTeX/data/*.dat`.
 
+Step-by-step run guide for everything (GUI, tests, scripts, NESL, papers): `RUNNING.md`.
+
 ## MetaFD Studio (web GUI)
 
 `./start_gui.sh` (repo root) starts or re-starts the studio at http://127.0.0.1:8790/ (`status`, `stop`, `restart`, `log`). See `julia/MetaFD/gui/README.md`.

@@ -1,0 +1,17 @@
+# Si grating (period 60 nm, 50 % fill, 25 nm deep, on Si) facing Au, gap a = 100 nm: rho(0.3a) and P vs diffraction
+# orders (source quadrature nθ = nφ = 24, h = 0.12) and vs quadrature at ±6.  scripts/80b_grating_convergence.jl, 2026-12-18.
+## orders, source quadrature
+q24/24/.12 ±6   rho(0.3a)=90.50387  P=-3.35274  (77 s)
+q24/24/.12 ±8   rho(0.3a)=90.43024  P=-3.35217  (117 s)
+q24/24/.12 ±10  rho(0.3a)=90.39377  P=-3.35188  (203 s)
+q24/24/.12 ±12  rho(0.3a)=90.37301  P=-3.35171  (356 s)
+q24/24/.12 ±14  rho(0.3a)=90.36002  P=-3.35160  (541 s)
+## quadrature, ±6 orders
+q32/32/0.1 ±6   rho(0.3a)=90.50410  P=-3.35265  (178 s)
+q32/48/0.08 ±6   rho(0.3a)=90.50659  P=-3.35273  (339 s)
+q48/64/0.06 ±6   rho(0.3a)=90.50714  P=-3.35272  (880 s)
+## analysis
+# Quadrature: at ±6 the finest grid (48/64/0.06) moves rho by 3e-5 relative and P by 1e-5: negligible.
+# Orders: algebraic convergence (rho ~ N^-1.8, P ~ N^-1.6, from the ±10/12/14 differences; edge singularities of the
+# sharp Si corners).  Extrapolated: rho(0.3a) = 90.32 ± 0.02 J/m^3, P = -3.3512 ± 0.0002 Pa.  The ±8 values quoted in
+# port_grating.txt (90.43, -3.3522) are 0.12 % and 0.03 % off, below the material-model uncertainty (~0.3 %).
