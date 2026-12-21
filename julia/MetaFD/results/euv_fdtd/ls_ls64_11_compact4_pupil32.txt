@@ -1,0 +1,7 @@
+# ls_ls64_11_compact4   backend: NVIDIA GB10   2026-12-15 11:38
+== 1D line/space masks vs FMMAX ==   scheme = compact4  T = Float32  incidences = pupil32 (pupil32_1 pupil32_2 pupil32_3 pupil32_4 pupil32_5 pupil32_6 pupil32_7 pupil32_8 pupil32_9 pupil32_10 pupil32_11 pupil32_12 pupil32_13 pupil32_14 pupil32_15 pupil32_16 pupil32_17 pupil32_18 pupil32_19 pupil32_20 pupil32_21 pupil32_22 pupil32_23 pupil32_24 pupil32_25 pupil32_26 pupil32_27 pupil32_28 pupil32_29 pupil32_30 pupil32_31 pupil32_32) x (s, p)
+   errors: erel = max over propagating orders with eta > 1e-3 of |eta_fdtd - eta_ref|/eta_ref;
+           ph = max |arg(r_co,fdtd / r_co,ref)| (rad) over those orders (|r_co| > 0.01); 0 = zeroth order only
+  (no FMMAX reference for ls64_11 in results/euv_fdtd/bench/refs)
+  ls64_11 compact4 h=0.5000 grid 128x64x177  periods=400  steps=22400  wall=53.69s (0.839s per incidence-polarisation)
+[ls_ls64_11_compact4 done in 54.2 s]

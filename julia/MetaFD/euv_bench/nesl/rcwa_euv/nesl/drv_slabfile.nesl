@@ -1,0 +1,12 @@
+set arg_check off;
+load "/home/skoranne/nesl-mtp/workloads/rcwa_euv/nesl/rcwa_gemm.nesl";
+% the eigen-free slab S-matrix: Taylor exp of the slice, Neumann inverse, s Redheffer doublings %
+function run(m, p, q, psi, h, cf) = let (tm, r, s, k) = slab(m, p, q, psi, h, cf); (a, b, c, d, e) = zchk(tm); (fq, g, hh, i, j) = zchk(r)
+in [a, b, c, d, e, fq, g, hh, i, j, float(s), float(k)] $
+let p = read_int_seq_from_file("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_i.txt"); n = p[0];
+    cf = read_float_seq_from_file("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/taylor.txt");
+    hf = read_float_seq_from_file("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_f.txt"); h = hf[0];
+    m = zread("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_m.txt", n); pm = zread("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_p.txt", n); qm = zread("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_q.txt", n); psi = psi_read("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_psi.txt", n / 2);
+    (v0, tw) = time(run(m, pm, qm, psi, h, cf));
+    (v, tr) = time(run(m, pm, qm, psi, h, cf))
+in [tw, tr, float(n)] ++ v;

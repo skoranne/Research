@@ -1,0 +1,8 @@
+set arg_check off;
+load "/home/skoranne/nesl-mtp/workloads/rcwa_euv/nesl/rcwa_gemm.nesl";
+% real GEMM, the kbench form: n from data/cur_i.txt %
+let p = read_int_seq_from_file("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_i.txt"); n = p[0];
+    a = gmat(n, n, 1.0, 1); b = gmat(n, n, 1.0, 2);
+    ((c0, d0, e0, f0, g0), tw) = time(rchk(mm(a, b)));
+    ((c, d, e, fq, g), tr) = time(rchk(mm(a, b)))
+in [tw, tr, float(n), c, d, e, fq, g];

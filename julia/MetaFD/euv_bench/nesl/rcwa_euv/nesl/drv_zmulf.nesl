@@ -1,0 +1,8 @@
+set arg_check off;
+load "/home/skoranne/nesl-mtp/workloads/rcwa_euv/nesl/rcwa_gemm.nesl";
+% complex GEMM, zmulf form %
+let p = read_int_seq_from_file("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_i.txt"); n = p[0];
+    a = zgen(n, 1.0, 1); b = zgen(n, 1.0, 3);
+    ((c0, d0, e0, f0, g0), tw) = time(zchk(zmulf(a, b)));
+    ((c, d, e, fq, g), tr) = time(zchk(zmulf(a, b)))
+in [tw, tr, float(n), c, d, e, fq, g];

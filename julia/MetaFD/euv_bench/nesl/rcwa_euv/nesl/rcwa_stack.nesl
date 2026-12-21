@@ -1,0 +1,52 @@
+%
+  rcwa_stack.nesl - per-order s and p admittance of the uniform EUV stack below the absorber, the
+  O of orders times layers part of MetaFD RCWA, see stack_admittance_sp in src/rcwa.jl.
+  A complex number is a pair of floats. One element of the outer apply-to-each is one diffraction
+  order of one incidence direction, given by kr2 = kx^2 + ky^2; the layer loop is sequential.
+  Comments avoid brackets and parentheses on purpose.
+%
+
+function cadd(a, b) = let (ar, ai) = a; (br, bi) = b in (ar + br, ai + bi) $
+function csub(a, b) = let (ar, ai) = a; (br, bi) = b in (ar - br, ai - bi) $
+function cmul(a, b) = let (ar, ai) = a; (br, bi) = b in (ar * br - ai * bi, ar * bi + ai * br) $
+function cdiv(a, b) =
+let (ar, ai) = a; (br, bi) = b;
+    den = br * br + bi * bi
+in ((ar * br + ai * bi) / den, (ai * br - ar * bi) / den) $
+
+% kz with nonnegative imaginary part from q2 = qr + i qi, principal root then sign flip %
+function ckz(qr, qi) =
+let r = sqrt(qr * qr + qi * qi);
+    sr = sqrt(max(0.5 * (r + qr), 0.0));
+    si = sqrt(max(0.5 * (r - qr), 0.0))
+in if qi < 0.0 then (0.0 - sr, si) else (sr, si) $
+
+% e to the i z %
+function ccis(z) = let (zr, zi) = z; m = exp(0.0 - zi) in (m * cos(zr), m * sin(zr)) $
+
+% one layer, admittances ys and yp of what lies below, returns those at the top of the layer %
+function adm_layer(kr2, w, er, ei, d, ys, yp) =
+let q = ckz(er * w * w - kr2, ei * w * w);
+    zs = cdiv((w, 0.0), q);
+    zp = cdiv(q, (er * w, ei * w));
+    (qr, qi) = q;
+    ph = ccis((2.0 * d * qr, 2.0 * d * qi));
+    rs = cmul(cdiv(csub(zs, ys), cadd(zs, ys)), ph);
+    rp = cmul(cdiv(csub(zp, yp), cadd(zp, yp)), ph);
+    one = (1.0, 0.0)
+in (cmul(zs, cdiv(csub(one, rs), cadd(one, rs))), cmul(zp, cdiv(csub(one, rp), cadd(one, rp)))) $
+
+function adm_rec(kr2, w, ler, lei, ld, j, ys, yp) =
+if j < 0 then (ys, yp)
+else
+  let (ys2, yp2) = adm_layer(kr2, w, ler[j], lei[j], ld[j], ys, yp)
+  in adm_rec(kr2, w, ler, lei, ld, j - 1, ys2, yp2) $
+
+% all orders: returns four float sequences ys_re ys_im yp_re yp_im %
+function stack_adm(kr2s, w, ler, lei, ld, sr, si) =
+let res = {let q = ckz(sr * w * w - k, si * w * w);
+               ys0 = cdiv((w, 0.0), q);
+               yp0 = cdiv(q, (sr * w, si * w))
+           in adm_rec(k, w, ler, lei, ld, #ler - 1, ys0, yp0) : k in kr2s}
+in ({a : ((a, b), (c, e)) in res}, {b : ((a, b), (c, e)) in res},
+    {c : ((a, b), (c, e)) in res}, {e : ((a, b), (c, e)) in res}) $

@@ -1,0 +1,24 @@
+# ls_ls64_11_compact4   backend: CPU 8 threads   2026-12-15 11:06
+== 1D line/space masks vs FMMAX ==   scheme = compact4  T = Float64  incidences = acc (N Y6 X6 Y5355 C033 C055) x (s, p)
+   errors: erel = max over propagating orders with eta > 1e-3 of |eta_fdtd - eta_ref|/eta_ref;
+           ph = max |arg(r_co,fdtd / r_co,ref)| (rad) over those orders (|r_co| > 0.01); 0 = zeroth order only
+  ref: ls64_11__fft__M60.txt   112 propagating (inc,pol,order) entries
+  ref: ls64_11__fft__M80.txt   112 propagating (inc,pol,order) entries
+  ref: conv__ls64_11__li_analytic__M240.txt   112 propagating (inc,pol,order) entries
+  ref: conv__ls64_11__li_analytic__M320.txt   112 propagating (inc,pol,order) entries
+  ls64_11 compact4 h=0.5000 grid 128x12x177  periods=400  steps=22400  wall=1263.57s (105.298s per incidence-polarisation)
+     vs ls64_11__fft__M80.txt                    MAX erel=6.30e-03 ph=3.38e-03 max|dr|=1.29e-03
+     vs conv__ls64_11__li_analytic__M320.txt     MAX erel=6.05e-03 ph=3.37e-03 max|dr|=1.29e-03
+     N      s  erel=5.68e-03 ph=2.46e-03 | zeroth: erel=1.75e-03 ph=2.46e-03 | max|dr|=1.27e-03
+     N      p  erel=5.96e-03 ph=2.12e-03 | zeroth: erel=1.18e-03 ph=2.12e-03 | max|dr|=9.84e-04
+     Y6     s  erel=4.93e-03 ph=2.62e-03 | zeroth: erel=4.26e-04 ph=2.62e-03 | max|dr|=9.91e-04
+     Y6     p  erel=5.81e-03 ph=2.97e-03 | zeroth: erel=1.03e-03 ph=2.97e-03 | max|dr|=1.20e-03
+     X6     s  erel=5.26e-03 ph=3.30e-03 | zeroth: erel=1.74e-03 ph=2.67e-03 | max|dr|=9.69e-04
+     X6     p  erel=4.37e-03 ph=2.24e-03 | zeroth: erel=8.49e-04 ph=2.24e-03 | max|dr|=7.64e-04
+     Y5355  s  erel=5.24e-03 ph=2.51e-03 | zeroth: erel=5.62e-04 ph=2.51e-03 | max|dr|=9.78e-04
+     Y5355  p  erel=6.05e-03 ph=2.84e-03 | zeroth: erel=1.20e-03 ph=2.84e-03 | max|dr|=1.21e-03
+     C033   s  erel=5.48e-03 ph=3.01e-03 | zeroth: erel=2.68e-04 ph=3.01e-03 | max|dr|=1.15e-03
+     C033   p  erel=5.87e-03 ph=3.37e-03 | zeroth: erel=2.64e-04 ph=3.37e-03 | max|dr|=1.29e-03
+     C055   s  erel=5.83e-03 ph=2.52e-03 | zeroth: erel=1.35e-03 ph=2.52e-03 | max|dr|=9.74e-04
+     C055   p  erel=4.57e-03 ph=2.31e-03 | zeroth: erel=9.42e-04 ph=2.31e-03 | max|dr|=8.58e-04
+     MAX  erel=6.05e-03  ph=3.37e-03  max|dr|=1.29e-03

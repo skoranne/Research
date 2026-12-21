@@ -1,0 +1,60 @@
+# EUV photomask FDTD (src/euv_fdtd.jl, scripts/61_euv_fdtd.jl)   2026-12-15
+# Spec/refs: euv_bench/spec.json, euv_bench/refs (FMMAX fft M60/M80, Li-factorised exact-coefficient RCWA M240/M320 and R19)
+# Conventions: e^{-iwt}, z up, absorber 0<z<60 nm, Ru 2.5 / 40x(Si 4.17, Mo 2.78) / substrate n=0.978+0.0108i,
+#              r_s = E.e_s, r_p = -(tangential ratio) at z = h, e_s = z x k_par^, e_p+ = (e_s x k+)/k0.
+
+FORMULATION
+ CW complex-field FDTD, Bloch lateral BC (y-invariant masks: exact i*ky, y axis = batch of incidences x polarisations).
+ Frequency pre-warp: dt = 2 sin(pi/Nper)/w0 -> time stepping exact at w0, steady state = spatial FD solution.
+ Material: eps_inf = Re eps, sigma = eps''*Omega/cos(ws dt/2), Crank-Nicolson -> eps(w0) reproduced exactly.
+ Dispersion compensation: eps -> eps (mw(theta)/theta)^2 per material (exact axial phase velocity).
+ Smoothing: laminate (arith. transverse / harmonic along component), S=16 lateral supersampling, exact z fractions.
+ Source: exact discrete TFSF for the compact operator (top plane-wave).  ML boundary: second TFSF plane inside the
+   buffer Si re-injects U = Gamma_{s,p}(k_par) x (measured downward wave) per Floquet order, Gamma from exact TMM of
+   the remaining Si + 40 bilayers + substrate.  The absorber/Ru/buffer region is still a full-wave time-domain solve;
+   only the planar stack below is replaced by its exact per-order impedance (a TMM-closed TFSF loop).
+ Monitors: quarter-period DFT blocks, Blackman-Harris window over 6 periods (rejects trapped near-cutoff waves).
+ Stepping: compact4 D = A^-1 B applied as one truncated explicit stencil (14 taps F32), one fused kernel per half step.
+
+PLANAR STACK (Ru+ML, Y6, F64 CPU, |r - r_TMM|)        h=0.5      h=0.25     order
+ vacuum cap, no dispcomp                               4.4e-4     3.0e-5     3.9
+ vacuum cap, dispcomp                                  7.4e-6     1.1e-5     (floor)
+ TaBN 60 nm + Ru, dispcomp                             4.05e-4    1.02e-4    1.99 (interface O(h^2))
+
+1D L/S ls64_11 vs Li M320 (acc set: N Y6 X6 Y5355 C033 C055 x s,p; 112 propagating orders), GB10 F32
+ scheme   h      grid        maxErel(eta>1e-3)  max phase  max|dr|   wall(12 inc-pol, to tol)
+ compact4 1.0    64x12x114   1.67e-2            1.16e-2    4.42e-3   12.4 s (380 per)
+ compact4 0.5    128x12x177  6.05e-3            3.37e-3    1.29e-3    5.9 s (309 per)
+ compact4 0.25   256x12x302  1.54e-3            8.3e-4     3.18e-4   40.0 s (333 per)
+ Richardson p=2 (0.5,0.25)   1.01e-3            2.6e-5     2.56e-4
+ yee2     0.5    128x12x177  2.65e-2            2.24e-2    4.37e-3   14.1 s
+ yee2     0.25   256x12x302  6.61e-3            5.55e-3    1.09e-3   29.5 s
+ yee2     0.125  512x12x552  1.99e-3            1.40e-3    3.30e-4  213.7 s
+ Richardson p=2 (0.25,0.125) 1.48e-3            3.3e-5     3.62e-4
+ observed order: compact4 1.68 (h=1,.5,.25), yee2 2.02 (h=.5,.25,.125) -> interface-limited O(h^2) for both.
+ zeroth order at h=0.125 yee / 0.25 compact4: erel 2e-5..2e-4, phase 2.5e-4..7e-4 rad.
+ F64 (CPU) and F32 (GPU) agree at h=0.5 (max|dr| 1.29e-3 both).
+ Residual ~2.5e-4 after Richardson is common to both schemes (lateral absorber-edge smoothing error, not O(h^2)).
+ Error per GPU-second at max|dr| ~3.2e-4: compact4 40 s vs yee2 214 s -> compact4 5.3x cheaper.
+ Convergence: oblique incidences never reach 3e-7 period-to-period change (trapped near-cutoff Bloch waves through the
+   feedback loop); in F64 the planar tests converge to <1e-9 in ~50 periods.  Fixed 80 periods is adequate.
+
+FMMAX accuracy on ls64_11 (max |E_t - E_t,Li M320| over orders with |E|>1e-3, incl. evanescent):
+ M10 1.3e-3, M20 7.0e-4, M40 3.6e-4, M80 1.8e-4  (O(1/M); zeroth order M80 vs Li M320 agree to 2e-7)
+
+SPEED (GB10).  FDTD per incidence-polarisation at 80 periods (batched along y):
+ ls64_11 h=0.5 (12 batch): 0.13 s;  h=0.25: 0.8 s;  pupil32 h=0.5 (64 batch): 0.17 s  (0.134 s/period for 64)
+ FMMAX GPU (euv_bench/timing, ls64_13, 6 incidences, warm): M20 2.9 s (0.49 s/inc), M40 16.1 s (2.7 s/inc)
+ -> at equal ~3.5e-4 error: FDTD h=0.25 ~1.6 s per incidence (s+p) vs FMMAX M40 2.7 s per incidence.
+ Li-RCWA (exact coefficients) reaches 1e-6 on 1D masks; no FDTD grid reachable under 2^20 cells does.
+
+3D ch128 (CPU F32, h=1, 128x128x114, N, s; 36 periods):  r00 = -0.12225-0.13998i
+   vs Li R19 -0.11993-0.14190i (|dr| 3.0e-3), vs FMMAX C49 -0.11949-0.13785i (|dr| 3.5e-3); ref spread 1.2e-2.
+ GPU 3D runs (ls3d_ch128_gpu_UNSTABLE.txt) DIVERGED at h=1 and h=0.5 although the identical CPU run is stable:
+   unresolved GPU-specific defect in the 3D (non-y-invariant) path.  h=0.5 is also above the 2^20-cell budget.
+
+VERDICT
+ For thin stratified EUV masks RCWA wins on accuracy: FDTD reaches ~3e-4 (orders) / ~1e-4 (zeroth) with h=0.25 nm,
+ O(h^2)-limited by interfaces; 1e-4 efficiency / 1e-3 rad is met for the zeroth order only (phase met after Richardson:
+ 2.6e-5 rad).  Speed is comparable to FMMAX at ~3e-4 and FDTD wins for large pupil batches (incidences share the run)
+ and will win for large aperiodic clips (cost ~ N cells, RCWA ~ M^3 per incidence); it loses at the 1e-5..1e-6 level.

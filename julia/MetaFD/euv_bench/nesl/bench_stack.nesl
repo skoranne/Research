@@ -1,0 +1,12 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/julia/MetaFD/euv_bench/nesl/rcwa_stack.nesl";
+let li = read_int_seq_from_file("/scratch1/skoranne/rcwa_scratch/nesl_data/stack_i.txt");
+    lf = read_float_seq_from_file("/scratch1/skoranne/rcwa_scratch/nesl_data/stack_f.txt");
+    kr2s = read_float_seq_from_file("/scratch1/skoranne/rcwa_scratch/nesl_data/stack_k.txt");
+    nl = li[0]; r = li[1];
+    w = lf[0]; sr = lf[1]; si = lf[2];
+    ler = {lf[3 + 3 * j] : j in index(nl)};
+    lei = {lf[4 + 3 * j] : j in index(nl)};
+    ld = {lf[5 + 3 * j] : j in index(nl)};
+    ((a0, b0, c0, e0), tw) = time(stack_adm(kr2s, w, ler, lei, ld, sr, si));
+    ((a, b, c, e), tr) = time(stack_adm(kr2s, w, ler, lei, ld, sr, si))
+in [tw, tr, float(#kr2s), sum(a), sum(b), sum(c), sum(e), a[0], b[0], c[0], e[0]];

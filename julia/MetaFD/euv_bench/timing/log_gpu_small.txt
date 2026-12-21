@@ -1,0 +1,15 @@
+2026-12-15 10:42:24.240561: W external/xla/xla/service/gpu/ir_emitter_unnested.cc:1180] Unable to parse backend config for custom call: Could not convert JSON string to proto: : Root element must be a message.
+Fall back to parse the raw backend config str.
+spark-bc08,cuda:0,ls64_13,fft,M20,41,acc,6,std,45.9359,4.84874,4.72911
+2026-12-15 10:43:15.870835: W external/xla/xla/service/gpu/ir_emitter_unnested.cc:1180] Unable to parse backend config for custom call: Could not convert JSON string to proto: : Root element must be a message.
+Fall back to parse the raw backend config str.
+spark-bc08,cuda:0,ls64_13,fft,M20,41,acc,6,opt,15.8360,2.93205,2.85067
+2026-12-15 10:43:48.867514: W external/xla/xla/service/gpu/ir_emitter_unnested.cc:1180] Unable to parse backend config for custom call: Could not convert JSON string to proto: : Root element must be a message.
+Fall back to parse the raw backend config str.
+spark-bc08,cuda:0,ls64_13,fft,M40,81,acc,6,std,56.8442,18.76774,17.94273
+2026-12-15 10:45:30.793786: W external/xla/xla/service/gpu/ir_emitter_unnested.cc:1180] Unable to parse backend config for custom call: Could not convert JSON string to proto: : Root element must be a message.
+Fall back to parse the raw backend config str.
+spark-bc08,cuda:0,ls64_13,fft,M40,81,acc,6,opt,28.4114,16.05116,15.26698
+2026-12-15 10:46:52.816026: W external/xla/xla/service/gpu/ir_emitter_unnested.cc:1180] Unable to parse backend config for custom call: Could not convert JSON string to proto: : Root element must be a message.
+Fall back to parse the raw backend config str.
+GUARD: MemAvailable 24 GiB < 25 GiB -- killing process group 2262212

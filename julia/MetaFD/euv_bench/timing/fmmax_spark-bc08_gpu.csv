@@ -1,0 +1,5 @@
+host,device,case,form,trunc,num_terms,incset,nb,stack,cold_s,warm_s_median,warm_s_min
+spark-bc08,cuda:0,ls64_13,fft,M20,41,acc,6,std,45.9359,4.84874,4.72911
+spark-bc08,cuda:0,ls64_13,fft,M20,41,acc,6,opt,15.8360,2.93205,2.85067
+spark-bc08,cuda:0,ls64_13,fft,M40,81,acc,6,std,56.8442,18.76774,17.94273
+spark-bc08,cuda:0,ls64_13,fft,M40,81,acc,6,opt,28.4114,16.05116,15.26698

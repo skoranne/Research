@@ -1,0 +1,22 @@
+# ls3d_ch128   backend: NVIDIA GB10   2026-12-15 11:18
+== 3D (2D-periodic) mask ch128 vs RCWA ==  compact4  T = Float32  (one run per incidence and polarisation)
+  ref: ch128__fft__C49.txt   360 propagating entries;  incidences N Y6 C033 C055
+  ref: conv__ch128__li_analytic__R19.txt   2268 propagating entries;  incidences N Y6 C033 C055
+  ch128 h=1.000 N      s grid 128x128x114 periods=200 steps=7200 wall=33.9s
+  ch128 h=1.000 N      p grid 128x128x114 periods=200 steps=7200 wall=23.0s
+  ch128 h=1.000 C033   s grid 128x128x114 periods=200 steps=7200 wall=22.6s
+  ch128 h=1.000 C033   p grid 128x128x114 periods=200 steps=7200 wall=24.7s
+     h=1.000 vs ch128__fft__C49.txt                  MAX erel=1.04e+10 ph=3.09e+00 max|dr|=5.45e+03  zeroth erel=4.52e+07 ph=2.93e+00
+     h=1.000 vs conv__ch128__li_analytic__R19.txt    MAX erel=9.92e+09 ph=3.07e+00 max|dr|=2.23e+04  zeroth erel=4.39e+07 ph=2.93e+00
+     time per incidence-polarisation: 26.0 s
+  ch128 h=0.500 N      s grid 256x256x177 periods=200 steps=13600 wall=281.2s
+  ch128 h=0.500 N      p grid 256x256x177 periods=200 steps=13600 wall=277.2s
+  ch128 h=0.500 C033   s grid 256x256x177 periods=200 steps=13600 wall=274.6s
+  ch128 h=0.500 C033   p grid 256x256x177 periods=200 steps=13600 wall=264.6s
+     h=0.500 vs ch128__fft__C49.txt                  MAX erel=1.22e+15 ph=3.04e+00 max|dr|=1.86e+06  zeroth erel=5.51e+12 ph=1.82e+00
+     h=0.500 vs conv__ch128__li_analytic__R19.txt    MAX erel=1.16e+15 ph=3.05e+00 max|dr|=7.23e+06  zeroth erel=5.35e+12 ph=1.80e+00
+     time per incidence-polarisation: 274.4 s
+     Richardson p=2 vs ch128__fft__C49.txt            MAX erel=2.17e+15 ph=3.04e+00 max|dr|=2.48e+06
+     Richardson p=2 vs conv__ch128__li_analytic__R19.txt MAX erel=2.07e+15 ph=3.05e+00 max|dr|=9.65e+06
+  reference spread ch128__fft__C49.txt vs conv__ch128__li_analytic__R19.txt: max|dr| = 1.20e-02
+[ls3d_ch128 done in 1202.8 s]

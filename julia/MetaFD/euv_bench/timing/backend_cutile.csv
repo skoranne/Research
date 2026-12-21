@@ -1,0 +1,5 @@
+# cuda.tile 1.8.1 cupy 14.2.0
+kernel,size,impl,seconds,err
+toeplitz,961,cutile,8.833550382405519e-05,0.0
+toeplitz,2601,cutile,0.0006115033058449626,0.0
+stack,30752,cutile,0.0036534673999994993,3.92093878633774e-06

@@ -1,0 +1,193 @@
+%
+  rcwa_gemm.nesl - the GEMM hot path of the MetaFD eigen-free RCWA absorber solve, written the way a
+  NESL programmer naturally would: dense matrices are nested float sequences, a complex matrix is a
+  pair of them, re and im planes, and a matrix product is nested apply-to-each plus sum.
+  Mirrors slab_doubling, _neumann_solve, _bl, _br and _m2inv_vec in julia/MetaFD/src/rcwa.jl.
+  Comments avoid brackets and parentheses on purpose.
+%
+
+% ---------------- real matrices ---------------- %
+% product with the right operand already transposed: the textbook kbench form %
+function mmt(a, bt) = {{sum({x * y : x in r; y in c}) : c in bt} : r in a} $
+function mm(a, b) = mmt(a, transpose(b)) $
+function madd(a, b) = {{x + y : x in r; y in s} : r in a; s in b} $
+function msub(a, b) = {{x - y : x in r; y in s} : r in a; s in b} $
+function mscale(a, c) = {{x * c : x in r} : r in a} $
+function ident(n) = {{if i == j then 1.0 else 0.0 : j in index(n)} : i in index(n)} $
+function mzero(n, m) = {{0.0 : j in index(m)} : i in index(n)} $
+
+% ---------------- complex matrices, planar ---------------- %
+function zadd(a, b) = let (ar, ai) = a; (br, bi) = b in (madd(ar, br), madd(ai, bi)) $
+function zsub(a, b) = let (ar, ai) = a; (br, bi) = b in (msub(ar, br), msub(ai, bi)) $
+function zneg(a) = let (ar, ai) = a in (mscale(ar, 0.0 - 1.0), mscale(ai, 0.0 - 1.0)) $
+function zrs(a, c) = let (ar, ai) = a in (mscale(ar, c), mscale(ai, c)) $
+% times the complex scalar cr + i ci %
+function zcs(a, cr, ci) =
+let (ar, ai) = a
+in (msub(mscale(ar, cr), mscale(ai, ci)), madd(mscale(ar, ci), mscale(ai, cr))) $
+
+% complex product, form 1: one fused complex dot product per output, the obvious NESL %
+function zmulf_t(ar, ai, tr, ti) =
+({{sum({xr * yr - xi * yi : xr in r; xi in ri; yr in c; yi in ci}) : c in tr; ci in ti} : r in ar; ri in ai},
+ {{sum({xr * yi + xi * yr : xr in r; xi in ri; yr in c; yi in ci}) : c in tr; ci in ti} : r in ar; ri in ai}) $
+function zmulf(a, b) = let (ar, ai) = a; (br, bi) = b in zmulf_t(ar, ai, transpose(br), transpose(bi)) $
+
+% complex product, form 2: four real products, the 4M algorithm %
+function zmul4_t(ar, ai, tr, ti) = (msub(mmt(ar, tr), mmt(ai, ti)), madd(mmt(ar, ti), mmt(ai, tr))) $
+function zmul4(a, b) = let (ar, ai) = a; (br, bi) = b in zmul4_t(ar, ai, transpose(br), transpose(bi)) $
+
+% the slab and star kernels use form 2, the one with the best chance of mapping to GEMM %
+function zmul(a, b) = zmul4(a, b) $
+
+% ---------------- norms and term counts, as rcwa.jl ---------------- %
+% largest column sum of moduli, _opnorm1 %
+function opn1(a) =
+let (ar, ai) = a
+in max_val({sum({sqrt(x * x + y * y) : x in cr; y in ci}) : cr in transpose(ar); ci in transpose(ai)}) $
+function log2f(x) = ln(x) / ln(2.0) $
+% _nterms: squarings so that rho to the power 2 to the k is below 1e-17 %
+function nterms(rho) =
+if rho <= 0.0 then 1 else max(1, ceil(log2f(ln(1.0e-17) / ln(min(rho, 0.9))))) $
+
+% ---------------- Neumann product form, _neumann_solve ---------------- %
+% inverse of I - Y times B as B + Y B, then X + Y2 X, Y2 = Y squared, and so on, k factors %
+function neu_rec(yp, x, k) =
+if k <= 1 then x
+else let y2 = zmul(yp, yp) in neu_rec(y2, zadd(x, zmul(y2, x)), k - 1) $
+function neumann(y, b, k) = neu_rec(y, zadd(b, zmul(y, b)), k) $
+
+% ---------------- one Redheffer doubling of the symmetric slab ---------------- %
+% the loop body of slab_doubling: R2 = R R, Xs = inverse of I - R2 times T, R = R + T R Xs, T = T Xs %
+function star(tm, r) =
+let r2 = zmul(r, r);
+    k = nterms(opn1(r2));
+    xs = neumann(r2, tm, k)
+in (zmul(tm, xs), zadd(r, zmul(tm, zmul(r, xs))), k) $
+
+function dbl_rec(tm, r, j) = if j <= 0 then (tm, r) else let (t2, r2, k) = star(tm, r) in dbl_rec(t2, r2, j - 1) $
+
+% ---------------- degree 7 Taylor polynomial, Paterson Stockmeyer split ---------------- %
+% c0 I + c1 X + c2 X2 + c3 X3 + X4 times c4 I + c5 X + c6 X2 + c7 X3 %
+function zpoly4(c0, c1, c2, c3, id, x, x2, x3) =
+zadd(zadd(zadd(zrs(id, c0), zrs(x, c1)), zrs(x2, c2)), zrs(x3, c3)) $
+function zpoly(c, id, x, x2, x3, x4) =
+zadd(zpoly4(c[0], c[1], c[2], c[3], id, x, x2, x3), zmul(x4, zpoly4(c[4], c[5], c[6], c[7], id, x, x2, x3))) $
+
+% ---------------- per-order 2x2 block operators, _bl _br _m2inv_vec ---------------- %
+% a complex vector is a pair of float sequences; a block operator is four of them, d11 d12 d21 d22 %
+function cvmul(a, b) = let (ar, ai) = a; (br, bi) = b
+in ({x * u - y * v : x in ar; y in ai; u in br; v in bi}, {x * v + y * u : x in ar; y in ai; u in br; v in bi}) $
+function cvsub(a, b) = let (ar, ai) = a; (br, bi) = b in ({x - y : x in ar; y in br}, {x - y : x in ai; y in bi}) $
+function cvneg(a) = let (ar, ai) = a in ({0.0 - x : x in ar}, {0.0 - x : x in ai}) $
+function cvdiv(a, b) = let (ar, ai) = a; (br, bi) = b
+in ({(x * u + y * v) / (u * u + v * v) : x in ar; y in ai; u in br; v in bi},
+    {(y * u - x * v) / (u * u + v * v) : x in ar; y in ai; u in br; v in bi}) $
+function m2inv(d) =
+let (d1, d2, d3, d4) = d;
+    det = cvsub(cvmul(d1, d4), cvmul(d2, d3))
+in (cvdiv(d4, det), cvneg(cvdiv(d2, det)), cvneg(cvdiv(d3, det)), cvdiv(d1, det)) $
+
+% rows i of the top half: a_i times row i of xt plus b_i times row i of xb %
+function blhalf(a, b, tr, ti, br, bi) =
+let (ar, ai) = a; (cr, ci) = b
+in ({{(p * x - q * y) + (u * z - v * w) : x in rtr; y in rti; z in rbr; w in rbi}
+      : p in ar; q in ai; u in cr; v in ci; rtr in tr; rti in ti; rbr in br; rbi in bi},
+    {{(p * y + q * x) + (u * w + v * z) : x in rtr; y in rti; z in rbr; w in rbi}
+      : p in ar; q in ai; u in cr; v in ci; rtr in tr; rti in ti; rbr in br; rbi in bi}) $
+function zbl(d, x) =
+let (d1, d2, d3, d4) = d; (xr, xi) = x; n = #xr / 2;
+    (tr, ti) = blhalf(d1, d2, take(xr, n), take(xi, n), drop(xr, n), drop(xi, n));
+    (br, bi) = blhalf(d3, d4, take(xr, n), take(xi, n), drop(xr, n), drop(xi, n))
+in (tr ++ br, ti ++ bi) $
+% one row: l times a plus r times b, elementwise along the columns %
+function brrow(lr, li, rr, ri, a, b) =
+let (ar, ai) = a; (cr, ci) = b
+in ({(x * p - y * q) + (u * s - v * tm) : x in lr; y in li; u in rr; v in ri; p in ar; q in ai; s in cr; tm in ci},
+    {(x * q + y * p) + (u * tm + v * s) : x in lr; y in li; u in rr; v in ri; p in ar; q in ai; s in cr; tm in ci}) $
+function zbr(x, d) =
+let (d1, d2, d3, d4) = d; (xr, xi) = x; (d1r, d1i) = d1; n = #d1r;
+    rows = {let (ar, ai) = brrow(take(r, n), take(i, n), drop(r, n), drop(i, n), d1, d3);
+                (br, bi) = brrow(take(r, n), take(i, n), drop(r, n), drop(i, n), d2, d4)
+            in (ar ++ br, ai ++ bi) : r in xr; i in xi}
+in ({a : (a, b) in rows}, {b : (a, b) in rows}) $
+
+% ---------------- the eigen-free slab: slab_doubling ---------------- %
+% m p q: complex 2N x 2N; psi: the vacuum Psi0 blocks; h: thickness; cf: 24 Taylor coefficients %
+% cc, cs, c2. Returns T, R, the number of doublings s and the Neumann term count of the slice %
+% inverse. Every doubling uses the Neumann form, i.e. assumes rho of R2 below 0.5. %
+function slab(m, p, q, psi, h, cf) =
+let (mr, mi) = m;
+    n = #mr;
+    mu = opn1(m);
+    s = max(0, ceil(log2f(sqrt(mu / 0.5) * h)));
+    delta = h / float(lshift(1, s));
+    x = zrs(m, delta * delta);
+    id = (ident(n), mzero(n, n));
+    x2 = zmul(x, x); x3 = zmul(x2, x); x4 = zmul(x2, x2);
+    ch = zpoly(take(cf, 8), id, x, x2, x3, x4);
+    gs = zpoly(take(drop(cf, 8), 8), id, x, x2, x3, x4);
+    g2 = zpoly(drop(cf, 16), id, x, x2, x3, x4);
+    se = zcs(zmul(p, gs), 0.0, delta);
+    sh = zcs(zmul(gs, q), 0.0, delta);
+    ce = zadd(id, zrs(zmul(p, zmul(g2, q)), delta * delta));
+    pinv = m2inv(psi);
+    u = zbl(pinv, zbr(ce, psi));
+    v = zbl(pinv, se);
+    w = zbr(sh, psi);
+    t22 = zrs(zadd(zsub(zsub(u, v), w), ch), 0.5);
+    t21 = zrs(zadd(zadd(zsub(zneg(u), v), w), ch), 0.5);
+    (t22r, t22i) = t22; (t21r, t21i) = t21;
+    % diagonal preconditioner: T22 = D times I + E, inverse of d per row %
+    dr = {r[i] : r in t22r; i in index(n)};
+    di = {r[i] : r in t22i; i in index(n)};
+    den = {a * a + b * b : a in dr; b in di};
+    vr = {a / e : a in dr; e in den};
+    vi = {(0.0 - b) / e : b in di; e in den};
+    er = {{(x * a - y * b) - (if i == j then 1.0 else 0.0) : x in rr; y in ri; j in index(n)}
+          : rr in t22r; ri in t22i; a in vr; b in vi; i in index(n)};
+    ei = {{x * b + y * a : x in rr; y in ri} : rr in t22r; ri in t22i; a in vr; b in vi};
+    k = nterms(opn1((er, ei)));
+    % B = Dinv, minus Dinv T21, side by side: n x 2n %
+    br = {{if i == j then a else 0.0 : j in index(n)} ++ {0.0 - (x * a - y * b) : x in rr; y in ri}
+          : rr in t21r; ri in t21i; a in vr; b in vi; i in index(n)};
+    bi = {{if i == j then b else 0.0 : j in index(n)} ++ {0.0 - (x * b + y * a) : x in rr; y in ri}
+          : rr in t21r; ri in t21i; a in vr; b in vi; i in index(n)};
+    (tor, toi) = neumann(zneg((er, ei)), (br, bi), k);
+    t0 = ({take(r, n) : r in tor}, {take(r, n) : r in toi});
+    r0 = ({drop(r, n) : r in tor}, {drop(r, n) : r in toi});
+    (t1, r1) = dbl_rec(t0, r0, s)
+in (t1, r1, s, k) $
+
+% identity blocks, Psi0 = I, for synthetic inputs %
+function psi_id(nh) = let o = ({1.0 : i in index(nh)}, {0.0 : i in index(nh)}); z = ({0.0 : i in index(nh)}, {0.0 : i in index(nh)})
+in (o, z, z, o) $
+% Psi0 written by gen_ref.jl: 8 vectors of N, d11 re, d11 im, d12 re, and so on %
+function psi_read(fq, nh) =
+let g = partition(read_float_seq_from_file(fq), dist(nh, 8))
+in ((g[0], g[1]), (g[2], g[3]), (g[4], g[5]), (g[6], g[7])) $
+
+% ---------------- inputs and checksums ---------------- %
+% deterministic pseudo-random matrix, entries in -0.5..0.5 times sc; o selects the matrix %
+function gmat(n, m, sc, o) =
+{{(float(rem(i * 7919 + j * 104729 + o * 7, 65521)) / 65521.0
+   + float(rem(i * 104729 + j * 7919 + o * 13, 32749)) / 2145745229.0 - 0.5) * sc
+  : j in index(m)} : i in index(n)} $
+function zgen(n, sc, o) = (gmat(n, n, sc, o), gmat(n, n, sc, o + 1)) $
+
+% weights for a position-sensitive checksum %
+function wmat(n, m) = {{float(rem(i * 7 + j * 13, 11)) - 5.0 : j in index(m)} : i in index(n)} $
+% sum re, sum im, weighted sum re, weighted sum im, sum of moduli. One reduction per number. %
+function zchk(z) =
+let (zr, zi) = z;
+    w = flatten(wmat(#zr, #(zr[0])));
+    fr = flatten(zr); fi = flatten(zi)
+in (sum(fr), sum(fi), sum({x * y : x in fr; y in w}), sum({x * y : x in fi; y in w}),
+    sum({sqrt(x * x + y * y) : x in fr; y in fi})) $
+function rchk(a) = let fq = flatten(a); w = flatten(wmat(#a, #(a[0])))
+in (sum(fq), 0.0, sum({x * y : x in fq; y in w}), 0.0, sum({abs(x) : x in fq})) $
+
+% read a complex matrix written by gen_ref.jl: re row-major, then im. partition, not an index %
+% expression inside the nested apply-to-each, which can replicate v per element %
+function zread(fq, n) =
+let v = read_float_seq_from_file(fq)
+in (partition(take(v, n * n), dist(n, n)), partition(drop(v, n * n), dist(n, n))) $

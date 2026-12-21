@@ -1,0 +1,10 @@
+set arg_check off;
+load "/home/skoranne/nesl-mtp/workloads/rcwa_euv/nesl/rcwa_gemm.nesl";
+% one Redheffer doubling step: R2 = R R, Neumann inverse, three more products %
+function run(tm, r) = let (t2, r2, k) = star(tm, r); (a, b, c, d, e) = zchk(t2); (fq, g, h, i, j) = zchk(r2)
+in [a, b, c, d, e, fq, g, h, i, j, float(k)] $
+let p = read_int_seq_from_file("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_i.txt"); n = p[0];
+    tm = zgen(n, 1.0 / float(n), 5); r = zgen(n, 0.8 / float(n), 7);
+    (v0, tw) = time(run(tm, r));
+    (v, tr) = time(run(tm, r))
+in [tw, tr, float(n)] ++ v;

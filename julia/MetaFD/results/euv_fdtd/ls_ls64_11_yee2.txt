@@ -1,0 +1,62 @@
+# ls_ls64_11_yee2   backend: NVIDIA GB10   2026-12-15 11:13
+== 1D line/space masks vs FMMAX ==   scheme = yee2  T = Float32  incidences = acc (N Y6 X6 Y5355 C033 C055) x (s, p)
+   errors: erel = max over propagating orders with eta > 1e-3 of |eta_fdtd - eta_ref|/eta_ref;
+           ph = max |arg(r_co,fdtd / r_co,ref)| (rad) over those orders (|r_co| > 0.01); 0 = zeroth order only
+  ref: ls64_11__fft__M60.txt   112 propagating (inc,pol,order) entries
+  ref: ls64_11__fft__M80.txt   112 propagating (inc,pol,order) entries
+  ref: conv__ls64_11__li_analytic__M240.txt   112 propagating (inc,pol,order) entries
+  ref: conv__ls64_11__li_analytic__M320.txt   112 propagating (inc,pol,order) entries
+  ls64_11 yee2 h=0.5000 grid 128x12x177  periods=351  steps=16848  wall=14.13s (1.177s per incidence-polarisation)
+     vs ls64_11__fft__M80.txt                    MAX erel=2.78e-02 ph=2.24e-02 max|dr|=4.37e-03
+     vs conv__ls64_11__li_analytic__M320.txt     MAX erel=2.65e-02 ph=2.24e-02 max|dr|=4.37e-03
+     N      s  erel=1.33e-02 ph=6.04e-03 | zeroth: erel=1.46e-03 ph=4.54e-03 | max|dr|=2.23e-03
+     N      p  erel=1.43e-02 ph=4.45e-03 | zeroth: erel=1.13e-03 ph=3.97e-03 | max|dr|=1.79e-03
+     Y6     s  erel=8.81e-03 ph=6.86e-03 | zeroth: erel=4.71e-04 ph=6.86e-03 | max|dr|=2.59e-03
+     Y6     p  erel=1.06e-02 ph=7.31e-03 | zeroth: erel=5.16e-04 ph=7.31e-03 | max|dr|=2.92e-03
+     X6     s  erel=2.54e-02 ph=2.24e-02 | zeroth: erel=1.99e-03 ph=6.82e-03 | max|dr|=2.38e-03
+     X6     p  erel=2.65e-02 ph=1.94e-02 | zeroth: erel=9.54e-04 ph=6.51e-03 | max|dr|=2.18e-03
+     Y5355  s  erel=1.00e-02 ph=6.63e-03 | zeroth: erel=6.50e-06 ph=6.21e-03 | max|dr|=2.40e-03
+     Y5355  p  erel=1.20e-02 ph=6.73e-03 | zeroth: erel=9.60e-04 ph=6.73e-03 | max|dr|=2.82e-03
+     C033   s  erel=1.26e-02 ph=1.15e-02 | zeroth: erel=1.62e-03 ph=1.11e-02 | max|dr|=4.21e-03
+     C033   p  erel=1.11e-02 ph=1.23e-02 | zeroth: erel=1.19e-03 ph=1.14e-02 | max|dr|=4.37e-03
+     C055   s  erel=1.29e-02 ph=1.17e-02 | zeroth: erel=1.39e-03 ph=5.84e-03 | max|dr|=2.19e-03
+     C055   p  erel=9.38e-03 ph=1.03e-02 | zeroth: erel=4.96e-04 ph=5.64e-03 | max|dr|=2.04e-03
+     MAX  erel=2.65e-02  ph=2.24e-02  max|dr|=4.37e-03
+  ls64_11 yee2 h=0.2500 grid 256x12x302  periods=400  steps=36800  wall=29.51s (2.459s per incidence-polarisation)
+     vs ls64_11__fft__M80.txt                    MAX erel=7.94e-03 ph=5.80e-03 max|dr|=1.09e-03
+     vs conv__ls64_11__li_analytic__M320.txt     MAX erel=6.61e-03 ph=5.55e-03 max|dr|=1.09e-03
+     N      s  erel=3.23e-03 ph=1.51e-03 | zeroth: erel=3.53e-04 ph=1.13e-03 | max|dr|=5.55e-04
+     N      p  erel=3.50e-03 ph=1.12e-03 | zeroth: erel=2.49e-04 ph=9.86e-04 | max|dr|=4.43e-04
+     Y6     s  erel=2.15e-03 ph=1.70e-03 | zeroth: erel=1.51e-04 ph=1.70e-03 | max|dr|=6.43e-04
+     Y6     p  erel=2.59e-03 ph=1.81e-03 | zeroth: erel=1.21e-04 ph=1.81e-03 | max|dr|=7.25e-04
+     X6     s  erel=6.34e-03 ph=5.55e-03 | zeroth: erel=4.70e-04 ph=1.70e-03 | max|dr|=5.91e-04
+     X6     p  erel=6.61e-03 ph=4.81e-03 | zeroth: erel=2.10e-04 ph=1.62e-03 | max|dr|=5.42e-04
+     Y5355  s  erel=2.44e-03 ph=1.66e-03 | zeroth: erel=3.31e-05 ph=1.54e-03 | max|dr|=5.96e-04
+     Y5355  p  erel=2.94e-03 ph=1.67e-03 | zeroth: erel=2.30e-04 ph=1.67e-03 | max|dr|=6.99e-04
+     C033   s  erel=2.98e-03 ph=2.83e-03 | zeroth: erel=4.32e-04 ph=2.74e-03 | max|dr|=1.04e-03
+     C033   p  erel=3.49e-03 ph=3.05e-03 | zeroth: erel=4.13e-04 ph=2.84e-03 | max|dr|=1.09e-03
+     C055   s  erel=3.24e-03 ph=2.90e-03 | zeroth: erel=3.19e-04 ph=1.45e-03 | max|dr|=5.45e-04
+     C055   p  erel=2.35e-03 ph=2.56e-03 | zeroth: erel=9.72e-05 ph=1.40e-03 | max|dr|=5.09e-04
+     MAX  erel=6.61e-03  ph=5.55e-03  max|dr|=1.09e-03
+  ls64_11 yee2 h=0.1250 grid 512x12x552  periods=400  steps=73600  wall=213.73s (17.811s per incidence-polarisation)
+     vs ls64_11__fft__M80.txt                    MAX erel=2.99e-03 ph=2.19e-03 max|dr|=3.30e-04
+     vs conv__ls64_11__li_analytic__M320.txt     MAX erel=1.99e-03 ph=1.40e-03 max|dr|=3.30e-04
+     N      s  erel=7.97e-04 ph=4.02e-04 | zeroth: erel=1.32e-04 ph=2.99e-04 | max|dr|=1.48e-04
+     N      p  erel=8.64e-04 ph=2.79e-04 | zeroth: erel=5.18e-05 ph=2.45e-04 | max|dr|=1.10e-04
+     Y6     s  erel=5.29e-04 ph=4.26e-04 | zeroth: erel=5.07e-05 ph=4.26e-04 | max|dr|=1.61e-04
+     Y6     p  erel=6.83e-04 ph=4.58e-04 | zeroth: erel=1.11e-04 ph=4.58e-04 | max|dr|=1.84e-04
+     X6     s  erel=1.62e-03 ph=1.40e-03 | zeroth: erel=1.08e-04 ph=4.21e-04 | max|dr|=1.46e-04
+     X6     p  erel=1.64e-03 ph=1.20e-03 | zeroth: erel=5.12e-05 ph=4.03e-04 | max|dr|=1.35e-04
+     Y5355  s  erel=6.01e-04 ph=4.18e-04 | zeroth: erel=2.14e-05 ph=3.84e-04 | max|dr|=1.49e-04
+     Y5355  p  erel=7.64e-04 ph=4.27e-04 | zeroth: erel=1.32e-04 ph=4.27e-04 | max|dr|=1.80e-04
+     C033   s  erel=5.97e-04 ph=7.00e-04 | zeroth: erel=1.10e-04 ph=6.77e-04 | max|dr|=2.58e-04
+     C033   p  erel=1.99e-03 ph=7.82e-04 | zeroth: erel=2.32e-04 ph=7.18e-04 | max|dr|=3.30e-04
+     C055   s  erel=8.20e-04 ph=7.42e-04 | zeroth: erel=7.88e-05 ph=3.59e-04 | max|dr|=1.35e-04
+     C055   p  erel=5.91e-04 ph=6.43e-04 | zeroth: erel=2.00e-05 ph=3.51e-04 | max|dr|=1.27e-04
+     MAX  erel=1.99e-03  ph=1.40e-03  max|dr|=3.30e-04
+  Richardson p=2 (h=0.250,0.125): MAX erel=1.48e-03 ph=3.29e-05 max|dr|=3.62e-04
+  Richardson p=3 (h=0.250,0.125): MAX erel=1.77e-03 ph=8.08e-04 max|dr|=3.44e-04
+  Richardson p=4 (h=0.250,0.125): MAX erel=1.89e-03 ph=1.12e-03 max|dr|=3.36e-04
+  observed order from h=0.500,0.250,0.125 self-differences: 2.02
+  FMMAX self-difference conv__ls64_11__li_analytic__M240.txt vs conv__ls64_11__li_analytic__M320.txt: max|dr| = 1.09e-08
+[ls_ls64_11_yee2 done in 259.3 s]

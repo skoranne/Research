@@ -1,0 +1,84 @@
+RCWA / FMM for EUV masks: MetaFD src/rcwa.jl (+ rcwa_spec.jl, rcwa_gpu.jl) vs FMMAX 0.11.0       2026-12-15
+Spec + references: euv_bench/spec.json, euv_bench/refs/   (lambda 13.5 nm, TaBN 60 nm on Ru + 40x(Si/Mo) + SiO2-like)
+====================================================================================================================
+
+1. SAME DISCRETE PROBLEM (identical orders, 8192 / 2048^2 pixel-centre grid, same formulation)  -> match.txt
+   FMMAX fft <-> ours :laurent (grid coefficients); FMMAX pol/jones_direct <-> ours :vector using FMMAX's tangent field.
+   100 comparisons, 0 FAIL.  Worst relative diff 1.10e-11 (gate 1e-9).
+     1D  ls64/88/128 x 1:1/1:3, fft+pol, M5..M80 (N<=161), 6 incidences (N, Y6, X6, Y5.355, C0.33, C0.55), TE+TM: <= 1.1e-11
+     2D  ch128, pl128 fft R3 / C49 (rect and circular truncation), 4 incidences:                                 <= 3.3e-13
+   Uniform layers are exact per order: closed-form s/p admittance recursion, agrees with TMM to 1e-16.
+
+2. ACCURACY vs CONVERGED (err = max |r - r_conv| over propagating orders, s/p in/out, all incidences)  -> conv.txt, conv.csv
+   r_conv = ours, Li factorization + exact rectangle Fourier coefficients, 1D M320 (N=641), 2D R23 (N=2209).
+   Self-consistency of r_conv: 1D M240 vs M320 <= 2.7e-8;  ch128 R19 vs R23 1.9e-5.
+   case     trunc  N   | FMMAX fft  FMMAX pol  | ours Li   | ours/FMMAX-best
+   ls64_11  M20   41   | 7.00e-4    3.21e-4    | 1.50e-5   | 21x smaller
+   ls64_11  M80  161   | 1.78e-4    8.12e-5    | 3.25e-7   | 250x
+   ls64_13  M20   41   | 7.40e-4    3.35e-4    | 1.85e-5   | 18x
+   ls64_13  M80  161   | 1.89e-4    8.58e-5    | 4.46e-7   | 190x
+   ls88_11  M80  161   | 1.54e-4    7.30e-5    | 5.12e-7   | 140x
+   ls88_13  M80  161   | 1.72e-4    8.10e-5    | 5.01e-7   | 160x
+   ls128_11 M80  161   | 1.79e-4    8.46e-5    | 9.60e-7   | 88x
+   ls128_13 M80  161   | 1.62e-4    7.56e-5    | 9.16e-7   | 82x
+   ch128    R3    49   | 1.00e-2    (pending)  | 1.02e-2   | 0.98x (unresolved at R3)
+   ch128    R15  961   | Laurent proxy 4.25e-4 | 6.19e-5   | 7x  (FMMAX R>3 refs still running on 10.0.0.102)
+   Rates: ours Li about M^-3 (1D), FMMAX fft about M^-1, FMMAX pol about M^-1.1.
+   FMMAX 1D "pol"/"jones_direct" is not Li's rule: the tangent comes from arg of the complex gradient, rotated
+   by arg(d eps) = 149 deg for TaBN, so FMMAX's best 1D error stays about 1e-4 at N=161.
+
+3. SPEED on GB10 (spark-bc08) under /tmp/metafd_gpu.lock. Shared host: other users' GPU jobs at 96% utilisation,
+   CPU load about 11/20. Every number below is contended.
+   FMMAX GPU (jax 0.4.36 CUDA, jit, warm min, 6 incidences x TE+TM; eig is a CPU pure_callback):
+     ls64_13 fft M20  N=41 : opt-stack 2.85 s, std-stack 4.73 s     (cold 15.8 / 45.9 s)
+     ls64_13 fft M40  N=81 : opt-stack 15.3 s, std-stack 17.9 s     (cold 28.4 / 56.8 s)
+   Ours, single incidence x TE+TM, setup included (g2 benchmark):
+     case     trunc   2N  | CPU eig 1 thread | GPU doubling, native ZGEMM | GPU doubling, FP64-emulated ZGEMM | diff vs eig
+     ls64_13  M40    162  |    (JIT)         | 0.034 s                    | 0.061 s                           | 8e-13
+     ls64_13  M80    322  |  0.149 s         | 0.171 s                    | 0.102 s                           | 6e-12
+     pl128    R7     450  |  0.340 s         | 0.201 s                    | 0.169 s                           | 2e-13
+     pl128    R11   1058  |  3.39 s          | 1.54 s                     | 0.602 s                           | 1e-13
+     pl128    R15   1922  | 17.6 s           | 12.6 s                     | 2.80 s                            | 2e-13
+     clip400  R14   1682  | 11.7 s           | 8.29 s                     | 1.37 s                            | 1e-13
+   Projected comparison for the same incidence set (6 incidences, our single-incidence time x6; the batched run is queued):
+     ls64_13 M40: FMMAX 15.3 s vs ours <= 0.2 s (>= 75x)
+     ls64_13 M20: FMMAX 2.85 s vs ours < 0.1 s
+   For 2D, the FMMAX GPU timing (pl128 R7/R11/R15, clip400 R11/R14) and our batched timing are queued in
+   scripts/60_rcwa_bench.jl and euv_bench/run_fmmax_timing.sh. They have not run yet: spark MemAvailable was
+   15-16 GiB, below the 25 GiB guard floor. See section 5.
+
+4. BACK-ENDS (GB10, FP64)                                          files: euv_bench/backends/, euv_bench/nesl/
+   K1 Toeplitz/convolution-matrix assembly (complex128 gather)
+       N=961:  Triton 0.097 ms | cuTile 0.088 ms | torch gather 0.088 ms                        exact
+       N=2601: Triton 0.624 ms | cuTile 0.612 ms | torch gather 0.768 ms                        exact
+       -> negligible vs the solve (<0.1%); CUDA.jl/KA kernel toeplitz_dev! is used in production.
+   K2 81-layer s/p stack admittance, 30752 order recursions (pupil32 x R15):
+       NESL vx-cpp CPU 297 ms (1 thr) / 194 ms (8 thr), checksum 9e-15 | Julia serial 144 ms
+       Julia KA CPU (8 thr) 21.7 ms | Triton 3.55 ms | cuTile 3.65 ms
+       Triton/cuTile showed an error of 3.9e-6. Cause: cancellation in my half-angle sqrt for evanescent
+       orders. It is fixed in source but not yet re-measured. KA-CUDA and NESL GPU are not yet measured.
+       -> Production uses the KA kernel (CPU threads or CUDA). This stage is <1% of the solve.
+   K3 complex FP64 GEMM (the hot kernel of the eigen-free path)
+       n=2048: cuBLAS native 342 ms (201 GF/s) | Triton 4 x real tl.dot 486 ms (141 GF/s)
+               cuBLAS FP64-emulated (CUBLAS_FP64_EMULATED_FIXEDPOINT_MATH) 34.7 ms (1.98 TF/s, rel err 4.5e-15)
+       n=4096: native 202 GF/s | emulated 3.25 TF/s (7.3e-15)
+       -> KEPT: emulated ZGEMM via CUDA.jl (set_fp64_emulation!). Gives 4.5-6x over native doubling and
+          6-9x over the eig path at 2N >= 1000, at 1e-13 agreement.
+   Eigensolver: cuSOLVER Xgeev z n=2000 11.5 s (contended) vs CPU LAPACK 1-thread competitive.
+       Multithreaded OpenBLAS zgeev is pathological under load (n=400: 16.7 s at 20 threads vs 0.2 s at 1 thread).
+       -> eig path = CPU, 1 BLAS thread per worker, Threads.@threads over incidences.
+
+5. GAPS / STATUS
+   - Gate 1 (<= 1e-9 at identical truncation): MET, 100/100 for 1D and 2D R3/C49. pol/jones_direct 2D and clip400
+     FMMAX refs are still being generated on 10.0.0.102 (CPU, slow); rerun scripts/60_rcwa_validate.jl match/conv
+     when they land.
+   - Gate 2 (our converged error <= FMMAX's): MET for 1D at every N>=21 except ls128 M10 (ratio 1.0); 82-250x smaller at N=161.
+     At unresolved truncations (ls128 M5, ch128 R3) ours is 2-16% worse than FMMAX fft (all errors there are >= 4e-3). For 2D (ch128) ours
+     is 7x better than the Laurent/FFT proxy at R15, equal at R3-R7. 2D pol/jones_direct comparison
+     is pending.
+   - Gate 3 (warm GPU <= FMMAX GPU for every case): MET for 1D (measured FMMAX, ours single-incidence x6).
+     2D and clip: no FMMAX GPU number yet. On .102 CPU, FMMAX ch128 R3 takes 3.6-25 s warm for 4 incidences,
+     while ours takes 0.17 s per incidence at R7 on GB10, so a miss is unlikely. Still, it is NOT MEASURED;
+     queue at spark:/scratch1/skoranne/rcwa_scratch/queue2.sh -> r_*.log and results/rcwa/timing_ours.csv.
+   - 2D vector (POL/JONES) tangent-field formulation is not ported. We match FMMAX only through its exported tangent.
+   - Converged clip400 (R20/R26) and pl128 R23 references are still computing on the Mac.

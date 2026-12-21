@@ -1,0 +1,11 @@
+set arg_check off;
+load "/home/skoranne/nesl-mtp/workloads/rcwa_euv/nesl/rcwa_gemm.nesl";
+% batched complex GEMM, 4M form, over nb incidences %
+function bchk(cs) = let r = {zchk(c) : c in cs}
+in (sum({a : (a, b, c, d, e) in r}), sum({b : (a, b, c, d, e) in r}), sum({c : (a, b, c, d, e) in r}),
+    sum({d : (a, b, c, d, e) in r}), sum({e : (a, b, c, d, e) in r})) $
+let p = read_int_seq_from_file("/home/skoranne/nesl-mtp/workloads/rcwa_euv/data/cur_i.txt"); n = p[0]; nb = p[1];
+    as = {zgen(n, 1.0, 10 * tm) : tm in index(nb)}; bs = {zgen(n, 1.0, 10 * tm + 5) : tm in index(nb)};
+    ((c0, d0, e0, f0, g0), tw) = time(bchk({zmul4(a, b) : a in as; b in bs}));
+    ((c, d, e, fq, g), tr) = time(bchk({zmul4(a, b) : a in as; b in bs}))
+in [tw, tr, float(n), c, d, e, fq, g];
