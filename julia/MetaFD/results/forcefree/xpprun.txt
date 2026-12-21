@@ -1,0 +1,2 @@
+# 70_forcefree.jl section=xpprun  threads=1  host=Sandeeps-MacBook-Pro.local
+XPPAUT 8.0 (native, 10.0.0.102): 161 outputs in 29s

@@ -1,0 +1,38 @@
+# 70_forcefree.jl section=shg  threads=2  host=Sandeeps-MacBook-Pro.local
+ground truth: nlse.jl RK4IP dz=0.01 vs Vern9(1e-13) at z=20: |Δx| = 4.12e-09; ΔP = -8.9e-11, ΔH = 2.7e-10
+data: 600 ICs (|a1|²∈[0.2,1.5], |a2|²∈[0,0.5]), 36000 pairs/stride, 3.7s
+
+## χ2 SHG coupled-mode ODE (Γ=1, Δk=0.5): learned z-stride maps vs nlse.jl RK4IP (dz=0.01)
+| Δz (×dz_RK4IP) | method | 1-step err(x) | max|ΔP|/P z=500 (Manley–Rowe) | max|ΔH| z=500 | conversion err max||a2|²-ref| z≤50 | horizon (|Δx|>0.1) | cost µs/unit z |
+   (loaded saved model shg_mlp_0.16)
+   (loaded saved model shg_symp_0.16)
+| 0.16 (16×) | RK4IP dz=.01 | 0.00e+00 | 5.22e-10 | 2.35e-10 | 0.00e+00 | Inf | 128.0 |
+| 0.16 (16×) | MLP          | 9.87e-05 | 2.21e-02 | 2.69e-02 | 4.31e-02 | 115.8 | 340.2 |
+| 0.16 (16×) | SympNet      | 2.27e-03 | 1.28e-01 | 9.08e-03 | 5.53e-01 | 19.0 | 256.3 |
+| 0.16 (16×) | SSFM dz=Δz   | 1.18e-06 | 5.15e-10 | 1.14e-05 | 2.30e-04 | Inf | 140.7 |
+| 0.16 (16×) | RK4IP dz=Δz  | 4.63e-06 | 4.59e-04 | 1.14e-04 | 7.12e-04 | Inf | 15.4 |
+    step   3000  train 4.7396e-02  val 1.3553e-02  lr 1.96e-03  (105s)
+    step   6000  train 1.2920e-02  val 1.2372e-02  lr 1.82e-03  (181s)
+    step   9000  train 1.0593e-02  val 8.3774e-03  lr 1.61e-03  (249s)
+    step  12000  train 8.7287e-03  val 7.1697e-03  lr 1.33e-03  (322s)
+    step  15000  train 6.7898e-03  val 6.4464e-03  lr 1.02e-03  (405s)
+    step  18000  train 4.9195e-03  val 4.0566e-03  lr 7.03e-04  (469s)
+    step  21000  train 3.1820e-03  val 2.6562e-03  lr 4.20e-04  (530s)
+    step  24000  train 1.8116e-03  val 1.3199e-03  lr 1.95e-04  (598s)
+    step  27000  train 9.9532e-04  val 8.7268e-04  lr 4.99e-05  (680s)
+    step  30000  train 7.5429e-04  val 7.6721e-04  lr 0.00e+00  (763s)
+    step   3000  train 1.1792e-01  val 3.6442e-02  lr 1.96e-03  (154s)
+    step   6000  train 2.9671e-02  val 2.5747e-02  lr 1.82e-03  (262s)
+    step   9000  train 2.3951e-02  val 2.2015e-02  lr 1.61e-03  (386s)
+    step  12000  train 2.0099e-02  val 1.8794e-02  lr 1.33e-03  (526s)
+    step  15000  train 1.6708e-02  val 1.5439e-02  lr 1.02e-03  (692s)
+    step  18000  train 1.3249e-02  val 1.0595e-02  lr 7.03e-04  (838s)
+    step  21000  train 1.0740e-02  val 9.6573e-03  lr 4.20e-04  (958s)
+    step  24000  train 9.4116e-03  val 9.0011e-03  lr 1.95e-04  (1066s)
+    step  27000  train 8.6582e-03  val 8.5096e-03  lr 4.99e-05  (1198s)
+    step  30000  train 8.3748e-03  val 8.3887e-03  lr 0.00e+00  (1356s)
+| 0.64 (64×) | RK4IP dz=.01 | 0.00e+00 | 5.22e-10 | 2.34e-10 | 0.00e+00 | Inf | 124.8 |
+| 0.64 (64×) | MLP          | 4.67e-04 | 1.94e-02 | 5.07e-02 | 8.76e-02 | 39.7 | 82.5 |
+| 0.64 (64×) | SympNet      | 6.02e-03 | 4.31e-02 | 3.00e-02 | 1.73e-01 | 32.6 | 120.7 |
+| 0.64 (64×) | SSFM dz=Δz   | 4.28e-06 | 5.14e-10 | 1.14e-05 | 2.03e-04 | Inf | 84.2 |
+| 0.64 (64×) | RK4IP dz=Δz  | 3.95e-03 | 2.27e-01 | 3.67e-02 | 2.97e-01 | 21.1 | 4.1 |

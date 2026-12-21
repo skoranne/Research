@@ -1,0 +1,16 @@
+# production queue (after q_equil.txt).  pre_*: 5 ps Langevin NVT (tau 100 fs) with the
+# model's own integrator from eq_C; nve_*: NVE production; gle_fm4: GLE NVT (5 ps discarded)
+xs_bench --model XS --ens nve --ps 2 --init eq_C/state.npz --save-every 4
+pre_fm32 --model fm32 --ens langevin --ps 5 --init eq_C/state.npz
+nve_fm32 --model fm32 --ens nve --ps 50 --init pre_fm32/state.npz
+pre_fm16 --model fm16 --ens langevin --ps 5 --init eq_C/state.npz
+nve_fm16 --model fm16 --ens nve --ps 50 --init pre_fm16/state.npz
+pre_fm4 --model fm4 --ens langevin --ps 5 --init eq_C/state.npz
+nve_fm4 --model fm4 --ens nve --ps 50 --init pre_fm4/state.npz
+nve_S --model S --ens nve --ps 50 --init eq_C/state.npz --save-every 4
+gle_fm4 --model fm4 --ens gle --ps 55 --init eq_C/state.npz
+pre_fm8 --model fm8 --ens langevin --ps 5 --init eq_C/state.npz
+nve_fm8 --model fm8 --ens nve --ps 50 --init pre_fm8/state.npz
+pre_fm2 --model fm2 --ens langevin --ps 5 --init eq_C/state.npz
+nve_fm2 --model fm2 --ens nve --ps 50 --init pre_fm2/state.npz
+nve_XS --model XS --ens nve --ps 30 --init eq_C/state.npz --save-every 4

@@ -1,0 +1,334 @@
+# 70_forcefree.jl section=xppcmp  threads=1  host=Sandeeps-MacBook-Pro.local
+
+## XPPAUT 8.0 vs high-accuracy Julia reference (Vern9 1e-14; HH: Yoshida-8 h=1e-3), output grid Δ=0.1
+| case | XPP method | t_end | err@t=10 | max err (t≤t_end) | invariant drift (rel) | t(|err|>1e-2) | note |
+| kink_v040_W001    | rk4_1e-3      |   20.0 | 1.23e-10 | 4.89e-10 | 1.11e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | rk4_5e-2      |   20.0 | 1.52e-07 | 4.81e-07 | 8.80e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | rk4_1e-1      |   20.0 | 2.62e-06 | 7.69e-06 | 2.80e-04 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | euler_1e-3    |   20.0 | 2.21e-04 | 4.50e-04 | 9.77e-02 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | modeuler_1e-2 |   20.0 | 9.80e-06 | 3.29e-05 | 1.09e-04 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | 5dp_1e-6      |   20.0 | 2.22e-08 | 5.44e-08 | 1.06e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | 5dp_1e-10     |   20.0 | 1.23e-10 | 7.27e-10 | 1.66e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | 83dp_1e-10    |   20.0 | 1.23e-10 | 4.89e-10 | 1.11e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | qualrk_1e-8   |   20.0 | 1.23e-10 | 9.91e-10 | 2.13e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | cvode_1e-6    |   20.0 | 2.87e-05 | 9.80e-05 | 1.64e-02 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | cvode_1e-10   |   20.0 | 4.69e-09 | 9.99e-09 | 2.10e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | stiff_1e-8    |   20.0 | 2.50e-08 | 9.07e-08 | 1.88e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | rosen_1e-8    |   20.0 | 2.62e-06 | 7.69e-06 | 2.80e-04 | never | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | gear_1e-8     |   20.0 | 1.59e-07 | 2.62e-07 | 4.01e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | adams_1e-2    |   20.0 | 4.18e-10 | 2.47e-09 | 1.63e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | 2rb_1e-8      |   20.0 | 3.42e-06 | 1.17e-05 | 7.85e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v040_W001    | backeul_1e-3  |   20.0 | 4.84e-08 | 1.64e-07 | 1.06e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | rk4_1e-3      |   20.0 | 1.70e-10 | 5.33e-10 | 1.07e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | rk4_5e-2      |   20.0 | 7.38e-09 | 1.47e-08 | 2.08e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | rk4_1e-1      |   20.0 | 1.20e-07 | 2.33e-07 | 4.37e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | euler_1e-3    |   20.0 | 5.40e-05 | 1.15e-04 | 2.35e-02 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | modeuler_1e-2 |   20.0 | 2.07e-06 | 3.99e-06 | 6.82e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | 5dp_1e-6      |   20.0 | 8.60e-10 | 1.17e-09 | 2.35e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | 5dp_1e-10     |   20.0 | 1.70e-10 | 6.06e-10 | 1.30e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | 83dp_1e-10    |   20.0 | 1.70e-10 | 5.33e-10 | 1.07e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | qualrk_1e-8   |   20.0 | 1.70e-10 | 6.73e-10 | 1.42e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | cvode_1e-6    |   20.0 | 1.07e-05 | 2.64e-05 | 4.45e-03 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | cvode_1e-10   |   20.0 | 1.81e-09 | 3.99e-09 | 8.31e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | stiff_1e-8    |   20.0 | 1.55e-08 | 3.00e-08 | 6.11e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | rosen_1e-8    |   20.0 | 1.20e-07 | 2.33e-07 | 4.37e-06 | never | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | gear_1e-8     |   20.0 | 9.80e-08 | 2.14e-07 | 4.30e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | adams_1e-2    |   20.0 | 1.70e-10 | 5.36e-10 | 9.24e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | 2rb_1e-8      |   20.0 | 2.21e-06 | 4.24e-06 | 4.24e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W001  | backeul_1e-3  |   20.0 | 1.03e-08 | 2.02e-08 | 1.07e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | rk4_1e-3      |   20.0 | 5.76e-10 | 9.18e-10 | 1.42e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | rk4_5e-2      |   20.0 | 1.78e-09 | 4.98e-09 | 1.50e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | rk4_1e-1      |   20.0 | 3.43e-08 | 7.65e-08 | 9.52e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | euler_1e-3    |   20.0 | 4.06e-05 | 7.87e-05 | 1.40e-02 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | modeuler_1e-2 |   20.0 | 1.00e-06 | 2.19e-06 | 2.43e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | 5dp_1e-6      |   20.0 | 5.76e-10 | 9.58e-10 | 1.51e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | 5dp_1e-10     |   20.0 | 5.76e-10 | 9.18e-10 | 1.42e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | 83dp_1e-10    |   20.0 | 5.76e-10 | 9.18e-10 | 1.42e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | qualrk_1e-8   |   20.0 | 5.76e-10 | 9.18e-10 | 1.42e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | cvode_1e-6    |   20.0 | 5.42e-06 | 1.40e-05 | 2.23e-03 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | cvode_1e-10   |   20.0 | 6.71e-09 | 1.39e-08 | 2.50e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | stiff_1e-8    |   20.0 | 4.98e-09 | 1.07e-08 | 1.68e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | rosen_1e-8    |   20.0 | 3.43e-08 | 7.65e-08 | 9.52e-07 | never | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | gear_1e-8     |   20.0 | 1.63e-07 | 3.45e-07 | 6.06e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | adams_1e-2    |   20.0 | 5.76e-10 | 9.18e-10 | 1.42e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | 2rb_1e-8      |   20.0 | 1.69e-06 | 3.61e-06 | 3.69e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v060_W001    | backeul_1e-3  |   20.0 | 4.79e-09 | 1.12e-08 | 1.47e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | rk4_1e-3      |   20.0 | 4.86e-10 | 2.01e-09 | 9.99e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | rk4_5e-2      |   20.0 | 4.86e-10 | 2.01e-09 | 9.99e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | rk4_1e-1      |   20.0 | 4.86e-10 | 2.01e-09 | 1.11e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | euler_1e-3    |   20.0 | 1.09e-05 | 1.23e-05 | 8.66e-04 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | modeuler_1e-2 |   20.0 | 8.36e-09 | 6.21e-08 | 6.01e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | 5dp_1e-6      |   20.0 | 4.86e-10 | 2.01e-09 | 9.99e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | 5dp_1e-10     |   20.0 | 4.86e-10 | 2.01e-09 | 9.99e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | 83dp_1e-10    |   20.0 | 4.86e-10 | 2.01e-09 | 9.99e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | qualrk_1e-8   |   20.0 | 4.86e-10 | 2.01e-09 | 9.99e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | cvode_1e-6    |   20.0 | 1.41e-06 | 1.02e-05 | 5.88e-04 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | cvode_1e-10   |   20.0 | 4.86e-10 | 3.61e-09 | 1.45e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | stiff_1e-8    |   20.0 | 6.59e-09 | 1.10e-08 | 5.68e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | rosen_1e-8    |   20.0 | 4.86e-10 | 2.01e-09 | 1.11e-07 | never | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | gear_1e-8     |   20.0 | 7.92e-08 | 1.62e-07 | 1.48e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | adams_1e-2    |   20.0 | 4.86e-10 | 2.01e-09 | 9.99e-08 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | 2rb_1e-8      |   20.0 | 1.85e-07 | 2.58e-07 | 7.53e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v065_W001    | backeul_1e-3  |   20.0 | 5.04e-10 | 2.30e-09 | 1.11e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000010279564e-6
+| kink_v05659_W03   | rk4_1e-3      |  200.0 | 9.27e-09 | 2.05e-08 | 1.44e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | rk4_5e-2      |  200.0 | 1.92e-07 | 3.82e-06 | 1.33e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | rk4_1e-1      |  200.0 | 3.13e-06 | 5.32e-05 | 3.85e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | euler_1e-3    |  200.0 | 1.50e-03 | 1.14e-01 | 2.45e-01 | 47.9 |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | modeuler_1e-2 |  200.0 | 5.61e-05 | 1.19e-03 | 7.02e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | 5dp_1e-6      |  200.0 | 1.45e-08 | 7.17e-07 | 1.58e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | 5dp_1e-10     |  200.0 | 9.27e-09 | 2.09e-08 | 1.38e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | 83dp_1e-10    |  200.0 | 9.27e-09 | 2.05e-08 | 1.44e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | qualrk_1e-8   |  200.0 | 9.27e-09 | 2.80e-07 | 6.71e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | cvode_1e-6    |  200.0 | 1.38e-05 | 1.08e-03 | 2.26e-03 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | cvode_1e-10   |  200.0 | 6.42e-09 | 2.71e-07 | 6.85e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | stiff_1e-8    |  200.0 | 6.38e-08 | 6.11e-07 | 2.03e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | rosen_1e-8    |  200.0 | 3.13e-06 | 5.32e-05 | 3.85e-05 | never | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | gear_1e-8     |  200.0 | 7.35e-08 | 3.23e-06 | 1.04e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | adams_1e-2    |  200.0 | 6.42e-09 | 3.05e-08 | 1.51e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | 2rb_1e-8      |  200.0 | 7.22e-06 | 1.55e-04 | 2.31e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W03   | backeul_1e-3  |  200.0 | 2.96e-07 | 6.30e-06 | 1.45e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | rk4_1e-3      |  200.0 | 1.48e-08 | 3.40e-08 | 1.21e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | rk4_5e-2      |  200.0 | 2.69e-07 | 2.94e-06 | 9.37e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | rk4_1e-1      |  200.0 | 4.23e-06 | 4.91e-05 | 2.75e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | euler_1e-3    |  200.0 | 3.54e-03 | 1.07e+00 | 1.93e-01 | 19.4 |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | modeuler_1e-2 |  200.0 | 5.49e-05 | 1.39e-03 | 6.71e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | 5dp_1e-6      |  200.0 | 1.58e-08 | 5.22e-06 | 8.63e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | 5dp_1e-10     |  200.0 | 1.48e-08 | 5.13e-08 | 1.22e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | 83dp_1e-10    |  200.0 | 1.48e-08 | 3.40e-08 | 1.21e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | qualrk_1e-8   |  200.0 | 1.48e-08 | 3.40e-06 | 5.92e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | cvode_1e-6    |  200.0 | 3.64e-05 | 3.62e-03 | 5.44e-04 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | cvode_1e-10   |  200.0 | 1.48e-08 | 2.31e-06 | 4.67e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | stiff_1e-8    |  200.0 | 1.18e-07 | 3.99e-05 | 6.77e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | rosen_1e-8    |  200.0 | 4.23e-06 | 4.91e-05 | 2.75e-05 | never | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | gear_1e-8     |  200.0 | 1.48e-08 | 3.51e-06 | 9.40e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | adams_1e-2    |  200.0 | 1.48e-08 | 3.69e-08 | 1.22e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | 2rb_1e-8      |  200.0 | 3.94e-06 | 1.25e-04 | 2.57e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| kink_v05659_W055  | backeul_1e-3  |  200.0 | 4.19e-07 | 1.11e-05 | 1.48e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000003174137e-5
+| hh_reg            | rk4_1e-3      |  500.0 | 1.63e-08 | 2.67e-08 | 1.18e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | rk4_5e-2      |  500.0 | 4.11e-07 | 4.61e-05 | 5.03e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | rk4_1e-1      |  500.0 | 6.74e-06 | 1.31e-03 | 1.59e-04 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | euler_1e-3    |  500.0 | 2.53e-03 | 7.59e-01 | 7.19e-01 | 22.8 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | modeuler_1e-2 |  500.0 | 8.94e-05 | 5.11e-03 | 1.84e-04 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | 5dp_1e-6      |  500.0 | 1.65e-08 | 4.73e-05 | 6.20e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | 5dp_1e-10     |  500.0 | 1.50e-08 | 2.40e-07 | 1.25e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | 83dp_1e-10    |  500.0 | 1.63e-08 | 2.67e-08 | 1.18e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | qualrk_1e-8   |  500.0 | 1.76e-08 | 1.11e-05 | 1.50e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | cvode_1e-6    |  500.0 | 4.55e-05 | 3.74e-02 | 4.98e-03 | 274.3 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | cvode_1e-10   |  500.0 | 1.59e-08 | 2.10e-05 | 2.79e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | stiff_1e-8    |  500.0 | 2.16e-07 | 1.38e-04 | 1.97e-05 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | rosen_1e-8    |  500.0 | 6.74e-06 | 1.31e-03 | 1.59e-04 | never | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | gear_1e-8     |  500.0 | 9.51e-08 | 3.22e-05 | 3.42e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | adams_1e-2    |  500.0 | 1.51e-08 | 3.86e-07 | 1.43e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | symp_1e-2     |  500.0 | 7.05e-01 | 8.46e-01 | 9.77e-07 | 0.0 | meth=symp parsed as stiff |
+   note: XPP output times differ from grid by up to 450.0
+| hh_reg            | symp_1e-1     |  500.0 | 8.68e-06 | 1.77e-03 | 2.36e-04 | never | meth=symp parsed as stiff |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | 2rb_1e-8      |  500.0 | 1.00e-05 | 5.28e-04 | 2.58e-06 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | ymp_1e-2      |  500.0 | 1.59e-08 | 3.22e-08 | 1.36e-07 | never | true symplectic |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | ymp_1e-1      |  500.0 | 6.20e-06 | 2.78e-05 | 4.24e-05 | never | true symplectic |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_reg            | backeul_1e-3  |  500.0 | 4.30e-07 | 2.38e-05 | 1.59e-07 | never |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | rk4_1e-3      |  500.0 | 1.05e-08 | 1.26e+00 | 1.15e-07 | 242.6 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | rk4_5e-2      |  500.0 | 6.39e-07 | 1.32e+00 | 4.84e-06 | 128.0 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | rk4_1e-1      |  500.0 | 1.02e-05 | 1.33e+00 | 1.69e-04 | 97.5 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | euler_1e-3    |  268.5 | 1.14e-02 | 1.78e+05 | 1.10e+09 | 9.7 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | modeuler_1e-2 |  500.0 | 1.14e-04 | 1.28e+00 | 1.79e-04 | 57.5 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | 5dp_1e-6      |  500.0 | 1.64e-07 | 1.34e+00 | 6.88e-06 | 130.3 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | 5dp_1e-10     |  500.0 | 1.05e-08 | 1.39e+00 | 1.28e-07 | 178.1 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | 83dp_1e-10    |  500.0 | 1.05e-08 | 1.32e+00 | 1.15e-07 | 236.2 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | qualrk_1e-8   |  500.0 | 3.43e-08 | 1.29e+00 | 1.23e-06 | 140.0 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | cvode_1e-6    |  500.0 | 5.12e-05 | 1.27e+00 | 3.15e-03 | 97.6 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | cvode_1e-10   |  500.0 | 4.53e-08 | 1.28e+00 | 2.34e-06 | 137.2 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | stiff_1e-8    |  500.0 | 5.23e-07 | 1.31e+00 | 2.95e-05 | 112.7 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | rosen_1e-8    |  500.0 | 1.02e-05 | 1.33e+00 | 1.69e-04 | 97.5 | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | gear_1e-8     |  500.0 | 4.33e-08 | 1.36e+00 | 6.39e-07 | 139.6 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | adams_1e-2    |  500.0 | 1.05e-08 | 1.27e+00 | 1.67e-07 | 169.7 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | symp_1e-2     |  500.0 | 7.50e-01 | 1.38e+00 | 2.32e-06 | 0.0 | meth=symp parsed as stiff |
+   note: XPP output times differ from grid by up to 450.0
+| hh_chaos          | symp_1e-1     |  500.0 | 1.81e-05 | 1.31e+00 | 1.71e-04 | 128.9 | meth=symp parsed as stiff |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | 2rb_1e-8      |  500.0 | 9.60e-06 | 1.33e+00 | 3.31e-06 | 102.2 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | ymp_1e-2      |  500.0 | 1.05e-08 | 1.25e+00 | 1.25e-07 | 168.7 | true symplectic |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | ymp_1e-1      |  500.0 | 8.14e-06 | 1.30e+00 | 5.42e-05 | 111.1 | true symplectic |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| hh_chaos          | backeul_1e-3  |  500.0 | 6.44e-07 | 1.34e+00 | 2.01e-07 | 142.1 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | rk4_1e-3      |  500.0 | 2.44e-08 | 2.56e+00 | NaN | 205.4 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | rk4_5e-2      |  500.0 | 3.10e-06 | 2.56e+00 | NaN | 141.2 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | rk4_1e-1      |  500.0 | 6.50e-05 | 2.57e+00 | NaN | 93.0 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | euler_1e-3    |  500.0 | 2.75e-02 | 2.62e+00 | NaN | 5.4 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | modeuler_1e-2 |  500.0 | 5.79e-04 | 2.65e+00 | NaN | 85.6 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | 5dp_1e-6      |  500.0 | 5.76e-07 | 2.52e+00 | NaN | 150.5 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | 5dp_1e-10     |  500.0 | 2.44e-08 | 2.62e+00 | NaN | 185.5 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | 83dp_1e-10    |  500.0 | 2.44e-08 | 2.65e+00 | NaN | 206.8 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | qualrk_1e-8   |  500.0 | 2.44e-08 | 2.54e+00 | NaN | 172.9 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | cvode_1e-6    |  500.0 | 4.03e-04 | 2.61e+00 | NaN | 85.9 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | cvode_1e-10   |  500.0 | 2.44e-08 | 2.61e+00 | NaN | 181.2 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | stiff_1e-8    |  500.0 | 7.09e-06 | 2.62e+00 | NaN | 110.3 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | rosen_1e-8    |  500.0 | 6.50e-05 | 2.57e+00 | NaN | 93.0 | meth=rosen parsed as rk4 (dt=0.1) |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | gear_1e-8     |  500.0 | 9.73e-08 | 2.64e+00 | NaN | 162.8 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | adams_1e-2    |  500.0 | 2.44e-08 | 2.60e+00 | NaN | 180.5 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | 2rb_1e-8      |  500.0 | 2.10e-05 | 2.61e+00 | NaN | 132.5 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+| duffing           | backeul_1e-3  |  500.0 | 5.62e-03 | 2.55e+00 | NaN | 15.9 |  |
+   note: XPP output times differ from grid by up to 1.0000000031595846e-5
+float32 storage floor: XPP 83dp(1e-10) relative error over t≤10 = 4.9e-08, 4.8e-08, 7.6e-08, 4.1e-08, 6.4e-08, 4.6e-08, 5.7e-08, 5.8e-08, 8.2e-08
+
+## Learned force-free maps on the XPPAUT cases (invariant / statistics consistency, not pointwise accuracy)
+| case | map | stride | max|Δinvariant|/inv0 over run | err@t≈10 | t(|err|>1e-2) |
+| kink_v05659_W001  | kink_mlp_0.5 | 0.500 | 4.98e-03 | 1.51e-05 | never |
+| kink_v05659_W03   | kink_mlp_0.5 | 0.500 | 7.81e-03 | 4.40e-04 | never |
+| kink_v05659_W055  | kink_mlp_0.5 | 0.500 | 3.38e-03 | 2.09e-03 | 57.0 |
+| duffing           | duffing_mlp_1.0T | 5.236 | NaN | 8.34e-02 | 5.2 |

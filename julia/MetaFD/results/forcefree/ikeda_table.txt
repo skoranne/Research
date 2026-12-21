@@ -1,0 +1,9 @@
+
+## CW Kerr ring (Ikeda map via nlse.jl SPM, √(1-R)Ein=1.5, √R=0.7, φ0=-0.4): learned k-round-trip maps (λ1 = 0.2787 per trip)
+| k trips | method | 1-step err(x) | attractor hist L1 | λ1 per trip | horizon trips (|Δ|>0.1) | cost µs/trip |
+| 2 | exact | 0.00e+00 | 0.000 | 0.2752 | Inf | 113.73 |
+| 2 | exact IC2 | 0.00e+00 | 0.042 | 0.2752 | Inf | 60.00 |
+| 2 | MLP   | 9.76e-02 | 0.047 | 0.2746 | 20 | 67.59 |
+| 4 | exact | 0.00e+00 | 0.000 | 0.2789 | Inf | 21.20 |
+| 4 | exact IC2 | 0.00e+00 | 0.059 | 0.2789 | Inf | 23.70 |
+| 4 | MLP   | 9.03e-02 | 0.068 | 0.2794 | 12 | 29.62 |

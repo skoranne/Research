@@ -1,0 +1,3 @@
+# 70_forcefree.jl section=nlse_data  threads=2  host=Sandeeps-MacBook-Pro.local
+ground truth check (z=5): RK4IP dz=1e-3 vs 1e-4 rel 1.6e-10; SSFM dz=0.01 vs ref rel 2.9e-04
+data: 400 random 1-2 soliton-like fields, 16000 pairs/stride, 359s

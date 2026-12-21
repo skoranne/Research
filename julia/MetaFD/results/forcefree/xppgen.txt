@@ -1,0 +1,2 @@
+# 70_forcefree.jl section=xppgen  threads=1  host=Sandeeps-MacBook-Pro.local
+wrote 161 case files to /Users/skoranne/GITHUB/Research/julia/MetaFD/scripts/../results/forcefree/xpp/cases

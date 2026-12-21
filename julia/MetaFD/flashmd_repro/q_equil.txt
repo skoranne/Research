@@ -1,0 +1,4 @@
+# equilibration from the random water box (all 300 K)
+eq_A --model S --ens langevin --tau-t 20 --ps 2 --init water_init.xyz --save-every 20
+eq_B --model fm16 --ens langevin --tau-t 100 --ps 20 --init eq_A/state.npz --save-every 1
+eq_C --model S --ens langevin --tau-t 100 --ps 5 --init eq_B/state.npz --save-every 4

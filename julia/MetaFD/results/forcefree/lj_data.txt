@@ -1,0 +1,14 @@
+# 70_forcefree.jl section=lj_data  threads=8  host=Sandeeps-MacBook-Pro.local
+  traj  1 T=0.80: NVE drift over 10000 steps -4.29e-05 /atom, T_kin=0.808
+  traj  2 T=0.80: NVE drift over 10000 steps 1.20e-05 /atom, T_kin=0.786
+  traj  3 T=0.80: NVE drift over 10000 steps 1.32e-05 /atom, T_kin=0.795
+  traj  4 T=1.00: NVE drift over 10000 steps -4.81e-05 /atom, T_kin=0.952
+  traj  5 T=1.00: NVE drift over 10000 steps -2.46e-05 /atom, T_kin=0.961
+  traj  6 T=1.00: NVE drift over 10000 steps 6.21e-05 /atom, T_kin=1.028
+  traj  7 T=1.20: NVE drift over 10000 steps -3.49e-05 /atom, T_kin=1.191
+  traj  8 T=1.20: NVE drift over 10000 steps -6.66e-06 /atom, T_kin=1.151
+  traj  9 T=1.20: NVE drift over 10000 steps 1.91e-04 /atom, T_kin=1.369
+  traj 10 T=1.50: NVE drift over 10000 steps -6.59e-05 /atom, T_kin=1.588
+  traj 11 T=1.50: NVE drift over 10000 steps -1.12e-04 /atom, T_kin=1.528
+  traj 12 T=1.50: NVE drift over 10000 steps -7.93e-05 /atom, T_kin=1.538
+LJ data: 12 trajectories × 200 origins × 2 (time-reversed); 227s

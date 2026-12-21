@@ -10,3 +10,6 @@ nesl/build/
 *.synctex.gz
 __pycache__/
 nesl/data/
+
+# force-free training data sets (133 MB, 180 MB; > GitHub 100 MB limit; regenerate with scripts/70_forcefree.jl lj_data / nlse)
+julia/MetaFD/results/forcefree/models/*_data.jld2
