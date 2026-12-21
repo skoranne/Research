@@ -137,9 +137,11 @@ below 2^20 cells.
   values are ρ = 90.32 ± 0.02 J/m³ and P = −3.3512 ± 0.0002 Pa (`results/vacuumqed/port_grating_convergence.txt`).
   The ±8 values quoted in `port_grating.txt` are 0.1 % off.
 - **The dominant uncertainty is the material model.** Swapping the LN infrared model moves the pressure by 0.3 %.
-- **An independent SCUFF-EM (BEM) check of the grating is incomplete.** Runs are in
-  `spark:/scratch1/skoranne/scuff_casimir/` (planar calibration h = 10, 5 nm; grating h = 10, 7.5, 5, 2.5 nm). The
-  analysis is not done yet.
+- **An independent SCUFF-EM (periodic BEM) check of the grating agrees.** It gives P = −3.3518 ± 0.0004 Pa
+  (about −3.3526 after an estimated bias correction), within 2–4e-4 of our value. That confirms about 3–4
+  significant figures. Details are in `port_grating_convergence.txt`; inputs, scripts and per-ξ tables are in
+  `spark:/scratch1/skoranne/scuff_casimir/`. Run the scuff tools with `< /dev/null`, or they hang reading stdin
+  under ssh.
 
 ## 4. NESL / VCODE
 
