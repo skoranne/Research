@@ -154,8 +154,21 @@ scripts/gpu_jobs.sh JOB                                  # GPU runs with the loc
 ```
 
 - The original kernels are `cfd.nesl` sections a–e. Sections f–l are the constant-depth rewrite.
-- Runtimes: `cpp_cpu`, `cpp_gpu`, `cpp_gpu_nodag`, `cpp_gpu_t0`, `jl_cpu`, `jl_gpu`. They use vx-cpp from
-  `~/nesl-mtp/build/aarch64`; the `*_opt` drivers need its `nesl-slowdown-opt` branch.
+- Runtimes: `cpp_cpu`, `cpp_gpu`, `cpp_gpu_nodag`, `cpp_gpu_t0`, `jl_cpu`, `jl_gpu`. They use the NESL/VCODE tree in
+  `$NESL_HOME` (default `~/GITHUB/nesl`, else `~/nesl-mtp`, which no longer exists on spark). `tools/neslc.sh` and
+  `scripts/yee3d.jl` follow the same rule.
+- **Use the fixed build for now.** Until the nesl `fdtd-opt` branch is merged and `~/GITHUB/nesl` is rebuilt, its
+  19 Dec `vx-cpp` has three defects:
+  - it leaks GPU memory, about 20 GB/s after the result is printed;
+  - it gives wrong 3D fields from 64³ up;
+  - its NESL `time()` can stop before the GPU work ends.
+
+  For the `cpp_*` runtimes, run with `NESL_HOME=/scratch1/skoranne/fdtdopt_builds/r2`.
+- **Time GPU runs by wall clock**, not by the NESL `time()` value. The GPU rows of `perf_tables*.txt`, measured
+  with `time()` on older builds, need re-checking on a build that passes `tests/fdtd/check_gpu.py`.
+- **Check grids must exceed the runtime's 4096-element GPU threshold**, or the GPU path is never exercised.
+- **Size limit.** Keep problems at or below 2^20 cells unless agreed. Note that 64³ is cache-resident on the GB10,
+  so rates there do not show memory-bound behaviour.
 - Results: `nesl/results/perf_tables_opt{,2}.txt` and `correctness_opt*.txt`.
 
 ## 5. Papers
