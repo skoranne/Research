@@ -1,0 +1,37 @@
+Second optimisation round (vx-cpp 779d34b: loop-JIT trace cache, emit-memo fix), vx-cpp GPU (GB10), Float64.
+Throughput in M cell-steps/s (perf_tables.txt definitions). ratio = NESL / KA (>1: NESL faster). '!' = failed validation.
+opt1 = round-1 rows (results/opt_nesl_cpp_gpu.csv, perf_tables_opt.txt); opt2 = this round, re-measured on the same
+binary for every variant; old = original kernels re-measured now (eo-scan / rd-scan / packing Newton), every size.
+KA = MetaFD Thomas kernels (original study); KAgr = KA running the same Green stencil, re-measured now.
+The GPU was shared with other tenants' jobs (90+% utilisation at times): compare columns measured in this round.
+
+== lin: compact4 leapfrog over L periodic lines of length n ==
+     L        n |      KA    KAgr |     old    opt1    opt2 |  o2/KA  o2/gr o2/old
+    16      256 |   43.3    77.6  |    3.4    34.6    34.6  |  0.798  0.446   10.3
+    64      256 |   94.6     481  |    4.8    50.6    52.2  |  0.552  0.109     11
+   256      256 |    240     899  |   27.6     820     618  |   2.58  0.688   22.4
+  1024      256 |    635     768  |   76.1     638     700  |    1.1   0.91    9.2
+  4096      256 |   1768     823  |   89.5     642     984  |  0.557    1.2     11
+     1  1048576 |  0.859     917  |   66.9     401     438  |    510  0.478   6.55
+    16    65536 |   19.6     797  |   77.9     389    1034  |   52.7    1.3   13.3
+   256     4096 |    142     798  |   69.0     440     933  |   6.59   1.17   13.5
+ 65536       16 |   1817     501  |   39.3     427     721  |  0.397   1.44   18.3
+
+== cn: pointwise CN Lorentz + Kerr Newton update, M nodes ==
+       M |      KA |     old |    opt1 |  hybrid loopjit |  lj/KA lj/hyb
+   16384 |    547  |   15.3  |   18.6  |   18.9    18.8  | 0.0344  0.996
+   65536 |    923  |   11.7  |   31.2  |    104    51.0  | 0.0553  0.492
+  262144 |   1000  |    161  |    274  |    176     140  |   0.14  0.795
+ 1048576 |   1199  |    215  |    372  |    293     302  |  0.252   1.03
+
+== nl: full periodic compact4 NL Maxwell step, C cells of N nodes ==
+     C       N |      KA    KAgr |     old    opt1 |   red_h  red_lj |  o2/KA  o2/gr o2/old
+     4     256 |    8.9     7.5  |  0.356     2.9  |    2.9     2.9  |  0.322  0.383   8.08
+    16     256 |   21.5    28.2  |    1.2   0.876  |    5.5     5.5  |  0.258  0.196   4.73
+    64     256 |   70.0     216  |    2.8     8.1  |    8.3     8.2  |  0.119 0.0386   2.96
+   256     256 |    104     216  |    3.5    70.6  |    120     120  |   1.16  0.557   34.9
+  1024     256 |    114     291  |    9.9     151  |    241     241  |   2.11   0.83   24.4
+  4096     256 |    258     430  |   25.7     196  |    291     188  |   1.13  0.678   11.4
+     1   65536 |    1.6     374  |    1.4     114  |   37.3    33.4  |   22.9 0.0998     27
+    64    4096 |   58.1     468  |    4.2     226  |    172    94.9  |   2.95  0.367   40.8
+red_h = cfd.nesl k + hybrid Newton (h); red_lj = k + loop-JIT Newton (m, cfd.nesl r: nl_step_v); o2 = best valid of the two.

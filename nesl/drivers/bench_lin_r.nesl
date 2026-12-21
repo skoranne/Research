@@ -1,0 +1,16 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+let li = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/bench_lin_r_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/bench_lin_r_f.txt");
+    nl = li[0]; n = li[1]; r = li[2]; mode = li[3]; var = li[4];
+    h = pf[0]; al = pf[1]; ca = pf[2] / h; cb = pf[3] / 3.0 / h; c = pf[4];
+    lens = batch_lens(nl, n, var);
+    offs = plus_scan(lens);
+    e = flatten({{hrand(o + i, 1) : i in index(m)} : o in offs; m in lens});
+    hh = dist(0.0, #e);
+    ((cf, cbw, lay), tf) = time((cprep(lens, dcoef_fwd(al, ca, cb)), cprep(lens, dcoef_bwd(al, ca, cb)), line_layout(lens)));
+    s0 = sum(let (w, o, sh) = cf in w);
+    ((e1, h1), tw) = time(lin_trr(e, hh, lay, cf, cbw, c, 1));
+    sw = sum(e1) + sum(h1);
+    ((e2, h2), tr) = time(lin_trr(e, hh, lay, cf, cbw, c, r));
+    se = sum(e2); sh = sum(h2)
+in [tf, tw, tr, float(sum(lens)), se, sh, s0, sw];

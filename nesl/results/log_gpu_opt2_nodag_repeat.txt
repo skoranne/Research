@@ -1,0 +1,26 @@
+cpp_gpu_nodag chk_d_r N=256 E err 5.97e-16  H err 5.97e-16  maxabs(H) 1.190e-01
+cpp_gpu_nodag chk_d_r N=256 E err 5.97e-16  H err 5.97e-16  maxabs(H) 1.190e-01
+cpp_gpu_nodag chk_d_r N=256 E err 5.97e-16  H err 5.97e-16  maxabs(H) 1.190e-01
+cpp_gpu chk_d_r N=256 E err 5.97e-16  H err 5.97e-16  maxabs(H) 1.190e-01
+== 256 200 /tmp/sk/vx-cpp.49bbb52
+     30 ad630fa59e85b3f9e71492020add76e5  -
+cpu-dag reference ad630fa59e85b3f9e71492020add76e5  -
+== 256 200 /home/skoranne/nesl-mtp/build/aarch64/vx-cpp
+     30 c965602ce4bc630f11d14e36d3b053b7  -
+cpu-dag reference c965602ce4bc630f11d14e36d3b053b7  -
+cpp_gpu_nodag chk_d_r N=1000 E err 1.33e-15  H err 7.88e-16  maxabs(H) 1.362e-01
+cpp_gpu_nodag chk_d_r N=1000 E err 1.33e-15  H err 7.88e-16  maxabs(H) 1.362e-01
+cpp_gpu_nodag chk_d_r N=1000 E err 1.33e-15  H err 7.88e-16  maxabs(H) 1.362e-01
+cpp_gpu chk_d_r N=1000 E err 1.33e-15  H err 7.88e-16  maxabs(H) 1.362e-01
+== 1000 400 /tmp/sk/vx-cpp.49bbb52
+     30 ad630fa59e85b3f9e71492020add76e5  -
+cpu-dag reference ad630fa59e85b3f9e71492020add76e5  -
+== 1000 400 /home/skoranne/nesl-mtp/build/aarch64/vx-cpp
+     30 747eb54a4d0507925a696cf8abff5314  -
+cpu-dag reference 747eb54a4d0507925a696cf8abff5314  -
+cpp_gpu chk_d_r N=256 E err 5.97e-16  H err 5.97e-16  maxabs(H) 1.190e-01
+== 256 200 49bbb52 (pre-fix) --dag=0 x30
+     30 c965602ce4bc630f11d14e36d3b053b7  -
+reference (fixed, cpu dag) c965602ce4bc630f11d14e36d3b053b7  -
+cpp_gpu chk_d_r N=1000 E err 1.33e-15  H err 7.88e-16  maxabs(H) 1.362e-01
+== 1000 400 49bbb52 (pre-fix) --dag=0 x30

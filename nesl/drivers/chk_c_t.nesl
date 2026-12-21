@@ -1,0 +1,12 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+let li = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_c_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_c_f.txt");
+    m = li[0];
+    tbl = mk_tbl(pf, 2);
+    eo = {0.8 * hrand(i, 2) : i in index(m)};
+    dn = {3.0 * hrand(i, 3) : i in index(m)};
+    fp = {0.2 * hrand(i, 4) : i in index(m)};
+    jp = {0.2 * hrand(i, 5) : i in index(m)};
+    mat = {rem(i / 7, 2) : i in index(m)};
+    (e1, f1, j1) = cn_update_m(eo, dn, fp, jp, mat, tbl)
+in e1 ++ f1 ++ j1;

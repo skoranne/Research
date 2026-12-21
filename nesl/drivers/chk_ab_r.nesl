@@ -1,0 +1,15 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+let lens = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_ab_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_ab_f.txt");
+    h = pf[0]; al = pf[1]; ca = pf[2] / h; cb = pf[3] / 3.0 / h;
+    offs = plus_scan(lens);
+    lines = {{hrand(o + i, 1) : i in index(n)} : o in offs; n in lens};
+    cfr = cprep(lens, dcoef_fwd(al, ca, cb));
+    cbr = cprep(lens, dcoef_bwd(al, ca, cb));
+    cgr = cprep(lens, dcoef_solve(al));
+    lay = line_layout(lens); fl = flatten(lines);
+    d1 = cstr(fl, lay, cfr);
+    d2 = cstr(fl, lay, cbr);
+    d3 = cstr(flatten({rhs_fwd(x, ca, cb) : x in lines}), lay, cgr);
+    d4 = cstr(lines[0], line_layout([#lines[0]]), cprep([#lines[0]], dcoef_fwd(al, ca, cb)))
+in d1 ++ d2 ++ d3 ++ d4;

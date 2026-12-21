@@ -254,3 +254,672 @@ else
   let hs1 = {{x + c * w : x in h; w in cyc_solve_seq(rhs_fwd(e, ca, cb), fac)} : e in es; h in hs; fac in facs};
       es1 = {{x + c * w : x in e; w in cyc_solve_seq(rhs_bwd(h, ca, cb), fac)} : e in es; h in hs1; fac in facs}
   in lin_seq(es1, hs1, facs, ca, cb, c, k - 1) $
+
+% ===== f. constant-depth formulation: a fixed number of flat vector operations per step ===== %
+% The compact matrix is the circulant al, 1, al.  Its inverse is the periodic Green function
+  G_j = C rho^|j| summed over the periodic images, rho = -2 al / 1 + sqrt 1 - 4 al^2 the root of
+  al rho^2 + rho + al = 0 inside the unit disc and C = 1 / 1 + 2 al rho.  Truncating at |j| <= K with
+  |rho|^K+1 < 1e-18 and applying the weights with periodic wrap gives the exact images sum up to
+  that tail, for every line length n, also n < 2K+1.  compact4: |rho| = 0.0455, K = 13.
+  Folding the 4-point RHS stencil into it gives ONE stencil of 2K+4 points per derivative, so a
+  step is a constant number of segmented elementwise and gather ops, independent of n and of the
+  number of lines, instead of the log-depth scans above. %
+function green_k(r, p, k) = if p < 1.0e-18 then k else green_k(r, p * r, k + 1) $
+
+% K and g_j for j = -K .. K, stored at j + K %
+function green_w(al) =
+let rho = -2.0 * al / (1.0 + sqrt(1.0 - 4.0 * al * al));
+    c = 1.0 / (1.0 + 2.0 * al * rho);
+    k = green_k(abs(rho), abs(rho), 0);
+    pw = mult_scan(dist(rho, k + 1));
+    g = reverse(drop(pw, 1)) ++ pw
+in (k, {c * x : x in g}) $
+
+function gat(g, k, j) = if (j < 0 - k) or (j > k) then 0.0 else g[j + k] $
+
+% forward derivative weights on offsets -K-1 .. K+2 : D = G * rhs_fwd %
+function dcoef_fwd(al, ca, cb) =
+let (k, g) = green_w(al);
+    o = {j - k - 1 : j in index(2 * k + 4)}
+in ({ca * (gat(g, k, m - 1) - gat(g, k, m)) + cb * (gat(g, k, m - 2) - gat(g, k, m + 1)) : m in o}, o) $
+
+% backward derivative weights on offsets -K-2 .. K+1 : D = G * rhs_bwd %
+function dcoef_bwd(al, ca, cb) =
+let (k, g) = green_w(al);
+    o = {j - k - 2 : j in index(2 * k + 4)}
+in ({ca * (gat(g, k, m) - gat(g, k, m + 1)) + cb * (gat(g, k, m - 1) - gat(g, k, m + 2)) : m in o}, o) $
+
+% the solve alone: weights g on offsets -K .. K %
+function dcoef_solve(al) =
+let (k, g) = green_w(al)
+in (g, {j - k : j in index(2 * k + 1)}) $
+
+% periodic stencil sum over a batch of lines, acc += w_m * x_i+o_m for m = 0 .. M-1.  The recursion
+  is at the top level, over the stencil index, so every round is one segmented elementwise+gather
+  pass over all lines together; there is no data-dependent packing.  The wrap uses one
+  per-line shift s in 0..n-1 and a select, no per-element remainder. %
+function cst_acc(xs, accs, w, o, m) =
+if m >= #w then accs
+else
+  let wm = w[m]; om = o[m];
+      accs1 = {let n = #x;
+                   s = rem(rem(om, n) + n, n)
+               in {a + wm * u : a in acc;
+                                u in get_nocheck(x, {select(i + s >= n, i + s - n, i + s) : i in index(n)})}
+               : x in xs; acc in accs}
+  in cst_acc(xs, accs1, w, o, m + 1) $
+
+function cst(xs, w, o) = cst_acc(xs, {dist(0.0, #x) : x in xs}, w, o, 0) $
+
+% y + c * dx over a batch %
+function baxpy(ys, c, dxs) = {{y + c * d : y in yv; d in dv} : yv in ys; dv in dxs} $
+
+function lin_tr(es, hs, cf, cb2, c, k) =
+if k == 0 then (es, hs)
+else
+  let (wf, ofs) = cf; (wb, obs) = cb2;
+      hs1 = baxpy(hs, c, cst(es, wf, ofs));
+      es1 = baxpy(es, c, cst(hs1, wb, obs))
+  in lin_tr(es1, hs1, cf, cb2, c, k - 1) $
+
+% Newton with a per-element active mask instead of the packing recursion: each round is one
+  elementwise pass over all nodes plus one any reduction; converged nodes keep their value, so
+  the result is the same as the iteration of newton above, node by node. %
+function newton_m(a, ca, c2, c3, rr, act, it) =
+let res = {let g = ak * x + b2 * (x * x) + b3 * (x * x * x) - r;
+               gp = ak + 2.0 * b2 * x + 3.0 * b3 * (x * x);
+               dl = g / gp;
+               an = x - dl
+           in (select(ac, an, x), ac and not(abs(dl) < 1.0e-15 * (1.0 + abs(an))))
+           : x in a; ak in ca; b2 in c2; b3 in c3; r in rr; ac in act};
+    a1 = {u : (u, v) in res};
+    act1 = {v : (u, v) in res}
+in if (it >= 30) or not(any(act1)) then a1
+   else newton_m(a1, ca, c2, c3, rr, act1, it + 1) $
+
+function cn_update_m(eo, dn, fp, jp, mat, tbl) =
+let (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) = tbl;
+    epsi = te -> mat; c2 = t2 -> mat; c3 = t3 -> mat;
+    q = tq -> mat; q2 = tq2 -> mat; dtb0 = tb0 -> mat; ce0 = tc0 -> mat; ce1 = tc1 -> mat; hh = th -> mat;
+    jc = {(j * qb - db * fv + c0 * e) / qa : e in eo; fv in fp; j in jp; qa in q; qb in q2; db in dtb0; c0 in ce0};
+    csum = {fv + h * (j + u) : fv in fp; j in jp; u in jc; h in hh};
+    aa = {ei + h * (c1 / qa) : ei in epsi; h in hh; c1 in ce1; qa in q};
+    rr = {d - u : d in dn; u in csum};
+    an = newton_m(eo, aa, c2, c3, rr, dist(t, #eo), 1);
+    jn = {(j * qb - db * fv + c0 * e + c1 * x) / qa
+          : e in eo; fv in fp; j in jp; qa in q; qb in q2; db in dtb0; c0 in ce0; c1 in ce1; x in an};
+    fn = {fv + h * (j + u) : fv in fp; j in jp; u in jn; h in hh}
+in (an, fn, jn) $
+
+function cn_rep_m(e, d, fp, jp, mat, tbl, k) =
+if k == 0 then (e, fp, jp)
+else let (e1, f1, j1) = cn_update_m(e, d, fp, jp, mat, tbl) in cn_rep_m(e1, d, f1, j1, mat, tbl, k - 1) $
+
+% ===== g. the same stencil on the flat node vector of a batch ===== %
+% A batch of lines is described once by three flat vectors over its nodes: base = first node of the
+  node's line, pos = index in the line, len = line length.  Every stencil term is then one flat
+  elementwise index computation plus one gather, with no per-line segment work in the time loop.
+  Lines at least as long as the largest offset wrap with two selects; shorter lines use a remainder. %
+function line_layout(lens) =
+let offs = plus_scan(lens)
+in (flatten({dist(o, n) : o in offs; n in lens}), flatten({index(n) : n in lens}),
+    flatten({dist(n, n) : n in lens})) $
+
+function cstf_acc(x, acc, lay, w, o, m, short) =
+if m >= #w then acc
+else
+  let (base, pos, ln) = lay;
+      wm = w[m]; om = o[m];
+      idx = if short then {b + rem(rem(p + om, l) + l, l) : b in base; p in pos; l in ln}
+            else {let j = p + om in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln};
+      acc1 = {a + wm * u : a in acc; u in get_nocheck(x, idx)}
+  in cstf_acc(x, acc1, lay, w, o, m + 1, short) $
+
+function cstf(x, lay, w, o) =
+let (base, pos, ln) = lay;
+    short = min_val(ln) < max_val({abs(v) : v in o})
+in cstf_acc(x, dist(0.0, #x), lay, w, o, 0, short) $
+
+function axpyf(y, c, d) = {u + c * v : u in y; v in d} $
+
+function lin_trf(e, h, lay, cf, cb2, c, k) =
+if k == 0 then (e, h)
+else
+  let (wf, ofs) = cf; (wb, obs) = cb2;
+      h1 = axpyf(h, c, cstf(e, lay, wf, ofs));
+      e1 = axpyf(e, c, cstf(h1, lay, wb, obs))
+  in lin_trf(e1, h1, lay, cf, cb2, c, k - 1) $
+
+% ===== h. hybrid Newton: fixed masked rounds, then the few unconverged nodes packed ===== %
+% newton_u runs exactly k masked rounds with no reduction in between; its only changing arguments
+  are the flat state and a counter, so the runtime can run the rounds as one loop.  Nodes still
+  active after them, usually none or a handful at the 1e-15 tolerance, are gathered, finished
+  with newton_m on that short vector and written back.  Every node goes through the same updates
+  as in newton above.  The gathers in this section and in f, g are unchecked: their indices are in range by
+  construction, and the material ids are checked once by mat_ok before the time loop.  The divisions
+  use div_internal, the unchecked core of /: a checked gather or division costs a reduction and a
+  device-to-host round trip per call, and inside the masked rounds the divide-by-zero check also
+  forces the whole lazy chain of earlier rounds to be recomputed.  newton_h runs its rounds with
+  newton_uc below. %
+function newton_r(a, ca, c2, c3, rr, act) =
+let res = {let g = ak * x + b2 * (x * x) + b3 * (x * x * x) - r;
+               gp = ak + 2.0 * b2 * x + 3.0 * b3 * (x * x);
+               dl = div_internal(g, gp);
+               an = x - dl
+           in (select(ac, an, x), ac and not(abs(dl) < 1.0e-15 * (1.0 + abs(an))))
+           : x in a; ak in ca; b2 in c2; b3 in c3; r in rr; ac in act}
+in ({u : (u, v) in res}, {v : (u, v) in res}) $
+
+function newton_mu(a, ca, c2, c3, rr, act, it) =
+let (a1, act1) = newton_r(a, ca, c2, c3, rr, act)
+in if (it >= 30) or not(any(act1)) then a1
+   else newton_mu(a1, ca, c2, c3, rr, act1, it + 1) $
+
+function newton_u(a, ca, c2, c3, rr, act, k) =
+if k == 0 then (a, act)
+else let (a1, act1) = newton_r(a, ca, c2, c3, rr, act) in newton_u(a1, ca, c2, c3, rr, act1, k - 1) $
+
+% the k masked rounds, one fused kernel each that stores the new state and mask.  The round count
+  is returned and incremented after the recursive call, so the call is not a tail call: a self
+  tail call, newton_u, is taken over by the vx-cpp loop JIT, whose trace on every call costs more
+  than the six rounds here, about 6 ms against 1 ms per update at 262144 nodes.  Writing the
+  rounds out in one let is slower still: the runtime re-evaluates that DAG per use. %
+function newton_uc(a, ca, c2, c3, rr, act, k) =
+if k == 0 then (a, act, 0)
+else
+  let (a1, act1) = newton_r(a, ca, c2, c3, rr, act);
+      (u, v, w) = newton_uc(a1, ca, c2, c3, rr, act1, k - 1)
+  in (u, v, w + 1) $
+
+function newton_h(a, ca, c2, c3, rr, k) =
+let (a1, act1, nr) = newton_uc(a, ca, c2, c3, rr, dist(t, #a), k)
+in if not(any(act1)) then a1
+   else
+     let ix = pack_index(act1);
+         sa = newton_mu(get_nocheck(a1, ix), get_nocheck(ca, ix), get_nocheck(c2, ix), get_nocheck(c3, ix),
+                       get_nocheck(rr, ix), dist(t, #ix), k + 1)
+     in a1 <- {(i, v) : i in ix; v in sa} $
+
+function cn_update_h(eo, dn, fp, jp, mat, tbl) =
+let (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) = tbl;
+    epsi = get_nocheck(te, mat); c2 = get_nocheck(t2, mat); c3 = get_nocheck(t3, mat);
+    q = get_nocheck(tq, mat); q2 = get_nocheck(tq2, mat); dtb0 = get_nocheck(tb0, mat);
+    ce0 = get_nocheck(tc0, mat); ce1 = get_nocheck(tc1, mat); hh = get_nocheck(th, mat);
+    jc = {div_internal(j * qb - db * fv + c0 * e, qa) : e in eo; fv in fp; j in jp; qa in q; qb in q2; db in dtb0; c0 in ce0};
+    csum = {fv + h * (j + u) : fv in fp; j in jp; u in jc; h in hh};
+    aa = {ei + h * div_internal(c1, qa) : ei in epsi; h in hh; c1 in ce1; qa in q};
+    rr = {d - u : d in dn; u in csum};
+    an = newton_h(eo, aa, c2, c3, rr, 6);
+    jn = {div_internal(j * qb - db * fv + c0 * e + c1 * x, qa)
+          : e in eo; fv in fp; j in jp; qa in q; qb in q2; db in dtb0; c0 in ce0; c1 in ce1; x in an};
+    fn = {fv + h * (j + u) : fv in fp; j in jp; u in jn; h in hh}
+in (an, fn, jn) $
+
+function cn_rep_h(e, d, fp, jp, mat, tbl, k) =
+if k == 0 then (e, fp, jp)
+else let (e1, f1, j1) = cn_update_h(e, d, fp, jp, mat, tbl) in cn_rep_h(e1, d, f1, j1, mat, tbl, k - 1) $
+
+% material ids in range for the unchecked table gathers %
+function mat_ok(mat, tbl) = let (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) = tbl in
+  (#mat == 0) or ((min_val(mat) >= 0) and (max_val(mat) < #te)) $
+
+
+% ===== i. NL leapfrog steps built from f, g, h ===== %
+% one leapfrog step over a batch of cells held as five nested sequences; the constitutive update
+  runs on the flat node vectors, the nesting only describes the cells for the stencils %
+function nl_step_t(st, mats, tbl, cf, cb2, dt) =
+let (es, hs, ds, fs, js) = st;
+    (wf, ofs) = cf; (wb, obs) = cb2;
+    hs1 = baxpy(hs, dt, cst(es, wf, ofs));
+    ds1 = baxpy(ds, dt, cst(hs1, wb, obs));
+    lens = {#e : e in es};
+    (e1, f1, j1) = cn_update_h(flatten(es), flatten(ds1), flatten(fs), flatten(js), flatten(mats), tbl)
+in (partition(e1, lens), hs1, ds1, partition(f1, lens), partition(j1, lens)) $
+
+function nl_run_t(st, mats, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_t(nl_step_t(st, mats, tbl, cf, cb2, dt), mats, tbl, cf, cb2, dt, k - 1) $
+
+% flat NL step: state = flat E, H, D, F, J; mat = flat material ids %
+function nl_step_f(st, mat, lay, tbl, cf, cb2, dt) =
+let (e, h, d, fp, jp) = st;
+    (wf, ofs) = cf; (wb, obs) = cb2;
+    h1 = axpyf(h, dt, cstf(e, lay, wf, ofs));
+    d1 = axpyf(d, dt, cstf(h1, lay, wb, obs));
+    (e1, f1, j1) = cn_update_h(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run_f(st, mat, lay, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_f(nl_step_f(st, mat, lay, tbl, cf, cb2, dt), mat, lay, tbl, cf, cb2, dt, k - 1) $
+
+function nl_run_fc(st, mat, lay, tbl, cf, cb2, dt, k) =
+if mat_ok(mat, tbl) then nl_run_f(st, mat, lay, tbl, cf, cb2, dt, k) else st $
+
+function nl_run_tc(st, mats, tbl, cf, cb2, dt, k) =
+if mat_ok(flatten(mats), tbl) then nl_run_t(st, mats, tbl, cf, cb2, dt, k) else st $
+
+function cn_rep_hc(e, d, fp, jp, mat, tbl, k) =
+if mat_ok(mat, tbl) then cn_rep_h(e, d, fp, jp, mat, tbl, k) else (e, fp, jp) $
+
+% ===== j. the flat stencil with six terms per round ===== %
+% Same sum in the same order as cstf, so bit-identical, but one sixth of the rounds: the weights are
+  padded with zero weights at offset 0 to a multiple of six.  Fewer rounds means fewer interpreted
+  VCODE instructions per step, which is what limits short-line batches. %
+function sidx(lay, om, short) =
+let (base, pos, ln) = lay
+in if short then {b + rem(rem(p + om, l) + l, l) : b in base; p in pos; l in ln}
+   else {let j = p + om in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln} $
+
+function cstf6_acc(x, acc, lay, w, o, m, short) =
+if m >= #w then acc
+else
+  let w0 = w[m]; w1 = w[m + 1]; w2 = w[m + 2]; w3 = w[m + 3]; w4 = w[m + 4]; w5 = w[m + 5];
+      u0 = get_nocheck(x, sidx(lay, o[m], short)); u1 = get_nocheck(x, sidx(lay, o[m + 1], short));
+      u2 = get_nocheck(x, sidx(lay, o[m + 2], short)); u3 = get_nocheck(x, sidx(lay, o[m + 3], short));
+      u4 = get_nocheck(x, sidx(lay, o[m + 4], short)); u5 = get_nocheck(x, sidx(lay, o[m + 5], short));
+      acc1 = {a + w0 * v0 + w1 * v1 + w2 * v2 + w3 * v3 + w4 * v4 + w5 * v5
+              : a in acc; v0 in u0; v1 in u1; v2 in u2; v3 in u3; v4 in u4; v5 in u5}
+  in cstf6_acc(x, acc1, lay, w, o, m + 6, short) $
+
+function pad6(w, o) =
+let k = rem(6 - rem(#w, 6), 6)
+in (w ++ dist(0.0, k), o ++ dist(0, k)) $
+
+function cstf6(x, lay, w, o) =
+let (base, pos, ln) = lay;
+    short = min_val(ln) < max_val({abs(v) : v in o})
+in cstf6_acc(x, dist(0.0, #x), lay, w, o, 0, short) $
+
+function lin_trf6(e, h, lay, cf, cb2, c, k) =
+if k == 0 then (e, h)
+else
+  let (wf, ofs) = cf; (wb, obs) = cb2;
+      h1 = axpyf(h, c, cstf6(e, lay, wf, ofs));
+      e1 = axpyf(e, c, cstf6(h1, lay, wb, obs))
+  in lin_trf6(e1, h1, lay, cf, cb2, c, k - 1) $
+
+function nl_step_f6(st, mat, lay, tbl, cf, cb2, dt) =
+let (e, h, d, fp, jp) = st;
+    (wf, ofs) = cf; (wb, obs) = cb2;
+    h1 = axpyf(h, dt, cstf6(e, lay, wf, ofs));
+    d1 = axpyf(d, dt, cstf6(h1, lay, wb, obs));
+    (e1, f1, j1) = cn_update_h(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run_f6(st, mat, lay, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_f6(nl_step_f6(st, mat, lay, tbl, cf, cb2, dt), mat, lay, tbl, cf, cb2, dt, k - 1) $
+
+function nl_run_f6c(st, mat, lay, tbl, cf, cb2, dt, k) =
+if mat_ok(mat, tbl) then nl_run_f6(st, mat, lay, tbl, cf, cb2, dt, k) else st $
+
+% ===== k. all stencil terms at once: a constant number of VCODE ops per derivative ===== %
+% Rounds of f, g, j cost dozens of interpreted VCODE instructions per stencil term, and on the GPU
+  that interpretation, not the kernels, sets the step time.  Here the M terms of all N nodes form one
+  flat vector of N*M products: node and term ids come from a uniform segment descriptor, the
+  gather index from the layout, and a segmented sum over segments of length M gives the
+  derivative.  The VCODE is the same for every K and N, and the runtime fuses the products into
+  the segmented reduction, so the N*M vector is never stored.  The sum is a tree reduction, so the
+  rounding differs from f, g in the last bits. %
+function cprep(lens, cf) =
+let (w, o) = cf
+in (w, o, min_val(lens) < max_val({abs(v) : v in o})) $
+
+function cstr(x, lay, cfr) =
+let (base, pos, ln) = lay; (w, o, short) = cfr;
+    m = #w; n = #x;
+    cnt = dist(m, n);
+    nd = flatten({dist(j, c) : j in index(n); c in cnt});
+    tm = flatten({index(c) : c in cnt});
+    bb = get_nocheck(base, nd); pp = get_nocheck(pos, nd); ll = get_nocheck(ln, nd);
+    oo = get_nocheck(o, tm); ww = get_nocheck(w, tm);
+    idx = if short then {b + rem_internal(rem_internal(p + q, l) + l, l) : b in bb; p in pp; q in oo; l in ll}
+          else {let j = p + q in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in bb; p in pp; q in oo; l in ll};
+    tv = {a * u : a in ww; u in get_nocheck(x, idx)}
+in {sum(s) : s in partition(tv, cnt)} $
+
+function lin_trr(e, h, lay, cf, cb2, c, k) =
+if k == 0 then (e, h)
+else
+  let h1 = axpyf(h, c, cstr(e, lay, cf));
+      e1 = axpyf(e, c, cstr(h1, lay, cb2))
+  in lin_trr(e1, h1, lay, cf, cb2, c, k - 1) $
+
+function nl_step_r(st, mat, lay, tbl, cf, cb2, dt) =
+let (e, h, d, fp, jp) = st;
+    h1 = axpyf(h, dt, cstr(e, lay, cf));
+    d1 = axpyf(d, dt, cstr(h1, lay, cb2));
+    (e1, f1, j1) = cn_update_h(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run_r(st, mat, lay, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_r(nl_step_r(st, mat, lay, tbl, cf, cb2, dt), mat, lay, tbl, cf, cb2, dt, k - 1) $
+
+function nl_run_rc(st, mat, lay, tbl, cf, cb2, dt, k) =
+if mat_ok(mat, tbl) then nl_run_r(st, mat, lay, tbl, cf, cb2, dt, k) else st $
+
+% ===== l. the original packing Newton with unchecked gathers and divisions ===== %
+% Same recursion as newton and cn_update in c, so NESL flattening packs the still-active nodes every
+  round, but no divide-by-zero or index checks inside it: each check is a reduction plus a
+  device-to-host round trip per round. %
+function newton_p(a, ca, c2, c3, rr, it) =
+let g = ca * a + c2 * (a * a) + c3 * (a * a * a) - rr;
+    gp = ca + 2.0 * c2 * a + 3.0 * c3 * (a * a);
+    dl = div_internal(g, gp);
+    an = a - dl
+in if (abs(dl) < 1.0e-15 * (1.0 + abs(an))) or (it >= 30) then an
+   else newton_p(an, ca, c2, c3, rr, it + 1) $
+
+function cn_update_p(eo, dn, fp, jp, mat, tbl) =
+let (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) = tbl;
+    epsi = get_nocheck(te, mat); c2 = get_nocheck(t2, mat); c3 = get_nocheck(t3, mat);
+    q = get_nocheck(tq, mat); q2 = get_nocheck(tq2, mat); dtb0 = get_nocheck(tb0, mat);
+    ce0 = get_nocheck(tc0, mat); ce1 = get_nocheck(tc1, mat); hh = get_nocheck(th, mat);
+    res = {let jc = div_internal(j * qb - db * fv + c0 * e, qa);
+               csum = fv + h * (j + jc);
+               ksum = h * div_internal(c1, qa);
+               an = newton_p(e, ei + ksum, x2, x3, d - csum, 1);
+               jn = div_internal(j * qb - db * fv + c0 * e + c1 * an, qa)
+           in (an, fv + h * (j + jn), jn)
+           : e in eo; d in dn; fv in fp; j in jp; ei in epsi; x2 in c2; x3 in c3; qa in q; qb in q2;
+             db in dtb0; c0 in ce0; c1 in ce1; h in hh}
+in ({a : (a, u, w) in res}, {u : (a, u, w) in res}, {w : (a, u, w) in res}) $
+
+function cn_rep_p(e, d, fp, jp, mat, tbl, k) =
+if k == 0 then (e, fp, jp)
+else let (e1, f1, j1) = cn_update_p(e, d, fp, jp, mat, tbl) in cn_rep_p(e1, d, f1, j1, mat, tbl, k - 1) $
+
+function cn_rep_pc(e, d, fp, jp, mat, tbl, k) =
+if mat_ok(mat, tbl) then cn_rep_p(e, d, fp, jp, mat, tbl, k) else (e, fp, jp) $
+
+% ===== m. hybrid Newton with the self tail-recursive rounds newton_u ===== %
+% Same as h, but the k masked rounds are the tail call newton_u, the shape the vx-cpp loop JIT turns
+  into one kernel with an in-kernel loop. %
+function newton_hu(a, ca, c2, c3, rr, k) =
+let (a1, act1) = newton_u(a, ca, c2, c3, rr, dist(t, #a), k)
+in if not(any(act1)) then a1
+   else
+     let ix = pack_index(act1);
+         sa = newton_mu(get_nocheck(a1, ix), get_nocheck(ca, ix), get_nocheck(c2, ix), get_nocheck(c3, ix),
+                        get_nocheck(rr, ix), dist(t, #ix), k + 1)
+     in a1 <- {(i, v) : i in ix; v in sa} $
+
+function cn_update_u(eo, dn, fp, jp, mat, tbl) =
+let (te, t2, t3, tq, tq2, tb0, tc0, tc1, th) = tbl;
+    epsi = get_nocheck(te, mat); c2 = get_nocheck(t2, mat); c3 = get_nocheck(t3, mat);
+    q = get_nocheck(tq, mat); q2 = get_nocheck(tq2, mat); dtb0 = get_nocheck(tb0, mat);
+    ce0 = get_nocheck(tc0, mat); ce1 = get_nocheck(tc1, mat); hh = get_nocheck(th, mat);
+    jc = {div_internal(j * qb - db * fv + c0 * e, qa) : e in eo; fv in fp; j in jp; qa in q; qb in q2; db in dtb0; c0 in ce0};
+    csum = {fv + h * (j + u) : fv in fp; j in jp; u in jc; h in hh};
+    aa = {ei + h * div_internal(c1, qa) : ei in epsi; h in hh; c1 in ce1; qa in q};
+    rr = {d - u : d in dn; u in csum};
+    an = newton_hu(eo, aa, c2, c3, rr, 6);
+    jn = {div_internal(j * qb - db * fv + c0 * e + c1 * x, qa)
+          : e in eo; fv in fp; j in jp; qa in q; qb in q2; db in dtb0; c0 in ce0; c1 in ce1; x in an};
+    fn = {fv + h * (j + u) : fv in fp; j in jp; u in jn; h in hh}
+in (an, fn, jn) $
+
+function cn_rep_u(e, d, fp, jp, mat, tbl, k) =
+if k == 0 then (e, fp, jp)
+else let (e1, f1, j1) = cn_update_u(e, d, fp, jp, mat, tbl) in cn_rep_u(e1, d, f1, j1, mat, tbl, k - 1) $
+
+function cn_rep_uc(e, d, fp, jp, mat, tbl, k) =
+if mat_ok(mat, tbl) then cn_rep_u(e, d, fp, jp, mat, tbl, k) else (e, fp, jp) $
+
+% ===== n. loop-JIT stencil: one term per self tail call, no branch inside the body ===== %
+% The loop JIT traces straight-line bodies only: the short / long wrap choice is made once, outside. %
+function cstl_acc(x, acc, base, pos, ln, w, o, m) =
+if m >= #w then acc
+else
+  let wm = w[m]; om = o[m];
+      idx = {let j = p + om in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln};
+      acc1 = {a + wm * u : a in acc; u in get_nocheck(x, idx)}
+  in cstl_acc(x, acc1, base, pos, ln, w, o, m + 1) $
+
+function cstl_accs(x, acc, base, pos, ln, w, o, m) =
+if m >= #w then acc
+else
+  let wm = w[m]; om = o[m];
+      idx = {b + rem_internal(rem_internal(p + om, l) + l, l) : b in base; p in pos; l in ln};
+      acc1 = {a + wm * u : a in acc; u in get_nocheck(x, idx)}
+  in cstl_accs(x, acc1, base, pos, ln, w, o, m + 1) $
+
+function cstl(x, lay, w, o) =
+let (base, pos, ln) = lay;
+    short = min_val(ln) < max_val({abs(v) : v in o})
+in if short then cstl_accs(x, dist(0.0, #x), base, pos, ln, w, o, 0)
+   else cstl_acc(x, dist(0.0, #x), base, pos, ln, w, o, 0) $
+
+function lin_trs(e, h, lay, cf, cb2, c, k) =
+if k == 0 then (e, h)
+else
+  let (wf, ofs) = cf; (wb, obs) = cb2;
+      h1 = axpyf(h, c, cstl(e, lay, wf, ofs));
+      e1 = axpyf(e, c, cstl(h1, lay, wb, obs))
+  in lin_trs(e1, h1, lay, cf, cb2, c, k - 1) $
+
+% ===== o. loop-JIT NL step: stencil as in n, Newton as in m ===== %
+% vx-cpp runs each term recursion as one kernel with an in-kernel loop, traced once per shape. %
+function nl_step_s(st, mat, lay, tbl, cf, cb2, dt) =
+let (e, h, d, fp, jp) = st;
+    (wf, ofs) = cf; (wb, obs) = cb2;
+    h1 = axpyf(h, dt, cstl(e, lay, wf, ofs));
+    d1 = axpyf(d, dt, cstl(h1, lay, wb, obs));
+    (e1, f1, j1) = cn_update_u(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run_s(st, mat, lay, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_s(nl_step_s(st, mat, lay, tbl, cf, cb2, dt), mat, lay, tbl, cf, cb2, dt, k - 1) $
+
+function nl_run_sc(st, mat, lay, tbl, cf, cb2, dt, k) =
+if mat_ok(mat, tbl) then nl_run_s(st, mat, lay, tbl, cf, cb2, dt, k) else st $
+
+% ===== p. unrolled stencil: the 30 terms of the Green stencil written out ===== %
+% Same terms and summation order as cstf (section g), but straight-line code: whole-DAG fusion
+  makes one kernel of the 30 gathers, with no per-term vector of length 30 n as in cstr (k). %
+function cstu_l(x, base, pos, ln, w, o) =
+let
+    w0 = w[0]; o0 = o[0];
+    a0 = {a + w0 * u : a in dist(0.0, #x); u in get_nocheck(x, {let j = p + o0 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w1 = w[1]; o1 = o[1];
+    a1 = {a + w1 * u : a in a0; u in get_nocheck(x, {let j = p + o1 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w2 = w[2]; o2 = o[2];
+    a2 = {a + w2 * u : a in a1; u in get_nocheck(x, {let j = p + o2 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w3 = w[3]; o3 = o[3];
+    a3 = {a + w3 * u : a in a2; u in get_nocheck(x, {let j = p + o3 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w4 = w[4]; o4 = o[4];
+    a4 = {a + w4 * u : a in a3; u in get_nocheck(x, {let j = p + o4 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w5 = w[5]; o5 = o[5];
+    a5 = {a + w5 * u : a in a4; u in get_nocheck(x, {let j = p + o5 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w6 = w[6]; o6 = o[6];
+    a6 = {a + w6 * u : a in a5; u in get_nocheck(x, {let j = p + o6 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w7 = w[7]; o7 = o[7];
+    a7 = {a + w7 * u : a in a6; u in get_nocheck(x, {let j = p + o7 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w8 = w[8]; o8 = o[8];
+    a8 = {a + w8 * u : a in a7; u in get_nocheck(x, {let j = p + o8 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w9 = w[9]; o9 = o[9];
+    a9 = {a + w9 * u : a in a8; u in get_nocheck(x, {let j = p + o9 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w10 = w[10]; o10 = o[10];
+    a10 = {a + w10 * u : a in a9; u in get_nocheck(x, {let j = p + o10 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w11 = w[11]; o11 = o[11];
+    a11 = {a + w11 * u : a in a10; u in get_nocheck(x, {let j = p + o11 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w12 = w[12]; o12 = o[12];
+    a12 = {a + w12 * u : a in a11; u in get_nocheck(x, {let j = p + o12 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w13 = w[13]; o13 = o[13];
+    a13 = {a + w13 * u : a in a12; u in get_nocheck(x, {let j = p + o13 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w14 = w[14]; o14 = o[14];
+    a14 = {a + w14 * u : a in a13; u in get_nocheck(x, {let j = p + o14 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w15 = w[15]; o15 = o[15];
+    a15 = {a + w15 * u : a in a14; u in get_nocheck(x, {let j = p + o15 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w16 = w[16]; o16 = o[16];
+    a16 = {a + w16 * u : a in a15; u in get_nocheck(x, {let j = p + o16 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w17 = w[17]; o17 = o[17];
+    a17 = {a + w17 * u : a in a16; u in get_nocheck(x, {let j = p + o17 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w18 = w[18]; o18 = o[18];
+    a18 = {a + w18 * u : a in a17; u in get_nocheck(x, {let j = p + o18 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w19 = w[19]; o19 = o[19];
+    a19 = {a + w19 * u : a in a18; u in get_nocheck(x, {let j = p + o19 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w20 = w[20]; o20 = o[20];
+    a20 = {a + w20 * u : a in a19; u in get_nocheck(x, {let j = p + o20 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w21 = w[21]; o21 = o[21];
+    a21 = {a + w21 * u : a in a20; u in get_nocheck(x, {let j = p + o21 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w22 = w[22]; o22 = o[22];
+    a22 = {a + w22 * u : a in a21; u in get_nocheck(x, {let j = p + o22 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w23 = w[23]; o23 = o[23];
+    a23 = {a + w23 * u : a in a22; u in get_nocheck(x, {let j = p + o23 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w24 = w[24]; o24 = o[24];
+    a24 = {a + w24 * u : a in a23; u in get_nocheck(x, {let j = p + o24 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w25 = w[25]; o25 = o[25];
+    a25 = {a + w25 * u : a in a24; u in get_nocheck(x, {let j = p + o25 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w26 = w[26]; o26 = o[26];
+    a26 = {a + w26 * u : a in a25; u in get_nocheck(x, {let j = p + o26 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w27 = w[27]; o27 = o[27];
+    a27 = {a + w27 * u : a in a26; u in get_nocheck(x, {let j = p + o27 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w28 = w[28]; o28 = o[28];
+    a28 = {a + w28 * u : a in a27; u in get_nocheck(x, {let j = p + o28 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})};
+    w29 = w[29]; o29 = o[29];
+    a29 = {a + w29 * u : a in a28; u in get_nocheck(x, {let j = p + o29 in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in base; p in pos; l in ln})}
+in a29 $
+
+function cstu_s(x, base, pos, ln, w, o) =
+let
+    w0 = w[0]; o0 = o[0];
+    a0 = {a + w0 * u : a in dist(0.0, #x); u in get_nocheck(x, {b + rem_internal(rem_internal(p + o0, l) + l, l) : b in base; p in pos; l in ln})};
+    w1 = w[1]; o1 = o[1];
+    a1 = {a + w1 * u : a in a0; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o1, l) + l, l) : b in base; p in pos; l in ln})};
+    w2 = w[2]; o2 = o[2];
+    a2 = {a + w2 * u : a in a1; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o2, l) + l, l) : b in base; p in pos; l in ln})};
+    w3 = w[3]; o3 = o[3];
+    a3 = {a + w3 * u : a in a2; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o3, l) + l, l) : b in base; p in pos; l in ln})};
+    w4 = w[4]; o4 = o[4];
+    a4 = {a + w4 * u : a in a3; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o4, l) + l, l) : b in base; p in pos; l in ln})};
+    w5 = w[5]; o5 = o[5];
+    a5 = {a + w5 * u : a in a4; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o5, l) + l, l) : b in base; p in pos; l in ln})};
+    w6 = w[6]; o6 = o[6];
+    a6 = {a + w6 * u : a in a5; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o6, l) + l, l) : b in base; p in pos; l in ln})};
+    w7 = w[7]; o7 = o[7];
+    a7 = {a + w7 * u : a in a6; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o7, l) + l, l) : b in base; p in pos; l in ln})};
+    w8 = w[8]; o8 = o[8];
+    a8 = {a + w8 * u : a in a7; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o8, l) + l, l) : b in base; p in pos; l in ln})};
+    w9 = w[9]; o9 = o[9];
+    a9 = {a + w9 * u : a in a8; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o9, l) + l, l) : b in base; p in pos; l in ln})};
+    w10 = w[10]; o10 = o[10];
+    a10 = {a + w10 * u : a in a9; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o10, l) + l, l) : b in base; p in pos; l in ln})};
+    w11 = w[11]; o11 = o[11];
+    a11 = {a + w11 * u : a in a10; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o11, l) + l, l) : b in base; p in pos; l in ln})};
+    w12 = w[12]; o12 = o[12];
+    a12 = {a + w12 * u : a in a11; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o12, l) + l, l) : b in base; p in pos; l in ln})};
+    w13 = w[13]; o13 = o[13];
+    a13 = {a + w13 * u : a in a12; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o13, l) + l, l) : b in base; p in pos; l in ln})};
+    w14 = w[14]; o14 = o[14];
+    a14 = {a + w14 * u : a in a13; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o14, l) + l, l) : b in base; p in pos; l in ln})};
+    w15 = w[15]; o15 = o[15];
+    a15 = {a + w15 * u : a in a14; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o15, l) + l, l) : b in base; p in pos; l in ln})};
+    w16 = w[16]; o16 = o[16];
+    a16 = {a + w16 * u : a in a15; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o16, l) + l, l) : b in base; p in pos; l in ln})};
+    w17 = w[17]; o17 = o[17];
+    a17 = {a + w17 * u : a in a16; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o17, l) + l, l) : b in base; p in pos; l in ln})};
+    w18 = w[18]; o18 = o[18];
+    a18 = {a + w18 * u : a in a17; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o18, l) + l, l) : b in base; p in pos; l in ln})};
+    w19 = w[19]; o19 = o[19];
+    a19 = {a + w19 * u : a in a18; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o19, l) + l, l) : b in base; p in pos; l in ln})};
+    w20 = w[20]; o20 = o[20];
+    a20 = {a + w20 * u : a in a19; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o20, l) + l, l) : b in base; p in pos; l in ln})};
+    w21 = w[21]; o21 = o[21];
+    a21 = {a + w21 * u : a in a20; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o21, l) + l, l) : b in base; p in pos; l in ln})};
+    w22 = w[22]; o22 = o[22];
+    a22 = {a + w22 * u : a in a21; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o22, l) + l, l) : b in base; p in pos; l in ln})};
+    w23 = w[23]; o23 = o[23];
+    a23 = {a + w23 * u : a in a22; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o23, l) + l, l) : b in base; p in pos; l in ln})};
+    w24 = w[24]; o24 = o[24];
+    a24 = {a + w24 * u : a in a23; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o24, l) + l, l) : b in base; p in pos; l in ln})};
+    w25 = w[25]; o25 = o[25];
+    a25 = {a + w25 * u : a in a24; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o25, l) + l, l) : b in base; p in pos; l in ln})};
+    w26 = w[26]; o26 = o[26];
+    a26 = {a + w26 * u : a in a25; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o26, l) + l, l) : b in base; p in pos; l in ln})};
+    w27 = w[27]; o27 = o[27];
+    a27 = {a + w27 * u : a in a26; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o27, l) + l, l) : b in base; p in pos; l in ln})};
+    w28 = w[28]; o28 = o[28];
+    a28 = {a + w28 * u : a in a27; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o28, l) + l, l) : b in base; p in pos; l in ln})};
+    w29 = w[29]; o29 = o[29];
+    a29 = {a + w29 * u : a in a28; u in get_nocheck(x, {b + rem_internal(rem_internal(p + o29, l) + l, l) : b in base; p in pos; l in ln})}
+in a29 $
+
+function cstu(x, lay, w, o) =
+let (base, pos, ln) = lay;
+    short = min_val(ln) < max_val({abs(v) : v in o})
+in if #w /= 30 then cstf(x, lay, w, o)
+   else if short then cstu_s(x, base, pos, ln, w, o) else cstu_l(x, base, pos, ln, w, o) $
+
+function lin_tru(e, h, lay, cf, cb2, c, k) =
+if k == 0 then (e, h)
+else
+  let (wf, ofs) = cf; (wb, obs) = cb2;
+      h1 = axpyf(h, c, cstu(e, lay, wf, ofs));
+      e1 = axpyf(e, c, cstu(h1, lay, wb, obs))
+  in lin_tru(e1, h1, lay, cf, cb2, c, k - 1) $
+
+function nl_step_u(st, mat, lay, tbl, cf, cb2, dt) =
+let (e, h, d, fp, jp) = st;
+    (wf, ofs) = cf; (wb, obs) = cb2;
+    h1 = axpyf(h, dt, cstu(e, lay, wf, ofs));
+    d1 = axpyf(d, dt, cstu(h1, lay, wb, obs));
+    (e1, f1, j1) = cn_update_u(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run_u(st, mat, lay, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_u(nl_step_u(st, mat, lay, tbl, cf, cb2, dt), mat, lay, tbl, cf, cb2, dt, k - 1) $
+
+function nl_run_uc(st, mat, lay, tbl, cf, cb2, dt, k) =
+if mat_ok(mat, tbl) then nl_run_u(st, mat, lay, tbl, cf, cb2, dt, k) else st $
+
+% ===== q. segmented-sum stencil with the segment structure built once ===== %
+% cstr (k) rebuilt cnt = dist(m, n) and its segment descriptor (a plus-scan) in every call: two extra
+  launches per derivative.  cprepq makes cnt once per layout; the runtime reuses its descriptor. %
+function cprepq(lens, cf) =
+let (w, o) = cf
+in (w, o, min_val(lens) < max_val({abs(v) : v in o}), dist(#w, sum(lens))) $
+
+function cstq(x, lay, cfq) =
+let (base, pos, ln) = lay; (w, o, short, cnt) = cfq;
+    n = #x;
+    nd = flatten({dist(j, c) : j in index(n); c in cnt});
+    tm = flatten({index(c) : c in cnt});
+    bb = get_nocheck(base, nd); pp = get_nocheck(pos, nd); ll = get_nocheck(ln, nd);
+    oo = get_nocheck(o, tm); ww = get_nocheck(w, tm);
+    idx = if short then {b + rem_internal(rem_internal(p + q, l) + l, l) : b in bb; p in pp; q in oo; l in ll}
+          else {let j = p + q in b + select(j < 0, j + l, select(j >= l, j - l, j)) : b in bb; p in pp; q in oo; l in ll};
+    tv = {a * u : a in ww; u in get_nocheck(x, idx)}
+in {sum(s) : s in partition(tv, cnt)} $
+
+function lin_trq(e, h, lay, cf, cb2, c, k) =
+if k == 0 then (e, h)
+else
+  let h1 = axpyf(h, c, cstq(e, lay, cf));
+      e1 = axpyf(e, c, cstq(h1, lay, cb2))
+  in lin_trq(e1, h1, lay, cf, cb2, c, k - 1) $
+
+function nl_step_q(st, mat, lay, tbl, cf, cb2, dt) =
+let (e, h, d, fp, jp) = st;
+    h1 = axpyf(h, dt, cstq(e, lay, cf));
+    d1 = axpyf(d, dt, cstq(h1, lay, cb2));
+    (e1, f1, j1) = cn_update_h(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run_q(st, mat, lay, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_q(nl_step_q(st, mat, lay, tbl, cf, cb2, dt), mat, lay, tbl, cf, cb2, dt, k - 1) $
+
+function nl_run_qc(st, mat, lay, tbl, cf, cb2, dt, k) =
+if mat_ok(mat, tbl) then nl_run_q(st, mat, lay, tbl, cf, cb2, dt, k) else st $
+
+% ===== r. NL step: segmented-sum stencil (k) with the loop-JIT Newton (m) ===== %
+function nl_step_v(st, mat, lay, tbl, cf, cb2, dt) =
+let (e, h, d, fp, jp) = st;
+    h1 = axpyf(h, dt, cstr(e, lay, cf));
+    d1 = axpyf(d, dt, cstr(h1, lay, cb2));
+    (e1, f1, j1) = cn_update_u(e, d1, fp, jp, mat, tbl)
+in (e1, h1, d1, f1, j1) $
+
+function nl_run_v(st, mat, lay, tbl, cf, cb2, dt, k) =
+if k == 0 then st else nl_run_v(nl_step_v(st, mat, lay, tbl, cf, cb2, dt), mat, lay, tbl, cf, cb2, dt, k - 1) $
+
+function nl_run_vc(st, mat, lay, tbl, cf, cb2, dt, k) =
+if mat_ok(mat, tbl) then nl_run_v(st, mat, lay, tbl, cf, cb2, dt, k) else st $

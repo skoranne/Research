@@ -1,0 +1,38 @@
+Constant-depth NESL kernels vs the original NESL kernels and KA, vx-cpp GPU (GB10), Float64.
+Throughput in M cell-steps/s, same definitions as perf_tables.txt.  ratio = NESL / KA (>1: NESL faster).
+old = original kernels (lin: rd-scan, nl: eo-scan, cn: packing Newton); pub = as published in perf_tables.txt
+(--dag=0 value where the default run failed validation); fix = re-measured with the fixed vx-cpp (timer flush).
+new = cfd.nesl f/g/h/k: one (2K+4)-point Green-function stencil per derivative; Newton: hybrid (h) or unchecked packing (l).
+KA = MetaFD Thomas kernels (x: one work-item per line; y: coalesced); KAgr = KA with the same Green stencil.
+
+== lin: compact4 leapfrog over L periodic lines of length n ==
+     L        n |    KA_x    KA_y    KAgr | old_pub old_fix |     red    flat  nested  r_ragd | old/KA new/KA new/gr speedup
+    16      256 |   43.3    23.3     163  |    3.4     3.3  |   34.6     5.4       -       -  | 0.0761  0.799  0.212   10.5
+    64      256 |   94.6    73.9     643  |    4.7     4.7  |   50.6     7.6       -       -  |   0.05  0.535 0.0787   10.7
+   256      256 |    154     240    1475  |    2.1    26.8  |    820    10.9       -     827  |  0.112   3.42  0.556   30.6
+  1024      256 |    167     635    1853  |   76.2    73.5  |    638    44.6       -     475  |  0.116      1  0.344   8.68
+  4096      256 |    448    1768    1822  |   94.7    29.2  |    642    90.5       -     687  | 0.0165  0.363  0.352     22
+     1  1048576 |  0.755   0.859    2102  |   40.5       -  |    401     245       -       -  |   47.2    467  0.191   9.91
+    16    65536 |   19.6     5.7    2106  |   50.8       -  |    389     223       -       -  |   2.59   19.8  0.185   7.66
+   256     4096 |    112     142    2052  |   72.0    22.7  |    440     160       -       -  |   0.16   3.11  0.214   19.4
+ 65536       16 |   1105    1817    1339  |      -    36.9  |    427     144       -       -  | 0.0203  0.235  0.319   11.6
+red = cfd.nesl k (all terms in one segmented sum), flat = g, nested = f; new = best valid of these and j.  old/KA, new/KA: vs the best KA Thomas layout; new/gr: vs KA running the same stencil; speedup = new / old (fix, else pub).
+
+== cn: pointwise CN Lorentz + Kerr Newton update, M nodes ==
+       M |      KA | old_pub old_fix |  hybrid pack_nc | old/KA new/KA speedup
+   16384 |    547  |   15.4    14.6  |   18.0    18.6  | 0.0268 0.0341   1.27
+   65536 |    923  |   13.1    12.5  |   31.2    10.5  | 0.0136 0.0338   2.49
+  262144 |   1000  |    190     181  |    245     274  |  0.181  0.274   1.51
+ 1048576 |   1199  |    232     213  |    372     107  |  0.178   0.31   1.75
+
+== nl: full periodic compact4 NL Maxwell step, C cells of N nodes ==
+     C       N |      KA    KAgr | old_pub old_fix |     red    flat  nested  r_ragd | old/KA new/KA new/gr speedup
+     4     256 |    8.9    23.4  |  0.360   0.354  |    2.9     1.9       -       -  | 0.0396  0.323  0.123   8.14
+    16     256 |   21.5    89.6  |    1.2     1.2  |  0.876     3.9       -       -  | 0.0542  0.182 0.0436   3.35
+    64     256 |   70.0     348  |    2.8     2.8  |    8.1     5.1       -     5.4  | 0.0393  0.115 0.0232   2.94
+   256     256 |    104     681  |    3.5   0.657  |   70.6    18.1       -    51.8  | 0.0063  0.678  0.104    107
+  1024     256 |    114     813  |   13.6     3.5  |    151    57.8       -     142  | 0.0307   1.32  0.186   43.2
+  4096     256 |    258     803  |   29.1    26.8  |    196     142       -     166  |  0.104   0.76  0.244   7.32
+     1   65536 |    1.6     733  |    2.8       -  |    114    47.7       -       -  |   1.69   70.3  0.156   41.6
+    64    4096 |   58.1     841  |   12.8    11.5! |    226     129       -       -  |   0.22   3.88  0.268   17.6
+hybrid = cfd.nesl h (6 masked rounds, then packed tail); pack_nc = cfd.nesl l (original packing recursion, unchecked).

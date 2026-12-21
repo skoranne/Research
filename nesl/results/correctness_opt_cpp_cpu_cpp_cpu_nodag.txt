@@ -1,0 +1,212 @@
+# constant-depth NESL kernels (cfd.nesl f) vs MetaFD reference, max abs error (rel = / max|ref|)
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_t     n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_t     n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_t     n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_t     n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_f     n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_f     n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_f     n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_f     n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_f6    n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_f6    n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_f6    n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_f6    n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_r     n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_r     n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_r     n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_r     n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_nodag_t n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_nodag_t n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_nodag_t n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_nodag_t n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_nodag_f n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_nodag_f n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_nodag_f n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_nodag_f n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_nodag_f6 n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_nodag_f6 n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_nodag_f6 n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_nodag_f6 n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact4 cpp_cpu_nodag_r n=75547   max|err|=6.395e-14  rel=2.775e-15
+a+b. dbwd Green stencil ragged compact4 cpp_cpu_nodag_r n=75547   max|err|=6.395e-14  rel=2.775e-15
+b. Green solve of rhs_fwd compact4     cpp_cpu_nodag_r n=75547   max|err|=6.040e-14  rel=2.621e-15
+a+b. dfwd single line n=3 compact4     cpp_cpu_nodag_r n=3       max|err|=5.329e-15  rel=8.152e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_t     n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_t     n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_t     n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_t     n=3       max|err|=3.553e-15  rel=5.225e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_f     n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_f     n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_f     n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_f     n=3       max|err|=3.553e-15  rel=5.225e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_f6    n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_f6    n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_f6    n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_f6    n=3       max|err|=3.553e-15  rel=5.225e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_r     n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_r     n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_r     n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_r     n=3       max|err|=3.553e-15  rel=5.225e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_nodag_t n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_nodag_t n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_nodag_t n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_nodag_t n=3       max|err|=3.553e-15  rel=5.225e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_nodag_f n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_nodag_f n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_nodag_f n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_nodag_f n=3       max|err|=3.553e-15  rel=5.225e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_nodag_f6 n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_nodag_f6 n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_nodag_f6 n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_nodag_f6 n=3       max|err|=3.553e-15  rel=5.225e-16
+a+b. dfwd Green stencil ragged compact6 cpp_cpu_nodag_r n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dbwd Green stencil ragged compact6 cpp_cpu_nodag_r n=75547   max|err|=6.395e-14  rel=2.587e-15
+b. Green solve of rhs_fwd compact6     cpp_cpu_nodag_r n=75547   max|err|=6.395e-14  rel=2.587e-15
+a+b. dfwd single line n=3 compact6     cpp_cpu_nodag_r n=3       max|err|=3.553e-15  rel=5.225e-16
+c. masked Newton E                     cpp_cpu_t     n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. masked Newton F                     cpp_cpu_t     n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. masked Newton J                     cpp_cpu_t     n=20000   max|err|=5.551e-16  rel=6.439e-16
+c. masked Newton E                     cpp_cpu_h     n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. masked Newton F                     cpp_cpu_h     n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. masked Newton J                     cpp_cpu_h     n=20000   max|err|=5.551e-16  rel=6.439e-16
+c. masked Newton E                     cpp_cpu_p     n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. masked Newton F                     cpp_cpu_p     n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. masked Newton J                     cpp_cpu_p     n=20000   max|err|=5.551e-16  rel=6.439e-16
+c. masked Newton E                     cpp_cpu_nodag_t n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. masked Newton F                     cpp_cpu_nodag_t n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. masked Newton J                     cpp_cpu_nodag_t n=20000   max|err|=5.551e-16  rel=6.439e-16
+c. masked Newton E                     cpp_cpu_nodag_h n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. masked Newton F                     cpp_cpu_nodag_h n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. masked Newton J                     cpp_cpu_nodag_h n=20000   max|err|=5.551e-16  rel=6.439e-16
+c. masked Newton E                     cpp_cpu_nodag_p n=20000   max|err|=4.885e-15  rel=3.458e-15
+c. masked Newton F                     cpp_cpu_nodag_p n=20000   max|err|=4.996e-16  rel=4.790e-15
+c. masked Newton J                     cpp_cpu_nodag_p n=20000   max|err|=5.551e-16  rel=6.439e-16
+d. NL step N=256 K=200 E               cpp_cpu_t     n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_t     n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_t     n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_t     n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_t     n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=256 K=200 E               cpp_cpu_f     n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_f     n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_f     n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_f     n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_f     n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=256 K=200 E               cpp_cpu_f6    n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_f6    n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_f6    n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_f6    n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_f6    n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=256 K=200 E               cpp_cpu_r     n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_r     n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_r     n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_r     n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_r     n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=256 K=200 E               cpp_cpu_nodag_t n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_nodag_t n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_nodag_t n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_nodag_t n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_nodag_t n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=256 K=200 E               cpp_cpu_nodag_f n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_nodag_f n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_nodag_f n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_nodag_f n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_nodag_f n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=256 K=200 E               cpp_cpu_nodag_f6 n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_nodag_f6 n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_nodag_f6 n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_nodag_f6 n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_nodag_f6 n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=256 K=200 E               cpp_cpu_nodag_r n=256     max|err|=5.967e-16  rel=5.743e-15
+d. NL step N=256 K=200 H               cpp_cpu_nodag_r n=256     max|err|=5.967e-16  rel=5.014e-15
+d. NL step N=256 K=200 D               cpp_cpu_nodag_r n=256     max|err|=7.494e-16  rel=3.375e-15
+d. NL step N=256 K=200 F               cpp_cpu_nodag_r n=256     max|err|=1.082e-15  rel=3.560e-15
+d. NL step N=256 K=200 J               cpp_cpu_nodag_r n=256     max|err|=6.217e-15  rel=4.264e-15
+d. NL step N=1000 K=400 E              cpp_cpu_t     n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_t     n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_t     n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_t     n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_t     n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=1000 K=400 E              cpp_cpu_f     n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_f     n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_f     n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_f     n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_f     n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=1000 K=400 E              cpp_cpu_f6    n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_f6    n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_f6    n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_f6    n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_f6    n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=1000 K=400 E              cpp_cpu_r     n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_r     n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_r     n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_r     n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_r     n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=1000 K=400 E              cpp_cpu_nodag_t n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_nodag_t n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_nodag_t n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_nodag_t n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_nodag_t n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=1000 K=400 E              cpp_cpu_nodag_f n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_nodag_f n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_nodag_f n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_nodag_f n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_nodag_f n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=1000 K=400 E              cpp_cpu_nodag_f6 n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_nodag_f6 n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_nodag_f6 n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_nodag_f6 n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_nodag_f6 n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=1000 K=400 E              cpp_cpu_nodag_r n=1000    max|err|=1.332e-15  rel=9.021e-15
+d. NL step N=1000 K=400 H              cpp_cpu_nodag_r n=1000    max|err|=7.876e-16  rel=5.782e-15
+d. NL step N=1000 K=400 D              cpp_cpu_nodag_r n=1000    max|err|=1.485e-15  rel=6.553e-15
+d. NL step N=1000 K=400 F              cpp_cpu_nodag_r n=1000    max|err|=8.500e-16  rel=3.248e-15
+d. NL step N=1000 K=400 J              cpp_cpu_nodag_r n=1000    max|err|=7.105e-15  rel=4.383e-15
+d. NL step N=70000 K=20 E              cpp_cpu_t     n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_t     n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_t     n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_t     n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_t     n=70000   max|err|=2.665e-15  rel=2.674e-15
+d. NL step N=70000 K=20 E              cpp_cpu_f     n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_f     n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_f     n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_f     n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_f     n=70000   max|err|=2.665e-15  rel=2.674e-15
+d. NL step N=70000 K=20 E              cpp_cpu_f6    n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_f6    n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_f6    n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_f6    n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_f6    n=70000   max|err|=2.665e-15  rel=2.674e-15
+d. NL step N=70000 K=20 E              cpp_cpu_r     n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_r     n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_r     n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_r     n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_r     n=70000   max|err|=2.665e-15  rel=2.674e-15
+d. NL step N=70000 K=20 E              cpp_cpu_nodag_t n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_nodag_t n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_nodag_t n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_nodag_t n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_nodag_t n=70000   max|err|=2.665e-15  rel=2.674e-15
+d. NL step N=70000 K=20 E              cpp_cpu_nodag_f n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_nodag_f n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_nodag_f n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_nodag_f n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_nodag_f n=70000   max|err|=2.665e-15  rel=2.674e-15
+d. NL step N=70000 K=20 E              cpp_cpu_nodag_f6 n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_nodag_f6 n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_nodag_f6 n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_nodag_f6 n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_nodag_f6 n=70000   max|err|=2.665e-15  rel=2.674e-15
+d. NL step N=70000 K=20 E              cpp_cpu_nodag_r n=70000   max|err|=9.576e-16  rel=4.427e-15
+d. NL step N=70000 K=20 H              cpp_cpu_nodag_r n=70000   max|err|=8.327e-16  rel=2.505e-15
+d. NL step N=70000 K=20 D              cpp_cpu_nodag_r n=70000   max|err|=1.055e-15  rel=3.282e-15
+d. NL step N=70000 K=20 F              cpp_cpu_nodag_r n=70000   max|err|=7.772e-16  rel=1.440e-15
+d. NL step N=70000 K=20 J              cpp_cpu_nodag_r n=70000   max|err|=2.665e-15  rel=2.674e-15
+e. batched ragged cells K=150          cpp_cpu_t     n=4125    max|err|=5.773e-15  rel=4.992e-15
+e. batched ragged cells K=150          cpp_cpu_f     n=4125    max|err|=5.773e-15  rel=4.992e-15
+e. batched ragged cells K=150          cpp_cpu_f6    n=4125    max|err|=5.773e-15  rel=4.992e-15
+e. batched ragged cells K=150          cpp_cpu_r     n=4125    max|err|=5.773e-15  rel=4.992e-15
+e. batched ragged cells K=150          cpp_cpu_nodag_t n=4125    max|err|=5.773e-15  rel=4.992e-15
+e. batched ragged cells K=150          cpp_cpu_nodag_f n=4125    max|err|=5.773e-15  rel=4.992e-15
+e. batched ragged cells K=150          cpp_cpu_nodag_f6 n=4125    max|err|=5.773e-15  rel=4.992e-15
+e. batched ragged cells K=150          cpp_cpu_nodag_r n=4125    max|err|=5.773e-15  rel=4.992e-15
+worst relative error 9.021e-15 (gate 1e-12): PASS

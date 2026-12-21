@@ -1,0 +1,13 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/cfd.nesl";
+let lens = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_f.txt");
+    e0 = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_e0.txt");
+    d0 = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_e_d0.txt");
+    k = lens[0]; ls = drop(lens, 1);
+    tbl = mk_tbl(pf, 2);
+    h = pf[15]; al = pf[16]; ca = pf[17] / h; cb = pf[18] / 3.0 / h; dt = pf[0];
+    mat = flatten({{rem(i / 16, 2) : i in index(n)} : n in ls});
+    z = dist(0.0, sum(ls));
+    (e, hh, d, fp, jp) = nl_run_f6c((e0, z, d0, z, z), mat, line_layout(ls), tbl, (let (a1, b1) = dcoef_fwd(al, ca, cb) in pad6(a1, b1)), (let (a2, b2) = dcoef_bwd(al, ca, cb) in pad6(a2, b2)), dt, k);
+    pt = {partition(v, ls) : v in [e, hh, d, fp, jp]}
+in flatten({a ++ b ++ c ++ u ++ v : a in pt[0]; b in pt[1]; c in pt[2]; u in pt[3]; v in pt[4]});
