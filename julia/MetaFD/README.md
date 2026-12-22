@@ -23,12 +23,13 @@ derivations, the energy proofs and all results tables.
 | `src/vacuumqed.jl` | `VacuumQED`: planar Lifshitz/Green's-function engine at imaginary frequency. Isotropic and uniaxial layers (closed-form 4×4 Berreman modes), PEC/PMC, LiNbO3 (Zelmon UV + Barker–Loudon IR oscillators, passive; the old non-interlaced TO/LO product is kept as `LN_PH_LEGACY` / `phonons=:legacy`), Au, Si, SiO2. Vacuum-subtracted ⟨EE⟩, ⟨BB⟩, ⟨EB⟩, T_μν(z), Lifshitz pressure/energy/torque, Matsubara sums, `vacuum_invariants` audit gate, worldline QEI check. |
 | `src/spdc.jl` | `SPDC`: anisotropic (diagonal ε) RCWA with internal fields (global-matrix solve, Li factorization from `rcwa.jl`), χ2 overlap of pump and reverse fields, absolute pair-rate density (pairs/s/sr/nm/mW), closed-form TE film overlap. |
 | `src/vacuumcell.jl` | `VacuumCell` (add-on, ported from DMRG `hadamard-lifshitz` 9b3bdbe `src/casimir/`, converted to µm / `HBARC_J_UM4`): periodic RCWA unit-cell Green's function (Li inverse rule) with partition-of-unity Bloch integration for cell-averaged ρ̄(z), P̄(z); Hadamard point-split; isotropic/uniaxial/biaxial/rotated ε tensors; TGTG log-det energy with analytic pressure and torque; `check_material` (Kramers–Kronig on the imaginary axis and passivity). Use as `const VC = VacuumCell`. |
+| `src/hetero_pic.jl` | `HeteroPIC` (add-on): heterogeneous-PIC toolkit for a SiN + TFLN + III-V platform. Sellmeier/Drude data (LN, SiO2, SiN, Si, InGaAs, Au from `gold.jl`), 1D slab and complex transfer-matrix modes, 2D semi-vectorial quasi-TE FD mode solver (shift-invert), anisotropic Laplace electrostatics (C, n_RF, Z0), EO overlap Γ and Vπ·L, MZI/extinction, travelling-wave EO response, side-view SiN→LN taper (lateral EIM, EME, compact-4 / Yee FDTD via `FDTD2D`, Landau–Zener), Gaussian fiber overlaps (Marcuse), waveguide SHG/cascade and Kerr/TPA/FCA CMT, plane-wave χ2 CMT with the non-SVEA term, 1D Pockels arm phase in `NLMaxwell1D`. |
 | `phonon/` | LN phonon / thermal add-on (not part of the module). `LNPhonon.jl`: Christoffel with piezo stiffening, group velocities, Debye mode fractions, caustics, effective Cij fit, G4CMP config writer, Hankel multilayer heat conduction. `ph3/`: GB10-side phono3py / phono3py-gpu tools (`ph3tools.py` fc + κ with MACE-MP-0, `harmonic.py`, `make_nac.py`, `g4params.py` G4CMP isotope/decay constants, `collect.py`, run scripts). `g4cmp/`: Geant4/G4CMP LNOI phonon Monte Carlo (`lnoi_phonon.cc`, `CMakeLists.txt`, `run_mc.sh`, `CrystalMaps/{LiNbO3,SiO2_iso}`). |
 | `legacy/*.jl` | Julia-1.x ports of the original scripts. The bugs fixed are listed in each file header. |
 | `xpp/` | Corrected `kink_corrected.ode`; XPPAUT case files and their outputs. |
 | `meep/` | Independent MEEP 1.36 references for the unit cell, the lens and the Au rod. |
 
-`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl`, `subgrid1d.jl`, `vacuumqed.jl`, `spdc.jl` and `vacuumcell.jl` are add-on files. A script
+`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl`, `subgrid1d.jl`, `vacuumqed.jl`, `spdc.jl`, `vacuumcell.jl` and `hetero_pic.jl` are add-on files. A script
 does `using MetaFD` and then `include`s them, the same way the scripts in `scripts/` do.
 
 ## Running
@@ -54,6 +55,7 @@ Scripts, in order:
 - `80_vacuum_spdc <section>` (vacuum QED claim tests and SPDC; sections in the script header; writes `results/vacuumqed/`, `results/spdc/`)
 - `82_ln_phonon <section>` (LN phonons, κ, G4CMP parameters, MC post-processing, thermo-optic limits: `elastic ir kappa g4cmp thermal mc export summary`; heavy parts run on the GB10 via `phonon/ph3` and `phonon/g4cmp`; `82b_ln_thermo_rcwa` gives dλr/dn by RCWA; writes `results/ln_phonon/`)
 - `81_ln_design <section>` (X-cut LNOI SHG/SPDC design: `shg_valid shg_design shg_fdtd spdc_map spdc_pyramid spdc_pillars joint tolerance audit summary`; writes `results/ln_design/`)
+- `88_skywater_tfln <section>` (SkyWater SP90-class SiN + TFLN + III-V + SP-PKG analysis: `modes eo rf mzi transition lateral fiber nonlinear thermal iiiv summary all`; CPU, ~1.5 h for `all`, `transition` is the longest; writes `results/skywater_tfln/`)
 - `90_export_tex` (writes the pgfplots tables into `LaTeX/data/`)
 
 Each script writes its output to `results/<topic>/summary.txt` plus PNGs.
@@ -108,6 +110,13 @@ XPPAUT runs from the container on 10.0.0.102:
   - G4CMP LN lattice (`phonon/g4cmp/CrystalMaps/LiNbO3/config.txt`): A = 3.2e-43 s³, B = 2.5e-54 s⁴, decayTT 0.83 (Si check: A ×1.3, B ×3 vs Tamura after velocity correction).
   - G4CMP MC of the LNOI chip: ~2 % of pump-deposited phonon energy reaches five 10 µm NbN pads; 1.3 % at 20 µm, 3e-4 at 200 µm; arrivals 16–450 ns; > 96 % above 2Δ.
   - Thermo-optic: dλr/dT = 0.028 nm/K at 300 K → one linewidth at ΔT = 24 K (Q 2260) / 9.8 K (Q 5650); with A = 1e-3 and w = 30 µm, P_max ≈ 37 W / 15 W CW at 300 K.
+- **SkyWater SP90-class SiN + TFLN + III-V + SP-PKG (`88_skywater_tfln`, `src/hetero_pic.jl`, `results/skywater_tfln/summary.txt`).** SkyWater publishes no SP90 device numbers (only: 200 mm SiN, 400–2000+ nm, SP-NLO TFLN, SP-LAS III-V, SP-PKG tapered fiber with '< 0.5 dB'); all device numbers are for an assumed geometry (X-cut LN 600/300 nm rib 1.2 µm, Au, SiN 400 nm).
+  - TFLN arm n_eff 1.8882 (±7e-5), Γ = 0.50 at g = 5 µm; push-pull Vπ·L 1.26 / 2.24 / 3.77 V·cm at g = 3 / 5 / 8 µm (re-solve; the Γ formula is 14 % higher because it uses n_e, not n_eff); Au loss 0.60 dB/cm at g = 3, negligible at g ≥ 5. Quasi-static n_RF 1.94, Z0 51 Ω → 1-cm EO f3dB ≈ 38 GHz (walk-off) / 29 GHz (+0.5 dB/cm/√GHz), an estimate.
+  - MZI: crosstalk 4δ² (−28 dB at δ = 0.02); 5 nm arm-width mismatch gives 6.8π static phase per cm, so bias control is needed. 1D Pockels phase: compact-4 7e-4, Yee 2e-2 (ppw 15).
+  - SiN→TFLN dual taper: compact-4 FDTD, EME and Landau–Zener agree to ≤ 1e-3 for L ≥ 20 µm (η 0.9775 at 20 µm, 0.9995 at 40 µm); Yee needs h = 0.02 to approach compact-4 at h = 0.04. Tolerances at L = 40: bond gap 0.2 µm → 0.975, lateral offset 0.4 / 0.6 µm → 0.977 / 0.835 (3D cross-section LZ).
+  - Fiber: a confined 0.4-µm SiN tip reaches 3.1 dB to SMF-28 at best (7.9 dB at 1260 nm), but 0.45 dB to a 3-µm-MFD tapered fiber (±0.70 µm for +1 dB), consistent with SkyWater's '< 0.5 dB'. 2D FDTD matches the overlap model to 0.5 %.
+  - Nonlinear: un-poled SHG needs 544 W for −30 dB; cascaded χ2 (−0.81 /(W m), with a non-SVEA factor 1.052 the 1D FDTD confirms to 4e-4) nearly cancels LN Kerr (+0.94), so P(0.1 rad) = 76 W per cm, fragile (each alone ~11–12 W). SiN Kerr: 9.7 W·cm for 0.1 rad. Si (reference only, not SP90): 0.1 dB TPA+FCA loss at 96 mW over 1 mm.
+  - Thermal: dn_eff/dT 3.4e-5 /K, so 0.07 K arm imbalance = 0.1 rad at 1 cm. InGaAs PD on SiN: 90 % absorption in 49–160 µm for spacers of 0.05–0.2 µm. DC drift and photorefraction are literature notes only.
 - **LN nonlinear-optics design (`81_ln_design`, `results/ln_design/`, write-up `LaTeX/ln_nonlinear_design.tex`).**
   - SHG reciprocity formula vs 1D χ2 FDTD: ratios 0.994–1.007. 2D compact4 χ2 FDTD on the suspended quasi-BIC twin (Q 452): peak η/I 7.551e-11 vs RCWA 7.560e-11 (0.999), λr +1.26 nm, Q 479.
   - SHG: dimer quasi-BIC (t = 0.3, full etch, f = 0.7). Lossless η/I ∝ Q² up to 2e-7 cm²/W. With a Q_loss = 2e3 cap the optimum is critical coupling, α = 0.15 (Q_rad 2260): 1.1e-10 cm²/W, 2.4e5× the same-thickness film.

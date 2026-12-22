@@ -1,0 +1,8 @@
+# SiN -> TFLN taper: lateral misalignment dx of the LN strip over the SiN taper (3D cross-section supermodes, semi-vectorial TE,
+  h = 0.03, ε sub-sampled 12x12). Landau-Zener: κ = half the minimum supermode splitting, dδ/du from the isolated modes;
+  η = 1 − exp(−2π κ² L/|dδ/du|). (The side-view EME / FDTD cannot represent a lateral offset.)
+   dx = 0.0 um: κ = 0.3347 /um (crossing u = 0.320), dδ/du = -3.805 /um -> LZ η(L = 40 um) = 0.99939, η(20 um) = 0.97527
+   dx = 0.2 um: κ = 0.3048 /um (crossing u = 0.321), dδ/du = -3.805 /um -> LZ η(L = 40 um) = 0.99784, η(20 um) = 0.95348
+   dx = 0.4 um: κ = 0.2392 /um (crossing u = 0.321), dδ/du = -3.805 /um -> LZ η(L = 40 um) = 0.97712, η(20 um) = 0.84874
+   dx = 0.6 um: κ = 0.1652 /um (crossing u = 0.320), dδ/du = -3.805 /um -> LZ η(L = 40 um) = 0.83504, η(20 um) = 0.59385
+   (dx = 0 3D-LZ vs the side-view result of transition.txt measures the lateral-EIM error of the 2D model.)

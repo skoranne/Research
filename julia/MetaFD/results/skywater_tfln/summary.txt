@@ -1,0 +1,38 @@
+# SkyWater SP90-class SiN + TFLN heterogeneous platform: MetaFD analysis (scripts/88_skywater_tfln.jl)
+## Sources: what is public
+  SkyWater (skywatertechnology.com/sp90-photonics, /quantum-solutions, /onramp; releases 8 Sep and 27 Oct 2026):
+   * SP90 = 200 mm SiN platform, 400-2000+ nm, multiple SiN layers / thicknesses; SP-CORE (bends, splitters, crossings, rings,
+     MZIs, heaters, edge couplers); SP-NLO (TFLN for nonlinear conversion and EO modulation); SP-LAS (III-V gain, monitor PDs,
+     modulators); SP-PKG (tapered-fiber interfaces); also SP-NBN, SP-DIA. Advanced packaging: '< 0.5 dB' fiber coupling (Quantum
+     Solutions page); press reports '< 0.2 dB in visible bands' for SP-PKG (not found on a SkyWater page).
+   * OnRamp: selected companies get engineering support and early (paid, low-volume) SP90 prototype access from development runs.
+   * NOT public: any SP90 waveguide loss, SiN thickness/index, TFLN thickness/etch, Vπ, EO bandwidth, III-V device numbers.
+     No Si (SOI) layer is described for SP90. Every device number below is therefore computed from stated ASSUMPTIONS.
+## Key numbers (assumed geometry: X-cut LN 600/300 nm rib 1.2 um, Au 0.8 um, SiN 400 nm, λ = 1550 nm)
+  | quantity | value | method / cross-check |
+  |---|---|---|
+  | TFLN TE00 n_eff (1550 / 775), ng | 1.8882 / 2.0954, 2.291 | FD mode solver (h = 0.01, ±7e-05); slab / transfer-matrix checks in modes.txt |
+  | EO overlap Γ (g = 5 um) | 0.504 | Laplace + mode solver |
+  | Vπ·L push-pull, g = 3 / 5 / 8 um | 1.26 / 2.24 / 3.77 V·cm | perturbed re-solve; Γ formula 2.55 V·cm at 5 um |
+  | Au electrode optical loss, g = 3 / 5 / 8 um | 0.597 / 0.00146 / 1.82e-07 dB/cm | complex-ε mode solver (TM transfer-matrix check) |
+  | n_RF (quasi-static, g = 5), Z0 | 1.938, 50.8 Ω | capacitance ratio (CPS conformal-map check in tests) |
+  | EO 3-dB bandwidth, 1 cm (walk-off only / + 0.5 dB/cm/√GHz) | 38 / 29 GHz | quasi-static ESTIMATE |
+  | MZI crosstalk, splitter δ = 0.02 / 0.05 | -28.0 / -20.0 dB | transfer matrix (4δ²) |
+  | arm-width sensitivity dn_eff/dw | 0.1054 /um | mode solver |
+  | Pockels phase error, 1D time domain ppw 15 (compact-4 / Yee) | -7.0e-04 / 2.1e-02 | vs analytic 2πΔn L_h/λ |
+  | SiN->TFLN taper η, L = 5 / 20 / 40 / 160 um | 0.5913 / 0.9775 / 0.99949 / 0.99997 | 2D compact-4 FDTD; EME 0.5910 / 0.9773 / 0.99936 |
+  | taper L = 20 um: Yee h = 0.04 / 0.02 | 0.97997 / 0.97830 | second-order cross-check |
+  | taper tolerance (L = 40): gap 0.2 um / t_LN 570 nm / lateral 0.6 um | 0.9748 / 0.9996 / 0.8350 | EME / 3D-LZ (aligned 3D-LZ 0.99939) |
+  | fiber edge coupling, best tip: SMF-28 / tapered fiber (MFD 3) | 3.14 dB @ 0.27 um / 0.45 dB @ 0.33 um | 2D overlap; FDTD/overlap max dev 0.0049 |
+  | fiber coupling 1260 / 1625 nm (SMF) | 7.87 / 2.40 dB | fixed 1550-optimal tip |
+  | +1 dB lateral tolerance SMF / tapered | ±1.95 / ±0.70 um | overlap |
+  | un-poled SHG: η0, Lc | 12978 %/W/cm² (if phase matched), Lc = 1.87 um | mode overlap |
+  | P for SHG = −30 dB in the arm | 544 W | CMT (bounded by Δk) |
+  | P for |φ_NL| = 0.1 rad, TFLN arm 1 / 2 cm | 76.4 / 38.2 W | cascade − Kerr (they nearly cancel; each alone: 12.3 / 10.6 W at 1 cm, so the cancellation is fragile) |
+  | P for 0.1 rad, SiN 1.5x0.4, 1 cm | 9.71 W | Kerr |
+  | Si 500x220 reference: P for 0.1 dB TPA+FCA loss, 1 mm | 0.0965 W | CMT (not an SP90 layer) |
+  | FDTD/CMT cascaded phase, compact-4 / Yee (SVEA-only CMT) | 1.0004 / 0.9878 (1.0525) | 1D χ2 FDTD |
+  | FDTD/CMT SH peak compact-4 / Yee; Kerr SPM | 1.0227 / 0.0014; 0.9988 | 1D FDTD |
+  | dn_eff/dT, ΔT(arms) for 0.1 rad at 1 cm | 3.38e-05 /K, 0.0729 K | mode solver |
+  | InGaAs PD on SiN: 90 % absorption length, spacer 0.05 / 0.2 um | 48.5 / 159.6 um | complex mode solver |
+## Sections: modes eo rf mzi transition lateral fiber nonlinear thermal iiiv (results/skywater_tfln/<section>.txt)

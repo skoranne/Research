@@ -1,0 +1,14 @@
+# Thermo-optic sensitivity (mode solver with perturbed indices; dn/dT: LN n_e 3.34e-5, SiO2 0.95e-5, Si3N4 2.45e-5 /K)
+   TFLN arm: ∂n_eff/∂n_e = 0.9962, ∂n_eff/∂n_SiO2 = 0.0576 -> dn_eff/dT = 3.382e-05 /K
+   L = 1 cm: arm-to-arm ΔT for 0.1 rad = 0.0729 K; for π = 2.29 K (balanced MZI: common-mode T cancels to first order)
+   L = 2 cm: arm-to-arm ΔT for 0.1 rad = 0.0365 K; for π = 1.15 K (balanced MZI: common-mode T cancels to first order)
+   Pyroelectric field (scripts/82_ln_phonon.jl, uncompensated X-cut): Δn_e ≈ 5e-5 per K of uniform ΔT, i.e. ~1.5x dn_e/dT itself,
+   so temperature steps also bias the switch through the EO effect until the surface charge relaxes.
+## DC drift and photorefraction (LITERATURE, not computed here)
+   * DC bias drift: X-cut TFLN MZMs relax under DC bias (charge redistribution in the LN / SiO2 / interfaces), with time constants
+     from seconds to hours; the commonly reported mitigations are AC/thermal (heater) biasing or removing the oxide cladding.
+     See e.g. Holzgrafe et al., Opt. Express 32, 3619 (2024) ('relaxation of the electro-optic response in thin-film LN').
+   * Photorefraction: optical-intensity-dependent index change with slow dynamics in TFLN resonators; relevant for high-Q filters
+     more than for MZI switches at mW powers; MgO doping and annealing reduce it (e.g. Xu et al., Opt. Express 29, 5497 (2021)).
+   * Consequence for an SP90-type switch: plan a thermo-optic bias heater per MZI (SkyWater lists heaters in SP-CORE) and closed-loop bias.
+   (These citations are given from the literature as commonly cited; they were not re-verified in this run.)

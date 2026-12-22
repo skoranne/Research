@@ -1,0 +1,24 @@
+# MZI switch built from two 2x2 couplers (power coupling κ) and the push-pull TFLN arms (g = 5 um, Vπ·L = 2.237 V·cm)
+## (1) extinction / crosstalk vs splitter imbalance κ = 0.5 + δ (analytic transfer matrix; identical couplers: bar leak = 4δ²)
+   δ = 0.00: same-sign couplers ER(bar/cross) = 99.0 / 99.0 dB, worst crosstalk -324.3 dB (4δ² → -Inf dB); opposite-sign: 99.0 / 99.0 dB, -324.3 dB
+   δ = 0.01: same-sign couplers ER(bar/cross) = 34.0 / 99.0 dB, worst crosstalk -34.0 dB (4δ² → -34.0 dB); opposite-sign: 99.0 / 34.0 dB, -34.0 dB
+   δ = 0.02: same-sign couplers ER(bar/cross) = 28.0 / 99.0 dB, worst crosstalk -28.0 dB (4δ² → -28.0 dB); opposite-sign: 99.0 / 28.0 dB, -28.0 dB
+   δ = 0.05: same-sign couplers ER(bar/cross) = 20.0 / 99.0 dB, worst crosstalk -20.0 dB (4δ² → -20.0 dB); opposite-sign: 99.0 / 20.0 dB, -20.0 dB
+   δ = 0.10: same-sign couplers ER(bar/cross) = 14.0 / 99.0 dB, worst crosstalk -14.0 dB (4δ² → -14.0 dB); opposite-sign: 99.0 / 14.0 dB, -14.0 dB
+## (2) arm loss imbalance from electrode misalignment (field transmission t2 = 10^(−ΔαL/20)), ideal couplers
+   dx = 0.5 um, L = 1 cm: Δα ≈ 0.0264 dB/cm -> t2 = 0.99696, crosstalk floor -56.4 dB
+   dx = 0.5 um, L = 2 cm: Δα ≈ 0.0264 dB/cm -> t2 = 0.99393, crosstalk floor -50.3 dB
+## (3) static phase error from an arm-width mismatch Δw (mode solver dn_eff/dw, dn_eff/dt) and the bias that cancels it
+   dn_eff/dw = 0.1054 /um, dn_eff/dt(film) = 0.6271 /um
+   L = 1 cm, Δw =  5 nm: Δφ = 21.37 rad (6.80 π) -> bias 1.79 V at Vπ = 2.24 V
+   L = 1 cm, Δw = 20 nm: Δφ = 85.47 rad (27.21 π) -> bias 2.70 V at Vπ = 2.24 V
+   L = 2 cm, Δw = 20 nm: Δφ = 170.94 rad (54.41 π) -> bias 0.46 V at Vπ = 1.12 V
+## (4) Pockels phase in time-domain compact-4 vs Yee (1D, CW): arm n_eff and n_eff + Δn with Δn = λ/(2 L_sim) (π over L_sim),
+   background index-matched to n_eff (so only the Δn step reflects, r² ~ 4e-6), same grid for both runs
+   compact-4's residual (≤ 7e-4, not monotone in ppw) is the 2nd-order leapfrog time error plus the compact-4 space error, of opposite sign; Yee's is the O(h²) space error
+   compact4 ppw 10: Δφ = 3.140180 rad, analytic 2πΔn L_h/λ = 3.141101 (L_h = 99.9844 um): rel. error -2.93e-04
+   compact4 ppw 15: Δφ = 3.138916 rad, analytic 2πΔn L_h/λ = 3.141101 (L_h = 99.9844 um): rel. error -6.96e-04
+   compact4 ppw 20: Δφ = 3.139522 rad, analytic 2πΔn L_h/λ = 3.141101 (L_h = 99.9844 um): rel. error -5.03e-04
+   yee2     ppw 10: Δφ = 3.295652 rad, analytic 2πΔn L_h/λ = 3.141101 (L_h = 99.9844 um): rel. error 4.92e-02
+   yee2     ppw 15: Δφ = 3.207068 rad, analytic 2πΔn L_h/λ = 3.141101 (L_h = 99.9844 um): rel. error 2.10e-02
+   yee2     ppw 20: Δφ = 3.177709 rad, analytic 2πΔn L_h/λ = 3.141101 (L_h = 99.9844 um): rel. error 1.17e-02

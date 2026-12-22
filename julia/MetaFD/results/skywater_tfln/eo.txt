@@ -1,0 +1,17 @@
+# EO overlap and Vπ·L of the X-cut TFLN arm vs electrode gap g (Au 0.8 um on the 0.3 um slab, 8 um wide; push-pull = GSG,
+  one arm per gap). Γ = (g/V)∫_LN E_x,RF |E|²/∫|E|²; Vπ L(pp) = λ g /(2 n_e³ r33 Γ); check: re-solve the mode with Δε = −n_e⁴ r33 E_RF
+  (±20 V) -> Vπ L(pp) = λ / (4 dn_eff/dV). Static ε: LN ∥c 26.7, ⊥c 44.9, SiO2 3.9, Si 11.7 (4.7 um BOX); r33 = 30.9 pm/V (assumption).
+   g =  3.0 um: Γ = 0.5358  Vπ·L(pp) formula 1.438 V·cm, re-solve 1.263 V·cm (ratio 0.8782), Au loss 0.597 dB/cm
+   g =  4.0 um: Γ = 0.5172  Vπ·L(pp) formula 1.986 V·cm, re-solve 1.745 V·cm (ratio 0.8784), Au loss 0.0293 dB/cm
+   g =  5.0 um: Γ = 0.5041  Vπ·L(pp) formula 2.547 V·cm, re-solve 2.237 V·cm (ratio 0.8784), Au loss 0.00146 dB/cm
+   g =  6.0 um: Γ = 0.4940  Vπ·L(pp) formula 3.119 V·cm, re-solve 2.740 V·cm (ratio 0.8785), Au loss 7.29e-05 dB/cm
+   g =  7.0 um: Γ = 0.4857  Vπ·L(pp) formula 3.701 V·cm, re-solve 3.251 V·cm (ratio 0.8785), Au loss 3.64e-06 dB/cm
+   g =  8.0 um: Γ = 0.4788  Vπ·L(pp) formula 4.290 V·cm, re-solve 3.769 V·cm (ratio 0.8785), Au loss 1.82e-07 dB/cm
+   g = 10.0 um: Γ = 0.4680  Vπ·L(pp) formula 5.487 V·cm, re-solve 4.820 V·cm (ratio 0.8785), Au loss 4.56e-10 dB/cm
+   The two Vπ·L columns differ by n_eff/n_e ≈ 0.88: the Γ formula weights Δn_e = ½n_e³r33E by |E|², the re-solve applies
+   Δε = n_e⁴r33E, i.e. δn_eff = ∫Δε|E|²/(2 n_eff ∫|E|²) in the scalar normalisation. A full-vector power normalisation lies
+   between them; quote the pair as the model range (literature 600 nm X-cut, g ≈ 5 um: 2.2-2.8 V·cm, see summary).
+## electrode lateral misalignment dx at g = 5 um (each arm sees one gap; loss imbalance feeds the MZI crosstalk)
+   dx = 0.00 um: Γ = 0.5041, Au loss 0.00146 dB/cm
+   dx = 0.25 um: Γ = 0.5057, Au loss 0.00343 dB/cm
+   dx = 0.50 um: Γ = 0.5105, Au loss 0.0147 dB/cm

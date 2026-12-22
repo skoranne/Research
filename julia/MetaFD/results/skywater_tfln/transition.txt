@@ -1,0 +1,21 @@
+# SiN -> TFLN dual taper (side view, lateral effective index per layer, Ez = on-chip TE): SiN 0.4 um (w 1.5 -> 0.15 um),
+  SiO2 bond gap 0.1 um, LN strip 0.6 um (w 0.15 -> 1.2 um), SiO2 clad, λ = 1.55 um. η = power in the fundamental
+  (LN-like) output mode / power launched in the input (SiN-like) mode. Methods: 2D compact-4 FDTD (MetaFD.FDTD2D), 2D Yee,
+  forward eigenmode expansion (EME, independent), Landau-Zener (two-mode).
+   side-view supermodes: κ = 0.3263 /um at u = 0.335, dδ/du = -3.6710 /um
+## (1) efficiency vs taper length
+   L =     5 um: FDTD compact-4 (h = 0.04) 0.59127 | Yee h = 0.04 0.59612, h = 0.02 0.59278 | EME 0.59104 | LZ 0.59784 | loss c4 2.282 dB  (13 s)
+   L =    10 um: FDTD compact-4 (h = 0.04) 0.83135 | Yee h = 0.04 0.83902, h = 0.02 0.83486 | EME 0.83224 | LZ 0.83826 | loss c4 0.802 dB  (8 s)
+   L =    20 um: FDTD compact-4 (h = 0.04) 0.97748 | Yee h = 0.04 0.97997, h = 0.02 0.97830 | EME 0.97727 | LZ 0.97384 | loss c4 0.099 dB  (11 s)
+   L =    40 um: FDTD compact-4 (h = 0.04) 0.99949 | Yee (run for L ≤ 20 only) | EME 0.99936 | LZ 0.99932 | loss c4 0.002 dB  (27 s)
+   L =    80 um: FDTD compact-4 (h = 0.04) 1.00012 | Yee (run for L ≤ 20 only) | EME 0.99995 | LZ 1.00000 | loss c4 -0.001 dB  (94 s)
+   L =   160 um: FDTD compact-4 (h = 0.04) 0.99997 | Yee (run for L ≤ 20 only) | EME 0.99996 | LZ 1.00000 | loss c4 0.000 dB  (367 s)
+## (2) vertical tolerance at L = 40.0 um (EME; FDTD compact-4 at the extremes)
+   gap 0.05     EME 0.99989 (0.000 dB)  FDTD c4 -
+   gap 0.15     EME 0.99470 (0.023 dB)  FDTD c4 -
+   gap 0.20     EME 0.97482 (0.111 dB)  FDTD c4 0.97543
+   t_LN 0.57    EME 0.99963 (0.002 dB)  FDTD c4 0.99974
+   t_LN 0.63    EME 0.99884 (0.005 dB)  FDTD c4 -
+   t_SiN 0.37   EME 0.99957 (0.002 dB)  FDTD c4 -
+   t_SiN 0.43   EME 0.99915 (0.004 dB)  FDTD c4 -
+   tips +50 nm  EME 0.99939 (0.003 dB)  FDTD c4 0.99933

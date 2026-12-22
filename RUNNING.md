@@ -117,6 +117,7 @@ take a section argument; the header comment of each script lists its sections.
 | `80b_grating_convergence` | Si-grating unit cell vs diffraction orders and quadrature | `julia -t 12 --project=. scripts/80b_grating_convergence.jl` |
 | `81_ln_design` | X-cut LNOI SHG / SPDC design study | `julia --project=. scripts/81_ln_design.jl shg_design` |
 | `82_ln_phonon`, `82b_ln_thermo_rcwa` | LN phonons, κ, G4CMP, thermo-optic limits | `julia --project=. scripts/82_ln_phonon.jl summary` |
+| `88_skywater_tfln` | SkyWater SP90-class SiN + TFLN platform: EO Vπ·L, RF walk-off bandwidth, MZI crosstalk, SiN→TFLN taper (2D compact-4 FDTD vs Yee vs EME; lateral offset by 3D cross-section LZ), fiber edge coupling (overlap vs 2D FDTD), χ2/Kerr/TPA power limits (1D compact-4 FDTD vs CMT), thermal, III-V PD (`src/hetero_pic.jl`; writes `results/skywater_tfln/`) | `julia -t 16 --project=. scripts/88_skywater_tfln.jl transition` (`all`: ~1.5 h on the Mac CPU) |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
 Heavy runs belong on spark (`/scratch1/skoranne/RESEARCH_MM/Research`), wrapped the same way every time:
