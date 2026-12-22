@@ -1,0 +1,32 @@
+{
+  "engine": {
+    "image_bytes": 4288106496,
+    "name": "tern_qwen05b (ternary, P=64 K=12 Tp=4)",
+    "shard_bytes": {
+      "13": [4146794496, 412434432, 412569600, 413761536, 413945856, 413810688, 413724672, 412532736, 412434432, 412999680, 413933568, 18554880, 18591744],
+      "3": [4181028864, 448315392, 464277504],
+      "7": [4156207104, 422387712, 422387712, 422387712, 422387712, 422387712, 34467840]
+    },
+    "state_GBs": 3.2239,
+    "tok_s": 507.95,
+    "weight_GBs": 77.2533,
+    "weight_bytes": 123579904
+  },
+  "fibre_gbps": 400.0,
+  "format": "pg-llm-server-spec/1",
+  "name": "pg-llm-server",
+  "q": "auto",
+  "q_candidates": [4, 7, 9, 13, 16],
+  "targets": {
+    "crosstalk_dB": -40.0,
+    "guard_fraction": 0.1,
+    "switch_il_dB": 2.0
+  },
+  "technology": {
+    "coupler_excess_dB": [0.015, 0.0119, 0.0066, 0.0032],
+    "coupler_kappa": [0.5118, 0.5082, 0.5055, 0.5067],
+    "element_floor_dB": -35.0,
+    "p_pi_mW": 13.5,
+    "t_switch_us": 19.7
+  }
+}

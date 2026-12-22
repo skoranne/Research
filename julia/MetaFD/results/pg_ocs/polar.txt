@@ -1,0 +1,18 @@
+# polar   CPU 4 threads   2026-12-21 20:17
+polarisation diversity: a splitter at every port sends the quasi-TE part to one fabric and the quasi-TM part, through a rotator,
+to a second identical fabric; the outputs are recombined by the mirror image. Splitter numbers from pbs.txt (2D FDTD, worst
+CWDM4 wavelength); the rotator is a 3D device and its loss, 0.3 dB, is assumed.
+One splitter: TE keeps 0.568 dB less in the bar port and leaks -9.2 dB into the TM port; TM crosses with 0.171 dB of loss and leaves -15.2 dB.
+Each arm can pass further splitters in series (same port again): the unwanted polarisation is suppressed once more, the wanted one loses once more.
+   splitters on the TM arm / TE arm   added loss TE dB   added loss TM dB   PDL dB   wrong-fabric light: TE dB   TM dB
+              1 / 1                     1.136              0.943          0.194              -18.4           -30.4
+              2 / 1                     1.136              1.286          0.149              -36.7           -30.4
+              2 / 2                     2.273              1.286          0.987              -36.7           -60.9
+              3 / 2                     2.273              1.628          0.644              -55.1           -60.9
+              3 / 3                     3.409              1.628          1.781              -55.1           -91.3
+
+selected: 3 on the TM arm and 2 on the TE arm (the fewest that keep the wrong-fabric light below -38 dB): the switch gains
+2.27 dB (TE) and 1.63 dB (TM) of loss, 0.64 dB of polarisation-dependent loss, and needs twice the switch elements and chip area.
+This symmetric-coupler splitter is weak (the TM mode couples only about five times more strongly than the TE mode); better splitters
+exist but are three-dimensional designs outside the reach of the 2D solvers.
+[polar done in 1.7 s]

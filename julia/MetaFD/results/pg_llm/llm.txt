@@ -1,0 +1,41 @@
+# llm   CPU 4 threads   2026-12-21 23:24
+LLM server on the plane: engine = line, memory module = point. engine figures and shard plans computed by ~/GITHUB/bsc_julia/examples/llm/ocs_pool/run_ocs_pool.jl (stages figures, plan) from the cycle models and step programs of examples/llm/ternary and examples/redwood_gdn; copied 2026-12-21
+switch elements: wavelength-insensitive coupler (2D FDTD); settling time 19.7 us (2D heat conduction); fibre 400 Gb/s (CWDM4).
+
+engine: tern_qwen05b (ternary, P=64 K=12 Tp=4)
+  weights 123.580 MB, weight stream 77.253 GB/s, state 3.224 GB/s, 507.9 tokens/s; memory traffic 18.9 % of the 426 GB/s HBM reference
+  stored weight image 4288.106 MB; shards by the slots of the engine's step program (tables held whole in every slot that reads them)
+     q  engines  links  shards  slot us   switching/slot   fibres/link (weights+state)  elements  switch loss dB  crosstalk dB   weight memory: private -> pooled   saving   tokens/s (server)
+     4     21      5      3      656.2         3.0 %              2 + 1                   504       0.19           -61.8          90050.24 ->   35655.35 MB      2.53x          10667
+     7     57      8      3      656.2         3.0 %              2 + 1                  2394       0.19           -60.3         244422.07 ->   96778.81 MB      2.53x          28953
+     9     91     10      7      281.2         7.0 %              2 + 1                  4914       0.26           -60.1         390217.69 ->   81933.98 MB      4.76x          46223
+    16    273     17     13      151.4        13.0 %              2 + 1                 26208       0.32           -58.5        1170653.07 ->  174637.85 MB      6.70x         138670
+
+engine: redwood_gdn (Gated DeltaNet, 8 lanes)
+  weights 0.042 MB, weight stream 0.697 GB/s, state 0.068 GB/s, 16680.6 tokens/s; memory traffic 0.2 % of the 426 GB/s HBM reference
+  stored weight image 0.073 MB; shards by the slots of the engine's step program (tables held whole in every slot that reads them)
+     q  engines  links  shards  slot us   switching/slot   fibres/link (weights+state)  elements  switch loss dB  crosstalk dB   weight memory: private -> pooled   saving   tokens/s (server)
+     4     21      5      3       20.0        98.4 %              1 + 1                   336       0.19           -61.8              1.53 ->       0.51 MB      3.00x         350292
+     7     57      8      3       20.0        98.4 %              1 + 1                  1596       0.19           -60.3              4.14 ->       1.38 MB      3.00x         950792
+     9     91     10      7        8.6       229.6 %              1 + 1                  3276       0.26           -60.1              6.62 ->       0.96 MB      6.90x        1517932
+    16    273     17     13        4.6       426.5 %              1 + 1                 17472       0.32           -58.5             19.85 ->       1.55 MB     12.84x        4553795
+  A token of this engine is shorter than the switch can follow (slot 8.6 us, settling 19.7 us): its 42 kB of weights belong on the
+  chip, and only its state memory is worth pooling, with one static circuit per session.
+
+The schedule on PG(2,9), in the terms of the 1991 paper:
+  module p holds shard p mod 7; the classes mod 7 are the 7 Baer subplanes PG(2,3), and every line meets each of them.
+  slot t uses the connection pattern C_d = {(engine k, module k + d)} with d = d_t = [0, 57, 58, 80, 67, 19, 83] (d_t = t mod 7).
+  schedule_check: every slot a perfect matching along incidences, every engine meets every shard once per token: true
+  spare links per engine: 3 (the line meets one Baer subplane in 4 points: alternative modules for that shard).
+  state hand-over: engines 3 and 40 share memory module 61 and no other; every pair of engines has such a module.
+
+What this does to the HBM question, for this engine:
+  - the engine needs 80.5 GB/s of memory traffic; the optical links carry it on 3 fibres of 400 Gb/s (150 GB/s), so the memory can
+    sit in shared modules outside the package instead of an HBM stack on every engine;
+  - a module streams to one engine at a time, so it needs the bandwidth of one private memory (77.3 GB/s), not more;
+  - words read in order are stored b = q + sqrt(q) + 1 times in all instead of once per engine: a = q - sqrt(q) + 1 times less (3x, 7x,
+    13x for q = 4, 9, 16). A table read by position in every slot (RoPE) is in every shard and is not saved, so the whole image of this
+    engine shrinks by the factors of the table above. What is saved is capacity, not bandwidth: the server still moves n engine streams.
+  - the frame is the token at a full attention window; earlier tokens are shorter and the engine clock must be held (not built here).
+  - not modelled: the memory modules themselves, serialisers, the optical power budget of a real transceiver, and latency.
+[llm done in 8.5 s]

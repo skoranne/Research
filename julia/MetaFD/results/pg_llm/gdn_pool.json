@@ -1,0 +1,7 @@
+{
+  "plane_q": 9, "engines": 91, "shards": 7, "tokens_per_engine": 1, "token_clocks": 5995, "slot_clocks": 857, "guard_clocks": 1967,
+  "image_words": 4544, "shard_words": [2437, 129, 481, 485, 129, 469, 481], "pooled_words": 59943, "private_words": 413504,
+  "logit_tokens_differing": 0, "token_sequences_differing": 0, "unknown_logits": 0, "module_conflicts": 0,
+  "attachments_without_fibre": 0, "controller_overruns": 0, "controller_clocks_per_guard": 364,
+  "control_tokens_differing": 91, "tokens_per_s_private": 16680.6, "tokens_per_s_pooled": 5058.7, "ok": true
+}

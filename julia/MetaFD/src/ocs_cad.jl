@@ -15,10 +15,10 @@
 module OCSCAD
 using Printf, Statistics
 using ..PGOCS
-import ..PGOCS: point_of, member_of, terminal, path_lengths, path_il, clog2
+import ..PGOCS: point_of, member_of, terminal, path_lengths, path_il, clog2, element_il
 
 export json_parse, json_string, default_spec, budget_of, design, fabric_of, route_request, fabric_tikz, fabric_svg,
-       plane_tikz, dget, SPEC_FORMAT, DESIGN_FORMAT, REQUEST_FORMAT, PROGRAM_FORMAT
+       plane_tikz, torus_tikz, dget, SPEC_FORMAT, DESIGN_FORMAT, REQUEST_FORMAT, PROGRAM_FORMAT
 
 const SPEC_FORMAT = "pg-ocs-spec/1"
 const DESIGN_FORMAT = "pg-ocs-design/1"
@@ -189,7 +189,8 @@ default_spec(ports::Integer = 136; name::AbstractString = "palomar-class-$(ports
 
 "`Budget` from the `technology` object of a specification (missing keys keep the `Budget` defaults)."
 function budget_of(tech::AbstractDict)
-    known = Set(first.(TECH_KEYS)); push!(known, "coupler_reflection_dB", "couplers_per_stage")
+    known = Set(first.(TECH_KEYS))
+    push!(known, "coupler_reflection_dB", "couplers_per_stage", "coupler_kappa", "coupler_excess_dB", "element_floor_dB")
     for k in keys(tech)
         k in known || throw(ArgumentError("technology: unknown key \"$k\""))
     end
@@ -202,6 +203,36 @@ function budget_of(tech::AbstractDict)
     end
     get(kw, :fill, 0.5) > 0 || throw(ArgumentError("technology.fill must be positive"))
     Budget(; kw...)
+end
+
+"""
+    elements_of_tech(tech) -> Vector{ElementModel} or nothing
+
+Switch-element models, one per wavelength, when the technology gives `coupler_kappa` (a number or one value per
+wavelength), with optional `coupler_excess_dB` (same shape) and `element_floor_dB` (default -35).
+"""
+function elements_of_tech(tech)
+    haskey(tech, "coupler_kappa") || return nothing
+    k = tech["coupler_kappa"]; ks = k isa AbstractVector ? Float64.(k) : [Float64(k)]
+    e = get(tech, "coupler_excess_dB", 0.0); es = e isa AbstractVector ? Float64.(e) : fill(Float64(e), length(ks))
+    length(es) == length(ks) || throw(ArgumentError("technology.coupler_excess_dB must have one value per coupler_kappa"))
+    fl = Float64(get(tech, "element_floor_dB", -35.0))
+    [ElementModel(a; il_dc_dB = b, floor_dB = fl) for (a, b) in zip(ks, es)]
+end
+"Loss matrix: the stage model of the budget, or, with element models and switch-and-select hubs, the worst wavelength of the state-dependent loss."
+loss_matrix(F::Fabric, B::Budget, Es) = (Es === nothing || F.hub != :sas) ? il_matrix(F, B) :
+                                        reduce((x, y) -> max.(x, y), [il_matrix(F, B, E) for E in Es])
+
+const POL_KEYS = ("il_pbs_te_dB", "il_pbs_tm_dB", "leak_te_dB", "leak_tm_dB", "il_rotator_dB", "cascade", "cascade_te")
+"Polarisation-diversity numbers of a specification (`polarisation` object), or nothing."
+function polarisation_of(spec)
+    haskey(spec, "polarisation") || return nothing
+    p = spec["polarisation"]
+    for k in keys(p); k in POL_KEYS || throw(ArgumentError("polarisation: unknown key \"$k\"")); end
+    for k in POL_KEYS[1:5]; haskey(p, k) || throw(ArgumentError("polarisation needs \"$k\"")); end
+    polarisation_diversity(0.0; il_pbs_te = p["il_pbs_te_dB"], il_pbs_tm = p["il_pbs_tm_dB"], leak_te_dB = p["leak_te_dB"],
+                           leak_tm_dB = p["leak_tm_dB"], il_rot = p["il_rotator_dB"], cascade = Int(get(p, "cascade", 1)),
+                           cascade_te = Int(get(p, "cascade_te", get(p, "cascade", 1))))
 end
 
 function candidates(arch::AbstractDict, ports::Int)
@@ -245,7 +276,7 @@ function design(spec::AbstractDict; log = nothing)
     targ = get(spec, "targets", Dict{String,Any}())
     objective = get(spec, "objective", "il_max")
     objective in ("il_max", "il_mean", "elements") || throw(ArgumentError("objective must be il_max, il_mean or elements"))
-    B = budget_of(tech)
+    B = budget_of(tech); Es = elements_of_tech(tech); pol = polarisation_of(spec)
     full = get(arch, "layout_search", "full") == "full"
     best = nothing; table = Any[]; layouts = Dict{Int,Vector{NTuple{2,Int}}}()
     for (q, g, hub) in candidates(arch, Int(ports))
@@ -256,7 +287,7 @@ function design(spec::AbstractDict; log = nothing)
         cb = nothing
         for (t, c) in lay
             F = Fabric(q; g = g, hub = hub, t = t, c = c)
-            IL = il_matrix(F, B); rows, cols = downselect(IL, Int(ports)); S = IL[rows, cols]
+            IL = loss_matrix(F, B, Es); rows, cols = downselect(IL, Int(ports)); S = IL[rows, cols]
             el = element_counts(F).total
             score = objective == "il_max" ? (maximum(S), mean(S)) : objective == "il_mean" ? (mean(S), maximum(S)) : (Float64(el), maximum(S))
             (cb === nothing || score < cb.score) && (cb = (F = F, rows = rows, cols = cols, S = S, score = score, el = el))
@@ -273,7 +304,8 @@ function design(spec::AbstractDict; log = nothing)
     ia, ib = Tuple(argmax(S)); a = best.rows[ia]; b = best.cols[ib]; m = path_metrics(F, a, b); ld, ll = path_lengths(F, B, m)
     worst = obj("input" => a, "output" => b, "hub" => route(F, a, b)[1], "stages" => m[1], "crossings_hub" => m[2],
                 "crossings_longhaul" => m[3], "transitions" => B.n_via, "length_switch_cm" => r4(ld), "length_routing_cm" => r4(ll),
-                "breakdown_dB" => obj("facets" => r4(2B.il_fiber), "stages" => r4(m[1] * B.il_mzi),
+                "breakdown_dB" => obj("facets" => r4(2B.il_fiber),
+                                      "stages" => r4((Es === nothing || F.hub != :sas) ? m[1] * B.il_mzi : maximum(element_il(F, E, a, b) for E in Es)),
                                       "crossings" => r4(m[2] * B.il_x_hub + m[3] * B.il_x_long), "transitions" => r4(B.n_via * B.il_via),
                                       "propagation_switch" => r4(ld * B.alpha_dev), "propagation_routing" => r4(ll * B.alpha_long)))
     v = sort(vec(S)); nb = 24; lo = floor(v[1] * 10) / 10; hi = ceil(v[end] * 10) / 10; hi == lo && (hi = lo + 0.1)
@@ -290,12 +322,40 @@ function design(spec::AbstractDict; log = nothing)
         rl = obj("couplers_per_path" => nc, "coupler_reflection_dB" => Rc, "incoherent_sum_dB" => r4(Rc + 10log10(nc)),
                  "coherent_worst_dB" => r4(Rc + 20log10(nc)), "note" => "on-chip couplers only, before round-trip loss; facets not modelled")
     end
+    # crosstalk from the element leaks (switch-and-select hubs with an element model)
+    xt = nothing
+    if Es !== nothing && F.hub == :sas
+        w = -Inf; c = -Inf
+        for E in Es
+            pw, x = worst_crosstalk(F, E, best.rows, best.cols; restarts = 3, sweeps = 1, seed = 7)
+            w = max(w, x); c = max(c, crosstalk(F, pw, E).worst_coherent_dB)
+        end
+        xt = obj("worst_found_dB" => r4(w), "in_phase_worst_dB" => r4(c), "element_floor_dB" => Float64(get(tech, "element_floor_dB", -35.0)),
+                 "note" => "element leaks followed through every waveguide; search over permutations, a lower bound on the worst case; crossings not included")
+    end
+    # polarisation diversity: two fabrics
+    ilv = v[end] + (pol === nothing ? 0.0 : max(pol.il_te, pol.il_tm)); area = (pol === nothing ? 1 : 2) * fp.area_mm2
+    polo = pol === nothing ? nothing :
+           obj("fabrics" => 2, "added_loss_te_dB" => r4(pol.il_te), "added_loss_tm_dB" => r4(pol.il_tm), "pdl_dB" => r4(pol.pdl),
+               "wrong_fabric_light_dB" => r4(max(pol.wrong_path_te_dB, pol.wrong_path_tm_dB)), "il_max_dB" => r4(ilv), "area_mm2" => r4(area),
+               "elements" => 2 * ec.total)
     # verdict
     verdict = Any[]
-    haskey(targ, "il_max_dB") && push!(verdict, obj("target" => "il_max_dB", "limit" => targ["il_max_dB"], "value" => r4(v[end]),
-                                                    "met" => v[end] <= targ["il_max_dB"]))
-    haskey(targ, "reticle_mm2") && push!(verdict, obj("target" => "reticle_mm2", "limit" => targ["reticle_mm2"], "value" => r4(fp.area_mm2),
-                                                      "met" => fp.area_mm2 <= targ["reticle_mm2"]))
+    haskey(targ, "il_max_dB") && push!(verdict, obj("target" => "il_max_dB", "limit" => targ["il_max_dB"], "value" => r4(ilv),
+                                                    "met" => ilv <= targ["il_max_dB"]))
+    haskey(targ, "reticle_mm2") && push!(verdict, obj("target" => "reticle_mm2", "limit" => targ["reticle_mm2"], "value" => r4(area),
+                                                      "met" => area <= targ["reticle_mm2"]))
+    if haskey(targ, "crosstalk_dB")
+        xt === nothing ? push!(verdict, obj("target" => "crosstalk_dB", "limit" => targ["crosstalk_dB"], "value" => nothing, "met" => false,
+                                            "note" => "no coupler_kappa in the technology (or crossbar hubs): not evaluated")) :
+        push!(verdict, obj("target" => "crosstalk_dB", "limit" => targ["crosstalk_dB"], "value" => xt[1].second,
+                           "met" => xt[1].second <= targ["crosstalk_dB"], "note" => "element leaks only; a lower bound on the worst case"))
+    end
+    if haskey(targ, "pdl_dB")
+        pol === nothing ? push!(verdict, obj("target" => "pdl_dB", "limit" => targ["pdl_dB"], "value" => nothing, "met" => false,
+                                             "note" => "no polarisation object: the switch handles one polarisation only")) :
+        push!(verdict, obj("target" => "pdl_dB", "limit" => targ["pdl_dB"], "value" => r4(pol.pdl), "met" => pol.pdl <= targ["pdl_dB"]))
+    end
     if haskey(targ, "return_loss_dB")
         rl === nothing ? push!(verdict, obj("target" => "return_loss_dB", "limit" => targ["return_loss_dB"], "value" => nothing, "met" => false,
                                             "note" => "no coupler_reflection_dB in the technology: not evaluated")) :
@@ -321,10 +381,11 @@ function design(spec::AbstractDict; log = nothing)
                                    "for i == j any hub through i; hub terminal = rank of the point on the hub (points sorted) * g + (port-1) mod g",
                          "difference_pair_columns" => ["delta", "d1", "d2"],
                          "difference_pairs" => [[d, P.dpair[d]...] for d in 1:P.n-1]),
-        "technology" => Obj([k => getfield(B, f) for (k, f) in TECH_KEYS]),
+        "technology" => vcat(Obj([k => getfield(B, f) for (k, f) in TECH_KEYS]),
+                             Obj([k => tech[k] for k in ("coupler_kappa", "coupler_excess_dB", "element_floor_dB") if haskey(tech, k)])),
         "floorplan" => obj("area_mm2" => r4(fp.area_mm2), "side_mm" => r4(fp.side_mm), "hub_side_mm" => r4(fp.hub_side_mm),
                            "note" => "block estimate from the element count; not a routed layout"),
-        "loss" => loss, "return_loss" => rl, "targets" => verdict, "meets_targets" => !isempty(verdict) && all(t -> t[4].second, verdict),
+        "loss" => loss, "return_loss" => rl, "crosstalk" => xt, "polarisation" => polo, "targets" => verdict, "meets_targets" => !isempty(verdict) && all(t -> t[4].second, verdict),
         "candidates" => table)
 end
 
@@ -357,7 +418,8 @@ terminals and the loss; the program is traced before it is returned (`"verified"
 """
 function route_request(d, req::AbstractDict)
     get(req, "format", "") == REQUEST_FORMAT || throw(ArgumentError("request format must be \"$REQUEST_FORMAT\""))
-    F = fabric_of(d); B = budget_of(Dict{String,Any}(String(k) => v for (k, v) in pairs(Dict(dget(d, "technology")))))
+    F = fabric_of(d); tech = Dict{String,Any}(String(k) => v for (k, v) in pairs(Dict(dget(d, "technology"))))
+    B = budget_of(tech); Es = elements_of_tech(tech); IL = loss_matrix(F, B, Es)
     used = dget(d, "used_ports"); ins = Set(Int.(dget(used, "inputs"))); outs = Set(Int.(dget(used, "outputs")))
     perm = zeros(Int, F.N); rows = Any[]
     for c in get(req, "connections", Any[])
@@ -375,7 +437,7 @@ function route_request(d, req::AbstractDict)
         k, ri, ro, ti, to = route(F, a, b)
         push!(rows, obj("input" => a, "output" => b, "hub" => k, "input_branch" => ri, "input_tree_bits" => tree_bits(ri, ds),
                         "hub_in" => ti, "hub_out" => to, "hub_demux_bits" => tree_bits(to, dh), "hub_mux_bits" => tree_bits(ti, dh),
-                        "output_branch" => ro, "output_tree_bits" => tree_bits(ro, ds), "il_dB" => r4(path_il(F, B, a, b))))
+                        "output_branch" => ro, "output_tree_bits" => tree_bits(ro, ds), "il_dB" => r4(IL[a, b])))
     end
     bk = buckets(F, perm)
     obj("format" => PROGRAM_FORMAT, "design" => dget(d, "name"), "connections" => rows, "verified" => verify(F, pr, perm),
@@ -498,6 +560,40 @@ function plane_tikz(P::Plane; lines = (0, 1), radius = 3.0)
         println(io, "  \\fill[", i in on ? "black" : "black!45", "] (", f(x), ",", f(y), ") circle (", i in on ? "0.07" : "0.045", ");")
         (i in on || n <= 13) && println(io, "  \\node[font=\\scriptsize] at (", f(1.12x), ",", f(1.12y), ") {$i};")
     end
+    println(io, "\\end{tikzpicture}")
+    String(take!(io))
+end
+
+"""
+    torus_tikz(P; lines = (0, 1), cell = 0.95) -> String
+
+TikZ picture of the plane on its torus Z_a x Z_b (n = a b, the two smallest coprime factors that give n): the cell
+in row r, column c holds the residue i with i = r (mod a), i = c (mod b). The points of the chosen lines are
+marked; line k + 1 is line k moved one step along the diagonal. For a square order the rows are Baer subplanes.
+"""
+function torus_tikz(P::Plane; lines = (0, 1), cell = 0.95)
+    dims = torus_dims(P.n); length(dims) >= 2 || throw(ArgumentError("n = $(P.n) is a prime power: the plane lives on a ring, not a torus"))
+    a = dims[1]; b = P.n ÷ a; gcd(a, b) == 1 || throw(ArgumentError("torus_tikz: no coprime splitting of n = $(P.n)"))
+    io = IOBuffer(); f(x) = @sprintf("%.3f", x)
+    cols = ("red!80!black", "blue!70", "green!50!black")
+    println(io, "\\begin{tikzpicture}[x=$(cell)cm,y=$(cell)cm]")
+    println(io, "  % generated by OCSCAD.torus_tikz: PG(2,$(P.q)) on the torus Z_$(a) x Z_$(b), D = $(P.D)")
+    for r in 0:a-1
+        println(io, "  \\fill[", isodd(r) ? "black!6" : "black!12", "] (-0.5,", f(-r - 0.5), ") rectangle (", f(b - 0.5), ",", f(-r + 0.5), ");")
+        println(io, "  \\node[anchor=east,font=\\scriptsize] at (-0.6,", f(-r), ") {\$i\\equiv $(r)\$};")
+    end
+    for c in 0:b-1; println(io, "  \\node[font=\\scriptsize] at (", f(c), ",0.85) {$(c)};"); end
+    on = Dict{Int,Int}()
+    for (m, k) in enumerate(lines), p in points_on_line(P, k); haskey(on, p) || (on[p] = m); end
+    for i in 0:P.n-1
+        x = mod(i, b); y = -mod(i, a)
+        if haskey(on, i)
+            println(io, "  \\node[circle,fill=", cols[mod1(on[i], 3)], ",text=white,inner sep=1.2pt,font=\\scriptsize] at (", f(x), ",", f(y), ") {$(i)};")
+        else
+            println(io, "  \\node[font=\\tiny,text=black!55] at (", f(x), ",", f(y), ") {$(i)};")
+        end
+    end
+    println(io, "  \\node[font=\\scriptsize,anchor=south] at (", f((b - 1) / 2), ",1.15) {\$i \\bmod $(b)\$};")
     println(io, "\\end{tikzpicture}")
     String(take!(io))
 end

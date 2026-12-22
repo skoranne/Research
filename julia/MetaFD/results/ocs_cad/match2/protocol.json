@@ -1,0 +1,88 @@
+{
+  "format": "ocs-protocol/1",
+  "frames": [
+    {
+      "ops": [
+        {
+          "op": "connect",
+          "pairs": [
+            [11, 150],
+            [12, 149],
+            [150, 11]
+          ]
+        }
+      ],
+      "slot": 0
+    },
+    {
+      "ops": [
+        {
+          "inputs": [12],
+          "op": "release"
+        },
+        {
+          "op": "connect",
+          "pairs": [
+            [13, 149]
+          ]
+        }
+      ],
+      "slot": 1
+    },
+    {
+      "ops": [
+        {
+          "op": "release_all"
+        },
+        {
+          "kind": "round_robin",
+          "op": "pattern",
+          "round": 1
+        }
+      ],
+      "slot": 2
+    },
+    {
+      "ops": [
+        {
+          "op": "release_all"
+        },
+        {
+          "kind": "round_robin",
+          "op": "pattern",
+          "round": 6
+        }
+      ],
+      "slot": 3
+    },
+    {
+      "ops": [
+        {
+          "op": "release_all"
+        },
+        {
+          "d": 1,
+          "e": 0,
+          "kind": "translation",
+          "op": "pattern"
+        }
+      ],
+      "slot": 4
+    },
+    {
+      "ops": [
+        {
+          "op": "release_all"
+        },
+        {
+          "d": 0,
+          "kind": "multiplier",
+          "op": "pattern",
+          "t": 5
+        }
+      ],
+      "slot": 5
+    }
+  ],
+  "slot_us": 1000.0
+}

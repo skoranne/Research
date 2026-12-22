@@ -1,0 +1,19 @@
+# gapext   CPU 6 threads   2026-12-21 23:01
+SiN 0.4 bus under SiN 0.4 x 1.0 guide at larger layer gaps (side view, h = 20 nm), then the target budget of beyond.txt at these gaps
+  reference member: T-1 = +1.8e-05, R = 1.3e-11, residual 8.3e-09
+  gap um    loss dB, far monitor @ 1271 1291 1311 1331 nm     near monitor                          reflection dB (worst)
+   1.40     0.000036 0.000037 0.000041 0.000043     0.000090 0.000093 0.000086 0.000067      -107.7
+   1.60     -0.000009 -0.000003 0.000003 0.000005     0.000042 0.000029 0.000010 -0.000016      -110.3
+  The two monitors differ by up to 5.6e-05 dB, so a crossing is never counted below 1.0e-4 dB.
+
+  target budget of beyond.txt (facet 0.30 dB, transition 0.020 dB, Si 0.5 dB/cm, SiN 0.02 dB/cm, element 300 x 20 um, fill 0.6),
+  wavelength-insensitive coupler, best 136 x 136 ports, against the layer gap:
+   gap um   crossing dB (counted)   best design   IL min   mean    max     crossings on the worst path   with polarisation diversity, max
+    1.2        0.00030            PG(2,5) x 5    1.72    1.99    2.19            1682                         4.47
+    1.4        0.00010            PG(2,5) x 5    1.67    1.77    1.87            1610                         4.14
+    1.6        0.00010            PG(2,5) x 5    1.67    1.77    1.87            1610                         4.14
+
+  best: gap 1.4 um, PG(2,5) with 5 ports per point: worst case 1.87 dB for one polarisation, 0.13 dB below Palomar's 2 dB.
+  This holds only if the fibre facets, the layer transitions and the waveguide losses reach the targets above; none of them is
+  designed here, and a transition across a larger gap is harder. With polarisation diversity the switch stays above 2 dB.
+[gapext done in 357.8 s]

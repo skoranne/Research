@@ -140,3 +140,59 @@ end
     p = CAD.plane_tikz(PGOCS.Plane(2); lines = (0, 1, 2))
     @test count("cycle;", p) == 3 && count("\\fill", p) == 7
 end
+
+@testset "ocscad: element model, crosstalk and polarisation in the specification" begin
+    spec = CAD.default_spec(12; name = "x12"); spec["architecture"]["q"] = 3; spec["architecture"]["hub"] = "sas"
+    spec["architecture"]["layout_search"] = "fast"
+    t = spec["technology"]; t["coupler_kappa"] = Any[0.42, 0.5, 0.58]; t["coupler_excess_dB"] = Any[0.01, 0.02, 0.01]; t["element_floor_dB"] = -30.0
+    spec["polarisation"] = Dict{String,Any}("il_pbs_te_dB" => 0.1, "il_pbs_tm_dB" => 0.2, "leak_te_dB" => -15.0, "leak_tm_dB" => -20.0,
+                                           "il_rotator_dB" => 0.3, "cascade" => 2)
+    spec["targets"] = Dict{String,Any}("il_max_dB" => 100.0, "reticle_mm2" => 1e6, "crosstalk_dB" => -10.0, "pdl_dB" => 2.0)
+    d = CAD.json_parse(CAD.json_string(CAD.design(spec)))
+    F = CAD.fabric_of(d); B = CAD.budget_of(Dict{String,Any}(k => v for (k, v) in d["technology"] if !(k in ("coupler_kappa", "coupler_excess_dB", "element_floor_dB"))))
+    Es = [PGOCS.ElementModel(k; il_dc_dB = e, floor_dB = -30.0) for (k, e) in zip((0.42, 0.5, 0.58), (0.01, 0.02, 0.01))]
+    @test d["technology"]["coupler_kappa"] == [0.42, 0.5, 0.58] && d["technology"]["element_floor_dB"] == -30.0
+    ins = Int.(d["used_ports"]["inputs"]); outs = Int.(d["used_ports"]["outputs"])
+    S = reduce((x, y) -> max.(x, y), [PGOCS.il_matrix(F, B, E) for E in Es])[ins, outs]            # worst wavelength, by state
+    @test d["loss"]["il_max_dB"] ≈ maximum(S) atol = 1e-4
+    @test d["loss"]["il_max_dB"] < maximum(PGOCS.il_matrix(F, B)[ins, outs]) + 16 * 0.5          # not the stage model
+    @test maximum(S) > maximum(PGOCS.il_matrix(F, B, Es[2])[ins, outs])                           # the band edge is worse than the centre
+    x = d["crosstalk"]
+    @test x["worst_found_dB"] ≈ maximum(PGOCS.worst_crosstalk(F, E, ins, outs; restarts = 3, sweeps = 1, seed = 7)[2] for E in Es) atol = 1e-4
+    @test x["in_phase_worst_dB"] >= x["worst_found_dB"] && x["element_floor_dB"] == -30.0
+    @test -60 < x["worst_found_dB"] < -15                          # second order in a -15.9 dB leak
+    p = d["polarisation"]
+    @test (p["fabrics"], p["added_loss_te_dB"], p["added_loss_tm_dB"], p["wrong_fabric_light_dB"]) == (2, 0.4, 1.4, -60.0) && p["pdl_dB"] ≈ 1.0
+    @test p["il_max_dB"] ≈ d["loss"]["il_max_dB"] + 1.4 atol = 1e-4
+    @test sum(values(d["loss"]["worst_connection"]["breakdown_dB"])) ≈ d["loss"]["il_max_dB"] atol = 2e-3    # the stage term is the element loss
+    @test p["area_mm2"] ≈ 2 * d["floorplan"]["area_mm2"] atol = 1e-3
+    @test p["elements"] == 2 * d["fabric"]["elements"]["total"]
+    v = Dict(t["target"] => t for t in d["targets"])
+    @test v["il_max_dB"]["value"] == p["il_max_dB"] && v["reticle_mm2"]["value"] == p["area_mm2"]   # the verdict uses both fabrics
+    @test v["crosstalk_dB"]["value"] == x["worst_found_dB"] && v["crosstalk_dB"]["met"] && v["pdl_dB"]["met"] && d["meets_targets"]
+    s2 = deepcopy(spec); s2["targets"]["crosstalk_dB"] = -80.0; @test !CAD.dget(CAD.design(s2), "meets_targets")
+    s3 = deepcopy(spec); s3["targets"]["pdl_dB"] = 0.5; @test !CAD.dget(CAD.design(s3), "meets_targets")
+    s4 = deepcopy(spec); delete!(s4, "polarisation"); d4 = CAD.design(s4)                           # one polarisation: the PDL target cannot be met
+    @test CAD.dget(d4, "polarisation") === nothing && !CAD.dget(d4, "meets_targets")
+    s5 = deepcopy(spec); delete!(s5["technology"], "coupler_kappa"); delete!(s5["technology"], "coupler_excess_dB"); d5 = CAD.design(s5)
+    @test CAD.dget(d5, "crosstalk") === nothing && !CAD.dget(d5, "meets_targets")                   # crosstalk not evaluated counts as not met
+    for bad in ("polarisation" => Dict{String,Any}("il_pbs_te_dB" => 0.1), "polarisation" => merge(spec["polarisation"], Dict{String,Any}("x" => 1)))
+        s6 = deepcopy(spec); s6[bad.first] = bad.second; @test_throws ArgumentError CAD.design(s6)
+    end
+    s7 = deepcopy(spec); s7["technology"]["coupler_excess_dB"] = Any[0.01]; @test_throws ArgumentError CAD.design(s7)
+    # a compiled request reports the same state-dependent loss
+    req = Dict{String,Any}("format" => CAD.REQUEST_FORMAT, "connections" => Any[Any[ins[1], outs[3]], Any[ins[2], outs[1]]])
+    pr = CAD.route_request(d, req)
+    @test CAD.dget(CAD.dget(pr, "connections")[1], "il_dB") ≈ S[1, 3] atol = 1e-4
+end
+
+@testset "ocscad: the plane on its torus (TikZ)" begin
+    P = PGOCS.Plane(9); t = OCSCAD.torus_tikz(P; lines = (0, 1))
+    @test startswith(t, "\\begin{tikzpicture}") && occursin("\\end{tikzpicture}", t)
+    marked = [parse(Int, m.captures[1]) for m in eachmatch(r"text=white[^{]*\{(\d+)\};", t)]
+    @test sort(marked) == sort(union(PGOCS.points_on_line(P, 0), PGOCS.points_on_line(P, 1)))          # 19 points: the two lines share one
+    @test length(collect(eachmatch(r"\\node\[font=\\tiny", t))) == 91 - 19
+    # the cell of residue 58 is row 58 mod 7 = 2, column 58 mod 13 = 6
+    @test occursin("at (6.000,-2.000) {58};", t)
+    @test_throws ArgumentError OCSCAD.torus_tikz(PGOCS.Plane(5))                                       # n = 31: a ring
+end

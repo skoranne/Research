@@ -1,0 +1,17 @@
+# thermal   CPU 8 threads   2026-12-21 22:07
+thermo-optic phase shifter, 2D heat conduction in the cross-section (finite volumes, banded Cholesky, backward Euler)
+Si core 0.40 x 0.22 um on 2.0 um buried oxide, 1.0 um oxide above the core, TiN heater 2.0 x 0.12 um; substrate an ideal sink;
+top and sides adiabatic; dn/dT = 1.86e-4 /K at 1310 nm. An ideal sink and no spreading along the guide: P_pi is a lower bound.
+  check, uniform slab heated over its whole width: R = 1.5217e-01 K m/W (analytic y/(k W) = 1.5217e-01); 1/e time 4.89 us
+   grid um   R (K m/W)   P_pi (mW)   rise 10-90 % (us)   1/e (us)   99 % (us)   neighbour 25 um away
+    0.100    0.2627       13.4            8.3              3.6        19.2          1.7e-04
+    0.050    0.2614       13.5            8.6              3.8        19.7          1.7e-04
+   sensitivity (grid 0.1 um):  buried oxide um / cladding um   P_pi (mW)   rise (us)   99 % (us)
+                                       1.0 / 1.0               20.4        4.4        10.0
+                                       2.0 / 1.0               13.4        8.3        19.2
+                                       3.0 / 1.0               10.8       13.2        31.2
+                                       2.0 / 0.5               11.1        5.9        13.6
+                                       2.0 / 2.0               18.3       14.4        33.2
+
+  used below: P_pi = 13.5 mW, switching settled to 1 % in 19.7 us. Palomar: millisecond switching (commercial MEMS: 10 to 20 ms).
+[thermal done in 59.1 s]

@@ -11,17 +11,31 @@
   "format": "pg-ocs-spec/1",
   "name": "palomar-class-136",
   "objective": "il_max",
+  "polarisation": {
+    "cascade": 3,
+    "cascade_te": 2,
+    "il_pbs_te_dB": 0.5682,
+    "il_pbs_tm_dB": 0.1714,
+    "il_rotator_dB": 0.3,
+    "leak_te_dB": -9.2,
+    "leak_tm_dB": -15.2
+  },
   "ports": 136,
   "targets": {
+    "crosstalk_dB": -40.0,
     "il_max_dB": 2.0,
+    "pdl_dB": 0.5,
     "reticle_mm2": 858.0,
     "return_loss_dB": -38.0
   },
   "technology": {
     "alpha_routing_dB_per_cm": 0.2,
     "alpha_switch_dB_per_cm": 1.5,
-    "coupler_reflection_dB": -47.9,
+    "coupler_excess_dB": [0.015, 0.0119, 0.0066, 0.0032],
+    "coupler_kappa": [0.5118, 0.5082, 0.5055, 0.5067],
+    "coupler_reflection_dB": -37.7,
     "couplers_per_stage": 2,
+    "element_floor_dB": -35.0,
     "element_width_um": 25.0,
     "fill": 0.5,
     "il_crossing_hub_dB": 0.0003,

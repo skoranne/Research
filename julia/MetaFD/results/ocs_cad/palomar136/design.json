@@ -1332,7 +1332,10 @@
     "alpha_routing_dB_per_cm": 0.2,
     "stage_length_um": 400.0,
     "element_width_um": 25.0,
-    "fill": 0.5
+    "fill": 0.5,
+    "coupler_kappa": [0.5118, 0.5082, 0.5055, 0.5067],
+    "coupler_excess_dB": [0.015, 0.0119, 0.0066, 0.0032],
+    "element_floor_dB": -35.0
   },
   "floorplan": {
     "area_mm2": 1109.8,
@@ -1342,14 +1345,14 @@
   },
   "loss": {
     "connections": 18496,
-    "il_min_dB": 7.4339,
-    "il_median_dB": 7.9031,
-    "il_mean_dB": 7.9579,
-    "il_p95_dB": 8.4351,
-    "il_max_dB": 8.7051,
+    "il_min_dB": 5.2141,
+    "il_median_dB": 5.6813,
+    "il_mean_dB": 5.7363,
+    "il_p95_dB": 6.2124,
+    "il_max_dB": 6.4852,
     "histogram": {
-      "edges_dB": [7.4, 7.4583, 7.5167, 7.575, 7.6333, 7.6917, 7.75, 7.8083, 7.8667, 7.925, 7.9833, 8.0417, 8.1, 8.1583, 8.2167, 8.275, 8.3333, 8.3917, 8.45, 8.5083, 8.5667, 8.625, 8.6833, 8.7417, 8.8],
-      "counts": [15, 205, 510, 1009, 1678, 1525, 1317, 1559, 1872, 758, 1304, 842, 1726, 746, 1036, 532, 672, 310, 110, 250, 224, 260, 36, 0]
+      "edges_dB": [5.2, 5.2542, 5.3083, 5.3625, 5.4167, 5.4708, 5.525, 5.5792, 5.6333, 5.6875, 5.7417, 5.7958, 5.85, 5.9042, 5.9583, 6.0125, 6.0667, 6.1208, 6.175, 6.2292, 6.2833, 6.3375, 6.3917, 6.4458, 6.5],
+      "counts": [43, 259, 533, 1041, 1576, 1420, 1157, 1432, 1945, 758, 1182, 778, 1302, 1238, 686, 916, 438, 652, 262, 100, 238, 230, 216, 94]
     },
     "worst_connection": {
       "input": 65,
@@ -1363,7 +1366,7 @@
       "length_routing_cm": 8.1813,
       "breakdown_dB": {
         "facets": 2.0,
-        "stages": 2.7312,
+        "stages": 0.5114,
         "crossings": 0.4776,
         "transitions": 0.9,
         "propagation_switch": 0.96,
@@ -1373,28 +1376,57 @@
   },
   "return_loss": {
     "couplers_per_path": 32,
-    "coupler_reflection_dB": -47.9,
-    "incoherent_sum_dB": -32.8485,
-    "coherent_worst_dB": -17.797,
+    "coupler_reflection_dB": -37.7,
+    "incoherent_sum_dB": -22.6485,
+    "coherent_worst_dB": -7.597,
     "note": "on-chip couplers only, before round-trip loss; facets not modelled"
+  },
+  "crosstalk": {
+    "worst_found_dB": -58.5829,
+    "in_phase_worst_dB": -51.2369,
+    "element_floor_dB": -35.0,
+    "note": "element leaks followed through every waveguide; search over permutations, a lower bound on the worst case; crossings not included"
+  },
+  "polarisation": {
+    "fabrics": 2,
+    "added_loss_te_dB": 2.2728,
+    "added_loss_tm_dB": 1.6284,
+    "pdl_dB": 0.6444,
+    "wrong_fabric_light_dB": -55.2,
+    "il_max_dB": 8.758,
+    "area_mm2": 2219.6,
+    "elements": 110980
   },
   "targets": [
     {
       "target": "il_max_dB",
       "limit": 2.0,
-      "value": 8.7051,
+      "value": 8.758,
       "met": false
     },
     {
       "target": "reticle_mm2",
       "limit": 858.0,
-      "value": 1109.8,
+      "value": 2219.6,
+      "met": false
+    },
+    {
+      "target": "crosstalk_dB",
+      "limit": -40.0,
+      "value": -58.5829,
+      "met": true,
+      "note": "element leaks only; a lower bound on the worst case"
+    },
+    {
+      "target": "pdl_dB",
+      "limit": 0.5,
+      "value": 0.6444,
       "met": false
     },
     {
       "target": "return_loss_dB",
       "limit": -38.0,
-      "value": -32.8485,
+      "value": -22.6485,
       "met": false,
       "note": "value = incoherent sum; met only if the coherent worst case is below the limit"
     }
@@ -1407,8 +1439,8 @@
       "hub": "sas",
       "ports_built": 140,
       "hub_size": 60,
-      "il_max_dB": 9.2677,
-      "il_mean_dB": 8.3471,
+      "il_max_dB": 7.0458,
+      "il_mean_dB": 6.1253,
       "elements": 50120,
       "chip_side_mm": 31.6607
     },
@@ -1429,8 +1461,8 @@
       "hub": "sas",
       "ports_built": 143,
       "hub_size": 44,
-      "il_max_dB": 8.896,
-      "il_mean_dB": 8.0385,
+      "il_max_dB": 6.672,
+      "il_mean_dB": 5.8167,
       "elements": 50050,
       "chip_side_mm": 31.6386
     },
@@ -1451,8 +1483,8 @@
       "hub": "sas",
       "ports_built": 147,
       "hub_size": 35,
-      "il_max_dB": 9.1988,
-      "il_mean_dB": 8.4344,
+      "il_max_dB": 6.6982,
+      "il_mean_dB": 5.9333,
       "elements": 51156,
       "chip_side_mm": 31.9862
     },
@@ -1473,8 +1505,8 @@
       "hub": "sas",
       "ports_built": 155,
       "hub_size": 30,
-      "il_max_dB": 8.7051,
-      "il_mean_dB": 7.9579,
+      "il_max_dB": 6.4852,
+      "il_mean_dB": 5.7363,
       "elements": 55490,
       "chip_side_mm": 33.3137
     },
@@ -1495,8 +1527,8 @@
       "hub": "sas",
       "ports_built": 171,
       "hub_size": 24,
-      "il_max_dB": 9.1533,
-      "il_mean_dB": 8.0722,
+      "il_max_dB": 6.9293,
+      "il_mean_dB": 5.8508,
       "elements": 65322,
       "chip_side_mm": 36.1447
     },
@@ -1517,8 +1549,8 @@
       "hub": "sas",
       "ports_built": 146,
       "hub_size": 18,
-      "il_max_dB": 9.4801,
-      "il_mean_dB": 8.3452,
+      "il_max_dB": 6.9775,
+      "il_mean_dB": 5.8445,
       "elements": 47012,
       "chip_side_mm": 30.6633
     },
@@ -1539,8 +1571,8 @@
       "hub": "sas",
       "ports_built": 182,
       "hub_size": 20,
-      "il_max_dB": 9.6767,
-      "il_mean_dB": 8.6564,
+      "il_max_dB": 7.1743,
+      "il_mean_dB": 6.1564,
       "elements": 72436,
       "chip_side_mm": 38.0621
     },
@@ -1561,8 +1593,8 @@
       "hub": "sas",
       "ports_built": 183,
       "hub_size": 14,
-      "il_max_dB": 9.7162,
-      "il_mean_dB": 8.3755,
+      "il_max_dB": 7.4964,
+      "il_mean_dB": 6.1539,
       "elements": 71370,
       "chip_side_mm": 37.7809
     },

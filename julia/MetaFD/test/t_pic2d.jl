@@ -66,3 +66,39 @@ end
     @test all(abs.(abs.(d.phase) .- π / 2) .< 0.1)                     # symmetric coupler: quadrature outputs
     golden("pic2d", "dc_h04_cross_L6" => d.cross[1, 2]; rtol = 1e-4)
 end
+
+@testset "pic2d: wavelength-insensitive coupler model, arm bump, quasi-TM coupler" begin
+    # bump geometry: zero at both ends, amplitude at the centre, extra length pi^2 A^2 / (4 L) for a shallow bump
+    @test pic_bump(3.0, 3.0, 10.0, 0.8)[1] == 0
+    @test pic_bump(13.0, 3.0, 10.0, 0.8)[1] ≈ 0 atol = 1e-12
+    @test all(pic_bump(8.0, 3.0, 10.0, 0.8) .≈ (0.8, 1.0))
+    @test pic_bump_extra(40.0, 0.2) ≈ π^2 * 0.2^2 / (4 * 40.0) rtol = 1e-3
+    @test pic_bump_extra(14.0, 0.9) > π^2 * 0.9^2 / (4 * 14.0) * 0.97 && pic_bump_extra(14.0, 0.0) == 0
+    A = pic_bump_amp(14.0, 0.9, 0.335)
+    @test pic_bump_extra(14.0, 0.9 + A) - pic_bump_extra(14.0, 0.9) ≈ 0.335 atol = 1e-9
+    # circuit model: no delay -> the two couplers add their phases; a delay of pi subtracts them
+    c0 = [0.1, 0.12]; c1 = [0.04, 0.05]; ne = [2.6, 2.6]; lams = [1.3, 1.3]
+    @test pic_winc_model(c0, c1, ne, lams, 7.0, 4.0, 0.0) ≈ [sin(2 * 0.1 + 0.04 * 11)^2, sin(2 * 0.12 + 0.05 * 11)^2]
+    @test pic_winc_model(c0, c1, ne, lams, 7.0, 4.0, 1.3 / 2.6 / 2) ≈ [sin(0.04 * 3)^2, sin(0.05 * 3)^2]
+    @test all(0 .<= pic_winc_model(c0, c1, ne, lams, 20.0, 9.0, 0.3) .<= 1)
+    # the design search flattens a coupler whose phase grows by 25 % across the band
+    c0 = [0.086, 0.094, 0.103, 0.111]; c1 = [0.0407, 0.0439, 0.0473, 0.0510]; ne = [2.614, 2.603, 2.592, 2.581]
+    e, La, Lb, dL = pic_winc_design(c0, c1, ne, PIC_OBAND)
+    k = pic_winc_model(c0, c1, ne, PIC_OBAND, La, Lb, dL)
+    @test e == maximum(abs.(k .- 0.5)) && e < 0.01 && La >= Lb
+    single = [sin(c0[f] + c1[f] * (π / 4 - c0[3]) / c1[3])^2 for f in 1:4]              # one coupler, 3 dB at 1311 nm
+    @test maximum(k) - minimum(k) < 0.1 * (maximum(single) - minimum(single))
+    @test_throws ArgumentError pic_winc([(La = 4.0, Lb = 4.0, A = 3.0)]; h = 0.04)      # the bulge would leave the domain
+    # FDTD, coarse grid: the delay changes the splitting ratio, power is conserved
+    w = pic_winc([(La = 4.0, Lb = 4.0, A = 0.0), (La = 4.0, Lb = 4.0, A = 0.5)]; h = 0.04, lams = [1.311], Ls = 6.0, Lm = 10.0)
+    @test all(0.96 .< w.bar .+ w.cross .< 1.005)
+    @test abs(w.cross[1, 2] - w.cross[1, 1]) > 0.05
+    @test maximum(w.R) < 1e-3
+    # quasi-TM (Ez solver, TM slab index) couples several times more strongly than quasi-TE over the same coupler
+    @test pic_soi_core_tm() ≈ 2.3991 atol = 1e-4
+    tm = pic_dc([4.0]; pol = :E, n_core = pic_soi_core_tm(), h = 0.04, lams = [1.311], Ls = 6.0)
+    te = pic_dc([4.0]; h = 0.04, lams = [1.311], Ls = 6.0)
+    @test tm.cross[1, 1] > 4 * te.cross[1, 1] > 0.1
+    @test 0.97 < tm.bar[1, 1] + tm.cross[1, 1] < 1.005
+    golden("pic2d", "dc_tm_h04_cross_L4" => tm.cross[1, 1], "winc_h04_cross_A0" => w.cross[1, 1]; rtol = 1e-4)
+end

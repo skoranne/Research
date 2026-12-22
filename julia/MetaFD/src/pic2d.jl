@@ -294,6 +294,8 @@ const PIC_OBAND = [1.271, 1.291, 1.311, 1.331]    # CWDM4 grid (um)
 
 "Effective index of the TE0 mode of a 220 nm Si slab in SiO2 at 1310 nm: the core index of the top-view model."
 pic_soi_core(; t = 0.22, lam = 1.31) = pic_slab_mode(PIC_N_SI, PIC_N_SIO2, t, lam; pol = :E).neff
+"Effective index of the TM0 mode of the same slab: the core index of the top-view model of quasi-TM strips (pol :E)."
+pic_soi_core_tm(; t = 0.22, lam = 1.31) = pic_slab_mode(PIC_N_SI, PIC_N_SIO2, t, lam; pol = :H).neff
 
 """
     pic_straight(pol; n_core, n_clad, width, L=10, h=0.02, lams=PIC_OBAND, npml=40) -> NamedTuple
@@ -364,35 +366,22 @@ function pic_sbend(y, y0, Ls, x0, dx)
 end
 
 """
-    pic_dc(Lcs; gap, width, n_core, n_clad, sep=3.0, Ls=8.0, ...) -> NamedTuple
-
-Top view (pol :H) of a directional coupler: two guides `sep` apart at the ports, brought to `gap` over cosine
-S-bends of length Ls, straight coupling length Lcs[k] (batch). Port 1 (left guide, bottom) is excited.
-Returns bar (left, top) and cross (right, top) power transmission, reflection and the excess loss 1 - bar - cross.
+Run a two-guide, four-port top-view device: `insides[k](x - xm, y)` is the core region of batch member k in
+coordinates centred on the device axis; the guides are `sep` apart at both ends. Port 1 (left guide, bottom) is
+excited. Returns bar (left, top) and cross (right, top) power transmission, the reflection into port 1, the power
+coupled back into the other input guide (`iso`) and the phase of cross relative to bar.
 """
-function pic_dc(Lcs::AbstractVector; gap = 0.2, width = 0.4, n_core = pic_soi_core(), n_clad = PIC_N_SIO2, sep = 3.0,
-                Ls = 8.0, h = 0.02, lams = PIC_OBAND, npml::Int = 40, lead = 3.0, margin = 1.4, scheme = :compact4)
-    pad = npml * h; Lmax = maximum(Lcs)
-    Lx = 2pad + 2margin + sep + width; Ly = 2pad + 2lead + 2Ls + Lmax
-    xm = Lx / 2; yc = Ly / 2; d0 = sep / 2; d1 = (width + gap) / 2
-    regs = Vector{Any}[]
-    for Lc in Lcs
-        ya = yc - Lc / 2 - Ls; yb = yc + Lc / 2
-        off(y) = y < yc ? pic_sbend(y, ya, Ls, d0, d1 - d0) : pic_sbend(y, yb, Ls, d1, d0 - d1)
-        ins = (x, y) -> begin
-            d, f = off(y)
-            abs(abs(x - xm) - d) <= width / 2 * f
-        end
-        push!(regs, [(ins, n_core^2)])
-    end
-    sim = PICSim(:H, regs, Lx, Ly, h; eps_bg = n_clad^2, lams = lams, npml = npml, scheme = scheme)
+function pic_two_guide(pol::Symbol, insides::AbstractVector, Ly; width, n_core, n_clad, sep, h, lams, npml, margin, scheme)
+    pad = npml * h; Lx = 2pad + 2margin + sep + width; xm = Lx / 2; d0 = sep / 2
+    regs = Vector{Any}[[((x, y) -> ins(x - xm, y), n_core^2)] for ins in insides]
+    sim = PICSim(pol, regs, Lx, Ly, h; eps_bg = n_clad^2, lams = lams, npml = npml, scheme = scheme)
     hs = min(margin, 1.2, sep / 2)
     pic_add_source!(sim, :y, pad + 1.0, xm - d0, width, n_core, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "in", :y, pad + 2.6, xm - d0, width, n_core, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "bar", :y, Ly - pad - 1.5, xm - d0, width, n_core, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "cross", :y, Ly - pad - 1.5, xm + d0, width, n_core, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "iso", :y, pad + 2.6, xm + d0, width, n_core, n_clad; halfspan = hs)
-    ng = n_core^2 / pic_slab_mode(n_core, n_clad, width, 1 / sim.f0; pol = :H).neff
+    ng = n_core^2 / pic_slab_mode(n_core, n_clad, width, 1 / sim.f0; pol = pol).neff
     pic_run!(sim; T_end = sim.t0 + 5sim.tw + ng * Ly + 10)
     Pi, Ri, th = pic_power(sim.mons[1])
     Pb, _, _ = pic_power(sim.mons[2]; theta = th); Pc, _, _ = pic_power(sim.mons[3]; theta = th)
@@ -400,6 +389,104 @@ function pic_dc(Lcs::AbstractVector; gap = 0.2, width = 0.4, n_core = pic_soi_co
     Ab = pic_modal(sim.mons[2]; theta = th)[1]; Ac = pic_modal(sim.mons[3]; theta = th)[1]
     (bar = Pb ./ Pi, cross = Pc ./ Pi, R = Ri ./ Pi, iso = Piso ./ Pi, phase = angle.(Ac ./ Ab),
      residual = pic_residual(sim), sim = sim)
+end
+
+"""
+    pic_dc(Lcs; pol=:H, gap, width, n_core, n_clad, sep=3.0, Ls=8.0, ...) -> NamedTuple
+
+Top view of a directional coupler: two guides `sep` apart at the ports, brought to `gap` over cosine S-bends of
+length Ls, straight coupling length Lcs[k] (batch). `pol = :H` is the quasi-TE strip mode (core index = TE0 slab
+index), `pol = :E` the quasi-TM strip mode (pass `n_core = pic_soi_core_tm()`). See `pic_two_guide` for the result.
+"""
+function pic_dc(Lcs::AbstractVector; pol::Symbol = :H, gap = 0.2, width = 0.4, n_core = pic_soi_core(), n_clad = PIC_N_SIO2,
+                sep = 3.0, Ls = 8.0, h = 0.02, lams = PIC_OBAND, npml::Int = 40, lead = 3.0, margin = 1.4, scheme = :compact4)
+    pad = npml * h; Ly = 2pad + 2lead + 2Ls + maximum(Lcs); yc = Ly / 2; d0 = sep / 2; d1 = (width + gap) / 2
+    insides = map(Lcs) do Lc
+        ya = yc - Lc / 2 - Ls; yb = yc + Lc / 2
+        (x, y) -> begin
+            d, f = y < yc ? pic_sbend(y, ya, Ls, d0, d1 - d0) : pic_sbend(y, yb, Ls, d1, d0 - d1)
+            abs(abs(x) - d) <= width / 2 * f
+        end
+    end
+    pic_two_guide(pol, insides, Ly; width = width, n_core = n_core, n_clad = n_clad, sep = sep, h = h, lams = lams, npml = npml,
+                  margin = margin, scheme = scheme)
+end
+
+"Offset and horizontal half-width factor of a one-period cosine bump of amplitude `amp` over y0 .. y0 + L."
+function pic_bump(y, y0, L, amp)
+    s = clamp((y - y0) / L, 0.0, 1.0)
+    amp * (1 - cos(2π * s)) / 2, hypot(1.0, amp * π / L * sin(2π * s))
+end
+"Extra path length of that bump over the straight line (um), by quadrature."
+function pic_bump_extra(L, amp; n::Int = 4000)
+    ds = L / n
+    sum(hypot(1.0, amp * π / L * sin(2π * (j - 0.5) / n)) - 1 for j in 1:n) * ds
+end
+"Amplitude added to an arm bump of base amplitude `dm` so that this arm is `dL` longer than the other."
+function pic_bump_amp(L, dm, dL)
+    lo = 0.0; hi = 4.0; base = pic_bump_extra(L, dm)
+    for _ in 1:80
+        mid = (lo + hi) / 2
+        pic_bump_extra(L, dm + mid) - base < dL ? (lo = mid) : (hi = mid)
+    end
+    (lo + hi) / 2
+end
+
+"""
+    pic_winc(designs; gap, width, ...) -> NamedTuple
+
+Top view (pol :H) of a wavelength-insensitive 2 x 2 coupler: two directional couplers of straight lengths `La`,
+`Lb` joined by a section of length `Lm` in which both arms bulge outward by `dm` (so that they decouple) and the
+left arm by `dm + A`, which makes it longer by the delay that flattens the splitting ratio. Each design is a
+NamedTuple `(La, Lb, A)`. See `pic_two_guide` for the result; `pic_winc_model` is the circuit model.
+"""
+function pic_winc(designs::AbstractVector; gap = 0.2, width = 0.4, n_core = pic_soi_core(), n_clad = PIC_N_SIO2, sep = 3.0,
+                  Ls = 8.0, Lm = 14.0, dm = 0.9, h = 0.02, lams = PIC_OBAND, npml::Int = 40, lead = 3.0, margin = 1.4,
+                  scheme = :compact4)
+    pad = npml * h; body = maximum(d.La + d.Lb for d in designs) + Lm
+    Ly = 2pad + 2lead + 2Ls + body; d0 = sep / 2; d1 = (width + gap) / 2
+    maximum(d1 + dm + d.A for d in designs) <= d0 + margin - 0.8 || throw(ArgumentError("pic_winc: the arm bump leaves the domain"))
+    insides = map(designs) do d
+        y1 = pad + lead + Ls; y2 = y1 + d.La; y3 = y2 + Lm; y4 = y3 + d.Lb
+        (x, y) -> begin
+            if y < y1
+                o, f = pic_sbend(y, y1 - Ls, Ls, d0, d1 - d0); abs(abs(x) - o) <= width / 2 * f
+            elseif y > y4
+                o, f = pic_sbend(y, y4, Ls, d1, d0 - d1); abs(abs(x) - o) <= width / 2 * f
+            elseif y2 < y < y3
+                oL, fL = pic_bump(y, y2, Lm, dm + d.A); oR, fR = pic_bump(y, y2, Lm, dm)
+                abs(-x - d1 - oL) <= width / 2 * fL || abs(x - d1 - oR) <= width / 2 * fR
+            else
+                abs(abs(x) - d1) <= width / 2
+            end
+        end
+    end
+    pic_two_guide(:H, insides, Ly; width = width, n_core = n_core, n_clad = n_clad, sep = sep, h = h, lams = lams, npml = npml,
+                  margin = margin, scheme = scheme)
+end
+
+"""
+    pic_winc_model(c0, c1, neff, lams, La, Lb, dL) -> cross-coupled power at each wavelength
+
+Circuit model of `pic_winc`: couplers with phases phi = c0 + c1 L (per wavelength, from a length sweep of `pic_dc`)
+and a delay theta = 2 pi neff dL / lambda between them:
+  P_cross = sin^2(pb) cos^2(pa) + cos^2(pb) sin^2(pa) + 2 sin(pa) cos(pa) sin(pb) cos(pb) cos(theta).
+"""
+function pic_winc_model(c0, c1, neff, lams, La, Lb, dL)
+    map(eachindex(lams)) do f
+        pa = c0[f] + c1[f] * La; pb = c0[f] + c1[f] * Lb; th = 2π * neff[f] * dL / lams[f]
+        sin(pb)^2 * cos(pa)^2 + cos(pb)^2 * sin(pa)^2 + 2sin(pa) * cos(pa) * sin(pb) * cos(pb) * cos(th)
+    end
+end
+
+"Grid search of (La, Lb, dL) for the flattest 3 dB splitting of `pic_winc_model`; returns (error, La, Lb, dL)."
+function pic_winc_design(c0, c1, neff, lams; Lmax = 30.0, total = 40.0)
+    best = (Inf, 0.0, 0.0, 0.0)
+    for La in 2:0.5:Lmax, Lb in 2:0.5:min(La, total - La), dL in 0:0.005:0.6
+        e = maximum(abs.(pic_winc_model(c0, c1, neff, lams, La, Lb, dL) .- 0.5))
+        e < best[1] && (best = (e, Float64(La), Float64(Lb), Float64(dL)))
+    end
+    best
 end
 
 """

@@ -14,7 +14,7 @@
       "hub_mux_bits": "00010",
       "output_branch": 2,
       "output_tree_bits": "010",
-      "il_dB": 8.4805
+      "il_dB": 6.2586
     },
     {
       "input": 33,
@@ -28,7 +28,7 @@
       "hub_mux_bits": "00010",
       "output_branch": 5,
       "output_tree_bits": "101",
-      "il_dB": 8.3513
+      "il_dB": 6.1305
     },
     {
       "input": 66,
@@ -42,7 +42,7 @@
       "hub_mux_bits": "01010",
       "output_branch": 3,
       "output_tree_bits": "011",
-      "il_dB": 7.6406
+      "il_dB": 5.4198
     },
     {
       "input": 99,
@@ -56,7 +56,7 @@
       "hub_mux_bits": "10111",
       "output_branch": 3,
       "output_tree_bits": "011",
-      "il_dB": 8.107
+      "il_dB": 5.8862
     },
     {
       "input": 102,
@@ -70,7 +70,7 @@
       "hub_mux_bits": "10101",
       "output_branch": 0,
       "output_tree_bits": "000",
-      "il_dB": 8.1247
+      "il_dB": 5.9028
     },
     {
       "input": 106,
@@ -84,7 +84,7 @@
       "hub_mux_bits": "11001",
       "output_branch": 1,
       "output_tree_bits": "001",
-      "il_dB": 8.1078
+      "il_dB": 5.887
     },
     {
       "input": 138,
@@ -98,7 +98,7 @@
       "hub_mux_bits": "10110",
       "output_branch": 5,
       "output_tree_bits": "101",
-      "il_dB": 7.5841
+      "il_dB": 5.3653
     },
     {
       "input": 150,
@@ -112,7 +112,7 @@
       "hub_mux_bits": "11101",
       "output_branch": 4,
       "output_tree_bits": "100",
-      "il_dB": 7.5015
+      "il_dB": 5.2838
     }
   ],
   "verified": true,

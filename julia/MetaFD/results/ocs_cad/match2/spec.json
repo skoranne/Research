@@ -1,0 +1,40 @@
+{
+  "architecture": {
+    "family": "projective-plane",
+    "hub": "auto",
+    "layout_search": "full",
+    "max_overbuild": 1.4,
+    "ports_per_point": "auto",
+    "q": "auto",
+    "q_candidates": [2, 3, 4, 5, 7, 8, 9, 11, 13]
+  },
+  "format": "pg-ocs-spec/1",
+  "name": "pg-ocs-match2",
+  "notes": ["one polarisation (polarisation-maintaining links); waveguide losses 0.5 dB/cm (Si) and 0.02 dB/cm (SiN) are process assumptions", "facet: mode overlap of a two-tip coupler to a 2 um fibre mode; transitions: eigenmode expansion checked by 2D FDTD; layer gap 1.4 um"],
+  "objective": "il_max",
+  "ports": 136,
+  "targets": {
+    "crosstalk_dB": -40.0,
+    "il_max_dB": 2.0,
+    "reticle_mm2": 858.0,
+    "return_loss_dB": -38.0
+  },
+  "technology": {
+    "alpha_routing_dB_per_cm": 0.02,
+    "alpha_switch_dB_per_cm": 0.5,
+    "coupler_excess_dB": [0.015, 0.0119, 0.0066, 0.0032],
+    "coupler_kappa": [0.5118, 0.5082, 0.5055, 0.5067],
+    "coupler_reflection_dB": -37.7,
+    "couplers_per_stage": 2,
+    "element_floor_dB": -35.0,
+    "element_width_um": 20.0,
+    "fill": 0.6,
+    "il_crossing_hub_dB": 0.0001,
+    "il_crossing_longhaul_dB": 0.0001,
+    "il_fiber_dB": 0.3166,
+    "il_stage_dB": 0.0324,
+    "il_transition_dB": 0.0226,
+    "stage_length_um": 200.0,
+    "transitions_per_path": 12
+  }
+}

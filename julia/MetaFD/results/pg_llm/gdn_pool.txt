@@ -1,0 +1,13 @@
+# output of ~/GITHUB/bsc_julia/examples/llm/ocs_pool/run_gdn_pool.jl 1, 2026-12-21 (copied for the record)
+== GDN_HLS engines on pooled weight memory behind the PG(2,9) incidence switch: RTL co-simulation ==
+  engine redwood_gdn: 8 lanes, 5995 clocks per token at 10 ns; weight image 4544 words of 128 bits; state 128 words, private
+  frame: 7 slots of 857 engine clocks (5999 clocks, token 5995); guard 1967 clocks (19.7 us settling)
+  shard sizes in words (rows at a slot boundary are in both): [2437, 129, 481, 485, 129, 469, 481]; sum 4611 for 4544 distinct words read (4544 in the image)
+  weight memory of the server: 59943 words pooled (91 modules, one shard each) against 413504 as private copies: 6.90 times less
+  co-simulation: 91 engines x 1 tokens (5824 logits) in 1865 s of Icarus Verilog
+    tokens whose logits differ from the fixed-point reference: 0 of 91; engines with a different token sequence: 0; unknown (X) logits: 0
+    slots 13: two engines on one module 0, attachments without a fibre 0, guard intervals the controller overran 0
+    controller (JuliaXLS RTL of ocs_attach): 91 calls per guard interval, 364 clocks of the 1967
+  control, module p holding shard p + 1: tokens whose logits differ 91 of 91 (5824 unknown logits): the check can fail
+  throughput per engine: 16681 tokens/s with private memory, 5059 tokens/s on the pool (3.30 times slower: 7 guard intervals of 19.7 us per token)
+  verdict: the pooled server computes exactly what private memories compute

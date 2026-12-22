@@ -1,0 +1,10 @@
+LLM server pg-llm-server on PG(2,9): engine = line, memory module = point
+  engine tern_qwen05b (ternary, P=64 K=12 Tp=4): weights 123.58 MB, weight stream 77.25 GB/s, state 3.22 GB/s, 507.9 tokens/s
+  91 engines and 91 memory modules on the torus 7 x 13; 10 links per engine, 2 + 1 fibres per link; 2730 fibres, 4914 switch elements, 8 selector stages on a path
+  schedule: 7 shards and slots per token, slot 281.2425 us, shifts [0, 57, 58, 80, 67, 19, 83]; checked: true
+  switch: loss 0.2573 dB, crosstalk -60.1136 dB, settling 19.7 us (7.0 % of a slot), heater power per link at worst 81.0 mW
+  weight memory: 81934.0 MB pooled against 390217.7 MB as private copies: 4.76 times less; the largest module holds 4156.21 MB; a module streams 77.3 GB/s
+    target switch_il_dB     limit 2.0  value 0.2573  met
+    target crosstalk_dB     limit -40.0  value -60.1136  met
+    target guard_fraction   limit 0.1  value 0.07  met
+  meets all targets: true

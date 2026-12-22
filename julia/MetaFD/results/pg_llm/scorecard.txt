@@ -1,0 +1,28 @@
+# scorecard   CPU 1 threads   2026-12-22 07:08
+Three switches from the same geometry against Palomar (Urata et al., arXiv:2208.10041). `computed` = from the FDTD, thermal and
+combinatorial models of this work; `assumed` = a number not simulated here; Palomar's column is from the paper.
+
+                              Palomar              any-to-any chip PG(2,5) x 5         incidence switch PG(2,9)            fabric of 136-port switches
+  connectivity                any-to-any, 136      any-to-any, 136 (155 built)         incident pairs only, 91 + 91        any-to-any, 969 (q = 7)
+  insertion loss              2 dB worst           1.83 dB worst with designed parts    0.26 dB (computed; fibre couplings   2 dB + two selectors
+                                                   (one polarisation); 6.48 dB with the  of the link not counted)            (selector loss assumed)
+                                                   first assumptions
+  switching time              milliseconds         20 us (computed, 2D thermal)        20 us (computed, 2D thermal)        that of its hubs
+  crosstalk                   not given            -58.1 dB (computed; crossings not)   -59.6 dB (computed; no crossings)    not computed
+  switch elements             2 x 176 mirrors      55,490                              1638 per fibre lane                   57 hubs + 1,938 selectors
+  return loss                 -38 dB worst         not shown                           not shown                           not shown
+  polarisation                insensitive          two fabrics, +2.3 dB                one polarisation (needs polarisation- that of its hubs
+                                                                                       maintaining links or diversity)
+  port count                  136                  136                                 91 processors x 10 links            969 to 2,184
+
+Where this work is better than Palomar, and on what evidence:
+  1. Switching time: 20 us against milliseconds, two orders of magnitude (computed in a 2D thermal model with an ideal heat sink).
+  2. Loss of the incidence switch: 0.26 dB against 2 dB, for the connections the Dhillon-Karmarkar machine needs. It is NOT an
+     any-to-any switch; it replaces any-to-any connectivity by the guarantee that every two processors share a memory module.
+  3. Port count: 969 or more ports with one hub on every path, against 136; this uses whole switches of Palomar's class as hubs.
+As a 136 x 136 any-to-any switch: 6.5 dB against 2 dB with the losses first assumed in fabric.txt.
+With the assumed parts designed (match2.txt: two-tip facet 0.317 dB, transitions 0.023 dB each on average, crossing 1.0e-4 dB at a 1.4 um
+layer gap, elements of 200 um) the worst connection loses 0.63 + 0.51 + 0.16 + 0.27 + 0.25 = 1.83 dB: BELOW Palomar's 2 dB,
+for one polarisation and for waveguide losses up to about 1 dB/cm (Si) at 0.02 dB/cm (SiN). With polarisation diversity 4.10 dB.
+Not matched: polarisation independence and return loss (not shown). The facet is a scalar mode overlap, the rest 2D models.
+[scorecard done in 0.5 s]

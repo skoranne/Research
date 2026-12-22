@@ -1,0 +1,97 @@
+{
+ "provenance": "engine figures and shard plans computed by ~/GITHUB/bsc_julia/examples/llm/ocs_pool/run_ocs_pool.jl (stages figures, plan) from the cycle models and step programs of examples/llm/ternary and examples/redwood_gdn; copied 2026-12-21",
+ "hbm_reference_GBs": 426.0,
+ "hbm_reference_note": "AWS F2 32-channel HBM reference design, as quoted in bsc_julia examples/llm/ternary/tern_sizing.jl",
+ "engines": [
+  {
+   "clock_ns": 100.0,
+   "clocks_per_token": 19687,
+   "name": "tern_qwen05b (ternary, P=64 K=12 Tp=4)",
+   "source": "tern_rates (cycle model checked clock for clock against the RTL on the small configuration)",
+   "state_GBs": 3.2238533042109,
+   "state_bytes_per_session": 25362432,
+   "tok_s": 507.9494082389394,
+   "weight_GBs": 77.25330217910295,
+   "weight_bytes": 123579904,
+   "image_bytes": 4288106496,
+   "shard_bytes": {
+    "3": [
+     4181028864,
+     448315392,
+     464277504
+    ],
+    "7": [
+     4156207104,
+     422387712,
+     422387712,
+     422387712,
+     422387712,
+     422387712,
+     34467840
+    ],
+    "13": [
+     4146794496,
+     412434432,
+     412569600,
+     413761536,
+     413945856,
+     413810688,
+     413724672,
+     412532736,
+     412434432,
+     412999680,
+     413933568,
+     18554880,
+     18591744
+    ]
+   },
+   "token_clocks_first": 13567,
+   "token_clocks_frame": 19687
+  },
+  {
+   "clock_ns": 10.0,
+   "clocks_per_token": 5995,
+   "name": "redwood_gdn (Gated DeltaNet, 8 lanes)",
+   "source": "allocate_gdn (ILP row schedule, token_clocks); traffic = one pass over the memories per token",
+   "state_GBs": 0.06832360300250208,
+   "state_bytes_per_session": 2048,
+   "tok_s": 16680.567139282735,
+   "weight_GBs": 0.697114261884904,
+   "weight_bytes": 41792,
+   "image_bytes": 72704,
+   "shard_bytes": {
+    "3": [
+     42096,
+     15328,
+     15376
+    ],
+    "7": [
+     38992,
+     2064,
+     7696,
+     7760,
+     2064,
+     7504,
+     7696
+    ],
+    "13": [
+     34768,
+     5072,
+     144,
+     2064,
+     3536,
+     5328,
+     3408,
+     3664,
+     0,
+     2304,
+     4816,
+     4032,
+     4496
+    ]
+   },
+   "token_clocks_first": 5995,
+   "token_clocks_frame": 5995
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+# output of ~/GITHUB/bsc_julia/examples/llm/ocs_pool/run_ocs_pool.jl figures server plan controller rtl, 2026-12-21 (copied for the record)
+== engines of this repository ==
+  tern_qwen05b (ternary, P=64 K=12 Tp=4)         weights    123.580 MB   weight stream   77.253 GB/s   state   3.224 GB/s     507.9 tokens/s   state/session 25.362 MB
+      tern_rates (cycle model checked clock for clock against the RTL on the small configuration)
+  redwood_gdn (Gated DeltaNet, 8 lanes)          weights      0.042 MB   weight stream    0.697 GB/s   state   0.068 GB/s   16680.6 tokens/s   state/session 0.002 MB
+      allocate_gdn (ILP row schedule, token_clocks); traffic = one pass over the memories per token
+
+== server: engines on the lines, memory modules on the points of PG(2,q) ==
+  element loss and leak from the wavelength-insensitive coupler (2D FDTD), settling time 19.7 us (2D heat conduction)
+  fibre: 400 Gb/s (four 100 Gb/s wavelengths, the CWDM4 grid of the switch components)
+
+  engine: tern_qwen05b (ternary, P=64 K=12 Tp=4)
+     q  engines  links  shards  slot us  guard   fibres  elements  stages  switch loss  crosstalk   weight memory: private copies -> pooled   saving
+     4     21      5      3      656.2   3.00%     315      504     6      0.19 dB     -61.8 dB        90050.24 MB ->    35655.35 MB     2.53x
+     7     57      8      3      656.2   3.00%    1368     2394     6      0.19 dB     -60.3 dB       244422.07 MB ->    96778.81 MB     2.53x
+     9     91     10      7      281.2   6.99%    2730     4914     8      0.26 dB     -60.1 dB       390217.69 MB ->    81933.98 MB     4.76x
+    16    273     17     13      151.4  12.99%   13923    26208     10      0.32 dB     -58.5 dB      1170653.07 MB ->   174637.85 MB     6.70x
+
+  engine: redwood_gdn (Gated DeltaNet, 8 lanes)
+     q  engines  links  shards  slot us  guard   fibres  elements  stages  switch loss  crosstalk   weight memory: private copies -> pooled   saving
+     4     21      5      3       20.0  98.42%     210      336     6      0.19 dB     -61.8 dB            1.53 MB ->        0.51 MB     3.00x
+     7     57      8      3       20.0  98.42%     912     1596     6      0.19 dB     -60.3 dB            4.14 MB ->        1.38 MB     3.00x
+     9     91     10      7        8.6  229.64%    1820     3276     8      0.26 dB     -60.1 dB            6.62 MB ->        0.96 MB     6.90x
+    16    273     17     13        4.6  426.47%    9282    17472     10      0.32 dB     -58.5 dB           19.85 MB ->        1.55 MB     12.84x
+
+  PG(2,9) with the ternary engine, in words:
+   - 91 engines and 91 memory modules; every engine has 10 optical links, every module 10.
+   - The weight image (4288.1 MB as the engine maps it) is cut into 7 shards by the slots of the engine's step program; module p
+     holds shard p mod 7 (34.5 to 4156.2 MB; the embedding table is in one shard, the RoPE table in six). The classes mod 7 are the
+     Baer subplanes of the plane, so every engine has every shard on one of its own links.
+   - Slot t connects engine k to module k + d_t with d_t = [0, 57, 58, 80, 67, 19, 83]: a perfect matching in every slot (the conflict-free
+     patterns of Dhillon, Karmarkar and Ramakrishnan). A token is 7 slots of 281 us; an element settles in 20 us (7.0 % of a slot).
+   - One module streams 77.3 GB/s to one engine at a time: 2 fibre(s) for weights and 1 for state per link; no memory
+     module needs more bandwidth than one private memory would, and none holds more than one shard.
+   - Weight memory of the server: 81.9 GB against 390.2 GB with a private copy per engine (4.76 times less; 7 times for the
+     words read in order, less in all because the RoPE table is needed in almost every slot).
+   - Any two engines share exactly one memory module (engines 3 and 40: module 61), so the state of a session can move
+     between any two engines without being copied; engine-to-engine distance is 2 for every pair.
+   - A millisecond any-to-any switch of Palomar's class (2 dB; 10 ms taken here) would need 273 ports and cannot follow the slots
+     at all (switching time 36 times the slot); it could only hold a static assignment.
+
+== plan: the stored weight image cut into shards by the slots of the engine's own step program ==
+  A shard holds every word the engine reads in its slot; a table read by token or by position (embedding, RoPE) is held whole.
+
+  engine tern_qwen05b
+     q  engines  shards   image MB   largest shard MB   smallest MB   private copies MB    pooled MB   saving
+     4     21      3    4288.106       4181.029         448.315         90050.236    35655.352    2.53x
+     7     57      3    4288.106       4181.029         448.315        244422.070    96778.813    2.53x
+     9     91      7    4288.106       4156.207          34.468        390217.691    81933.976    4.76x
+    16    273     13    4288.106       4146.794          18.555       1170653.073   174637.855    6.70x
+     memory map: embedding table 3734.0 MB, RoPE table 402.7 MB, tiles, scales and gains 151.5 MB (wide words of 98304 bits)
+     The embedding table is read once per token and lies in one shard. The RoPE table is read in every layer, so it lies in
+     every shard: it is not saved by the pool unless the engine keeps the row of the current position.
+     The frame is the token at a full window (19687 clocks). Earlier in a sequence a token needs as few as 13567 clocks, and the
+     engine clock must then be held after each attention step; this hold is not built or simulated here.
+
+  engine redwood_gdn
+     q  engines  shards   image MB   largest shard MB   smallest MB   private copies MB    pooled MB   saving
+     4     21      3       0.073          0.042           0.015             1.527        0.510    3.00x
+     7     57      3       0.073          0.042           0.015             4.144        1.383    3.00x
+     9     91      7       0.073          0.039           0.002             6.616        0.959    6.90x
+    16    273     13       0.073          0.035           0.000            19.848        1.546    12.84x
+
+== controller: ocs_route / ocs_attach through JuliaXLS sequential HLS ==
+  ocs_route on PG(2,9): 8190 ordered pairs of points, 0 differ from the geometry (line_through and the two differences)
+  ocs_attach: 637 (engine, slot) pairs, 0 differ from the schedule
+  ocs_route: scheduled for a 10 ns clock, region 1 in 2 clocks; 152 register bits; scheduled machine equal to the Julia function on 2000 of 2000 calls
+  ocs_attach: scheduled for a 10 ns clock, region 1 in 1 clock; 66 register bits; scheduled machine equal to the Julia function on 2000 of 2000 calls
+
+== rtl: the controller to Verilog with JuliaXLS (sequential_build: XLS IR, opt_main, codegen_main), replayed call by call ==
+  ocs_route: /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/ocs_pool/rtl_ocs_route/ocs_route.v, 333 lines; 10 ns clock met when mapped (as scheduled)
+     generated Verilog equal to the Julia function on 500 of 500 calls (2000 clocks simulated)
+  ocs_attach: /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/ocs_pool/rtl_ocs_attach/ocs_attach.v, 81 lines; 10 ns clock met when mapped (as scheduled)
+     generated Verilog equal to the Julia function on 500 of 500 calls (1500 clocks simulated)
+
+wrote /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/ocs_pool/report.txt and ocs_pool.json

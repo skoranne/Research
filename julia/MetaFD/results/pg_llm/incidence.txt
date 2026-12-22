@@ -1,0 +1,20 @@
+# incidence   CPU 8 threads   2026-12-21 22:08
+the incidence switch: the switch layer of the Dhillon-Karmarkar machine itself. Processor k (a line) and memory module p (a
+point) are joined by a fibre when p lies on k; each end has a 1 x (q+1) selector tree. A path is two trees: no hub, no mesh,
+no waveguide crossing. Elements: wavelength-insensitive coupler of winc.txt, extinction floor -35.0 dB (assumed).
+   q    n   links   elements   stages   element loss dB (worst)   crosstalk dB (worst, all q+1 Singer matchings)   heater power per link mW (worst)
+   2    7      21        28       4            0.127                         -63.1                                       26.9
+   3   13      52        78       4            0.129                         -62.1                                       53.9
+   4   21     105       168       6            0.192                         -61.0                                       53.9
+   5   31     186       310       6            0.192                         -61.0                                       53.9
+   7   57     456       798       6            0.194                         -60.3                                       80.8
+   8   73     657      1168       8            0.257                         -59.6                                       80.8
+   9   91     910      1638       8            0.257                         -59.6                                       80.8
+  11  133    1596      2926       8            0.257                         -59.6                                       80.8
+  13  183    2562      4758       8            0.257                         -59.6                                       80.8
+  16  273    4641      8736      10            0.322                         -58.5                                      107.8
+  Loss: the two fibre couplings of the link itself are not counted; any optical link has them, switch or no switch.
+  Power: elements in the cross state on a path (the bar state is the unpowered one), times P_pi; an estimate from the 2D model.
+  The switch connects only incident pairs: it is not an any-to-any switch. What it guarantees is that any two processors share
+  exactly one memory module and any two memory modules exactly one processor, with q+1 disjoint perfect matchings between them.
+[incidence done in 2.6 s]

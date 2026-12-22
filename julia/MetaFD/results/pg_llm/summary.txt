@@ -1,0 +1,146 @@
+# geometry   CPU 8 threads   2026-12-21 22:07
+The cyclic plane on a torus. Z_n splits into its prime-power factors (Chinese remainder theorem); a line is one stencil D
+translated over the torus. For a square q, n = (q - sqrt q + 1)(q + sqrt q + 1) and the rows of that torus are Baer subplanes.
+   q     n   torus      shard moduli (a | n with D onto Z_a)    Baer cosets: count x size, points of a line per coset
+   2     7   7          none                                    -
+   3    13   13         none                                    -
+   4    21   3 x 7      [3]                                     3 x 7, [1, 1, 3], subplanes of order 2: true
+   5    31   31         none                                    -
+   7    57   3 x 19     [3]                                     -
+   8    73   73         none                                    -
+   9    91   7 x 13     [7]                                     7 x 13, [1, 1, 1, 1, 1, 1, 4], subplanes of order 3: true
+  11   133   7 x 19     none                                    -
+  13   183   3 x 61     [3]                                     -
+  16   273   3 x 7 x 13  [3, 7, 13]                              13 x 21, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5], subplanes of order 4: true
+
+The plane as a network: n processors and n memory modules, degree q+1, any two processors two hops apart (through the
+memory module they share). It has as many nodes as a bipartite graph of that degree and diameter 3 can have (Moore bound).
+   q   degree   nodes (2n)   bipartite Moore bound   diameter (checked)  |  torus of the same degree: k-ary d-cube   nodes   diameter
+   3      4         26              26                 3              |          6-ary 2-cube                   36       6
+   5      6         62              62                 3              |          4-ary 3-cube                   64       6
+   7      8        114             114                 3              |          4-ary 4-cube                  256       8
+   9     10        182             182                 3              |          3-ary 5-cube                  243       5
+  13     14        366             366                 3              |          3-ary 7-cube                 2187       7
+  (the torus listed is the smallest k-ary cube of degree 2 floor((q+1)/2) with at least 2n nodes)
+
+Torus floorplan of the any-to-any fabric (hub and port group of residue i in cell (i mod a, i mod b), L-shaped links on a folded
+torus, both sides on one pair of wiring layers) against the two-column layout of fabric.txt. Best 136 x 136 ports, 1.2 um layer gap.
+   q   g   torus     crossings per link: torus mean / max   two-column mean / max (per side)    IL torus: min mean max    IL two-column: min mean max
+   4   7   3 x 7            530.1 /   966                      385.3 /   626                   5.42  6.04  7.06           5.53  6.29  6.97
+   7   3   3 x 19          1132.0 /  2256                      569.0 /  1337                   5.12  6.49  9.00           5.23  5.90  7.01
+   9   2   7 x 13          1198.4 /  2776                      798.5 /  1671                   4.91  6.44  7.97           5.58  6.30  7.53
+  13   1   3 x 61          2043.6 /  4528                     1080.3 /  2535                   4.75  7.72 11.68           5.52  6.15  7.50
+  The torus floorplan does not lower the loss of the any-to-any fabric: its links meet more wires, because the input and the output
+  wiring share the same cells, and the worst links are longer. The torus matters for the incidence switch and the shards, below.
+[geometry done in 8.8 s]
+
+# thermal   CPU 8 threads   2026-12-21 22:07
+thermo-optic phase shifter, 2D heat conduction in the cross-section (finite volumes, banded Cholesky, backward Euler)
+Si core 0.40 x 0.22 um on 2.0 um buried oxide, 1.0 um oxide above the core, TiN heater 2.0 x 0.12 um; substrate an ideal sink;
+top and sides adiabatic; dn/dT = 1.86e-4 /K at 1310 nm. An ideal sink and no spreading along the guide: P_pi is a lower bound.
+  check, uniform slab heated over its whole width: R = 1.5217e-01 K m/W (analytic y/(k W) = 1.5217e-01); 1/e time 4.89 us
+   grid um   R (K m/W)   P_pi (mW)   rise 10-90 % (us)   1/e (us)   99 % (us)   neighbour 25 um away
+    0.100    0.2627       13.4            8.3              3.6        19.2          1.7e-04
+    0.050    0.2614       13.5            8.6              3.8        19.7          1.7e-04
+   sensitivity (grid 0.1 um):  buried oxide um / cladding um   P_pi (mW)   rise (us)   99 % (us)
+                                       1.0 / 1.0               20.4        4.4        10.0
+                                       2.0 / 1.0               13.4        8.3        19.2
+                                       3.0 / 1.0               10.8       13.2        31.2
+                                       2.0 / 0.5               11.1        5.9        13.6
+                                       2.0 / 2.0               18.3       14.4        33.2
+
+  used below: P_pi = 13.5 mW, switching settled to 1 % in 19.7 us. Palomar: millisecond switching (commercial MEMS: 10 to 20 ms).
+[thermal done in 59.1 s]
+
+# incidence   CPU 8 threads   2026-12-21 22:08
+the incidence switch: the switch layer of the Dhillon-Karmarkar machine itself. Processor k (a line) and memory module p (a
+point) are joined by a fibre when p lies on k; each end has a 1 x (q+1) selector tree. A path is two trees: no hub, no mesh,
+no waveguide crossing. Elements: wavelength-insensitive coupler of winc.txt, extinction floor -35.0 dB (assumed).
+   q    n   links   elements   stages   element loss dB (worst)   crosstalk dB (worst, all q+1 Singer matchings)   heater power per link mW (worst)
+   2    7      21        28       4            0.127                         -63.1                                       26.9
+   3   13      52        78       4            0.129                         -62.1                                       53.9
+   4   21     105       168       6            0.192                         -61.0                                       53.9
+   5   31     186       310       6            0.192                         -61.0                                       53.9
+   7   57     456       798       6            0.194                         -60.3                                       80.8
+   8   73     657      1168       8            0.257                         -59.6                                       80.8
+   9   91     910      1638       8            0.257                         -59.6                                       80.8
+  11  133    1596      2926       8            0.257                         -59.6                                       80.8
+  13  183    2562      4758       8            0.257                         -59.6                                       80.8
+  16  273    4641      8736      10            0.322                         -58.5                                      107.8
+  Loss: the two fibre couplings of the link itself are not counted; any optical link has them, switch or no switch.
+  Power: elements in the cross state on a path (the bar state is the unpowered one), times P_pi; an estimate from the 2D model.
+  The switch connects only incident pairs: it is not an any-to-any switch. What it guarantees is that any two processors share
+  exactly one memory module and any two memory modules exactly one processor, with q+1 disjoint perfect matchings between them.
+[incidence done in 2.6 s]
+
+# llm   CPU 4 threads   2026-12-21 23:24
+LLM server on the plane: engine = line, memory module = point. engine figures and shard plans computed by ~/GITHUB/bsc_julia/examples/llm/ocs_pool/run_ocs_pool.jl (stages figures, plan) from the cycle models and step programs of examples/llm/ternary and examples/redwood_gdn; copied 2026-12-21
+switch elements: wavelength-insensitive coupler (2D FDTD); settling time 19.7 us (2D heat conduction); fibre 400 Gb/s (CWDM4).
+
+engine: tern_qwen05b (ternary, P=64 K=12 Tp=4)
+  weights 123.580 MB, weight stream 77.253 GB/s, state 3.224 GB/s, 507.9 tokens/s; memory traffic 18.9 % of the 426 GB/s HBM reference
+  stored weight image 4288.106 MB; shards by the slots of the engine's step program (tables held whole in every slot that reads them)
+     q  engines  links  shards  slot us   switching/slot   fibres/link (weights+state)  elements  switch loss dB  crosstalk dB   weight memory: private -> pooled   saving   tokens/s (server)
+     4     21      5      3      656.2         3.0 %              2 + 1                   504       0.19           -61.8          90050.24 ->   35655.35 MB      2.53x          10667
+     7     57      8      3      656.2         3.0 %              2 + 1                  2394       0.19           -60.3         244422.07 ->   96778.81 MB      2.53x          28953
+     9     91     10      7      281.2         7.0 %              2 + 1                  4914       0.26           -60.1         390217.69 ->   81933.98 MB      4.76x          46223
+    16    273     17     13      151.4        13.0 %              2 + 1                 26208       0.32           -58.5        1170653.07 ->  174637.85 MB      6.70x         138670
+
+engine: redwood_gdn (Gated DeltaNet, 8 lanes)
+  weights 0.042 MB, weight stream 0.697 GB/s, state 0.068 GB/s, 16680.6 tokens/s; memory traffic 0.2 % of the 426 GB/s HBM reference
+  stored weight image 0.073 MB; shards by the slots of the engine's step program (tables held whole in every slot that reads them)
+     q  engines  links  shards  slot us   switching/slot   fibres/link (weights+state)  elements  switch loss dB  crosstalk dB   weight memory: private -> pooled   saving   tokens/s (server)
+     4     21      5      3       20.0        98.4 %              1 + 1                   336       0.19           -61.8              1.53 ->       0.51 MB      3.00x         350292
+     7     57      8      3       20.0        98.4 %              1 + 1                  1596       0.19           -60.3              4.14 ->       1.38 MB      3.00x         950792
+     9     91     10      7        8.6       229.6 %              1 + 1                  3276       0.26           -60.1              6.62 ->       0.96 MB      6.90x        1517932
+    16    273     17     13        4.6       426.5 %              1 + 1                 17472       0.32           -58.5             19.85 ->       1.55 MB     12.84x        4553795
+  A token of this engine is shorter than the switch can follow (slot 8.6 us, settling 19.7 us): its 42 kB of weights belong on the
+  chip, and only its state memory is worth pooling, with one static circuit per session.
+
+The schedule on PG(2,9), in the terms of the 1991 paper:
+  module p holds shard p mod 7; the classes mod 7 are the 7 Baer subplanes PG(2,3), and every line meets each of them.
+  slot t uses the connection pattern C_d = {(engine k, module k + d)} with d = d_t = [0, 57, 58, 80, 67, 19, 83] (d_t = t mod 7).
+  schedule_check: every slot a perfect matching along incidences, every engine meets every shard once per token: true
+  spare links per engine: 3 (the line meets one Baer subplane in 4 points: alternative modules for that shard).
+  state hand-over: engines 3 and 40 share memory module 61 and no other; every pair of engines has such a module.
+
+What this does to the HBM question, for this engine:
+  - the engine needs 80.5 GB/s of memory traffic; the optical links carry it on 3 fibres of 400 Gb/s (150 GB/s), so the memory can
+    sit in shared modules outside the package instead of an HBM stack on every engine;
+  - a module streams to one engine at a time, so it needs the bandwidth of one private memory (77.3 GB/s), not more;
+  - words read in order are stored b = q + sqrt(q) + 1 times in all instead of once per engine: a = q - sqrt(q) + 1 times less (3x, 7x,
+    13x for q = 4, 9, 16). A table read by position in every slot (RoPE) is in every shard and is not saved, so the whole image of this
+    engine shrinks by the factors of the table above. What is saved is capacity, not bandwidth: the server still moves n engine streams.
+  - the frame is the token at a full attention window; earlier tokens are shorter and the engine clock must be held (not built here).
+  - not modelled: the memory modules themselves, serialisers, the optical power budget of a real transceiver, and latency.
+[llm done in 8.5 s]
+
+# scorecard   CPU 1 threads   2026-12-22 07:08
+Three switches from the same geometry against Palomar (Urata et al., arXiv:2208.10041). `computed` = from the FDTD, thermal and
+combinatorial models of this work; `assumed` = a number not simulated here; Palomar's column is from the paper.
+
+                              Palomar              any-to-any chip PG(2,5) x 5         incidence switch PG(2,9)            fabric of 136-port switches
+  connectivity                any-to-any, 136      any-to-any, 136 (155 built)         incident pairs only, 91 + 91        any-to-any, 969 (q = 7)
+  insertion loss              2 dB worst           1.83 dB worst with designed parts    0.26 dB (computed; fibre couplings   2 dB + two selectors
+                                                   (one polarisation); 6.48 dB with the  of the link not counted)            (selector loss assumed)
+                                                   first assumptions
+  switching time              milliseconds         20 us (computed, 2D thermal)        20 us (computed, 2D thermal)        that of its hubs
+  crosstalk                   not given            -58.1 dB (computed; crossings not)   -59.6 dB (computed; no crossings)    not computed
+  switch elements             2 x 176 mirrors      55,490                              1638 per fibre lane                   57 hubs + 1,938 selectors
+  return loss                 -38 dB worst         not shown                           not shown                           not shown
+  polarisation                insensitive          two fabrics, +2.3 dB                one polarisation (needs polarisation- that of its hubs
+                                                                                       maintaining links or diversity)
+  port count                  136                  136                                 91 processors x 10 links            969 to 2,184
+
+Where this work is better than Palomar, and on what evidence:
+  1. Switching time: 20 us against milliseconds, two orders of magnitude (computed in a 2D thermal model with an ideal heat sink).
+  2. Loss of the incidence switch: 0.26 dB against 2 dB, for the connections the Dhillon-Karmarkar machine needs. It is NOT an
+     any-to-any switch; it replaces any-to-any connectivity by the guarantee that every two processors share a memory module.
+  3. Port count: 969 or more ports with one hub on every path, against 136; this uses whole switches of Palomar's class as hubs.
+As a 136 x 136 any-to-any switch: 6.5 dB against 2 dB with the losses first assumed in fabric.txt.
+With the assumed parts designed (match2.txt: two-tip facet 0.317 dB, transitions 0.023 dB each on average, crossing 1.0e-4 dB at a 1.4 um
+layer gap, elements of 200 um) the worst connection loses 0.63 + 0.51 + 0.16 + 0.27 + 0.25 = 1.83 dB: BELOW Palomar's 2 dB,
+for one polarisation and for waveguide losses up to about 1 dB/cm (Si) at 0.02 dB/cm (SiN). With polarisation diversity 4.10 dB.
+Not matched: polarisation independence and return loss (not shown). The facet is a scalar mode overlap, the rest 2D models.
+[scorecard done in 0.5 s]
+

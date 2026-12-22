@@ -1,6 +1,6 @@
 # Mutations of src/ocs_cad.jl, killed by test/t_ocscad.jl.
 push!(MUTATIONS, ("ocscad: insertion-loss verdict inverted", "src/ocs_cad.jl",
-    "\"met\" => v[end] <= targ[\"il_max_dB\"]", "\"met\" => v[end] >= targ[\"il_max_dB\"]", ["ocscad"]))
+    "\"met\" => ilv <= targ[\"il_max_dB\"]", "\"met\" => ilv >= targ[\"il_max_dB\"]", ["ocscad"]))
 push!(MUTATIONS, ("ocscad: JSON integers read as floats", "src/ocs_cad.jl",
     "v = any(c -> c in \".eE\", t) ? tryparse(Float64, t) : tryparse(Int, t)", "v = tryparse(Float64, t)", ["ocscad"]))
 push!(MUTATIONS, ("ocscad: routing table stores (d2, d1)", "src/ocs_cad.jl",
@@ -9,3 +9,9 @@ push!(MUTATIONS, ("ocscad: requests may use ports outside the selected set", "sr
     "a in ins || throw(ArgumentError(\"input \$a is not a used input port of this design\"))", "nothing", ["ocscad"]))
 push!(MUTATIONS, ("ocscad: coherent return loss uses 10 log", "src/ocs_cad.jl",
     "\"coherent_worst_dB\" => r4(Rc + 20log10(nc))", "\"coherent_worst_dB\" => r4(Rc + 10log10(nc))", ["ocscad"]))
+push!(MUTATIONS, ("ocscad: polarisation diversity does not double the area", "src/ocs_cad.jl",
+    "area = (pol === nothing ? 1 : 2) * fp.area_mm2", "area = fp.area_mm2", ["ocscad"]))
+push!(MUTATIONS, ("ocscad: element loss takes the best wavelength", "src/ocs_cad.jl",
+    "reduce((x, y) -> max.(x, y), [il_matrix(F, B, E) for E in Es])", "reduce((x, y) -> min.(x, y), [il_matrix(F, B, E) for E in Es])", ["ocscad"]))
+push!(MUTATIONS, ("ocscad: torus picture swaps rows and columns", "src/ocs_cad.jl",
+    "x = mod(i, b); y = -mod(i, a)", "x = mod(i, a); y = -mod(i, b)", ["ocscad"]))

@@ -1,0 +1,60 @@
+# beyond   CPU 16 threads   2026-12-21 20:50
+How close can the projective-plane switch come to Palomar (136 x 136, worst case 2 dB, return loss -38 dB)?
+
+1. What this work computes (2D FDTD component numbers; the other numbers as in fabric.txt)
+   a. fabric.txt (every stage at its worst state)                       min 7.43, mean 7.96, max 8.71 dB
+   b. element loss by state, band-balanced coupler, worst wavelength     min 5.39, mean 6.57, max 7.75 dB
+   c. the same with the wavelength-insensitive coupler                   min 5.21, mean 5.74, max 6.48 dB
+   d. c + polarisation diversity (two fabrics, worse polarisation)       min 7.49, mean 8.01, max 8.76 dB
+   crosstalk (element leaks, worst wavelength): -22.3 dB with the band-balanced coupler, -58.1 dB with the wavelength-insensitive one
+   return loss, on-chip couplers only: 32 x -47.9 dB -> -32.8 dB incoherent (band-balanced, 20 nm grid); 32 x -37.7 dB -> -22.6 dB
+   (wavelength-insensitive, 25 nm grid). The coupler reflectance falls with the grid step (-40 dB at 30 nm, -48 dB at 20 nm for the simple
+   coupler), so these sums are upper bounds set by the staircase of the bends, not by the device.
+
+2. Targets for what the 2D solvers cannot give. These are requirements, not results of this work:
+   fibre facet 0.30 dB (was 1.0); layer transition 0.020 dB (was 0.075); Si 0.5 dB/cm (was 1.5); SiN 0.02 dB/cm (was 0.2);
+   switch element 300 x 20 um (was 400 x 25); fill 0.6 (was 0.5); rotator 0.3 dB as before.
+   design space with these targets and the wavelength-insensitive coupler (switch-and-select hubs):
+      q   g    N    IL of the best 136 x 136: min   mean    max      chip mm^2
+      2  20  140                              1.68   2.32   2.81          501
+      3  11  143                              1.69   2.07   2.36          501
+      4   7  147                              1.77   2.09   2.32          512
+      5   5  155                              1.72   1.99   2.19          555
+      7   3  171                              1.64   2.20   2.37          653
+      8   2  146                              1.72   2.23   2.43          470
+      9   2  182                              1.73   2.39   2.65          724
+     13   1  183                              1.71   2.32   2.93          714
+   best: PG(2,5) with 5 port(s) per point: min 1.72, mean 1.99, max 2.19 dB; with polarisation diversity: min 3.99, mean 4.26, max 4.47 dB
+   worst path: facets 0.60 + elements 0.51 + crossings 0.50 + transitions 0.24 + propagation 0.34 = 2.19 dB (single polarisation)
+   floorplan 555 mm^2 per fabric (1110 mm^2 with polarisation diversity); one reticle is 858 mm^2
+   This is still 0.19 dB above Palomar's 2 dB worst case for one polarisation, and 2.47 dB above with polarisation diversity.
+   The facets and the switch elements alone are 1.11 dB; 2 dB would need the two facets together below 0.41 dB with everything else as targeted.
+
+3. Where the projective plane goes beyond Palomar: more ports from whole switches
+   Each hub is a complete 136 x 136 switch (a line), each point holds g = floor(136 / (q+1)) fibre ports, and each port reaches
+   its q+1 hubs through a 1 x (q+1) selector. One hub on every path, strict-sense non-blocking (the same theorem). Loss = 2 dB (the
+   hub, Palomar's worst case) + 2 s, with s the loss of a selector. A strict-sense Clos network of the same switches has three hubs on
+   every path: 6 dB.
+      q   selector   ports   hubs   ports per hub   loss with s = 0.5 dB   loss with s = 1.0 dB
+      3    1 x 4       442     13       34.0              3.0 dB                 4.0 dB
+      4    1 x 5       567     21       27.0              3.0 dB                 4.0 dB
+      5    1 x 6       682     31       22.0              3.0 dB                 4.0 dB
+      7    1 x 8       969     57       17.0              3.0 dB                 4.0 dB
+      8    1 x 9      1095     73       15.0              3.0 dB                 4.0 dB
+      9    1 x 10     1183     91       13.0              3.0 dB                 4.0 dB
+     11    1 x 12     1463    133       11.0              3.0 dB                 4.0 dB
+     13    1 x 14     1647    183        9.0              3.0 dB                 4.0 dB
+     16    1 x 17     2184    273        8.0              3.0 dB                 4.0 dB
+   Clos of the same switches: 9248 ports from 407 hubs (22.7 ports per hub), 6.0 dB.
+   So the plane gives 3 to 16 times Palomar's port count at 3 to 4 dB instead of the 6 dB of a Clos cascade, as long as a selector
+   loses less than 2 dB; it uses 0.7 (q = 3) to 2.8 (q = 16) times as many hubs per port as Clos. The selector loss is an assumption: no selector is
+   designed here, and one built from the Mach-Zehnder trees above would pay two extra fibre facets.
+
+4. Scorecard against Palomar
+   port count 136 x 136            matched by one chip (155 built); exceeded only by the fabric of whole switches (item 3)
+   insertion loss 2 dB worst       NOT met: 6.5 dB computed here; 2.2 dB if every target of item 2 is reached (single polarisation)
+   return loss -38 dB worst        not shown: on-chip couplers alone sum to -22.6 dB
+   crosstalk (no Palomar figure)   -58.1 dB from element leaks with the wavelength-insensitive coupler; crossings not computed
+   polarisation independence       reached only with two fabrics: +2.27 dB, PDL 0.64 dB, twice the chip
+   switching time, power           not modelled
+[beyond done in 6.6 s]

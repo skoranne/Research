@@ -1,0 +1,35 @@
+# geometry   CPU 8 threads   2026-12-21 22:07
+The cyclic plane on a torus. Z_n splits into its prime-power factors (Chinese remainder theorem); a line is one stencil D
+translated over the torus. For a square q, n = (q - sqrt q + 1)(q + sqrt q + 1) and the rows of that torus are Baer subplanes.
+   q     n   torus      shard moduli (a | n with D onto Z_a)    Baer cosets: count x size, points of a line per coset
+   2     7   7          none                                    -
+   3    13   13         none                                    -
+   4    21   3 x 7      [3]                                     3 x 7, [1, 1, 3], subplanes of order 2: true
+   5    31   31         none                                    -
+   7    57   3 x 19     [3]                                     -
+   8    73   73         none                                    -
+   9    91   7 x 13     [7]                                     7 x 13, [1, 1, 1, 1, 1, 1, 4], subplanes of order 3: true
+  11   133   7 x 19     none                                    -
+  13   183   3 x 61     [3]                                     -
+  16   273   3 x 7 x 13  [3, 7, 13]                              13 x 21, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5], subplanes of order 4: true
+
+The plane as a network: n processors and n memory modules, degree q+1, any two processors two hops apart (through the
+memory module they share). It has as many nodes as a bipartite graph of that degree and diameter 3 can have (Moore bound).
+   q   degree   nodes (2n)   bipartite Moore bound   diameter (checked)  |  torus of the same degree: k-ary d-cube   nodes   diameter
+   3      4         26              26                 3              |          6-ary 2-cube                   36       6
+   5      6         62              62                 3              |          4-ary 3-cube                   64       6
+   7      8        114             114                 3              |          4-ary 4-cube                  256       8
+   9     10        182             182                 3              |          3-ary 5-cube                  243       5
+  13     14        366             366                 3              |          3-ary 7-cube                 2187       7
+  (the torus listed is the smallest k-ary cube of degree 2 floor((q+1)/2) with at least 2n nodes)
+
+Torus floorplan of the any-to-any fabric (hub and port group of residue i in cell (i mod a, i mod b), L-shaped links on a folded
+torus, both sides on one pair of wiring layers) against the two-column layout of fabric.txt. Best 136 x 136 ports, 1.2 um layer gap.
+   q   g   torus     crossings per link: torus mean / max   two-column mean / max (per side)    IL torus: min mean max    IL two-column: min mean max
+   4   7   3 x 7            530.1 /   966                      385.3 /   626                   5.42  6.04  7.06           5.53  6.29  6.97
+   7   3   3 x 19          1132.0 /  2256                      569.0 /  1337                   5.12  6.49  9.00           5.23  5.90  7.01
+   9   2   7 x 13          1198.4 /  2776                      798.5 /  1671                   4.91  6.44  7.97           5.58  6.30  7.53
+  13   1   3 x 61          2043.6 /  4528                     1080.3 /  2535                   4.75  7.72 11.68           5.52  6.15  7.50
+  The torus floorplan does not lower the loss of the any-to-any fabric: its links meet more wires, because the input and the output
+  wiring share the same cells, and the worst links are longer. The torus matters for the incidence switch and the shards, below.
+[geometry done in 8.8 s]

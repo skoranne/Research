@@ -24,7 +24,10 @@ using Printf, Statistics
 export Plane, singer_difference_set, is_perfect_difference_set, line_through, points_on_line, lines_through,
        Fabric, nports, route, compile, trace, verify, buckets, Program, Budget, path_metrics, il_matrix,
        downselect, monolithic_metrics, clos_metrics, monolithic_lengths, clos_lengths, element_counts, footprint,
-       optimise_layout, longhaul_crossings
+       optimise_layout, longhaul_crossings, ElementModel, tree_gain, transfer_matrix, crosstalk, worst_crosstalk,
+       polarisation_diversity, modular_metrics, clos_of_modules, element_il, torus_dims, torus_coords, torus_index,
+       ring_offset, baer_cosets, line_profile, is_blocking_set, is_subplane, point_on, incidence_metrics, incidence_transfer,
+       incidence_crosstalk, torus_network_metrics, fold_position, torus_layout, il_matrix_layout
 
 # ------------------------------------------------------------------ finite field GF(p^M) by a power table
 "Prime factorisation as (prime, exponent) pairs."
@@ -438,6 +441,7 @@ end
 "N x N matrix of fibre-to-fibre insertion loss (dB)."
 il_matrix(F::Fabric, B::Budget) = [path_il(F, B, a, b) for a in 1:F.N, b in 1:F.N]
 
+
 """
     downselect(IL, m) -> (inputs, outputs)
 
@@ -531,6 +535,354 @@ function clos_lengths(N::Integer, n1::Integer, B::Budget; kind::Symbol = :sas)
     blk = kind == :sas ? 2 * block_side(i[5], B) + block_side(mid[5], B) : 0.0
     (dev_worst = c.stages_worst * ls, dev_mean = c.stages_mean * ls, route_worst = 0.1 * 1.5 * (2S + blk),
      route_mean = 0.1 * (5 / 6) * (2S + blk), side_mm = S)
+end
+
+# ------------------------------------------------------------------ crosstalk through the switch elements
+"""
+    ElementModel(kappa; il_dc_dB = 0, floor_dB = -40)
+
+Power model of a 1 x 2 Mach-Zehnder element made of two couplers of cross-coupling `kappa`. State 0 ("bar",
+arm phase pi) leaks `floor` into child 1 (the leak vanishes for identical couplers; `floor_dB` stands for their
+mismatch) and sends the rest to child 0. State 1 ("cross", phase 0) leaks (1 - 2 kappa)^2, at least `floor`,
+into child 0 and sends the rest, 4 kappa (1 - kappa), to child 1. Both are multiplied by a = 10^(-2 il_dc_dB / 10),
+so an element passes on the fraction a of its input in either state. Used backwards (2 x 1) the same numbers hold
+by reciprocity.
+"""
+struct ElementModel
+    t::NTuple{2,Float64}
+    leak::NTuple{2,Float64}
+end
+function ElementModel(kappa::Real; il_dc_dB::Real = 0.0, floor_dB::Real = -40.0)
+    0 < kappa < 1 || throw(ArgumentError("kappa must be between 0 and 1"))
+    a = 10^(-2il_dc_dB / 10); fl = 10^(floor_dB / 10); l1 = max((1 - 2kappa)^2, fl)
+    ElementModel((a * (1 - fl), a * (1 - l1)), (a * fl, a * l1))
+end
+
+"""
+    tree_gain(E, depth, sel, leaf) -> power fraction between the trunk and `leaf` of a binary tree of elements
+
+`sel` is the selected leaf (its bits, most significant first, are the element states on the path) or -1 for an
+idle tree; elements off the selected path are in state 0. The same value holds trunk -> leaf (1 x m tree) and
+leaf -> trunk (m x 1 tree).
+"""
+function tree_gain(E::ElementModel, depth::Integer, sel::Integer, leaf::Integer)
+    g = 1.0; onpath = sel >= 0
+    for l in depth-1:-1:0
+        bl = (leaf >> l) & 1
+        st = onpath ? (sel >> l) & 1 : 0
+        g *= bl == st ? E.t[st+1] : E.leak[st+1]
+        onpath = onpath && bl == st
+    end
+    g
+end
+
+"""
+    transfer_matrix(F, perm, E) -> X
+
+X[a, b] is the fraction of the power of input a that reaches output b through the switch elements when the
+connections `perm` are set up (switch-and-select hubs). Every waveguide of the fabric is followed: the selector
+tree of a, the demultiplexer tree of its terminal on each hub through its point, the mesh link, the multiplexer
+tree of the output terminal and the selector tree of b. Crossings, facets and propagation are not included.
+Rows of idle inputs are zero; idle outputs receive the light that leaks towards them.
+"""
+function transfer_matrix(F::Fabric, perm::AbstractVector{<:Integer}, E::ElementModel)
+    F.hub == :sas || throw(ArgumentError("transfer_matrix needs switch-and-select hubs"))
+    length(perm) == F.N || throw(ArgumentError("perm must have length N = $(F.N)"))
+    P = F.P; N = F.N; ds = clog2(P.q + 1); dh = clog2(F.H)
+    sin_ = fill(-1, N); sout = fill(-1, N); fwd = fill(-1, P.n, F.H); bwd = fill(-1, P.n, F.H)
+    for a in 1:N
+        b = perm[a]; b == 0 && continue
+        k, ri, ro, ti, to = route(F, a, b)
+        sin_[a] = ri; sout[b] = ro; fwd[k+1, ti+1] = to; bwd[k+1, to+1] = ti
+    end
+    X = zeros(N, N)
+    for a in 1:N
+        perm[a] == 0 && continue
+        i = point_of(F, a)
+        for b in 1:N
+            j = point_of(F, b)
+            for k in (i == j ? lines_through(P, i) : (line_through(P, i, j),))
+                u = terminal(F, k, a); v = terminal(F, k, b)
+                X[a, b] += tree_gain(E, ds, sin_[a], F.rank[i+1, k+1]) * tree_gain(E, dh, fwd[k+1, u+1], v) *
+                           tree_gain(E, dh, bwd[k+1, v+1], u) * tree_gain(E, ds, sout[b], F.rank[j+1, k+1])
+            end
+        end
+    end
+    X
+end
+
+"""
+    crosstalk(F, perm, E) -> (; outputs, xt_dB, coherent_dB, il_dB, worst_dB, worst_coherent_dB)
+
+Crosstalk at every active output: the summed power of all other inputs relative to the signal (`xt_dB`), and the
+same with the aggressor amplitudes added in phase (`coherent_dB`). `il_dB` is the loss of the signal in the switch
+elements alone.
+"""
+function crosstalk(F::Fabric, perm::AbstractVector{<:Integer}, E::ElementModel)
+    X = transfer_matrix(F, perm, E)
+    outs = Int[]; xt = Float64[]; co = Float64[]; il = Float64[]
+    for a in 1:F.N
+        b = perm[a]; b == 0 && continue
+        sig = X[a, b]; p = 0.0; am = 0.0
+        for a2 in 1:F.N
+            a2 == a && continue
+            p += X[a2, b]; am += sqrt(X[a2, b])
+        end
+        push!(outs, b); push!(xt, 10log10(max(p / sig, 1e-30))); push!(co, 10log10(max(am^2 / sig, 1e-30))); push!(il, -10log10(sig))
+    end
+    (outputs = outs, xt_dB = xt, coherent_dB = co, il_dB = il, worst_dB = maximum(xt; init = -Inf),
+     worst_coherent_dB = maximum(co; init = -Inf))
+end
+
+"""
+    worst_crosstalk(F, E, ports_in, ports_out; restarts = 4, sweeps = 2, seed = 1) -> (perm, worst_dB)
+
+Search for a bad configuration among the full permutations of the used ports: random starts, then pairwise
+exchanges of outputs that raise the worst crosstalk. The result is a lower bound on the true worst case.
+"""
+function worst_crosstalk(F::Fabric, E::ElementModel, ports_in::AbstractVector{<:Integer}, ports_out::AbstractVector{<:Integer};
+                         restarts::Integer = 4, sweeps::Integer = 2, seed::Integer = 1)
+    length(ports_in) == length(ports_out) || throw(ArgumentError("as many inputs as outputs are needed"))
+    m = length(ports_in); st = UInt64(seed) * 0x9E3779B97F4A7C15 + 0x1234567
+    rnd(k) = (st = st * 6364136223846793005 + 1442695040888963407; Int((st >> 33) % UInt64(k)) + 1)
+    best = (zeros(Int, F.N), -Inf)
+    for _ in 1:restarts
+        o = collect(ports_out)
+        for i in m:-1:2; j = rnd(i); o[i], o[j] = o[j], o[i]; end
+        perm = zeros(Int, F.N); perm[ports_in] .= o
+        cur = crosstalk(F, perm, E).worst_dB
+        for _ in 1:sweeps, _ in 1:m
+            x = ports_in[rnd(m)]; y = ports_in[rnd(m)]; x == y && continue
+            perm[x], perm[y] = perm[y], perm[x]
+            c = crosstalk(F, perm, E).worst_dB
+            c > cur ? (cur = c) : ((perm[x], perm[y]) = (perm[y], perm[x]))
+        end
+        cur > best[2] && (best = (copy(perm), cur))
+    end
+    best
+end
+
+"""
+    element_il(F, E, a, b) -> loss (dB) of the connection a -> b in its switch elements
+
+The element states along the path are the bits of the selector branches and of the hub terminals, so the loss
+depends on the connection: a path with many elements in the lossier state loses more.
+"""
+function element_il(F::Fabric, E::ElementModel, a::Integer, b::Integer)
+    F.hub == :sas || throw(ArgumentError("element_il needs switch-and-select hubs"))
+    _, ri, ro, ti, to = route(F, a, b); ds = clog2(F.P.q + 1); dh = clog2(F.H)
+    -10log10(tree_gain(E, ds, ri, ri) * tree_gain(E, dh, to, to) * tree_gain(E, dh, ti, ti) * tree_gain(E, ds, ro, ro))
+end
+"Insertion-loss matrix with the stage term `s il_mzi` of the budget replaced by the state-dependent `element_il`."
+function il_matrix(F::Fabric, B::Budget, E::ElementModel)
+    [path_il(F, B, a, b) - path_metrics(F, a, b)[1] * B.il_mzi + element_il(F, E, a, b) for a in 1:F.N, b in 1:F.N]
+end
+
+# ------------------------------------------------------------------ polarisation diversity and scale-out
+"""
+    polarisation_diversity(il_fabric; il_pbs_te, il_pbs_tm, leak_te_dB, leak_tm_dB, il_rot, cascade = 1, cascade_te = cascade)
+
+Two identical fabrics, one per polarisation. At each input a polarisation beam splitter (a coupler that crosses TM
+and leaves TE in the bar guide) sends the TE part to fabric 1 and the TM part, after a rotator, to fabric 2; each
+output recombines them through the mirror image. The TM (cross) arm passes `cascade` splitters in series and the
+TE (bar) arm `cascade_te`, each taking the same port again, which multiplies the leak of the unwanted polarisation
+and adds the loss of the wanted one. `il_pbs_te` / `il_pbs_tm`: loss of the wanted polarisation per splitter;
+`leak_te_dB`: TE found in the TM port; `leak_tm_dB`: TM left in the TE port. Returns the loss of the two
+polarisations, the polarisation-dependent loss, and the level (dB) of the light that reaches an output through the
+wrong fabric after being suppressed at both ends.
+"""
+function polarisation_diversity(il_fabric::Real; il_pbs_te::Real, il_pbs_tm::Real, leak_te_dB::Real, leak_tm_dB::Real,
+                                il_rot::Real, cascade::Integer = 1, cascade_te::Integer = cascade)
+    (cascade >= 1 && cascade_te >= 1) || throw(ArgumentError("cascade and cascade_te must be at least 1"))
+    te = il_fabric + 2cascade_te * il_pbs_te; tm = il_fabric + 2cascade * il_pbs_tm + 2il_rot
+    (il_te = te, il_tm = tm, pdl = abs(te - tm), il_worst = max(te, tm), wrong_path_te_dB = 2cascade * leak_te_dB,
+     wrong_path_tm_dB = 2cascade_te * leak_tm_dB)
+end
+
+"""
+    modular_metrics(q, radix; il_hub, il_selector) -> NamedTuple
+
+The same geometry one level up: every hub is a whole `radix` x `radix` optical circuit switch (a line of
+PG(2,q)), every point holds g = floor(radix / (q+1)) fibre ports, and each port reaches its q+1 hubs through a
+1 x (q+1) selector. The fabric is strict-sense non-blocking with one hub on every path.
+"""
+function modular_metrics(q::Integer, radix::Integer; il_hub::Real, il_selector::Real)
+    prime_power(q); n = q^2 + q + 1; g = radix ÷ (q + 1)
+    g >= 1 || throw(ArgumentError("a hub of radix $radix cannot serve the $(q + 1) points of a line of PG(2,$q)"))
+    (q = q, g = g, ports = n * g, hubs = n, hub_ports_used = (q + 1) * g, selectors = 2n * g, selector_ways = q + 1,
+     il = il_hub + 2il_selector, hub_hops = 1, ports_per_hub = g)
+end
+
+"""
+    clos_of_modules(radix; il_hub) -> NamedTuple
+
+Largest strict-sense non-blocking three-stage Clos network made of `radix` x `radix` switches: ingress switches
+use n1 inputs and m = 2 n1 - 1 outputs, r = radix of them, so N = n1 radix ports and three hubs on every path.
+"""
+function clos_of_modules(radix::Integer; il_hub::Real)
+    n1 = (radix + 1) ÷ 2; m = 2n1 - 1; r = radix
+    (ports = n1 * r, hubs = 2r + m, il = 3il_hub, hub_hops = 3, ports_per_hub = n1 * r / (2r + m))
+end
+
+# ------------------------------------------------------------------ the plane on a torus; Baer subplanes
+"""
+    torus_dims(n) -> the prime-power factors of n, ascending
+
+Z_n is isomorphic to the product of the Z_m over these factors (Chinese remainder theorem), so the cyclic plane
+lives on a discrete torus of these side lengths: 21 = 3 x 7, 91 = 7 x 13, 273 = 3 x 7 x 13; a prime n gives a ring.
+"""
+torus_dims(n::Integer) = sort!([p^e for (p, e) in factorise(Int(n))])
+"Torus coordinates (0-based) of residue i."
+torus_coords(i::Integer, dims) = map(m -> mod(i, m), Tuple(dims))
+"Residue with the given torus coordinates."
+function torus_index(c, dims)
+    n = prod(dims)
+    for i in 0:n-1
+        all(mod(i, m) == x for (x, m) in zip(c, dims)) && return i
+    end
+    throw(ArgumentError("coordinates $c are not on the torus $dims"))
+end
+"Shortest signed offset of residue d along a ring of length m."
+ring_offset(d::Integer, m::Integer) = (r = mod(d, m); r > m ÷ 2 ? r - m : r)
+
+"""
+    baer_cosets(P) -> the q - sqrt(q) + 1 cosets c + a Z, a = q - sqrt(q) + 1, of the points of PG(2,q), q a square
+
+n = (q - sqrt(q) + 1)(q + sqrt(q) + 1) and the two factors are coprime, so the points form a torus Z_a x Z_b whose
+rows (fixed residue mod a) are these cosets. Each coset is an orbit of the subgroup of order b of the Singer group
+and is a Baer subplane PG(2, sqrt(q)): every line meets it in 1 or sqrt(q) + 1 points.
+"""
+function baer_cosets(P::Plane)
+    r = isqrt(P.q); r * r == P.q || throw(ArgumentError("Baer subplanes need a square order; q = $(P.q)"))
+    a = P.q - r + 1; b = P.q + r + 1
+    [[mod(c + a * t, P.n) for t in 0:b-1] for c in 0:a-1]
+end
+"Sorted intersection sizes of the point set S with every line of the plane."
+line_profile(P::Plane, S) = (T = Set(S); sort!([count(in(T), points_on_line(P, k)) for k in 0:P.n-1]))
+"True iff S meets every line."
+is_blocking_set(P::Plane, S) = line_profile(P, S)[1] >= 1
+"True iff S is a subplane of order m: any two of its points lie on a line that meets S in exactly m + 1 points."
+function is_subplane(P::Plane, S, m::Integer)
+    T = Set(S); length(T) == m^2 + m + 1 || return false
+    v = collect(T)
+    all(count(in(T), points_on_line(P, line_through(P, v[x], v[y]))) == m + 1 for x in eachindex(v) for y in x+1:lastindex(v))
+end
+"The unique point on two distinct lines (the dual of `line_through`)."
+function point_on(P::Plane, k1::Integer, k2::Integer)
+    k1 == k2 && throw(ArgumentError("point_on needs two distinct lines"))
+    d1, _ = P.dpair[mod(k2 - k1, P.n)]
+    mod(k1 + d1, P.n)
+end
+
+# ------------------------------------------------------------------ the incidence switch of the parallel machine
+"""
+    incidence_metrics(q; lanes = 1) -> NamedTuple
+
+The switch of the Dhillon-Karmarkar machine itself: n processors (lines) and n memory modules (points), each with
+a 1 x (q+1) selector tree per fibre lane towards its q+1 partners; a processor and a memory module are joined by
+`lanes` fibres when they are incident. There are no hubs: a path is two selector trees.
+"""
+function incidence_metrics(q::Integer; lanes::Integer = 1)
+    prime_power(q); n = q^2 + q + 1
+    (n = n, degree = q + 1, fibres = n * (q + 1) * lanes, elements = 2n * q * lanes, stages = 2 * clog2(q + 1),
+     matchings = q + 1, bipartite_moore = 2 * (1 + q + q^2), nodes = 2n, diameter = 3)
+end
+
+"""
+    incidence_transfer(P, attach, E) -> X (n x n, lines x points)
+
+`attach[k+1]` is the point processor k is connected to (a point of its line) or -1. X[k+1, p+1] is the power
+fraction that reaches memory module p from processor k through the two selector trees, for every incident pair;
+a module listens to the processor attached to it and is idle otherwise. A module may serve one processor.
+"""
+function incidence_transfer(P::Plane, attach::AbstractVector{<:Integer}, E::ElementModel)
+    n = P.n; length(attach) == n || throw(ArgumentError("attach must have length n = $n"))
+    d = clog2(P.q + 1); owner = fill(-1, n)
+    for k in 0:n-1
+        p = attach[k+1]; p < 0 && continue
+        mod(p - k, n) in P.D || throw(ArgumentError("processor $k is not incident with memory module $p"))
+        owner[p+1] == -1 || throw(ArgumentError("memory module $p is requested by two processors"))
+        owner[p+1] = k
+    end
+    rk(k, p) = searchsortedfirst(points_on_line(P, k), p) - 1                 # leaf of p in the tree of processor k
+    rp(p, k) = searchsortedfirst(sort(lines_through(P, p)), k) - 1            # leaf of k in the tree of module p
+    X = zeros(n, n)
+    for k in 0:n-1
+        attach[k+1] < 0 && continue
+        sk = rk(k, attach[k+1])
+        for p in points_on_line(P, k)
+            sp = owner[p+1] < 0 ? -1 : rp(p, owner[p+1])
+            X[k+1, p+1] = tree_gain(E, d, sk, rk(k, p)) * tree_gain(E, d, sp, rp(p, k))
+        end
+    end
+    X
+end
+"Worst crosstalk (dB) at a memory module, and the loss (dB) of the worst connection, for `incidence_transfer`."
+function incidence_crosstalk(P::Plane, attach::AbstractVector{<:Integer}, E::ElementModel)
+    X = incidence_transfer(P, attach, E); w = -Inf; il = 0.0
+    for k in 0:P.n-1
+        p = attach[k+1]; p < 0 && continue
+        sig = X[k+1, p+1]; il = max(il, -10log10(sig))
+        w = max(w, 10log10(max((sum(@view X[:, p+1]) - sig) / sig, 1e-30)))
+    end
+    (worst_dB = w, il_max_dB = il)
+end
+
+"k-ary d-cube (torus) network: nodes, degree, diameter."
+torus_network_metrics(k::Integer, d::Integer) = (nodes = k^d, degree = k == 2 ? d : 2d, diameter = d * (k ÷ 2))
+
+# ------------------------------------------------------------------ folded-torus floorplan of the fabric
+"Position of logical coordinate x on a folded ring of length m: 0, 2, 4, ..., 5, 3, 1 (neighbours are two apart)."
+fold_position(x::Integer, m::Integer) = x < cld(m, 2) ? 2x : 2 * (m - 1 - x) + 1
+
+"""
+    torus_layout(F; dims = Tuple(torus_dims(n)), fold = true) -> (x, len), both N x (q+1)
+
+Two-dimensional floorplan on the torus Z_a x Z_b of the plane (n = a b, coprime): cell (i mod a, i mod b) holds the
+port group of point i and the hub at position i. Each long-haul link is routed as an L (first along the row, then
+along the column) on two wiring layers, on the folded torus so that no wire wraps around. `x` is the number of
+perpendicular wires met by the link in the cells it traverses (end cells included: an upper estimate), `len` its
+length in cell pitches. The output side is the mirror image and shares the same cells and layers.
+"""
+function torus_layout(F::Fabric; dims = Tuple(torus_dims(F.P.n)), fold::Bool = true)
+    length(dims) == 2 || throw(ArgumentError("torus_layout needs n = a b with two coprime factors; n = $(F.P.n) gives $(dims)"))
+    a, b = dims; P = F.P; n = P.n; q1 = P.q + 1
+    a * b == n && gcd(a, b) == 1 || throw(ArgumentError("dims must be coprime with product n"))
+    px(x) = fold ? fold_position(x, a) : x; py(y) = fold ? fold_position(y, b) : y
+    cell(i) = (px(mod(i, a)) + 1, py(mod(i, b)) + 1)
+    H = zeros(Int, a, b); V = zeros(Int, a, b); w = 2 * F.g                 # wires per incidence: g in, g out
+    runs = Dict{NTuple{2,Int},Tuple{Vector{NTuple{2,Int}},Vector{NTuple{2,Int}}}}()
+    for i in 0:n-1, k in lines_through(P, i)
+        (x1, y1) = cell(i); (x2, y2) = cell(F.lpos[k+1])
+        hr = [(x, y1) for x in min(x1, x2):max(x1, x2)]; vr = [(x2, y) for y in min(y1, y2):max(y1, y2)]
+        for c in hr; H[c...] += w; end
+        for c in vr; V[c...] += w; end
+        runs[(i, k)] = (hr, vr)
+    end
+    x = zeros(Int, F.N, q1); len = zeros(Float64, F.N, q1)
+    for p in 1:F.N, r in 0:q1-1
+        i = point_of(F, p); k = F.branch[i+1, r+1]; hr, vr = runs[(i, k)]
+        x[p, r+1] = sum(V[c...] for c in hr) + sum(H[c...] for c in vr) - 2w      # its own bundle at the corner cell
+        len[p, r+1] = length(hr) + length(vr) - 1
+    end
+    x, len
+end
+
+"""
+    il_matrix_layout(F, B, Es, x, len_mm) -> N x N insertion loss (dB), worst wavelength
+
+As `il_matrix(F, B, E)` but with the crossings `x` and lengths `len_mm` (mm) of the long-haul links taken from a
+floorplan such as `torus_layout` instead of the two-column tables.
+"""
+function il_matrix_layout(F::Fabric, B::Budget, Es, x::AbstractMatrix, len_mm::AbstractMatrix)
+    fp = footprint(F, B)
+    map(Iterators.product(1:F.N, 1:F.N)) do (a, b)
+        _, ri, ro, ti, to = route(F, a, b); m = path_metrics(F, a, b)
+        hub = F.hub == :sas ? fp.hub_side_mm * (0.5 + abs(ti - to) / (F.H - 1)) : 0.0
+        el = Es === nothing ? m[1] * B.il_mzi : maximum(element_il(F, E, a, b) for E in Es)
+        2B.il_fiber + el + m[2] * B.il_x_hub + (x[a, ri+1] + x[b, ro+1]) * B.il_x_long + B.n_via * B.il_via +
+        m[1] * B.l_stage * 1e-4 * B.alpha_dev + 0.1 * (len_mm[a, ri+1] + len_mm[b, ro+1] + hub) * B.alpha_long
+    end
 end
 
 "Number of 1 x 2 / 2 x 2 switch elements and of long-haul waveguides of the fabric."
