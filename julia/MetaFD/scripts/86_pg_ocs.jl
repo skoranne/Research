@@ -242,8 +242,8 @@ function fabric_tables(C, tname, B::Budget)
     say("\n== ", tname, " ==")
     say(@sprintf("   per stage %.4f dB; crossing %.5f dB; layer transition %.3f dB; propagation %.1f (Si) / %.1f (routing) dB/cm; facet %.1f dB",
                  B.il_mzi, B.il_x_long, B.il_via, B.alpha_dev, B.alpha_long, B.il_fiber))
-    say("projective-plane fabrics; `count` = fibre + stages + crossings + transitions (comparable with the reference table),")
-    say("`", NPORT, "` = the best ", NPORT, " x ", NPORT, " ports with propagation loss included")
+    say("projective-plane fabrics; `count` = fibre + stages + crossings + transitions, without propagation;")
+    say("`", NPORT, "` = the best ", NPORT, " x ", NPORT, " ports with propagation loss included (comparable with `IL` of the reference table)")
     say("   q   g    N   hub    H  stages  x_hub max/mean   x_long max/mean   count: max   mean |  ", NPORT, ": max   mean    min   elements")
     res = Dict{Any,Any}(); nw = B.il_via > 0 ? 1 : 0
     for (q, g) in PG_CFGS, hub in (:sas, :xbar)
@@ -256,22 +256,24 @@ function fabric_tables(C, tname, B::Budget)
                      element_counts(F).total))
         res[(q, g, hub)] = (; R..., cnt_max = maximum(cnt), cnt_mean = mean(cnt))
     end
-    say("reference fabrics for N = ", NPORT, " in the same layout model (`count` loss; wiring regions with crossings use the routing layers)")
-    say("   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings   count: max    mean   elements")
+    say("reference fabrics for N = ", NPORT, ": same layout model and block floorplan; `IL` = count loss + propagation (comparable with `", NPORT, "` above)")
+    say("   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings  chip mm  route cm w/mean   IL: max    mean   elements")
     refs = Dict{String,Any}()
+    prop(L) = (L.dev_worst * B.alpha_dev + L.route_worst * B.alpha_long, L.dev_mean * B.alpha_dev + L.route_mean * B.alpha_long)
     for kind in (:xbar, :sas, :benes)
-        m = monolithic_metrics(NPORT, kind)
+        m = monolithic_metrics(NPORT, kind); L = monolithic_lengths(NPORT, kind, B)
         w = kind == :xbar ? 0 : kind == :sas ? nw : nw * (m.stages_worst - 1)
-        v = (count_il(B, m.stages_worst, m.x_worst, 0, w), count_il(B, m.stages_mean, m.x_mean, 0, w))
-        say(@sprintf("   monolithic %-6s            %-5s   %4d %6.1f    %6d %8.1f        0      0.0     %2d     %7.2f %7.2f   %7d", kind, m.strict,
-                     m.stages_worst, m.stages_mean, m.x_worst, m.x_mean, w, v..., m.switches))
+        v = (count_il(B, m.stages_worst, m.x_worst, 0, w), count_il(B, m.stages_mean, m.x_mean, 0, w)) .+ prop(L)
+        say(@sprintf("   monolithic %-6s            %-5s   %4d %6.1f    %6d %8.1f        0      0.0     %2d     %5.1f   %5.2f %5.2f   %7.2f %7.2f   %7d", kind,
+                     m.strict, m.stages_worst, m.stages_mean, m.x_worst, m.x_mean, w, L.side_mm, L.route_worst, L.route_mean, v..., m.switches))
         refs["monolithic $kind"] = v
     end
     for n1 in (4, 8, 12), kind in (:sas, :xbar)
-        m = clos_metrics(NPORT, n1; kind = kind); w = nw * (kind == :sas ? 5 : 2)
-        v = (count_il(B, m.stages_worst, m.x_dev_worst, m.x_long_worst, w), count_il(B, m.stages_mean, m.x_dev_mean, m.x_long_mean, w))
-        say(@sprintf("   Clos n1=%-2d m=%-2d r=%-2d %-5s   %-5s   %4d %6.1f    %6d %8.1f   %6d %8.1f    %2d     %7.2f %7.2f   %7d", n1, m.m, m.r, kind,
-                     m.strict, m.stages_worst, m.stages_mean, m.x_dev_worst, m.x_dev_mean, m.x_long_worst, m.x_long_mean, w, v..., m.switches))
+        m = clos_metrics(NPORT, n1; kind = kind); w = nw * (kind == :sas ? 5 : 2); L = clos_lengths(NPORT, n1, B; kind = kind)
+        v = (count_il(B, m.stages_worst, m.x_dev_worst, m.x_long_worst, w), count_il(B, m.stages_mean, m.x_dev_mean, m.x_long_mean, w)) .+ prop(L)
+        say(@sprintf("   Clos n1=%-2d m=%-2d r=%-2d %-5s   %-5s   %4d %6.1f    %6d %8.1f   %6d %8.1f    %2d     %5.1f   %5.2f %5.2f   %7.2f %7.2f   %7d", n1, m.m, m.r,
+                     kind, m.strict, m.stages_worst, m.stages_mean, m.x_dev_worst, m.x_dev_mean, m.x_long_worst, m.x_long_mean, w, L.side_mm,
+                     L.route_worst, L.route_mean, v..., m.switches))
         (!haskey(refs, "Clos") || v[1] < refs["Clos"][1]) && (refs["Clos"] = v; refs["Clos name"] = "Clos n1=$n1 $kind")
     end
     res, refs
@@ -306,14 +308,15 @@ function sec_fabric()
     end
     all = Dict{String,Any}()
     for (tn, B) in techs; all[tn] = fabric_tables(C, tn, B); end
-    say("\n== which fabric wins (count loss, dB: worst / mean path) ==")
+    say("\n== which fabric wins (fibre-to-fibre loss with propagation, dB: worst / mean path; ", NPORT, " x ", NPORT, ") ==")
     say("   technology                                              best projective plane             best Clos               Benes (rearrangeable)   monolithic S&S")
     for (tn, B) in techs
         res, refs = all[tn]
-        k = argmin(k -> res[k].cnt_max, collect(keys(res)))
+        k = argmin(k -> maximum(res[k].S), collect(keys(res)))
         say(@sprintf("   %-52s  PG(2,%d) g=%d %-5s %5.2f / %5.2f   %-14s %5.2f / %5.2f    %6.2f / %6.2f      %7.2f / %7.2f", tn, k[1], k[2], k[3],
-                     res[k].cnt_max, res[k].cnt_mean, refs["Clos name"], refs["Clos"]..., refs["monolithic benes"]..., refs["monolithic sas"]...))
+                     maximum(res[k].S), mean(res[k].S), refs["Clos name"], refs["Clos"]..., refs["monolithic benes"]..., refs["monolithic sas"]...))
     end
+    say("   (the projective plane keeps its best ", NPORT, " of the ports it builds; the references have exactly ", NPORT, " ports)")
     # selected design: lowest worst-case loss of the 136 x 136 switch over the multilayer technologies
     tn, B = techs[end]; res, refs = all[tn]
     best = argmin(k -> maximum(res[k].S), collect(keys(res)))

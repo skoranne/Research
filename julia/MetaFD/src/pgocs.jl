@@ -23,7 +23,8 @@ using Printf, Statistics
 
 export Plane, singer_difference_set, is_perfect_difference_set, line_through, points_on_line, lines_through,
        Fabric, nports, route, compile, trace, verify, buckets, Program, Budget, path_metrics, il_matrix,
-       downselect, monolithic_metrics, clos_metrics, element_counts, footprint, optimise_layout, longhaul_crossings
+       downselect, monolithic_metrics, clos_metrics, monolithic_lengths, clos_lengths, element_counts, footprint,
+       optimise_layout, longhaul_crossings
 
 # ------------------------------------------------------------------ finite field GF(p^M) by a power table
 "Prime factorisation as (prime, exponent) pairs."
@@ -497,6 +498,39 @@ function clos_metrics(N::Integer, n1::Integer; kind::Symbol = :sas)
     (stages_worst = 2i[1] + c[1], stages_mean = 2i[2] + c[2], x_dev_worst = 2i[3] + c[3], x_dev_mean = 2i[4] + c[4],
      x_long_worst = 2 * (r - 1) * (m - 1), x_long_mean = float((r - 1) * (m - 1)), switches = 2r * i[5] + m * c[5],
      longhaul = 2r * m, r = r, m = m, strict = true)
+end
+
+"Side (mm) of the square block that holds `nel` switch elements on the floorplan of `footprint`."
+block_side(nel, B::Budget) = sqrt(nel * B.l_stage * B.w_cell * 1e-6 / B.fill)
+
+"""
+    monolithic_lengths(N, kind, B) -> (dev_worst, dev_mean, route_worst, route_mean, side_mm), lengths in cm
+
+Path lengths of a reference fabric on the same block floorplan as `path_lengths`: `dev` = switch stages x l_stage;
+`route`: a mesh link of a switch-and-select fabric runs 0.5 to 1.5 chip sides (mean 5/6: the mean offset of a
+uniform pair is 1/3); a crossbar has no routing links; in the recursive Benes layout the wiring of recursion level
+j spans half a block of side S / 2^j, on both halves of the network (worst case, the mean is half of it).
+"""
+function monolithic_lengths(N::Integer, kind::Symbol, B::Budget)
+    m = monolithic_metrics(N, kind); S = block_side(m.switches, B); ls = B.l_stage * 1e-4
+    rw, rm = kind == :xbar ? (0.0, 0.0) : kind == :sas ? (1.5S, 5S / 6) :
+             (w = 2 * sum(S / 2^j / 2 for j in 0:max(clog2(N), 1)-2; init = 0.0); (w, w / 2))
+    (dev_worst = m.stages_worst * ls, dev_mean = m.stages_mean * ls, route_worst = 0.1rw, route_mean = 0.1rm, side_mm = S)
+end
+
+"""
+    clos_lengths(N, n1, B; kind=:sas) -> (dev_worst, dev_mean, route_worst, route_mean, side_mm), lengths in cm
+
+As `monolithic_lengths` for the Clos network of `clos_metrics`: two inter-stage links of 0.5 to 1.5 chip sides
+(mean 5/6) and, for switch-and-select element switches, a mesh link of 0.5 to 1.5 block sides in each of the three
+switches on the path.
+"""
+function clos_lengths(N::Integer, n1::Integer, B::Budget; kind::Symbol = :sas)
+    c = clos_metrics(N, n1; kind = kind); S = block_side(c.switches, B); ls = B.l_stage * 1e-4
+    i = rect_switch(n1, c.m, kind); mid = rect_switch(c.r, c.r, kind)
+    blk = kind == :sas ? 2 * block_side(i[5], B) + block_side(mid[5], B) : 0.0
+    (dev_worst = c.stages_worst * ls, dev_mean = c.stages_mean * ls, route_worst = 0.1 * 1.5 * (2S + blk),
+     route_mean = 0.1 * (5 / 6) * (2S + blk), side_mm = S)
 end
 
 "Number of 1 x 2 / 2 x 2 switch elements and of long-haul waveguides of the fabric."

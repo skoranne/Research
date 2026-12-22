@@ -1,0 +1,739 @@
+% Optical circuit switch on a finite projective plane: mathematics, 2D FDTD component design, CAD tool.
+% Build:  pdflatex pg_ocs && pdflatex pg_ocs      (no bibtex: the bibliography is inline)
+% Figure inputs pgocs_*.tikz and data/pgocs_*.dat are written by
+%   julia --project=. scripts/87_ocs_cad.jl demo        (in julia/MetaFD)
+% Every number is taken from julia/MetaFD/results/pg_ocs/ (summary.txt) or results/ocs_cad/palomar136/.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dB}{\,\mathrm{dB}}
+\newcommand{\um}{\,\mu\mathrm{m}}
+\newcommand{\code}[1]{\texttt{#1}}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,frame=single,framesep=4pt,
+        showstringspaces=false,breaklines=true}
+
+\title{An optical circuit switch on a finite projective plane:\\
+       geometry, FDTD component design, and a JSON-driven designer}
+\author{S.~Koranne\\ \small companion code: \texttt{julia/MetaFD} (\texttt{src/pgocs.jl}, \texttt{src/pic2d.jl},
+        \texttt{src/ocs\_cad.jl})\\ \small results: \texttt{results/pg\_ocs}, \texttt{results/ocs\_cad}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We design a $136\times136$ strict-sense non-blocking optical circuit switch as a photonic integrated circuit whose
+interconnect is a finite projective plane, following the parallel architecture of Dhillon, Karmarkar and
+Ramakrishnan~\cite{dkr}: fibre ports take the place of memory modules (points) and small hub switches the place of
+processors (lines). Two points lie on one line, so every connection has exactly one path, found by a table
+lookup, and no connection is ever rearranged. We give the construction (Singer difference sets), the proof of
+non-blocking, exact crossing counts, a loss model on a block floorplan, and the component numbers from
+two-dimensional FDTD: a SiN-over-SiN interlayer crossing costs $0.0105$, $0.0031$, $0.0010$ and $0.0003\dB$ at layer
+gaps of $0.6$, $0.8$, $1.0$ and $1.2\um$; a band-balanced directional coupler gives a Mach--Zehnder stage loss of
+$0.17\dB$ in the worst state at the edge of the CWDM4 band. The best fabric is $\PG(2,5)$ with five ports per point:
+$31$ hubs of $30\times30$, $155$ ports built and $136$ used, with $7.4$ to $8.7\dB$ from fibre to fibre. The target,
+the Palomar free-space MEMS switch~\cite{apollo}, has a worst case of $2\dB$: \emph{the design does not meet it}, nor is
+its return loss, crosstalk, polarisation behaviour or footprint shown to be adequate. Against other integrated
+fabrics the projective plane wins only when a waveguide crossing costs about $10^{-3}\dB$ or less. The designer is
+packaged as a tool that reads a JSON specification and writes a JSON design.
+\end{abstract}
+
+\tableofcontents
+
+\section{The target and the idea}
+
+\paragraph{The target.} Palomar~\cite{apollo} is the optical circuit switch of Google's Apollo layer: two arrays of
+two-axis MEMS mirrors steer free-space beams between two fibre collimator arrays. The paper gives the criteria we
+measure against: $136\times136$ ports, non-blocking with any-to-any connectivity; worst-case insertion loss $2\dB$;
+worst-case return loss $-38\dB$ (typically $-46\dB$), which matters because circulators make every port
+bidirectional; millisecond switching; a broadband, data-rate-agnostic path; $108$~W for the whole system. The same
+paper lists guided-wave switching at $16\times16$ ports and under $6\dB$, so an integrated switch at this port count
+starts from a known disadvantage in loss.
+
+\paragraph{The idea.} Dhillon, Karmarkar and Ramakrishnan~\cite{dkr,kar91} connect processors and memory modules by the
+incidence of a finite projective geometry: memories are points, processors are lines, a processor reaches exactly
+the memories on its line, and a binary operation on two memories runs on the processor of the line through them.
+That line is unique, so the assignment needs no search and conflicts are detected from the geometry. We read the same
+sentence with fibres in place of memories: \emph{a connection between two ports is made in the hub of the line
+through them}.
+
+\section{Projective planes from difference sets}
+
+\begin{definition}
+Let $q$ be a prime power. The points of $\PG(2,q)$ are the one-dimensional subspaces of $\F_q^3$ and its lines the
+two-dimensional subspaces; a point lies on a line when it is contained in it.
+\end{definition}
+
+The number of non-zero vectors of $\F_q^3$ is $q^3-1$ and each point holds $q-1$ of them, so there are
+\begin{equation}
+  n = \frac{q^3-1}{q-1} = q^2+q+1
+\end{equation}
+points, and by duality $n$ lines. A line holds $(q^2-1)/(q-1) = q+1$ points and $q+1$ lines pass through a point.
+Two distinct points span a two-dimensional subspace, so they lie on exactly one line; two distinct lines meet in
+exactly one point. (For a general $\PG(d,s)$ the number of $l$-dimensional subspaces inside an $m$-dimensional one
+is $\phi(m,l,s)=\prod_{i=0}^{l}(s^{m+1-i}-1)/(s^{l+1-i}-1)$~\cite{dkr}; only $d=2$ is used here.)
+
+\begin{theorem}[Singer~\cite{singer}]\label{thm:singer}
+Let $\alpha$ be a primitive element of $\F_{q^3}$ and
+\begin{equation}
+  D = \{\, i \in \Z_n : \Tr(\alpha^i) = 0 \,\}, \qquad \Tr(x) = x + x^q + x^{q^2}.
+\end{equation}
+Then the points of $\PG(2,q)$ can be labelled by $\Z_n$ so that the lines are the translates $L_k = D + k$,
+$k\in\Z_n$. $D$ has $q+1$ elements and is a perfect difference set: every $\delta \in \Z_n\setminus\{0\}$ is
+$d_1-d_2$ for exactly one ordered pair $(d_1,d_2)\in D\times D$.
+\end{theorem}
+\begin{proof}
+Regard $\F_{q^3}$ as $\F_q^3$. Multiplication by $\alpha$ is $\F_q$-linear and invertible, so it permutes points and
+lines. $\alpha^i$ and $\alpha^j$ span the same point iff $\alpha^{i-j}\in\F_q^*$, the subgroup of order $q-1$, i.e.
+iff $n \mid i-j$; hence $i \mapsto \langle\alpha^i\rangle$ is a bijection from $\Z_n$ to the points, and
+multiplication by $\alpha$ is the shift $i\mapsto i+1$. The trace is a non-zero $\F_q$-linear functional, so its
+kernel is a two-dimensional subspace, a line; whether $\Tr(\alpha^i)=0$ depends only on $i \bmod n$ because
+$\Tr(cx)=c\Tr(x)$ for $c\in\F_q$. This line is $L_0=D$ and has $q+1$ points. Its images under the shift are
+$L_k=D+k$. If $D+k=D$ for some $0<k<n$, then $D$ is a union of orbits of the subgroup generated by $k$, whose
+order $m>1$ divides $n$; so $m$ divides both $|D|=q+1$ and $n=q(q+1)+1$, which are coprime, a contradiction. Hence
+the $n$ translates are distinct and are all $n$ lines. Finally the points $i\ne j$ lie on $L_k$ iff $i-k=d_1$ and
+$j-k=d_2$ with $d_1,d_2\in D$, which requires $d_1-d_2=i-j$; exactly one line contains both, so exactly one ordered
+pair has this difference.
+\end{proof}
+
+\begin{corollary}[Routing table]\label{cor:route}
+Store, for each $\delta\in\{1,\dots,n-1\}$, the pair $(d_1,d_2)\in D^2$ with $d_1-d_2\equiv\delta$. The line through
+two distinct points $i,j$ is
+\begin{equation}
+  L(i,j) = L_k, \qquad k = i - d_1(i-j) \bmod n. \label{eq:route}
+\end{equation}
+\end{corollary}
+
+For $q=2$ the construction gives $D=\{1,2,4\}\subset\Z_7$ (the Fano plane); for $q=5$, the plane used below,
+$D=\{1,5,17,22,23,25\}\subset\Z_{31}$; for $q=13$, $n=183$. The code builds $\F_{p^{3k}}$ from a primitive polynomial
+found by search and checks the difference property for every $q$ it uses (\code{singer\_difference\_set},
+\code{is\_perfect\_difference\_set}). Figure~\ref{fig:plane} shows the cyclic structure.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.34\textwidth}\centering \input{pgocs_fano.tikz}\\[2pt] {\small (a) $\PG(2,2)$, $D=\{1,2,4\}$}\end{minipage}\hfill
+\begin{minipage}{0.62\textwidth}\centering \input{pgocs_plane.tikz}\\[2pt] {\small (b) $\PG(2,5)$, $D=\{1,5,17,22,23,25\}$}\end{minipage}
+\caption{Cyclic projective planes. Point $i$ sits at angle $2\pi i/n$; a line is drawn as the polygon through its
+points. (a) three of the seven lines of the Fano plane, the triangle $\{1,2,4\}$ and two of its rotations. (b) the
+lines $L_0$ (red) and $L_1=L_0+1$ (blue) of the $31$-point plane: they are rotations of each other and share exactly
+one point. Generated by \code{OCSCAD.plane\_tikz}.}
+\label{fig:plane}
+\end{figure}
+
+\section{From the parallel machine to a switch fabric}
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}p{0.45\textwidth}p{0.49\textwidth}@{}}\toprule
+Dhillon--Karmarkar--Ramakrishnan~\cite{dkr} & This switch \\ \midrule
+memory module $=$ point & group of $g$ duplex fibre ports $=$ point \\
+processor $=$ line; reaches the $q+1$ memories on it & hub switch $=$ line; $H\times H$, $H=(q+1)g$ \\
+operation on memories $i,j$ runs on the processor of the line through them & connection $a\to b$ runs through the hub
+of the line through their points \\
+free choice of processor when $i=j$ & any of the $q+1$ hubs when both ports are at one point \\
+conflict-free connection patterns from automorphisms & shifts $k\mapsto k+1$; buckets of Sec.~\ref{sec:buckets} \\
+one program per element, no handshaking & one setting per selector and per hub (Sec.~\ref{sec:cad}) \\
+data-flow graph, ready / pipeline / write lists & not used: a switch state is static \\
+\bottomrule\end{tabular}
+\caption{What is taken from the parallel architecture and what is not.}\label{tab:map}
+\end{table}
+
+\begin{definition}[Fabric $\mathcal{F}(q,g)$]
+Take $\PG(2,q)$ with points and lines labelled by $\Z_n$ as in Theorem~\ref{thm:singer}, and an integer $g\ge1$.
+\begin{itemize}[nosep]
+\item There are $N=ng$ input ports and $N$ output ports; port $a\in\{1,\dots,N\}$ belongs to the point
+      $p(a)=\lfloor (a-1)/g\rfloor$ and is its member $m(a)=(a-1)\bmod g$.
+\item Every input port has a $1\times(q+1)$ selector tree; its leaf for the line $L\ni p(a)$ is joined by one
+      dedicated \emph{long-haul} waveguide to the input terminal $\tau(L,a)=g\,\rho_L(p(a))+m(a)$ of hub $L$, where
+      $\rho_L(i)\in\{0,\dots,q\}$ is the rank of point $i$ among the points of $L$.
+\item Hub $L$ is a strict-sense non-blocking $H\times H$ switch, $H=(q+1)g$.
+\item The output side is the mirror image: output terminal $\tau(L,b)$ of hub $L$ is joined to the leaf of line $L$
+      of the $(q+1)\times1$ tree of output port $b$.
+\end{itemize}
+\end{definition}
+
+Figure~\ref{fig:path} shows one path and Fig.~\ref{fig:fabric} the whole fabric selected in Sec.~\ref{sec:results}.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[x=0.93cm,y=1cm,>=Stealth,font=\small,
+  blk/.style={draw,rounded corners=2pt,minimum height=0.9cm,align=center,inner sep=3pt},
+  hub/.style={draw,dashed,rounded corners=3pt,inner sep=5pt}]
+  \node[blk] (in)  at (0,0)   {input\\port $a$};
+  \node[blk] (st)  at (2.3,0) {$1\times(q{+}1)$\\tree};
+  \node[blk] (dm)  at (5.6,0) {$1\times H$\\tree};
+  \node[blk] (ms)  at (7.9,0) {$H^2$\\mesh};
+  \node[blk] (mx)  at (10.2,0){$H\times1$\\tree};
+  \node[blk] (ot)  at (13.5,0){$(q{+}1)\times1$\\tree};
+  \node[blk] (out) at (15.8,0){output\\port $b$};
+  \draw[->] (in)--(st); \draw[->] (st)--node[above,font=\scriptsize]{long-haul}(dm); \draw[->] (dm)--(ms); \draw[->] (ms)--(mx);
+  \draw[->] (mx)--node[above,font=\scriptsize]{long-haul}(ot); \draw[->] (ot)--(out);
+  \node[hub,fit=(dm)(ms)(mx),label={[font=\small]above:hub of the line $L(p(a),p(b))$}] {};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (1.6,-0.75)--(3.0,-0.75) node[midway,below=4pt]{$\lceil\log_2(q{+}1)\rceil$ stages};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (4.9,-0.75)--(6.3,-0.75) node[midway,below=4pt]{$\lceil\log_2 H\rceil$};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (9.5,-0.75)--(10.9,-0.75) node[midway,below=4pt]{$\lceil\log_2 H\rceil$};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (12.7,-0.75)--(14.3,-0.75) node[midway,below=4pt]{$\lceil\log_2(q{+}1)\rceil$};
+\end{tikzpicture}
+\caption{The single path of a connection with switch-and-select hubs. Trees are made of $1\times2$ Mach--Zehnder
+elements; the three wiring regions (two long-haul, one hub mesh) carry all waveguide crossings.}\label{fig:path}
+\end{figure}
+
+\begin{figure}[p]\centering
+\input{pgocs_fabric.tikz}
+\caption{The designed switch: $\PG(2,5)$, five fibres per point, $31$ hubs of $30\times30$. Every input group reaches
+six hubs and every hub six output groups ($186$ incidences per side, each a bundle of five waveguides). Red: the
+worst-loss connection of the design, input $65$ (point $12$) to output $42$ (point $8$) through hub $L_7$, the only
+hub common to both points. Blue: the other five waveguide bundles of that input point and of that hub. Hubs are
+drawn in the layout order $k+c$, $c=23$, chosen by the layout search. Generated from \code{design.json} by
+\code{OCSCAD.fabric\_tikz}.}\label{fig:fabric}
+\end{figure}
+
+\begin{theorem}[Strict-sense non-blocking, unique path]\label{thm:snb}
+Let a set of connections be set up in $\mathcal{F}(q,g)$ and let $a$ be an idle input and $b$ an idle output. Then
+$a$ can be connected to $b$ without changing any element used by the existing connections. If $p(a)\ne p(b)$ the
+path is unique; if $p(a)=p(b)$ there are $q+1$ paths.
+\end{theorem}
+\begin{proof}
+A path from $a$ to $b$ leaves $a$ on a long-haul waveguide to some hub $L\ni p(a)$ and enters $b$ on one from a hub
+$L'\ni p(b)$; there is no waveguide between hubs, so $L=L'$ and $L$ contains both points. For $p(a)\ne p(b)$ this is
+the single line $L(p(a),p(b))$ of~\eqref{eq:route}; for $p(a)=p(b)$ it is any of the $q+1$ lines through the point.
+The long-haul waveguide from $a$ to $L$ and the terminal $\tau(L,a)$ belong to $a$ alone, since
+$(L,a)\mapsto\tau(L,a)$ is injective for fixed $L$ ($\rho_L$ and $m$ determine the port); they are idle because $a$
+is idle. The same holds for $b$. The selector trees of $a$ and $b$ carry no other connection. Hub $L$ is strict-sense
+non-blocking, so it joins its idle input terminal $\tau(L,a)$ to its idle output terminal $\tau(L,b)$ without
+disturbing its other connections.
+\end{proof}
+
+\begin{corollary}
+A hub is never over-subscribed: its $H$ input terminals are in bijection with the $H$ input ports of its $q+1$
+points. The numbers of switch elements and long-haul waveguides are
+\begin{equation}
+  E_{\mathrm{sw}} = \underbrace{2Nq}_{\text{selector trees}} + \underbrace{n\cdot 2H(H-1)}_{\text{switch-and-select hubs}},
+  \qquad W = 2N(q+1),
+\end{equation}
+and a path crosses $s = 2\lceil\log_2(q+1)\rceil + 2\lceil\log_2 H\rceil$ switch stages.
+\end{corollary}
+
+\begin{remark}[Availability]
+The unique path is also a weakness. If one hub fails, the $q(q+1)$ ordered pairs of distinct points on its line lose
+their only path: $q(q+1)g^2$ of the $N^2$ port pairs, $750$ of $24\,025$ ($3.1\,\%$) for $(q,g)=(5,5)$. A Clos
+network has several middle switches for every pair.
+\end{remark}
+
+\subsection{Conflict-free patterns and buckets}\label{sec:buckets}
+
+\begin{proposition}
+For $d\in D$ the pattern $C_d=\{(L_k,\,k+d) : k\in\Z_n\}$ joins every hub to one point and every point to one hub,
+and the $q+1$ patterns partition the incidences. For $g=1$ and $(d_1,d_2)\in D^2$ the bucket
+\begin{equation}
+  B(d_1,d_2) = \{\,(a,b) : p(a)=k+d_1,\ p(b)=k+d_2 \text{ for some } k \,\}
+\end{equation}
+contains at most one connection per hub, per input and per output, and all its connections use the same element
+instruction: selector waveguide $d_1$, hub cross-point $\rho(d_1)\to\rho(d_2)$, selector waveguide $d_2$.
+\end{proposition}
+\begin{proof}
+$k\mapsto k+d$ is a bijection of $\Z_n$, and $(L_k,i)$ is an incidence iff $i-k\in D$, so each incidence lies in
+exactly one $C_d$. In $B(d_1,d_2)$ the hub index $k=p(a)-d_1=p(b)-d_2$ is determined by $a$ and by $b$, and with one
+port per point it determines both.
+\end{proof}
+
+These are the conflict-free buckets of~\cite{dkr}, Sec.~4.3. A permutation of the $183$ ports of $\PG(2,13)$ falls
+into $116$ of the $196$ buckets on average. The buckets are computed (\code{buckets}) but the present hardware does
+not exploit them; they would allow a controller to broadcast one instruction to a whole bucket.
+
+\section{Layout: counting waveguide crossings}
+
+\subsection{Two-column model}
+A wiring region joins two columns of terminals. If link $e$ joins the terminal of rank $\ell_e$ on the left to the
+terminal of rank $r_e$ on the right and links are drawn as monotone curves, links $e,f$ cross at least once iff their
+ranks are inverted, and straight lines achieve exactly that:
+\begin{equation}
+  x(e) = \#\{\, f : (\ell_f-\ell_e)(r_f-r_e) < 0 \,\}. \label{eq:inv}
+\end{equation}
+The code counts~\eqref{eq:inv} for every link in $O(E\log E)$ with a binary indexed tree and the tests compare it
+with the $O(E^2)$ definition.
+
+\begin{lemma}[Switch-and-select mesh]\label{lem:mesh}
+In an $H\times H$ switch-and-select hub the mesh link from input terminal $u$ to output terminal $v$
+($0\le u,v<H$) joins rank $uH+v$ on the left to rank $vH+u$ on the right and is crossed by
+\begin{equation}
+  x_{\mathrm{hub}}(u,v) = u\,(H-1-v) + (H-1-u)\,v
+\end{equation}
+other links: at most $(H-1)^2$, and $(H-1)^2/2$ on average.
+\end{lemma}
+\begin{proof}
+Link $(u',v')$ is left of $(u,v)$ on the input side iff $u'<u$, or $u'=u$ and $v'<v$; on the output side iff $v'<v$,
+or $v'=v$ and $u'<u$. The orders disagree iff $u'<u,\ v'>v$ or $u'>u,\ v'<v$, which gives the two products. The
+average of $u(H-1-v)$ over independent uniform $u,v$ is $((H-1)/2)^2$.
+\end{proof}
+
+\subsection{Long-haul wiring}
+On the input side the left terminals are ordered by (port, selector leaf) and the right terminals by (hub position,
+terminal). The plane has many equivalent labellings: $i\mapsto ti$ with $t$ a unit of $\Z_n$ replaces $D$ by $tD$,
+and the hubs may be placed at positions $k+c$. The designer searches $(t,c)$ for the smallest worst or total count.
+Table~\ref{tab:xlong} gives the result.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+$q$ & $g$ & ports $N$ & links & \multicolumn{2}{c}{min-max layout} & \multicolumn{2}{c}{min-sum layout} \\
+    &     &           &       & max & mean & max & mean \\ \midrule
+ 2 & 20 & 140 &  420 &  298 &  158.0 &  358 &  123.8 \\
+ 3 & 11 & 143 &  572 &  393 &  258.7 &  525 &  184.2 \\
+ 4 &  7 & 147 &  735 &  556 &  400.0 &  696 &  264.0 \\
+ 5 &  5 & 155 &  930 &  685 &  470.6 &  895 &  334.5 \\
+ 7 &  3 & 171 & 1368 & 1073 &  715.9 & 1337 &  522.7 \\
+ 8 &  2 & 146 & 1314 & 1018 &  694.8 & 1288 &  503.4 \\
+ 9 &  2 & 182 & 1820 & 1451 &  950.1 & 1791 &  718.7 \\
+13 &  1 & 183 & 2562 & 2115 & 1343.0 & 2535 & 1053.5 \\ \bottomrule
+\end{tabular}
+\caption{Crossings per long-haul link in the two-column layout (\code{results/pg\_ocs/plane.txt}). A link crosses
+$30$ to $55\,\%$ of all other links whatever the labelling.}\label{tab:xlong}
+\end{table}
+
+\begin{remark}[Why the count is large]
+The incidence graph of a projective plane is a strong expander, and a two-column drawing of such a graph has
+$\Theta(E^2)$ crossings. The crossing lemma~\cite{acns,leighton}, $\mathrm{cr}(G)\ge E^3/(64V^2)$ for $E\ge4V$, applied
+to the point--hub graph ($V=2n$, $E=n(q+1)$) only gives $\mathrm{cr}\ge n(q+1)^3/256$, about $2\times10^3$ in total for
+$q=13$, three orders of magnitude below the two-column total. Whether a planar-optimised floorplan can approach that
+bound is open; all numbers below are for the two-column model, an upper bound on what a good layout needs.
+\end{remark}
+
+\section{Loss model}
+
+For a connection with $s$ switch stages, $x_h$ crossings in the hub mesh and $x_l$ on its two long-haul links,
+\begin{equation}
+  \mathrm{IL} = 2c_f + s\,\ell_s + x_h\,\chi_h + x_l\,\chi_l + v\,\tau + \alpha_s L_s + \alpha_r L_r, \label{eq:il}
+\end{equation}
+with $c_f$ the loss per fibre facet, $\ell_s$ per switch stage, $\chi$ per crossing, $\tau$ per layer transition
+($v$ of them), and $\alpha_s,\alpha_r$ the propagation loss of the switch-layer and routing-layer waveguides.
+
+\paragraph{Floorplan.} Lengths come from a block estimate, not from a routed layout. A switch element occupies
+$\ell\times w$ and switch elements fill a fraction $\varphi$ of the chip, so the chip and each hub are squares of
+side
+\begin{equation}
+  S = \sqrt{E_{\mathrm{sw}}\,\ell w/\varphi}, \qquad S_h = \sqrt{2H(H-1)\,\ell w/\varphi}.
+\end{equation}
+A long-haul link runs between $S/2$ and $3S/2$ according to its offset $\delta$ in the two-column order, and a mesh
+link the same on the hub block:
+\begin{equation}
+  L_s = s\,\ell, \qquad
+  L_r = S\Bigl(1+\frac{\delta_a+\delta_b}{\delta_{\max}}\Bigr) + S_h\Bigl(\frac12+\frac{|u-v|}{H-1}\Bigr).
+\end{equation}
+An earlier version of this model stacked all hubs in one column of height $N(q+1)$ terminal pitches; for the selected
+design that is $2.8$~mm against the $2.7$~mm that \emph{each} of the $31$ hubs needs, and it understated the routing
+length by a factor of nine.
+
+\paragraph{Reference fabrics} are placed on the same floorplan: a mesh or inter-stage link runs $S/2$ to $3S/2$ of
+its block (mean $5S/6$, because the mean offset of a uniform pair is $1/3$). For the three-stage Clos network with
+$r=\lceil N/n_1\rceil$ ingress switches $n_1\times m$, $m=2n_1-1$ (strict-sense non-blocking~\cite{clos}), the
+inter-stage wiring is the complete bipartite graph $K_{r,m}$ with $(r-1)(m-1)$ crossings per link at worst. For the
+Bene\v{s} network~\cite{benes} on $2^\mu\ge N$ ports the wiring of recursion level $j$ spans half a block of side
+$S/2^j$ on both halves of the network, $L_r\le S\,(2-2^{2-\mu})$.
+
+\paragraph{Return loss.} A path contains $n_c$ couplers of reflectance $R_c$ (in dB). Referred to the chip input and
+before the round-trip loss of the stages in front of each coupler,
+\begin{equation}
+  R_{\mathrm{incoh}} = R_c + 10\log_{10} n_c, \qquad R_{\mathrm{coh}} = R_c + 20\log_{10} n_c ,
+\end{equation}
+the sum of powers and the worst case of amplitudes adding in phase.
+
+\section{Component design by two-dimensional FDTD}
+
+The components are simulated with the two existing 2D solvers of MetaFD, unchanged: $E_z$ polarisation for side
+views of the layer stack and $H_z$ polarisation for top views in the effective-index approximation (quasi-TE strips,
+core index $2.9913$ of the TE$_0$ mode of a $220$~nm Si slab in SiO$_2$ at $1310$~nm). Grid $h=20$~nm, compact
+fourth-order operators, CPML, the four CWDM4 wavelengths $1271$ to $1331$~nm.
+
+\subsection{Slab modes, mode source and three-plane monitor}
+
+A symmetric slab of core index $n_1$, width $w$ and cladding $n_2$ guides modes of effective index $n_e$ with
+\begin{equation}
+  \kappa w = m\pi + 2\arctan\!\Bigl(\sigma\frac{\gamma}{\kappa}\Bigr), \qquad
+  \kappa = k_0\sqrt{n_1^2-n_e^2},\quad \gamma = k_0\sqrt{n_e^2-n_2^2},
+\end{equation}
+$\sigma=1$ when the field parallel to the interfaces is $E$ and $\sigma=n_1^2/n_2^2$ when it is $H$. The parallel
+field is $\phi(u)=\cos(\kappa u-m\pi/2)$ in the core and decays as $e^{-\gamma(|u|-w/2)}$ outside. Two modes are
+orthogonal with weight $\omega(u)=1$ ($E$ case) or $\omega(u)=1/\varepsilon(u)$ ($H$ case).
+
+The source adds $\Delta t\,g(t)\,\phi(u)$ to the out-of-plane field $F$ on one grid line across the guide. The
+monitor accumulates, on three parallel grid lines $p=1,2,3$ spaced $\Delta$ apart, the modal coefficient
+\begin{equation}
+  c_p(\omega) = \sum_t e^{i\omega t}\,\frac{\sum_u F(u,y_p,t)\,\phi(u)\,\omega(u)}{\sum_u \phi(u)^2\,\omega(u)}\,\Delta t .
+\end{equation}
+With $c_p = A e^{i\theta p}+B e^{-i\theta p}$ for the forward and backward mode amplitudes and $\theta=\beta\Delta$,
+\begin{equation}
+  \cos\theta = \frac{c_1+c_3}{2c_2}, \qquad A = \frac{c_3-c_2e^{-i\theta}}{2i\sin\theta}, \qquad B = c_2 - A ,
+\end{equation}
+which separates the two directions and measures the numerical propagation constant with no reference run
+(Fig.~\ref{fig:monitor}). Modal power is $|A|^2 n_e\sum_u\phi^2\omega\,h$.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+  \fill[black!8] (0,-0.9) rectangle (11,0.9);
+  \fill[blue!18] (0,-0.25) rectangle (11,0.25);
+  \node[anchor=west] at (0.1,0.62) {cladding $n_2$}; \node[anchor=west] at (0.1,0) {core $n_1$};
+  \draw[red!75!black,line width=1.2pt] (2.2,-0.9)--(2.2,0.9) node[above]{source};
+  \foreach \x/\p in {5.2/1,5.9/2,6.6/3} { \draw[dashed,line width=0.8pt] (\x,-0.9)--(\x,0.9) node[above]{$c_\p$}; }
+  \draw[<->] (5.2,-1.15)--node[below]{$\Delta$}(5.9,-1.15);
+  \draw[->,line width=1pt] (7.1,0.5)--(8.6,0.5) node[right]{$A\,e^{i\beta y}$};
+  \draw[<-,line width=1pt] (7.1,-0.5)--(8.6,-0.5) node[right]{$B\,e^{-i\beta y}$};
+  \draw[domain=-0.9:0.9,samples=60,variable=\u,red!75!black] plot ({2.2+0.75*exp(-((\u)/0.33)^2)},{\u});
+  \fill[black!25] (9.9,-0.9) rectangle (11,0.9); \node[rotate=90] at (10.45,0) {device};
+\end{tikzpicture}
+\caption{Mode source and three-plane monitor. The source launches the slab mode in both directions; three monitor
+planes give the forward amplitude $A$, the backward amplitude $B$ and the phase advance $\theta$.}\label{fig:monitor}
+\end{figure}
+
+On a straight guide at $h=20$~nm the measured index agrees with the analytic slab mode to $5\times10^{-4}$ ($E_z$)
+and $3\times10^{-4}$ ($H_z$), the transmission between two monitors is $1$ to $5\times10^{-4}$, and the residual
+reflection is below $2\times10^{-10}$ (\code{results/pg\_ocs/valid.txt}).
+
+\subsection{Interlayer crossing}
+
+A bus waveguide layer passes a crossing waveguide of another layer seen end-on (Fig.~\ref{fig:gap}a). The loss per
+crossing is the modal transmission relative to a reference run without the crossing guide. Two output monitors,
+$6$ and $11\um$ behind the crossing, agree to $5\times10^{-5}\dB$; a first attempt with the monitors $1$ to $2\um$
+from the crossing gave values biased by scattered radiation, low by a factor of up to three, and was discarded.
+
+\begin{figure}[t]\centering
+\begin{minipage}{0.36\textwidth}\centering
+\begin{tikzpicture}[x=0.95cm,y=0.95cm,>=Stealth,font=\small]
+  \fill[black!8] (0,0) rectangle (5,3.2);
+  \fill[teal!35] (0,0.9) rectangle (5,1.3); \node at (0.75,1.1) {SiN bus};
+  \fill[teal!60] (2.0,2.1) rectangle (3.0,2.5); \node[anchor=west] at (3.05,2.3) {SiN guide};
+  \draw[<->] (2.5,1.3)--node[right]{gap}(2.5,2.1);
+  \draw[->,line width=1pt] (0.3,0.6)--(1.6,0.6); \node[anchor=west] at (1.65,0.6) {TE slab mode};
+  \node[anchor=north east] at (4.95,3.15) {SiO$_2$};
+  \draw[<->] (1.95,2.7)--node[above]{$1.0\um$}(3.05,2.7);
+\end{tikzpicture}\\ {\small (a) side view}\end{minipage}\hfill
+\begin{minipage}{0.6\textwidth}\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=0.97\textwidth,height=5.6cm,xlabel={layer gap ($\mu$m)},ylabel={loss per crossing (dB)},
+   grid=both,legend pos=north east,legend style={font=\footnotesize},ymin=1e-4,ymax=1,xmin=0.1,xmax=1.3]
+ \addplot[mark=*,blue!70!black] table[x index=0,y index=1] {data/pgocs_gap.dat};
+ \addlegendentry{SiN bus under SiN guide}
+ \addplot[mark=square*,red!70!black,dashed] table[x index=0,y index=2] {data/pgocs_gap.dat};
+ \addlegendentry{SiN bus over Si strip}
+\end{semilogyaxis}
+\end{tikzpicture}\\ {\small (b) worst CWDM4 wavelength}\end{minipage}
+\caption{Interlayer crossing. (a) Geometry of the side-view model: a $0.4\um$ SiN bus layer (a slab, with no lateral
+confinement) under a $0.4\times1.0\um$ SiN waveguide of a second layer. (b) 2D FDTD loss per crossing.}\label{fig:gap}
+\end{figure}
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+gap ($\mu$m) & 0.2 & 0.4 & 0.6 & 0.8 & 1.0 & 1.2 \\ \midrule
+SiN bus under SiN guide (dB) & 0.273 & 0.0475 & 0.0105 & 0.0031 & 0.00099 & 0.00030 \\
+SiN bus over Si strip (dB)   & 0.491 & 0.0736 & 0.0130 & 0.0027 & 0.00063 & 0.00017 \\
+reflection, SiN/SiN (dB)     & $-41$ & $-57$ & $-71$ & $-83$ & $-92$ & $-101$ \\ \bottomrule
+\end{tabular}
+\caption{Interlayer crossing loss, worst of the four wavelengths (\code{results/pg\_ocs/interlayer.txt}). At
+$0.6\um$ gap the value is $0.0094$, $0.0091$, $0.0093\dB$ on grids of $40$, $30$, $20$~nm. A Si bus under the SiN
+guide loses less than $3\times10^{-4}\dB$ at every gap, which is the resolution of the calculation.}\label{tab:gap}
+\end{table}
+
+Beyond $0.6\um$ the SiN/SiN loss falls by a factor of about $3.3$ per $0.2\um$. The evanescent decay constant of the
+bus mode is $\gamma=5.0\um^{-1}$, for which $e^{-2\gamma g}$ would give a factor of $7.3$; the slower decay is a
+property of the 2D model that we have not explained, and the numbers are used as computed.
+
+\subsection{Directional coupler and Mach--Zehnder stage}
+
+Two $0.40\um$ guides are brought from $3\um$ apart to a $0.20\um$ gap over cosine S-bends of length $8\um$, with a
+straight length $L$. Coupled-mode theory gives the cross-coupled power $\kappa(\lambda,L)=\sin^2(c_0(\lambda)+c_1(\lambda)L)$,
+where $c_0$ is the contribution of the bends; a sweep of $L$ at $h=30$~nm gives cross-over lengths
+$L_\pi=\pi/2c_1$ of $38.6$, $35.8$, $33.2$, $30.8\um$ at the four wavelengths. A coupler with $\kappa=1/2$ at the
+band centre is unbalanced at the edges, so the length is chosen to balance the band,
+\begin{equation}
+  \kappa(\lambda_1,L^\star)+\kappa(\lambda_4,L^\star)=1 \iff
+  L^\star=\frac{\pi/2-c_0(\lambda_1)-c_0(\lambda_4)}{c_1(\lambda_1)+c_1(\lambda_4)} = 14.97\um .
+\end{equation}
+At $h=20$~nm this coupler has $\kappa=0.415,\,0.471,\,0.531,\,0.595$, an excess loss of $0.006$ to $0.016\dB$, a
+reflection of $-47.9\dB$, and outputs in quadrature ($1.57$~rad).
+
+A coupler and a Mach--Zehnder element built from two of them have the transfer matrices
+\begin{equation}
+  C(\kappa)=\begin{pmatrix}\sqrt{1-\kappa}&i\sqrt{\kappa}\\ i\sqrt{\kappa}&\sqrt{1-\kappa}\end{pmatrix}, \qquad
+  M(\varphi) = C(\kappa_2)\begin{pmatrix}e^{i\varphi}&0\\0&1\end{pmatrix}C(\kappa_1),
+\end{equation}
+and for an input in the first port
+\begin{equation}
+  T_{\mathrm{bar}} = \bigl|b_1e^{i\varphi}-b_2\bigr|^2,\quad T_{\mathrm{cross}} = \bigl|s_2e^{i\varphi}+s_1\bigr|^2,\qquad
+  \begin{aligned} b_1&=\sqrt{(1-\kappa_1)(1-\kappa_2)}, & b_2&=\sqrt{\kappa_1\kappa_2},\\
+                  s_1&=\sqrt{\kappa_1(1-\kappa_2)}, & s_2&=\sqrt{\kappa_2(1-\kappa_1)}. \end{aligned}
+\end{equation}
+For identical couplers the bar state ($\varphi=\pi$) is perfect, $T_{\mathrm{bar}}=1$, and the cross state
+($\varphi=0$) transmits $4\kappa(1-\kappa)$ and leaks $(1-2\kappa)^2$ into the bar port. Figure~\ref{fig:dc} shows the
+result: the cross state costs $0.14$ and $0.17\dB$ at the band edges and leaks $-15\dB$; the mean over both states
+and four wavelengths is $0.062\dB$. The budget uses the worst value, $0.171\dB$ per stage.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.47\textwidth,height=5.2cm,xlabel={wavelength ($\mu$m)},ylabel={cross-coupled power $\kappa$},
+   grid=both,ymin=0.35,ymax=0.65,xtick={1.271,1.291,1.311,1.331},xticklabel style={/pgf/number format/precision=3,/pgf/number format/fixed}]
+ \addplot[mark=*,blue!70!black] table[x index=0,y index=1] {data/pgocs_dc.dat};
+ \draw[dashed] (axis cs:1.26,0.5)--(axis cs:1.34,0.5);
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.47\textwidth,height=5.2cm,xlabel={wavelength ($\mu$m)},ylabel={stage loss (dB)},
+   grid=both,ymin=0,ymax=0.2,xtick={1.271,1.291,1.311,1.331},legend pos=north west,legend style={font=\footnotesize},
+   xticklabel style={/pgf/number format/precision=3,/pgf/number format/fixed},
+   yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+ \addplot[mark=*,red!70!black] table[x index=0,y index=2] {data/pgocs_dc.dat}; \addlegendentry{cross state}
+ \addplot[mark=square*,blue!70!black] table[x index=0,y index=3] {data/pgocs_dc.dat}; \addlegendentry{bar state}
+\end{axis}
+\end{tikzpicture}
+\caption{Band-balanced directional coupler ($L^\star=14.97\um$, 2D FDTD at $20$~nm) and the Mach--Zehnder stage built
+from two of them.}\label{fig:dc}
+\end{figure}
+
+\subsection{In-plane crossing}
+A $90^\circ$ crossing with arms tapered linearly from $0.40$ to $1.20\um$ over $3\um$ and $2\um$ of wide section
+reaches only $0.16$ to $0.20\dB$ (crosstalk $-43\dB$, reflection $-40\dB$); the plain crossing loses $1.05\dB$.
+The same design run in two batches with different domain sizes differs by $0.085\dB$, so these values are good to
+about $\pm0.08\dB$. This simple taper is not competitive, and the single-layer budget below assumes $0.02\dB$ for an
+optimised crossing instead of using it.
+
+\section{Results}\label{sec:results}
+
+\paragraph{Assumptions that are not simulated.} Fibre coupling $1.0\dB$ per facet; propagation $1.5\dB$/cm in Si
+strips and $0.2\dB$/cm in SiN; $0.075\dB$ per layer transition, four per multilayer wiring region, taken to be
+independent of the layer gap (optimistic for the larger gaps); $\ell=400\um$ of Si waveguide and $w=25\um$ per
+switch element, $\varphi=0.5$. The 2D models have no out-of-plane scattering, no roughness and no heaters, so the
+component numbers are lower bounds.
+
+\paragraph{Design space.} For each $q$ the fewest ports per point with $N\ge136$ are taken, the fabric is evaluated
+with switch-and-select and with crossbar hubs for all $N^2$ connections, and the best $136$ inputs and outputs are
+kept (the analogue of Palomar selecting $136$ of $176$ mirrors). Table~\ref{tab:space} is the result for routing
+layers $1.2\um$ apart.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}rrrrrrrrrr@{}}\toprule
+$q$ & $g$ & $N$ & $H$ & stages & \multicolumn{2}{c}{crossings, mean} & \multicolumn{2}{c}{IL of best $136^2$ (dB)} & elements \\
+    &     &     &     &        & hub & long-haul & max & mean & \\ \midrule
+ 2 & 20 & 140 & 60 & 16 & 1936 &  231 & 9.27 & 8.35 & 50\,120 \\
+ 3 & 11 & 143 & 44 & 16 & 1009 &  356 & 8.90 & 8.04 & 50\,050 \\
+ 4 &  7 & 147 & 35 & 18 &  621 &  517 & 9.20 & 8.43 & 51\,156 \\
+ 5 &  5 & 155 & 30 & 16 &  447 &  660 & \textbf{8.71} & \textbf{7.96} & 55\,490 \\
+ 7 &  3 & 171 & 24 & 16 &  277 & 1038 & 9.15 & 8.07 & 65\,322 \\
+ 8 &  2 & 146 & 18 & 18 &  151 & 1001 & 9.48 & 8.35 & 47\,012 \\
+ 9 &  2 & 182 & 20 & 18 &  188 & 1431 & 9.68 & 8.66 & 72\,436 \\
+13 &  1 & 183 & 14 & 16 &   87 & 2156 & 9.72 & 8.38 & 71\,370 \\ \bottomrule
+\end{tabular}
+\caption{Projective-plane fabrics with switch-and-select hubs, routing on two SiN layers $1.2\um$ apart
+($0.0003\dB$ per crossing). Small $q$ has few long-haul crossings but large hubs; large $q$ the reverse. Crossbar
+hubs are worse in every row ($11.5$ to $31.6\dB$ worst path). Source: \code{results/pg\_ocs/fabric.txt}.}\label{tab:space}
+\end{table}
+
+\paragraph{Against other fabrics.} Table~\ref{tab:wins} compares the best projective-plane fabric with strict-sense
+Clos networks, the rearrangeable Bene\v{s} network and a monolithic switch-and-select fabric, all with propagation
+loss on the same floorplan. The projective plane has the fewest stages of the strict-sense designs ($16$ against
+$22$ to $26$ for Clos) but several times the crossings, so it wins only when crossings are nearly free: from a layer
+gap of $1.0\um$ upward. At $0.8\um$ the two are equal within the model, and at $0.6\um$ or in a single layer Clos
+and Bene\v{s} are clearly better. The Clos network also needs $15\,538$ switch elements against $55\,490$.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+technology & crossing (dB) & projective plane & best Clos & Bene\v{s} & monolithic S\&S \\ \midrule
+single Si layer            & 0.02    & 40.8 / 24.8 & 34.6 / 19.0 & 17.2 / 11.3 & 376 / 191 \\
+two SiN layers, $0.6\um$   & 0.0105  & 25.7 / 19.1 & 19.8 / 14.5 & 15.1 / 12.4 & 199 / 102 \\
+two SiN layers, $0.8\um$   & 0.0031  & 13.2 / 11.0 & 13.1 / 11.1 & 11.4 / 10.5 & 62.7 / 34.4 \\
+two SiN layers, $1.0\um$   & 0.00099 & \textbf{9.8 / 8.7}  & 11.2 / 10.2 & 10.4 / 10.0 & 24.8 / 15.4 \\
+two SiN layers, $1.2\um$   & 0.00030 & \textbf{8.7 / 8.0}  & 10.5 / 9.6  & 10.1 / 9.9  & 12.3 / 9.2 \\ \bottomrule
+\end{tabular}
+\caption{Fibre-to-fibre loss in dB, worst / mean path, $136\times136$, propagation included. The projective plane
+keeps its best $136$ of the ports it builds; the references have exactly $136$. Bene\v{s} is rearrangeably
+non-blocking only.}\label{tab:wins}
+\end{table}
+
+\paragraph{The selected switch.} $\PG(2,5)$, $g=5$, layout $(t,c)=(1,23)$: $31$ points, $31$ hubs of $30\times30$,
+$155$ ports built and $136\times136$ used ($19$ spare per side); $55\,490$ switch elements ($1550$ in the selector
+trees, $1740$ per hub) and $1860$ long-haul waveguides. Over the $18\,496$ connections the loss is $7.43\dB$ at
+best, $7.96\dB$ on average and $8.71\dB$ at worst (Fig.~\ref{fig:hist}); with the mean stage loss of $0.062\dB$
+instead of the worst-state value it is $5.69$ to $6.96\dB$. The worst connection, $65\to42$ through hub $7$, is made
+of
+\begin{equation*}
+\underbrace{2.00}_{\text{two facets}}+\underbrace{2.73}_{16\text{ stages}}+\underbrace{0.48}_{1592\text{ crossings}}
++\underbrace{0.90}_{12\text{ transitions}}+\underbrace{0.96}_{0.64\text{ cm Si}}+\underbrace{1.64}_{8.2\text{ cm SiN}}
+= 8.71\dB .
+\end{equation*}
+
+\begin{figure}[t]\centering
+\begin{minipage}{0.54\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.93\textwidth,height=5.6cm,ybar,bar width=4.2pt,xlabel={insertion loss (dB)},ylabel={connections},
+   ymin=0,xmin=7.3,xmax=8.8,grid=major,scaled y ticks=false]
+ \addplot[fill=blue!45,draw=blue!60!black] table[x index=0,y index=1] {data/pgocs_hist.dat};
+\end{axis}
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[x=0.112cm,y=0.112cm,font=\footnotesize]
+  \draw[line width=0.8pt] (0,0) rectangle (33.3,33.3);
+  \foreach \i in {0,...,4} { \foreach \j in {0,...,4} { \fill[blue!25,draw=blue!60!black] ({1.2+6.3*\i},{2.6+6.3*\j}) rectangle ++(5.9,5.9); } }
+  \foreach \i in {0,...,4} { \fill[blue!10,draw=blue!60!black] ({1.2+6.3*\i},{-7.6}) rectangle ++(5.9,5.9); }
+  \fill[blue!10,draw=blue!60!black] (1.2,-13.9) rectangle ++(5.9,5.9);
+  \draw[red!75!black,dashed,line width=1pt] (0,0) rectangle (26,33);
+  \node[red!75!black,anchor=south west] at (0,33.3) {reticle $26\times33$ mm};
+  \node[anchor=west,align=left] at (8.2,-11.0) {$31$ hub blocks of $5.9$ mm\\($34.8$ mm$^2$ each)};
+  \draw[<->] (34.6,0)--node[right]{$33.3$ mm}(34.6,33.3);
+\end{tikzpicture}\end{minipage}
+\caption{Left: insertion loss of the $18\,496$ connections of the selected switch. Right: scale of the block
+floorplan. The chip area is $1110$~mm$^2$, a $33.3$~mm square (black); $25$ of the $31$ square hub blocks fit inside it;
+the other six are drawn below at the same scale. The blocks take $1079$ of the $1110$~mm$^2$, so the hubs would have
+to be non-square, and the design does not fit one $26\times33$~mm reticle ($858$~mm$^2$, dashed).}\label{fig:hist}
+\end{figure}
+
+\section{Review against the target}
+
+\begin{table}[t]\centering\small
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}\toprule
+criterion & Palomar~\cite{apollo} & this design & status \\ \midrule
+port count & $136\times136$ & $155$ built, $136$ used & met \\
+non-blocking & strict, any-to-any & strict (Theorem~\ref{thm:snb}) & met \\
+spare ports & 8 & 19 per side & met \\
+insertion loss & $2\dB$ worst case & $7.4$ to $8.7\dB$ & \textbf{not met} \\
+return loss & $-38\dB$ worst case & $32$ couplers at $-47.9\dB$: $-32.8\dB$ incoherent, $-17.8\dB$ coherent worst case & not shown \\
+polarisation & insensitive (mirrors) & one polarisation & \textbf{not met} \\
+wavelength range & broadband & CWDM4 O band; $\kappa$ drifts $0.415$ to $0.595$ & partly \\
+crosstalk & (no number given) & not computed; one stage leaks $-15\dB$ at the band edges & not shown \\
+switching time & milliseconds & thermo-optic assumed, not modelled & not shown \\
+power & $108$~W & not modelled & not shown \\
+availability & redundant supplies, replaceable boards & one hub failure removes $3.1\,\%$ of connections & weaker \\
+footprint & two MEMS mirror packages & $1110$~mm$^2$, larger than one reticle & \textbf{not met} \\ \bottomrule
+\end{tabularx}
+\caption{The design against Palomar's criteria. The polarisation criterion is implicit in a free-space design; the
+paper does not state it.}\label{tab:review}
+\end{table}
+
+The design is faithful to the interconnect of~\cite{dkr} (Table~\ref{tab:map}) and it is not a Palomar-class switch
+(Table~\ref{tab:review}). The loss gap is structural: two facets and sixteen stages alone exceed $2\dB$ with the
+numbers used here. The coupler reflectance of $-47.9\dB$ is still falling with the grid ($-40$ to $-43\dB$ at
+$30$~nm), so the return-loss sums are upper bounds, but nothing shows that $-38\dB$ is met.
+
+\section{The designer as software}\label{sec:cad}
+
+A network-on-chip generator turns a description of the network into routers, links and routing tables. The designer
+here does the same for an optical switch, with the projective plane in place of wire routing. It is the add-on
+\code{src/ocs\_cad.jl} with the command-line script \code{scripts/87\_ocs\_cad.jl}; the JSON reader and writer are
+self-contained.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+format & written by & content \\ \midrule
+\code{pg-ocs-spec/1} & the user & ports, architecture or \code{"auto"}, technology numbers, targets \\
+\code{pg-ocs-design/1} & \code{design} & plane, netlist, routing table, floorplan, loss, verdict \\
+\code{pg-ocs-request/1} & the user & list of [input, output] pairs \\
+\code{pg-ocs-program/1} & \code{route} & per connection: hub, branches, tree bits, terminals, loss \\ \bottomrule
+\end{tabular}\end{center}
+
+\paragraph{Specification.} The file below is the complete input for the switch of Sec.~\ref{sec:results}.
+\begin{lstlisting}
+{ "format": "pg-ocs-spec/1", "name": "palomar-class-136", "ports": 136,
+  "objective": "il_max",
+  "architecture": { "family": "projective-plane", "q": "auto", "ports_per_point": "auto",
+                    "hub": "auto", "q_candidates": [2, 3, 4, 5, 7, 8, 9, 11, 13],
+                    "max_overbuild": 1.4, "layout_search": "full" },
+  "technology": { "il_fiber_dB": 1.0, "il_stage_dB": 0.1707, "il_crossing_hub_dB": 0.0003,
+                  "il_crossing_longhaul_dB": 0.0003, "il_transition_dB": 0.075,
+                  "transitions_per_path": 12, "alpha_switch_dB_per_cm": 1.5,
+                  "alpha_routing_dB_per_cm": 0.2, "stage_length_um": 400.0,
+                  "element_width_um": 25.0, "fill": 0.5, "coupler_reflection_dB": -47.9,
+                  "couplers_per_stage": 2 },
+  "targets": { "il_max_dB": 2.0, "return_loss_dB": -38.0, "reticle_mm2": 858.0 } }
+\end{lstlisting}
+
+\paragraph{Algorithm.} For every candidate $(q,g,\text{hub})$ with $ng\ge$ \code{ports} (and, when $q$ is automatic,
+$ng\le$ \code{max\_overbuild}$\,\times$ \code{ports}): build the plane (Theorem~\ref{thm:singer}); search the layouts
+$(t,c)$; count crossings by~\eqref{eq:inv} and Lemma~\ref{lem:mesh}; evaluate~\eqref{eq:il} for all $N^2$ connections;
+keep the best \code{ports} inputs and outputs by greedily dropping the port whose row or column holds the worst
+entry; score by the objective. The best candidate is written with its netlist and the table of
+Corollary~\ref{cor:route}, so a controller can route with that table alone; the tests check this by recomputing every
+hub from the JSON text. An unknown technology key is an error, not ignored.
+
+\paragraph{Design and verdict (excerpt).}
+\begin{lstlisting}
+"plane":  { "q": 5, "points": 31, "lines": 31, "points_per_line": 6,
+            "difference_set": [1, 5, 17, 22, 23, 25] },
+"fabric": { "ports_per_point": 5, "ports_built": 155, "spare_ports": 19, "hub": "sas",
+            "hub_size": 30, "hubs": 31, "layout": { "t": 1, "c": 23 },
+            "strict_sense_nonblocking": true,
+            "selector_tree_depth": 3, "hub_tree_depth": 5,
+            "elements": { "selectors": 1550, "per_hub": 1740, "total": 55490 },
+            "longhaul_waveguides": 1860 },
+"targets": [ { "target": "il_max_dB",      "limit": 2.0,   "value": 8.7051,   "met": false },
+             { "target": "reticle_mm2",    "limit": 858.0, "value": 1109.8,   "met": false },
+             { "target": "return_loss_dB", "limit": -38.0, "value": -32.8485, "met": false } ],
+"meets_targets": false
+\end{lstlisting}
+
+\paragraph{Compiling a request.} A request \code{\{"connections": [[13, 148], ...]\}} is compiled by
+Theorem~\ref{thm:snb}; the program is traced through the element states before it is returned.
+\begin{lstlisting}
+{ "input": 13, "output": 148, "hub": 28, "input_branch": 4, "input_tree_bits": "100",
+  "hub_in": 2, "hub_out": 27, "hub_demux_bits": "11011", "hub_mux_bits": "00010",
+  "output_branch": 2, "output_tree_bits": "010", "il_dB": 8.4805 }
+\end{lstlisting}
+The tree bits steer the $1\times2$ elements from the root: three for the $1\times6$ selector, five for the
+$1\times30$ and $30\times1$ trees of the hub. Compiling a full permutation of $\PG(2,13)$ takes $24\,\mu$s.
+
+\paragraph{Commands.}
+\begin{lstlisting}
+julia --project=. scripts/87_ocs_cad.jl example [OUTDIR]           # spec.json
+julia --project=. scripts/87_ocs_cad.jl design  SPEC.json [OUTDIR] # design.json, report, pictures
+julia --project=. scripts/87_ocs_cad.jl route   DESIGN.json REQUEST.json [OUT.json]
+julia --project=. scripts/87_ocs_cad.jl demo                       # all of these + paper figures
+\end{lstlisting}
+
+\section{Limits and what would change the verdict}
+
+\begin{itemize}[nosep]
+\item Component numbers are from 2D models (effective index in the top view, a slab bus in the side view). They need
+      3D verification; they are lower bounds on loss.
+\item Lengths come from a block floorplan and crossings from a two-column model. There is no mask layout.
+\item Fibre coupling, propagation and layer-transition losses are assumptions.
+\item Fabric-level crosstalk, switching dynamics, heater power and calibration of $55\,490$ elements are not modelled.
+\item A broadband $3\dB$ coupler would remove the band-edge loss ($1.7\dB$ of the worst path) and most of the
+      crosstalk; polarisation diversity would double the fabric or need splitter-rotators at every port.
+\item No change within this platform brings the loss to $2\dB$: the facets and the sixteen stages already exceed it.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{dkr} I.~S. Dhillon, N.~K. Karmarkar, K.~G. Ramakrishnan, ``An overview of the compilation process for a new
+  parallel architecture,'' \emph{Supercomputing Symposium '91}, Fredericton, NB, June 1991, pp.~471--486.
+\bibitem{kar91} N.~K. Karmarkar, ``A new parallel architecture for sparse matrix computations based on finite
+  projective geometries,'' \emph{Proc.\ Supercomputing Symposium '91}, June 1991.
+\bibitem{apollo} R.~Urata, H.~Liu, K.~Yasumura, E.~Mao, J.~Berger, X.~Zhou, C.~Lam, R.~Bannon, D.~Hutchinson,
+  D.~Nelson, L.~Poutievski, A.~Singh, J.~Ong, A.~Vahdat, ``Mission Apollo: landing optical circuit switching at
+  datacenter scale,'' arXiv:2208.10041, 2022.
+\bibitem{singer} J.~Singer, ``A theorem in finite projective geometry and some applications to number theory,''
+  \emph{Trans.\ Amer.\ Math.\ Soc.}\ \textbf{43} (1938) 377--385.
+\bibitem{clos} C.~Clos, ``A study of non-blocking switching networks,'' \emph{Bell Syst.\ Tech.\ J.}\ \textbf{32}
+  (1953) 406--424.
+\bibitem{benes} V.~E. Bene\v{s}, \emph{Mathematical Theory of Connecting Networks and Telephone Traffic}, Academic
+  Press, 1965.
+\bibitem{acns} M.~Ajtai, V.~Chv\'atal, M.~M. Newborn, E.~Szemer\'edi, ``Crossing-free subgraphs,'' \emph{Ann.\
+  Discrete Math.}\ \textbf{12} (1982) 9--12.
+\bibitem{leighton} F.~T. Leighton, \emph{Complexity Issues in VLSI}, MIT Press, 1983.
+\end{thebibliography}
+
+\end{document}

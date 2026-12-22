@@ -1,0 +1,7 @@
+# gap_um  loss_dB: SiN over SiN, SiN over Si   (results/pg_ocs/interlayer.txt, worst CWDM4 wavelength)
+0.20 0.273239 0.491209
+0.40 0.047532 0.073613
+0.60 0.010527 0.012973
+0.80 0.003067 0.002712
+1.00 0.000987 0.000631
+1.20 0.000300 0.000168

@@ -1,0 +1,35 @@
+{
+  "architecture": {
+    "family": "projective-plane",
+    "hub": "auto",
+    "layout_search": "full",
+    "max_overbuild": 1.4,
+    "ports_per_point": "auto",
+    "q": "auto",
+    "q_candidates": [2, 3, 4, 5, 7, 8, 9, 11, 13]
+  },
+  "format": "pg-ocs-spec/1",
+  "name": "palomar-class-136",
+  "objective": "il_max",
+  "ports": 136,
+  "targets": {
+    "il_max_dB": 2.0,
+    "reticle_mm2": 858.0,
+    "return_loss_dB": -38.0
+  },
+  "technology": {
+    "alpha_routing_dB_per_cm": 0.2,
+    "alpha_switch_dB_per_cm": 1.5,
+    "coupler_reflection_dB": -47.9,
+    "couplers_per_stage": 2,
+    "element_width_um": 25.0,
+    "fill": 0.5,
+    "il_crossing_hub_dB": 0.0003,
+    "il_crossing_longhaul_dB": 0.0003,
+    "il_fiber_dB": 1.0,
+    "il_stage_dB": 0.1707,
+    "il_transition_dB": 0.075,
+    "stage_length_um": 400.0,
+    "transitions_per_path": 12
+  }
+}

@@ -1,0 +1,30 @@
+design palomar-class-136: 136 x 136 optical circuit switch on PG(2,5)
+  plane: 31 points and lines, 6 points per line, difference set [1, 5, 17, 22, 23, 25]
+  fabric: 5 port(s) per point, 155 ports built (19 spare), 31 hubs of 30 x 30 (sas), 55490 switch elements, 1860 long-haul waveguides
+  floorplan: 1110 mm^2, 33.3 mm square, hub blocks 5.9 mm square
+  insertion loss over 18496 connections: min 7.43, median 7.90, mean 7.96, 95 % 8.44, max 8.71 dB
+  worst connection 65 -> 42 through hub 7: 16 stages 2.73 dB, 1592 crossings 0.48 dB, 12 transitions 0.90 dB, propagation 2.60 dB, facets 2.00 dB
+  return loss (on-chip couplers): 32 couplers at -47.9 dB: -32.8 dB incoherent, -17.8 dB coherent worst case
+  targets:
+    il_max_dB        limit     2.00   value     8.71   NOT met
+    reticle_mm2      limit   858.00   value  1109.80   NOT met
+    return_loss_dB   limit   -38.00   value   -32.85   NOT met
+  meets all targets: false
+  candidates evaluated:
+     q   g   hub    N    H   IL max  IL mean   elements   chip mm
+     2  20   sas   140   60     9.27     8.35      50120      31.7
+     2  20   xbar  140   60    31.57    17.96      25760      22.7
+     3  11   sas   143   44     8.90     8.04      50050      31.6
+     3  11   xbar  143   44    24.28    14.21      26026      22.8
+     4   7   sas   147   35     9.20     8.43      51156      32.0
+     4   7   xbar  147   35    20.63    12.62      26901      23.2
+     5   5   sas   155   30     8.71     7.96      55490      33.3
+     5   5   xbar  155   30    18.22    11.25      29450      24.3
+     7   3   sas   171   24     9.15     8.07      65322      36.1
+     7   3   xbar  171   24    14.94     9.74      35226      26.5
+     8   2   sas   146   18     9.48     8.35      47012      30.7
+     8   2   xbar  146   18    13.77     9.58      25988      22.8
+     9   2   sas   182   20     9.68     8.66      72436      38.1
+     9   2   xbar  182   20    13.56     9.44      39676      28.2
+    13   1   sas   183   14     9.72     8.38      71370      37.8
+    13   1   xbar  183   14    11.52     8.64      40626      28.5

@@ -153,6 +153,20 @@ end
     @test c.x_dev_worst == 2 * 7 * 14 + 16 * 16
     @test PG.clos_metrics(136, 8; kind = :xbar).stages_worst == 2 * (8 + 15 - 1) + 33
     @test_throws ArgumentError PG.clos_metrics(136, 8; kind = :benes)
+    # propagation lengths of the references on the block floorplan (400 um x 25 um per element, fill 0.5)
+    Bg = PG.Budget(); side(n) = sqrt(n * 0.4 * 0.025 / 0.5)
+    L = PG.monolithic_lengths(136, :sas, Bg)
+    @test L.side_mm ≈ side(2 * 136 * 135) && L.dev_worst ≈ 16 * 0.04 && L.route_worst ≈ 0.15 * L.side_mm && L.route_mean ≈ L.side_mm / 12
+    L = PG.monolithic_lengths(136, :xbar, Bg)
+    @test (L.route_worst, L.route_mean) == (0.0, 0.0) && L.dev_worst ≈ 271 * 0.04 && L.dev_mean ≈ 136 * 0.04
+    L = PG.monolithic_lengths(256, :benes, Bg)                         # 8 recursion levels: S (1 + 1/2 + ... + 1/64)
+    @test L.route_worst ≈ 0.1 * L.side_mm * (2 - 1 / 64) && L.route_mean ≈ L.route_worst / 2
+    L = PG.clos_lengths(136, 8, Bg; kind = :sas)
+    @test L.side_mm ≈ side(c.switches)
+    @test L.route_worst ≈ 0.15 * (2 * L.side_mm + 2 * side(8 * 14 + 15 * 7) + side(2 * 17 * 16)) && L.route_mean ≈ L.route_worst * 5 / 9
+    @test L.dev_worst ≈ 24 * 0.04
+    Lx = PG.clos_lengths(136, 8, Bg; kind = :xbar)
+    @test Lx.route_worst ≈ 0.15 * 2 * Lx.side_mm && Lx.dev_worst ≈ 77 * 0.04
     @test_throws ArgumentError PG.Fabric(3; hub = :foo)
     # goldens: PG(2,13) in label order (results/pg_ocs/plane.txt)
     F13 = PG.Fabric(13)

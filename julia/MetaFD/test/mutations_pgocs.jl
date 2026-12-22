@@ -13,3 +13,5 @@ push!(MUTATIONS, ("pgocs: floorplan side grows with the fill factor", "src/pgocs
     "side_mm = sqrt(ec.total * a1 / B.fill)", "side_mm = sqrt(ec.total * a1 * B.fill)", ["pgocs"]))
 push!(MUTATIONS, ("pgocs: long-haul length ignores the link offset", "src/pgocs.jl",
     "llong = fp.side_mm * (1 + dl / F.dmax)", "llong = fp.side_mm", ["pgocs"]))
+push!(MUTATIONS, ("pgocs: Clos routing length drops the inter-stage links", "src/pgocs.jl",
+    "route_worst = 0.1 * 1.5 * (2S + blk)", "route_worst = 0.1 * 1.5 * blk", ["pgocs"]))

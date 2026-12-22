@@ -1,4 +1,4 @@
-# fabric   CPU 16 threads   2026-12-21 16:52
+# fabric   CPU 16 threads   2026-12-21 17:26
 component numbers from the 2D FDTD of this work (worst CWDM4 wavelength; interlayer.txt, dc.txt, crossing.txt)
   Mach-Zehnder switch stage (two directional couplers)   0.1707 dB    (worst state and wavelength); budget uses max(FDTD, 0.15 dB assumed)
   in-plane Si crossing (linear-taper design, not optimised) 0.201 dB (+- 0.08 dB), crosstalk -42.8 dB; plain crossing 1.05 dB
@@ -14,8 +14,8 @@ assumed, not simulated: fibre coupling 1.0 dB per facet; propagation 1.5 dB/cm (
 
 == A: single Si layer, in-plane crossings ==
    per stage 0.1707 dB; crossing 0.02000 dB; layer transition 0.000 dB; propagation 1.5 (Si) / 1.5 (routing) dB/cm; facet 1.0 dB
-projective-plane fabrics; `count` = fibre + stages + crossings + transitions (comparable with the reference table),
-`136` = the best 136 x 136 ports with propagation loss included
+projective-plane fabrics; `count` = fibre + stages + crossings + transitions, without propagation;
+`136` = the best 136 x 136 ports with propagation loss included (comparable with `IL` of the reference table)
    q   g    N   hub    H  stages  x_hub max/mean   x_long max/mean   count: max   mean |  136: max   mean    min   elements
    2  20  140  sas    60    16     3481  1936.4      496   231.3       81.89  48.09 |    91.51  57.20  13.79    50120
    2  20  140  xbar   60   123        0     0.0      496   231.3       30.54  17.55 |    42.80  25.77  12.58    25760
@@ -33,22 +33,22 @@ projective-plane fabrics; `count` = fibre + stages + crossings + transitions (co
    9   2  182  xbar   20    47        0     0.0     3429  1430.7       75.73  35.39 |    71.03  42.08  16.53    39676
   13   1  183  sas    14    16      169    86.9     5001  2102.1      105.01  48.51 |    97.60  57.35  17.61    71370
   13   1  183  xbar   14    35        0     0.0     4973  2155.6      105.39  48.87 |    97.28  55.06  17.43    40626
-reference fabrics for N = 136 in the same layout model (`count` loss; wiring regions with crossings use the routing layers)
-   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings   count: max    mean   elements
-   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0       48.26   25.22     18496
-   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      0      369.23  186.98     36720
-   monolithic benes             false     15   15.0       494    247.0        0      0.0      0       14.44    9.50      1920
-   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     0       36.18   20.97     18768
-   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     0       24.77   13.64      9996
-   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     0       24.10   15.10     15538
-   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     0       24.10   13.31      8415
-   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     0       28.22   17.33     18480
-   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     0       27.21   14.86      9936
+reference fabrics for N = 136: same layout model and block floorplan; `IL` = count loss + propagation (comparable with `136` above)
+   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings  chip mm  route cm w/mean   IL: max    mean   elements
+   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0      19.2    0.00  0.00     64.52   33.38     18496
+   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      0      27.1    4.06  2.26    376.29  191.33     36720
+   monolithic benes             false     15   15.0       494    247.0        0      0.0      0       6.2    1.23  0.61     17.19   11.32      1920
+   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     0      19.4    7.10  3.95     48.15   28.20     18768
+   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     0      14.1    4.24  2.36     36.35   19.88      9996
+   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     0      17.6    6.41  3.56     35.15   21.88     15538
+   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     0      13.0    3.89  2.16     34.56   18.95      8415
+   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     0      19.2    7.08  3.93     40.39   24.79     18480
+   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     0      14.1    4.23  2.35     39.02   21.21      9936
 
 == B06: Si switches + two SiN routing layers 0.6 um apart ==
    per stage 0.1707 dB; crossing 0.01053 dB; layer transition 0.075 dB; propagation 1.5 (Si) / 0.2 (routing) dB/cm; facet 1.0 dB
-projective-plane fabrics; `count` = fibre + stages + crossings + transitions (comparable with the reference table),
-`136` = the best 136 x 136 ports with propagation loss included
+projective-plane fabrics; `count` = fibre + stages + crossings + transitions, without propagation;
+`136` = the best 136 x 136 ports with propagation loss included (comparable with `IL` of the reference table)
    q   g    N   hub    H  stages  x_hub max/mean   x_long max/mean   count: max   mean |  136: max   mean    min   elements
    2  20  140  sas    60    16     3481  1936.4      496   231.3       46.24  28.45 |    47.43  30.44   7.34    50120
    2  20  140  xbar   60   123        0     0.0      496   231.3       27.87  16.26 |    34.83  20.31   7.02    25760
@@ -66,22 +66,22 @@ projective-plane fabrics; `count` = fibre + stages + crossings + transitions (co
    9   2  182  xbar   20    47        0     0.0     2805  1890.6       38.05  27.58 |    38.90  28.96   9.79    39676
   13   1  183  sas    14    16      169    86.9     4973  2155.6       58.12  29.24 |    50.62  30.69  11.73    71370
   13   1  183  xbar   14    35        0     0.0     4218  2679.0       51.23  34.86 |    50.28  36.04  14.86    40626
-reference fabrics for N = 136 in the same layout model (`count` loss; wiring regions with crossings use the routing layers)
-   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings   count: max    mean   elements
-   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0       48.26   25.22     18496
-   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1      196.89  100.96     36720
-   monolithic benes             false     15   15.0       494    247.0        0      0.0     14       13.96   11.36      1920
-   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5       23.27   15.26     18768
-   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2       21.62   12.37      9996
-   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5       17.07   12.33     15538
-   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2       20.46   11.79      8415
-   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5       19.40   13.67     18480
-   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2       23.23   13.17      9936
+reference fabrics for N = 136: same layout model and block floorplan; `IL` = count loss + propagation (comparable with `136` above)
+   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings  chip mm  route cm w/mean   IL: max    mean   elements
+   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0      19.2    0.00  0.00     64.52   33.38     18496
+   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1      27.1    4.06  2.26    198.66  102.37     36720
+   monolithic benes             false     15   15.0       494    247.0        0      0.0     14       6.2    1.23  0.61     15.11   12.38      1920
+   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5      19.4    7.10  3.95     26.01   17.37     18768
+   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2      14.1    4.24  2.36     27.69   15.54      9996
+   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5      17.6    6.41  3.56     19.79   14.49     15538
+   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2      13.0    3.89  2.16     25.86   14.62      8415
+   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5      19.2    7.08  3.93     22.38   16.02     18480
+   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2      14.1    4.23  2.35     29.54   16.46      9936
 
 == B08: Si switches + two SiN routing layers 0.8 um apart ==
    per stage 0.1707 dB; crossing 0.00307 dB; layer transition 0.075 dB; propagation 1.5 (Si) / 0.2 (routing) dB/cm; facet 1.0 dB
-projective-plane fabrics; `count` = fibre + stages + crossings + transitions (comparable with the reference table),
-`136` = the best 136 x 136 ports with propagation loss included
+projective-plane fabrics; `count` = fibre + stages + crossings + transitions, without propagation;
+`136` = the best 136 x 136 ports with propagation loss included (comparable with `IL` of the reference table)
    q   g    N   hub    H  stages  x_hub max/mean   x_long max/mean   count: max   mean |  136: max   mean    min   elements
    2  20  140  sas    60    16     3481  1936.4      496   231.3       17.46  12.28 |    19.52  14.32   7.72    50120
    2  20  140  xbar   60   123        0     0.0      496   231.3       25.05  14.54 |    32.38  18.61   5.40    25760
@@ -99,22 +99,22 @@ projective-plane fabrics; `count` = fibre + stages + crossings + transitions (co
    9   2  182  xbar   20    47        0     0.0     3429  1430.7       18.69  12.07 |    18.94  13.58   9.21    39676
   13   1  183  sas    14    16      169    86.9     4973  2155.6       20.92  12.51 |    20.78  14.43   8.72    71370
   13   1  183  xbar   14    35        0     0.0     4218  2679.0       19.81  14.87 |    21.20  16.32  10.08    40626
-reference fabrics for N = 136 in the same layout model (`count` loss; wiring regions with crossings use the routing layers)
-   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings   count: max    mean   elements
-   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0       48.26   25.22     18496
-   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1       60.93   32.98     36720
-   monolithic benes             false     15   15.0       494    247.0        0      0.0     14       10.28    9.52      1920
-   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5       11.92    9.59     18768
-   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2       18.67   10.89      9996
-   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5       10.36    8.98     15538
-   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2       17.12   10.12      8415
-   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5       11.28    9.61     18480
-   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2       19.62   11.37      9936
+reference fabrics for N = 136: same layout model and block floorplan; `IL` = count loss + propagation (comparable with `136` above)
+   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings  chip mm  route cm w/mean   IL: max    mean   elements
+   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0      19.2    0.00  0.00     64.52   33.38     18496
+   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1      27.1    4.06  2.26     62.70   34.39     36720
+   monolithic benes             false     15   15.0       494    247.0        0      0.0     14       6.2    1.23  0.61     11.42   10.54      1920
+   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5      19.4    7.10  3.95     14.66   11.70     18768
+   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2      14.1    4.24  2.36     24.73   14.06      9996
+   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5      17.6    6.41  3.56     13.08   11.13     15538
+   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2      13.0    3.89  2.16     22.52   12.95      8415
+   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5      19.2    7.08  3.93     14.25   11.95     18480
+   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2      14.1    4.23  2.35     25.92   14.66      9936
 
 == B10: Si switches + two SiN routing layers 1.0 um apart ==
    per stage 0.1707 dB; crossing 0.00099 dB; layer transition 0.075 dB; propagation 1.5 (Si) / 0.2 (routing) dB/cm; facet 1.0 dB
-projective-plane fabrics; `count` = fibre + stages + crossings + transitions (comparable with the reference table),
-`136` = the best 136 x 136 ports with propagation loss included
+projective-plane fabrics; `count` = fibre + stages + crossings + transitions, without propagation;
+`136` = the best 136 x 136 ports with propagation loss included (comparable with `IL` of the reference table)
    q   g    N   hub    H  stages  x_hub max/mean   x_long max/mean   count: max   mean |  136: max   mean    min   elements
    2  20  140  sas    60    16     3481  1936.4      496   231.3        9.44   7.77 |    11.78   9.83   7.59    50120
    2  20  140  xbar   60   123        0     0.0      496   231.3       24.27  14.05 |    31.78  18.12   4.95    25760
@@ -132,22 +132,22 @@ projective-plane fabrics; `count` = fibre + stages + crossings + transitions (co
    9   2  182  xbar   20    47        0     0.0     3429  1430.7       12.77   9.09 |    14.57  10.45   7.41    39676
   13   1  183  sas    14    16      169    86.9     5001  2102.1       10.58   7.79 |    12.16   9.85   7.79    71370
   13   1  183  xbar   14    35        0     0.0     4973  2155.6       11.84   8.78 |    13.13  10.17   8.08    40626
-reference fabrics for N = 136 in the same layout model (`count` loss; wiring regions with crossings use the routing layers)
-   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings   count: max    mean   elements
-   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0       48.26   25.22     18496
-   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1       23.01   14.02     36720
-   monolithic benes             false     15   15.0       494    247.0        0      0.0     14        9.25    9.00      1920
-   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5        8.76    8.01     18768
-   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2       17.84   10.48      9996
-   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5        8.49    8.04     15538
-   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2       16.19    9.65      8415
-   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5        9.01    8.48     18480
-   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2       18.61   10.86      9936
+reference fabrics for N = 136: same layout model and block floorplan; `IL` = count loss + propagation (comparable with `136` above)
+   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings  chip mm  route cm w/mean   IL: max    mean   elements
+   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0      19.2    0.00  0.00     64.52   33.38     18496
+   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1      27.1    4.06  2.26     24.79   15.43     36720
+   monolithic benes             false     15   15.0       494    247.0        0      0.0     14       6.2    1.23  0.61     10.39   10.03      1920
+   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5      19.4    7.10  3.95     11.50   10.12     18768
+   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2      14.1    4.24  2.36     23.91   13.65      9996
+   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5      17.6    6.41  3.56     11.21   10.19     15538
+   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2      13.0    3.89  2.16     21.59   12.48      8415
+   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5      19.2    7.08  3.93     11.99   10.82     18480
+   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2      14.1    4.23  2.35     24.92   14.15      9936
 
 == B12: Si switches + two SiN routing layers 1.2 um apart ==
    per stage 0.1707 dB; crossing 0.00030 dB; layer transition 0.075 dB; propagation 1.5 (Si) / 0.2 (routing) dB/cm; facet 1.0 dB
-projective-plane fabrics; `count` = fibre + stages + crossings + transitions (comparable with the reference table),
-`136` = the best 136 x 136 ports with propagation loss included
+projective-plane fabrics; `count` = fibre + stages + crossings + transitions, without propagation;
+`136` = the best 136 x 136 ports with propagation loss included (comparable with `IL` of the reference table)
    q   g    N   hub    H  stages  x_hub max/mean   x_long max/mean   count: max   mean |  136: max   mean    min   elements
    2  20  140  sas    60    16     3481  1936.4      496   231.3        6.79   6.28 |     9.27   8.35   7.34    50120
    2  20  140  xbar   60   123        0     0.0      496   231.3       24.01  13.89 |    31.58  17.97   4.80    25760
@@ -165,25 +165,26 @@ projective-plane fabrics; `count` = fibre + stages + crossings + transitions (co
    9   2  182  xbar   20    47        0     0.0     3429  1430.7       11.48   8.11 |    13.56   9.44   6.42    39676
   13   1  183  sas    14    16      169    86.9     4973  2155.6        7.13   6.30 |     9.72   8.38   7.74    71370
   13   1  183  xbar   14    35        0     0.0     5001  2102.1        9.67   7.29 |    11.52   8.64   6.67    40626
-reference fabrics for N = 136 in the same layout model (`count` loss; wiring regions with crossings use the routing layers)
-   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings   count: max    mean   elements
-   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0       48.26   25.22     18496
-   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1       10.50    7.77     36720
-   monolithic benes             false     15   15.0       494    247.0        0      0.0     14        8.91    8.83      1920
-   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5        7.71    7.48     18768
-   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2       17.57   10.34      9996
-   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5        7.87    7.73     15538
-   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2       15.88    9.50      8415
-   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5        8.27    8.10     18480
-   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2       18.28   10.70      9936
+reference fabrics for N = 136: same layout model and block floorplan; `IL` = count loss + propagation (comparable with `136` above)
+   fabric                       strict   stages w/mean    x_dev w/mean      x_long w/mean   wirings  chip mm  route cm w/mean   IL: max    mean   elements
+   monolithic xbar              true     271  136.0         0      0.0        0      0.0      0      19.2    0.00  0.00     64.52   33.38     18496
+   monolithic sas               true      16   16.0     18225   9112.5        0      0.0      1      27.1    4.06  2.26     12.28    9.18     36720
+   monolithic benes             false     15   15.0       494    247.0        0      0.0     14       6.2    1.23  0.61     10.05    9.86      1920
+   Clos n1=4  m=7  r=34 sas     true      22   22.0      1125    562.5      396    198.0     5      19.4    7.10  3.95     10.45    9.59     18768
+   Clos n1=4  m=7  r=34 xbar    true      87   45.0         0      0.0      396    198.0     2      14.1    4.24  2.36     23.64   13.51      9996
+   Clos n1=8  m=15 r=17 sas     true      24   24.0       452    226.0      448    224.0     5      17.6    6.41  3.56     10.59    9.88     15538
+   Clos n1=8  m=15 r=17 xbar    true      77   40.0         0      0.0      448    224.0     2      13.0    3.89  2.16     21.28   12.33      8415
+   Clos n1=12 m=23 r=12 sas     true      26   26.0       605    302.5      484    242.0     5      19.2    7.08  3.93     11.24   10.45     18480
+   Clos n1=12 m=23 r=12 xbar    true      91   47.0         0      0.0      484    242.0     2      14.1    4.23  2.35     24.59   13.99      9936
 
-== which fabric wins (count loss, dB: worst / mean path) ==
+== which fabric wins (fibre-to-fibre loss with propagation, dB: worst / mean path; 136 x 136) ==
    technology                                              best projective plane             best Clos               Benes (rearrangeable)   monolithic S&S
-   A: single Si layer, in-plane crossings                PG(2,2) g=20 xbar  30.54 / 17.55   Clos n1=8 sas  24.10 / 15.10     14.44 /   9.50       369.23 /  186.98
-   B06: Si switches + two SiN routing layers 0.6 um apart  PG(2,3) g=11 xbar  24.18 / 14.84   Clos n1=8 sas  17.07 / 12.33     13.96 /  11.36       196.89 /  100.96
-   B08: Si switches + two SiN routing layers 0.8 um apart  PG(2,5) g=5 sas   11.49 /  9.03   Clos n1=8 sas  10.36 /  8.98     10.28 /   9.52        60.93 /   32.98
-   B10: Si switches + two SiN routing layers 1.0 um apart  PG(2,5) g=5 sas    7.52 /  6.72   Clos n1=8 sas   8.49 /  8.04      9.25 /   9.00        23.01 /   14.02
-   B12: Si switches + two SiN routing layers 1.2 um apart  PG(2,5) g=5 sas    6.20 /  5.96   Clos n1=4 sas   7.71 /  7.48      8.91 /   8.83        10.50 /    7.77
+   A: single Si layer, in-plane crossings                PG(2,3) g=11 xbar  40.78 / 24.80   Clos n1=8 xbar 34.56 / 18.95     17.19 /  11.32       376.29 /  191.33
+   B06: Si switches + two SiN routing layers 0.6 um apart  PG(2,5) g=5 sas   25.66 / 19.07   Clos n1=8 sas  19.79 / 14.49     15.11 /  12.38       198.66 /  102.37
+   B08: Si switches + two SiN routing layers 0.8 um apart  PG(2,5) g=5 sas   13.20 / 10.96   Clos n1=8 sas  13.08 / 11.13     11.42 /  10.54        62.70 /   34.39
+   B10: Si switches + two SiN routing layers 1.0 um apart  PG(2,5) g=5 sas    9.80 /  8.70   Clos n1=8 sas  11.21 / 10.19     10.39 /  10.03        24.79 /   15.43
+   B12: Si switches + two SiN routing layers 1.2 um apart  PG(2,5) g=5 sas    8.71 /  7.96   Clos n1=4 sas  10.45 /  9.59     10.05 /   9.86        12.28 /    9.18
+   (the projective plane keeps its best 136 of the ports it builds; the references have exactly 136 ports)
 
 == selected design: PG(2,5), 5 port(s) per point, sas hubs; B12: Si switches + two SiN routing layers 1.2 um apart (layout t = 1, c = 23) ==
   31 points, 31 hubs of 30 x 30, 155 ports built, 136 x 136 used (19 spare ports per side)
@@ -201,4 +202,4 @@ reference fabrics for N = 136 in the same layout model (`count` loss; wiring reg
   worst case, at the chip input and before the round-trip loss of the stages in front of each coupler. Palomar: worst case -38 dB.
   The interlayer crossings (-100.9 dB each) do not matter; the fibre facets are not modelled. Return loss is NOT shown to meet -38 dB.
   a random 136 x 136 permutation of the used ports compiles and traces correctly: true; hubs carrying traffic: 30 of 31
-[fabric done in 22.7 s]
+[fabric done in 46.3 s]
