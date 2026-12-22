@@ -1,0 +1,35 @@
+# plane   CPU 16 threads   2026-12-21 12:50
+Singer difference sets D (|D| = q+1, mod n = q^2+q+1); line k = k + D
+   q    n   perfect   D
+   2    7   true     [1, 2, 4]
+   3   13   true     [0, 1, 3, 9]
+   4   21   true     [3, 6, 7, 12, 14]
+   5   31   true     [1, 5, 17, 22, 23, 25]
+   7   57   true     [1, 6, 7, 9, 19, 38, 42, 49]
+   8   73   true     [17, 33, 34, 45, 53, 59, 63, 66, 68]
+   9   91   true     [0, 7, 19, 21, 57, 58, 63, 67, 80, 83]
+  11  133   true     [1, 11, 18, 29, 45, 50, ...]
+  13  183   true     [1, 8, 13, 27, 61, 67, ...]
+  16  273   true     [39, 59, 78, 83, 89, 91, ...]
+
+PG(2,13), one port per point: the any-to-any fabric with 183 ports and 183 hubs of 14 x 14
+  every pair of points on exactly one line: true
+  every pair of lines meets in exactly one point: true
+  200 random permutations compiled and traced: 200 correct; compile time 24.2 us per permutation (132 ns per connection)
+  largest number of connections on one hub: 5 of 14 terminals (mean load 1)
+  conflict-free buckets (d1,d2): 196 possible, 115.8 used per permutation, largest bucket 7 connections
+  identity permutation (all same-point connections): verified true
+  elements: 4758 selector 1x2 + 183 hubs x 364 = 71370 switch elements; 5124 long-haul waveguides
+
+Two-column layout of the long-haul wiring: crossings per link (port, branch); search over point relabellings t and hub offsets c
+   q   g  ports  links |  label order: max  mean |  min-max layout: t   c    max   mean |  min-sum layout: t   c    max   mean
+   2  20    140    420 |         358   192.3 |               1   4    298   158.0 |               1   2    358   123.8
+   3  11    143    572 |         525   191.0 |               1   9    393   258.7 |               1   1    525   184.2
+   4   7    147    735 |         626   385.3 |               1  19    556   400.0 |               1   7    696   264.0
+   5   5    155    930 |         895   418.3 |               8  29    685   470.6 |               1  23    895   334.5
+   7   3    171   1368 |        1337   569.0 |               5   5   1073   715.9 |               4  25   1337   522.7
+   8   2    146   1314 |        1216   633.3 |               1  17   1018   694.8 |              11  71   1288   503.4
+   9   2    182   1820 |        1671   798.5 |               8  27   1451   950.1 |              16   6   1791   718.7
+  13   1    183   2562 |        2535  1080.3 |              34   3   2115  1343.0 |              20  67   2535  1053.5
+  (a link crosses 30-55 % of all other links whatever the labelling: the incidence graph of a projective plane is an expander)
+[plane done in 13.0 s]

@@ -1,0 +1,11 @@
+# Mutations of src/pgocs.jl, killed by test/t_pgocs.jl.
+push!(MUTATIONS, ("pgocs: line lookup uses the reversed difference", "src/pgocs.jl",
+    "d1, _ = P.dpair[mod(i - j, P.n)]", "d1, _ = P.dpair[mod(j - i, P.n)]", ["pgocs"]))
+push!(MUTATIONS, ("pgocs: crossing count drops the later-edge term", "src/pgocs.jl",
+    "x[e] = (cnt - 1 - lt) + (below(r[e]) - lt)", "x[e] = (cnt - 1 - lt)", ["pgocs"]))
+push!(MUTATIONS, ("pgocs: hub mesh crossings one-sided", "src/pgocs.jl",
+    "ti * (H - 1 - to) + (H - 1 - ti) * to, xl", "ti * (H - 1 - to), xl", ["pgocs"]))
+push!(MUTATIONS, ("pgocs: trace ignores the output selector", "src/pgocs.jl",
+    "(pr.sel_out[b] >= 0 && F.branch[j+1, pr.sel_out[b]+1] == k) ? b : 0", "b", ["pgocs"]))
+push!(MUTATIONS, ("pgocs: hub terminal ignores the port member", "src/pgocs.jl",
+    "F.slot[k+1, point_of(F, a)+1] * F.g + member_of(F, a)", "F.slot[k+1, point_of(F, a)+1] * F.g", ["pgocs"]))
