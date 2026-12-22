@@ -45,6 +45,12 @@ Materials (names understood by every adapter): `air`, `SiO2` (Malitson), `LiNbO3
  "notes": ["..."], "warnings": ["..."]}
 ```
 
+The `nesl_yee3d` runners add a `"yee"` object (read by the NESL FDTD page): `mode` (`verify` | `run` | `wave`), `backend`,
+`nesl_home`, and per mode: `rows` (verify: `grid`, `prec`, `variant`, `medium`, `max_abs_err`, `tol`, `ok`); `verdict`
+(`ok` | `WRONG` | `UNRESOLVED` | `UNVALIDATED`), `state_rel_err`, `tol`, `timer_rate_gcs`, `energy_drift`, `mem_drop_gb`, `wall_s`
+(run; the rate itself is `metrics.rate_gcs`, G cell-steps/s); `w_measured`, `w_yee`, `w_exact`, `vp_error_measured`,
+`vp_error_yee`, `max_abs_err` (wave). A run whose verdict is `WRONG` is a failed job.
+
 Metric keys that mean the same thing must use the same name across solvers so Compare can line them up:
 `R`, `T`, `A`, `eta_shg_cm2_W` (P_SH / (P_FF I_FF), all propagating SH channels), `eta_shg_top_cm2_W`,
 `eta_shg_bottom_cm2_W`, `lambda_res_um`, `Q`, `pairs_per_s_mW`, `focal_um`, `fwhm_um`, `eff_focus`, `phase_rad`.

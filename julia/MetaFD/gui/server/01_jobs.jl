@@ -23,7 +23,7 @@ function solver!(name::AbstractString; label = name, lang = :julia, script = "",
 end
 
 # ---------------------------------------------------------------- compute nodes
-const COMPUTE_FILE = joinpath(GUI_ROOT, "compute.json")
+const COMPUTE_FILE = get(ENV, "MS_COMPUTE_FILE", joinpath(GUI_ROOT, "compute.json"))      # the variable lets a test instance use its own nodes
 function default_compute()
     Dict{String,Any}("default" => "local", "nodes" => Any[
         Dict{String,Any}("name" => "local", "kind" => "local", "julia" => joinpath(Sys.BINDIR, Base.julia_exename()),

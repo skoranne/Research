@@ -1,0 +1,98 @@
+%
+  yee3d.nesl - 3D Yee FDTD on a periodic box, as flat data-parallel vector code.
+  The six field components are flat float vectors of n = nx * ny * nz values; node i, j, k is at
+  p = i + nx * j + nx * ny * k, 0-based, and the staggering is that of MetaFD fdtd3d.jl:
+     H -= c curl_f E, forward differences, then E += ce curl_b H, backward differences,
+  with c = dt / h and one coefficient vector ce = dt / h / eps per E component, so any
+  staircased dielectric is one vector of numbers and the kernel has no branches.
+  A step is six apply-to-each expressions.  Each one reads its own component, two other
+  components and two periodic neighbours through an unchecked gather, so a fusing VCODE runtime
+  turns a step into six kernels.
+  Two ways to get the neighbour indices:
+     a. yee_nbrs - six index vectors built once, read from memory in every step;
+     b. yee_run_b - the same index expressions recomputed inside the fused kernels from the
+        node ids, which trades integer arithmetic for memory traffic.
+  Note: comments avoid brackets and parentheses on purpose.
+%
+
+% deterministic pseudo-random inputs, the same formula as cfd.nesl and scripts/common.jl %
+function hrand(i, s) =
+let u = rem(rem(i + 7 * s, 46337) * 7919 + 13, 46337);
+    v = rem(u * u + 17, 46337);
+    w = rem(v * v + 31, 46337)
+in float(w) / 46337.0 - 0.5 $
+
+% ===== a. periodic neighbour indices of every node ===== %
+function nb_xp(p, nx) = {q + select(rem(q, nx) == nx - 1, 1 - nx, 1) : q in p} $
+function nb_xm(p, nx) = {q + select(rem(q, nx) == 0, nx - 1, 0 - 1) : q in p} $
+function nb_yp(p, nx, ny) = {q + select(rem(q / nx, ny) == ny - 1, nx - nx * ny, nx) : q in p} $
+function nb_ym(p, nx, ny) = {q + select(rem(q / nx, ny) == 0, nx * ny - nx, 0 - nx) : q in p} $
+function nb_zp(p, nxy, nz) = {q + select(q / nxy == nz - 1, nxy - nxy * nz, nxy) : q in p} $
+function nb_zm(p, nxy, nz) = {q + select(q / nxy == 0, nxy * nz - nxy, 0 - nxy) : q in p} $
+
+function yee_nbrs(nx, ny, nz) =
+let p = index(nx * ny * nz); nxy = nx * ny
+in (nb_xp(p, nx), nb_xm(p, nx), nb_yp(p, nx, ny), nb_ym(p, nx, ny), nb_zp(p, nxy, nz), nb_zm(p, nxy, nz)) $
+
+% ===== b. the two half steps ===== %
+% H_a -= c * D_b E_c - D_c E_b, forward differences %
+function yee_h(ex, ey, ez, hx, hy, hz, xp, yp, zp, c) =
+let hx1 = {h - c * ((a - b) - (d - e)) : h in hx; a in get_nocheck(ez, yp); b in ez; d in get_nocheck(ey, zp); e in ey};
+    hy1 = {h - c * ((a - b) - (d - e)) : h in hy; a in get_nocheck(ex, zp); b in ex; d in get_nocheck(ez, xp); e in ez};
+    hz1 = {h - c * ((a - b) - (d - e)) : h in hz; a in get_nocheck(ey, xp); b in ey; d in get_nocheck(ex, yp); e in ex}
+in (hx1, hy1, hz1) $
+
+% E_a += ce_a * D_b H_c - D_c H_b, backward differences %
+function yee_e(ex, ey, ez, hx, hy, hz, xm, ym, zm, cx, cy, cz) =
+let ex1 = {u + k * ((a - b) - (d - e)) : u in ex; k in cx; a in hz; b in get_nocheck(hz, ym); d in hy; e in get_nocheck(hy, zm)};
+    ey1 = {u + k * ((a - b) - (d - e)) : u in ey; k in cy; a in hx; b in get_nocheck(hx, zm); d in hz; e in get_nocheck(hz, xm)};
+    ez1 = {u + k * ((a - b) - (d - e)) : u in ez; k in cz; a in hy; b in get_nocheck(hy, xm); d in hx; e in get_nocheck(hx, ym)}
+in (ex1, ey1, ez1) $
+
+% ===== c. time loops ===== %
+% variant a: neighbour index vectors nb read from memory %
+function yee_run(st, nb, c, ce, k) =
+if k == 0 then st
+else
+  let (ex, ey, ez, hx, hy, hz) = st; (xp, xm, yp, ym, zp, zm) = nb; (cx, cy, cz) = ce;
+      (hx1, hy1, hz1) = yee_h(ex, ey, ez, hx, hy, hz, xp, yp, zp, c);
+      (ex1, ey1, ez1) = yee_e(ex, ey, ez, hx1, hy1, hz1, xm, ym, zm, cx, cy, cz)
+  in yee_run((ex1, ey1, ez1, hx1, hy1, hz1), nb, c, ce, k - 1) $
+
+% variant b: neighbour indices recomputed from the node ids p in every step %
+function yee_run_b(st, p, nx, ny, nz, c, ce, k) =
+if k == 0 then st
+else
+  let (ex, ey, ez, hx, hy, hz) = st; (cx, cy, cz) = ce; nxy = nx * ny;
+      (hx1, hy1, hz1) = yee_h(ex, ey, ez, hx, hy, hz, nb_xp(p, nx), nb_yp(p, nx, ny), nb_zp(p, nxy, nz), c);
+      (ex1, ey1, ez1) = yee_e(ex, ey, ez, hx1, hy1, hz1, nb_xm(p, nx), nb_ym(p, nx, ny), nb_zm(p, nxy, nz), cx, cy, cz)
+  in yee_run_b((ex1, ey1, ez1, hx1, hy1, hz1), p, nx, ny, nz, c, ce, k - 1) $
+
+% ===== d. inputs shared by the drivers and scripts/yee3d.jl ===== %
+% six pseudo-random field components %
+function yee_init(n) =
+let p = index(n)
+in ({hrand(q, 1) : q in p}, {hrand(q, 2) : q in p}, {hrand(q, 3) : q in p},
+    {hrand(q, 4) : q in p}, {hrand(q, 5) : q in p}, {hrand(q, 6) : q in p}) $
+
+% E coefficients c / eps with a pseudo-random permittivity between 1 and 4 for each component;
+  vac = 1 gives vacuum %
+function yee_coef(n, c, vac) =
+let p = index(n)
+in if vac == 1 then (dist(c, n), dist(c, n), dist(c, n))
+   else ({c / (2.5 + 3.0 * hrand(q, 7)) : q in p}, {c / (2.5 + 3.0 * hrand(q, 8)) : q in p},
+         {c / (2.5 + 3.0 * hrand(q, 9)) : q in p}) $
+
+% twice the discrete energy per cell volume at integer time, sum of eps E E plus H H, eps = c / ce %
+function yee_energy(st, c, ce) =
+let (ex, ey, ez, hx, hy, hz) = st; (cx, cy, cz) = ce
+in sum({c / k * u * u : u in ex; k in cx}) + sum({c / k * u * u : u in ey; k in cy})
+ + sum({c / k * u * u : u in ez; k in cz}) + sum({u * u : u in hx}) + sum({u * u : u in hy}) + sum({u * u : u in hz}) $
+
+% six pseudo-random projections of the state, one for each component: sum of f times hrand.
+  Unlike the energy they see the sign and the position of every value. %
+function yee_proj(st) =
+let (ex, ey, ez, hx, hy, hz) = st; p = index(#ex)
+in [sum({u * hrand(q, 11) : u in ex; q in p}), sum({u * hrand(q, 12) : u in ey; q in p}),
+    sum({u * hrand(q, 13) : u in ez; q in p}), sum({u * hrand(q, 14) : u in hx; q in p}),
+    sum({u * hrand(q, 15) : u in hy; q in p}), sum({u * hrand(q, 16) : u in hz; q in p})] $

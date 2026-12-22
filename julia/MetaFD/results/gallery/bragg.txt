@@ -1,0 +1,32 @@
+Bragg Mirror Reflectance (gallery.kronosai.co/s/bragg-mirror-reflectance-q2lfh)
+air | (ZnS 2.32 / MgF2 1.38) x 5, quarter-wave at 550 nm | glass 1.5, normal incidence, lossless
+
+quantity                     MetaFD        Kronos gallery
+ZnS thickness (nm)           59.27         59.27
+MgF2 thickness (nm)          99.64         99.64
+coating (nm)                 794.5         794.5
+R(550 nm), admittance (%)    98.5322       98.53
+
+1D FDTD (NLMaxwell1D, CPML, broadband pulse, R and T by running Fourier sums at 71 wavelengths, 400-750 nm)
+  h (nm)  scheme    permittivity  cells  steps   R(550) %   R/R_exact  max|R-R_tmm|  max|R+T-1|  time (s)
+  4       compact4  cell mean       520   13334    98.5216   0.99989    3.20e-03      5.47e-07    7.7
+  2       compact4  cell mean       918   26667    98.5301   0.99998    6.43e-04      2.36e-07    5.0
+  1       compact4  cell mean      1716   53334    98.5313   0.99999    3.69e-04      2.83e-07    19.1
+  2       yee2      cell mean       918   22223    98.5312   0.99999    2.67e-03      1.32e-04    3.6
+  1       yee2      cell mean      1716   44445    98.5316   0.99999    8.76e-04      3.29e-05    12.8
+  2       compact4  staircase       918   26667    98.5318   1.00000    2.23e-02      2.18e-07    5.2
+  2       yee2      staircase       918   22223    98.5329   1.00001    2.43e-02      1.35e-04    3.4
+
+Independent runs of the same stack with other solvers (scripts and CSVs in meep/, khronos/, palace/)
+  solver       run            R(550) %   R/R_exact  max|R-R_tmm|  max|R+T-1|
+  MEEP 1.36    res250           98.5298   0.99998    1.40e-02      1.05e-04
+  MEEP 1.36    res500           98.5308   0.99999    3.28e-03      6.22e-05
+  MEEP 1.36    res1000          98.5319   1.00000    7.40e-04      1.49e-04
+  Khronos.jl   res125           98.5077   0.99975    5.35e-02      4.20e-03
+  Khronos.jl   res250           98.5256   0.99993    1.17e-02      1.00e-03
+  Khronos.jl   res500           98.5321   1.00000    3.09e-03      3.11e-04
+  PALACE 0.14  o2_h0086         98.5322   1.00000    2.67e-05      7.10e-12
+  PALACE 0.14  o2_h0172         98.5323   1.00000    1.80e-04      5.34e-10
+  PALACE 0.14  o2_h0400         98.5327   1.00001    5.26e-04      8.43e-08
+
+Kronos reports a numerical-to-analytic ratio of 0.9999 on an estimated 5,400 cells.

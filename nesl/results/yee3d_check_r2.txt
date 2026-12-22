@@ -1,0 +1,56 @@
+3D Yee in NESL (src/yee3d.nesl) vs the Julia transcription, every field value, 20 steps, c = dt/h = 0.5
+variant 0 = neighbour index vectors, 1 = indices recomputed in the kernels; eps: vacuum or random in 1..4
+runtime: /scratch1/skoranne/fdtdopt_builds/r2/build/aarch64/vx-cpp
+  12x10x8   cpp_cpu  fp64 variant 0 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 1e-13) ok
+  12x10x8   cpp_cpu  fp64 variant 0 eps     max abs error 4.88e-15  (max |field| 1.33, tolerance 1e-13) ok
+  12x10x8   cpp_cpu  fp64 variant 1 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 1e-13) ok
+  12x10x8   cpp_cpu  fp64 variant 1 eps     max abs error 4.88e-15  (max |field| 1.33, tolerance 1e-13) ok
+  12x10x8   cpp_cpu  fp32 variant 0 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 2e-05) ok
+  12x10x8   cpp_cpu  fp32 variant 0 eps     max abs error 4.47e-07  (max |field| 1.33, tolerance 2e-05) ok
+  12x10x8   cpp_cpu  fp32 variant 1 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 2e-05) ok
+  12x10x8   cpp_cpu  fp32 variant 1 eps     max abs error 4.47e-07  (max |field| 1.33, tolerance 2e-05) ok
+  12x10x8   cpp_gpu  fp64 variant 0 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 1e-13) ok
+  12x10x8   cpp_gpu  fp64 variant 0 eps     max abs error 4.88e-15  (max |field| 1.33, tolerance 1e-13) ok
+  12x10x8   cpp_gpu  fp64 variant 1 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 1e-13) ok
+  12x10x8   cpp_gpu  fp64 variant 1 eps     max abs error 4.88e-15  (max |field| 1.33, tolerance 1e-13) ok
+  12x10x8   cpp_gpu  fp32 variant 0 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 2e-05) ok
+  12x10x8   cpp_gpu  fp32 variant 0 eps     max abs error 4.47e-07  (max |field| 1.33, tolerance 2e-05) ok
+  12x10x8   cpp_gpu  fp32 variant 1 vacuum  max abs error 4.88e-15  (max |field| 1.38, tolerance 2e-05) ok
+  12x10x8   cpp_gpu  fp32 variant 1 eps     max abs error 4.47e-07  (max |field| 1.33, tolerance 2e-05) ok
+  24x20x16  cpp_cpu  fp64 variant 0 vacuum  max abs error 4.88e-15  (max |field| 1.55, tolerance 1e-13) ok
+  24x20x16  cpp_cpu  fp64 variant 0 eps     max abs error 4.88e-15  (max |field| 1.64, tolerance 1e-13) ok
+  24x20x16  cpp_cpu  fp64 variant 1 vacuum  max abs error 4.88e-15  (max |field| 1.55, tolerance 1e-13) ok
+  24x20x16  cpp_cpu  fp64 variant 1 eps     max abs error 4.88e-15  (max |field| 1.64, tolerance 1e-13) ok
+  24x20x16  cpp_cpu  fp32 variant 0 vacuum  max abs error 5.11e-15  (max |field| 1.55, tolerance 2e-05) ok
+  24x20x16  cpp_cpu  fp32 variant 0 eps     max abs error 6.26e-07  (max |field| 1.64, tolerance 2e-05) ok
+  24x20x16  cpp_cpu  fp32 variant 1 vacuum  max abs error 5.11e-15  (max |field| 1.55, tolerance 2e-05) ok
+  24x20x16  cpp_cpu  fp32 variant 1 eps     max abs error 6.26e-07  (max |field| 1.64, tolerance 2e-05) ok
+  24x20x16  cpp_gpu  fp64 variant 0 vacuum  max abs error 4.88e-15  (max |field| 1.55, tolerance 1e-13) ok
+  24x20x16  cpp_gpu  fp64 variant 0 eps     max abs error 4.88e-15  (max |field| 1.64, tolerance 1e-13) ok
+  24x20x16  cpp_gpu  fp64 variant 1 vacuum  max abs error 4.88e-15  (max |field| 1.55, tolerance 1e-13) ok
+  24x20x16  cpp_gpu  fp64 variant 1 eps     max abs error 4.88e-15  (max |field| 1.64, tolerance 1e-13) ok
+  24x20x16  cpp_gpu  fp32 variant 0 vacuum  max abs error 5.11e-15  (max |field| 1.55, tolerance 2e-05) ok
+  24x20x16  cpp_gpu  fp32 variant 0 eps     max abs error 6.26e-07  (max |field| 1.64, tolerance 2e-05) ok
+  24x20x16  cpp_gpu  fp32 variant 1 vacuum  max abs error 5.11e-15  (max |field| 1.55, tolerance 2e-05) ok
+  24x20x16  cpp_gpu  fp32 variant 1 eps     max abs error 6.26e-07  (max |field| 1.64, tolerance 2e-05) ok
+  48x40x36  cpp_cpu  fp64 variant 0 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 1e-13) ok
+  48x40x36  cpp_cpu  fp64 variant 0 eps     max abs error 5.11e-15  (max |field| 1.79, tolerance 1e-13) ok
+  48x40x36  cpp_cpu  fp64 variant 1 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 1e-13) ok
+  48x40x36  cpp_cpu  fp64 variant 1 eps     max abs error 5.11e-15  (max |field| 1.79, tolerance 1e-13) ok
+  48x40x36  cpp_cpu  fp32 variant 0 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 2e-05) ok
+  48x40x36  cpp_cpu  fp32 variant 0 eps     max abs error 8.34e-07  (max |field| 1.79, tolerance 2e-05) ok
+  48x40x36  cpp_cpu  fp32 variant 1 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 2e-05) ok
+  48x40x36  cpp_cpu  fp32 variant 1 eps     max abs error 8.34e-07  (max |field| 1.79, tolerance 2e-05) ok
+  48x40x36  cpp_gpu  fp64 variant 0 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 1e-13) ok
+  48x40x36  cpp_gpu  fp64 variant 0 eps     max abs error 5.11e-15  (max |field| 1.79, tolerance 1e-13) ok
+  48x40x36  cpp_gpu  fp64 variant 1 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 1e-13) ok
+  48x40x36  cpp_gpu  fp64 variant 1 eps     max abs error 5.11e-15  (max |field| 1.79, tolerance 1e-13) ok
+  48x40x36  cpp_gpu  fp32 variant 0 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 2e-05) ok
+  48x40x36  cpp_gpu  fp32 variant 0 eps     max abs error 8.34e-07  (max |field| 1.79, tolerance 2e-05) ok
+  48x40x36  cpp_gpu  fp32 variant 1 vacuum  max abs error 5.11e-15  (max |field| 1.73, tolerance 2e-05) ok
+  48x40x36  cpp_gpu  fp32 variant 1 eps     max abs error 8.34e-07  (max |field| 1.79, tolerance 2e-05) ok
+  fused KA kernels on the CPU vs the Julia transcription, Float64 vacuum: max abs error 0 ok
+  fused KA kernels on the CPU vs the Julia transcription, Float64 eps: max abs error 0 ok
+  fused KA kernels on the CPU vs the Julia transcription, Float32 vacuum: max abs error 0 ok
+  fused KA kernels on the CPU vs the Julia transcription, Float32 eps: max abs error 0 ok
+  Julia transcription vs MetaFD FDTD3D yee2 (CPU, Float64, vacuum): max abs error 0 ok

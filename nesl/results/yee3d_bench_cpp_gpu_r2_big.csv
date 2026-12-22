@@ -1,0 +1,2 @@
+runtime,prec,variant,eps,nx,ny,nz,reps,cells,t_setup,t_warm,t_run,Mcell_steps_per_s,state_rel_err,valid,timer_Mcell_steps_per_s
+cpp_gpu_r2_big,fp64,0,vacuum,256,256,256,256,16777216,0.174126,0.0190151,4.22111,890.309,4.35e-14,ok,680.566

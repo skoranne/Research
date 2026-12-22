@@ -118,6 +118,8 @@ export const VIEWS = [
   { group: 'Simulate' },
   { id: 'wave', title: 'Wave & SHG', label: 'Wave & SHG', tip: 'Incoming EM wave on the structure; fundamental and second-harmonic fields' },
   { id: 'solvers', title: 'Solvers & compare', label: 'Solvers & compare', tip: 'Run one or more solvers (MetaFD FDTD, RCWA, FMMAX, MEEP, Palace, NESL/VCODE, ...) and compare' },
+  { id: 'neslfdtd', title: 'NESL / VCODE 3D FDTD', label: 'NESL FDTD', tip: 'The NESL Yee kernel on vx-cpp: preflight checks (stability, resolution, memory, build), verified runs, measured rates' },
+  { id: 'gallery', title: 'Kronos gallery: studies and solver comparison', label: 'Gallery & comparison', tip: 'The 39 Kronos gallery studies against MetaFD, NESL/VCODE, MEEP, Khronos.jl and PALACE: coverage, accuracy, speed, ease of use' },
   { id: 'jobs', title: 'Jobs', label: 'Jobs', tip: 'Running and finished solver jobs, logs and results' },
   { id: 'compute', title: 'Compute nodes', label: 'Compute nodes', tip: 'Local machine and ssh nodes (spark GB10)' },
   { group: 'Optimize' },

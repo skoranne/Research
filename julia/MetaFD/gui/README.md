@@ -30,6 +30,8 @@ The server binds to loopback, and every `/api` call needs the session token that
 | | Metalens | Phase library at FF and SH, hyperbolic phase layout, angular-spectrum focus, FWHM against the diffraction limit. Button for a full-wave FDTD check. | `metalens_api.jl` |
 | Simulate | Wave & SHG | In-process RCWA: animated FF field and SH field / source maps, R/T/A, η_SHG by reciprocity, per-channel SH power, enhancement over the film, λ sweeps that resolve the quasi-BIC. | `wave.jl` |
 | | Solvers & compare | Runs one or more solvers, locally or on spark, then overlays their spectra and lines up their metrics with ratios to a reference. | `solvers.jl`, `01_jobs.jl`, `jobs/run_*` |
+| | NESL FDTD | The 3D Yee kernel of `nesl/src/yee3d.nesl` on vx-cpp (spark). A preflight checks every run before it starts: stability, resolution and accumulated dispersion error, memory against the node's free memory and guard, the GPU threshold, cache-resident sizes, single-precision rounding, the timing rule, and a registry of validated and defective NESL builds. An error disables Start and the server refuses the request too. Three kinds of run, each compared with a Julia reference: verify the build, plane-wave test (measured phase velocity against the Yee dispersion relation), throughput run. Measured rates against the published Kronos rates. | `yee3d_api.jl`, `jobs/run_nesl_yee3d.jl`, `jobs/lib/yee3d_ref.jl`, `data/nesl/yee3d.json` |
+| | Gallery & comparison | The 39 Kronos gallery studies against MetaFD, the NESL/VCODE kernel, MEEP, Khronos.jl and PALACE, in six tabs: completeness, functionality, accuracy (Bragg mirror spectra of every solver against the exact result; the MetaFD FDTD can be run from the page), performance, ease of use, GUI. | `studies_api.jl`, `jobs/run_gallery_bragg.jl`, `data/gallery/kronos_gallery.json` |
 | | Jobs, Compute nodes | Job list, logs and results. Nodes: local and `spark` over ssh; GPU jobs run under `flock` + `guard.sh` + `timeout`. | `01_jobs.jl` |
 | Optimize | DOE & optimize | Grid, Latin hypercube, Halton and OFAT designs. Nelder–Mead and ES optimisers. Pareto front, main effects, tolerance. Apply the best design to the structure. | `doe.jl` |
 | Quantum optics | Vacuum QED | Point-split (Hadamard) vacuum ⟨T_μν⟩ between plates, Casimir pressure, torque and pull-in, with Brown–Maclay and Boyer checks. | `vacuum_api.jl` |
@@ -51,6 +53,8 @@ The server binds to loopback, and every `/api` call needs the session token that
 | `metafd_lens2d` | spark GPU, local CPU | 2D metalens FDTD focal metrics |
 | `tmm` | local, spark | transfer matrix plus analytic χ2 film SHG |
 | `nesl_vcode` | spark | NESL `nl_run` compiled to VCODE on vx-cpp, checked against MetaFD |
+| `nesl_yee3d`, `nesl_yee3d_cpu` | spark (GPU under the lock / CPU) | NESL `yee_run` (3D Yee, periodic box) on vx-cpp: verification, plane-wave test, throughput; started from the NESL FDTD page only |
+| `gallery_bragg` | local, spark | MetaFD 1D FDTD of the Kronos gallery Bragg mirror against the exact spectrum |
 | `selftest` | local, spark | no physics; exercises the job pipeline |
 
 ## Files
@@ -62,6 +66,9 @@ The server binds to loopback, and every `/api` call needs the session token that
 - `tools/qc_compile.jl`: the QC compiler without the server, as a CLI or a library (`metafd_qc_compile`). QUEST Studio calls it from a worker process. **Its contract is the summary JSON keys and the four output files**: tell QUEST before changing either. `test/t_tools.jl` checks that it matches the GUI route byte for byte.
 - `jobs/minspm/{in,out}`: hand-off to the QUEST / MINSPM exact simulator. This directory is gitignored.
 - `static/`: front end. `views/<id>.js` holds one module per page; `plot.js` holds SVG plots and heatmaps.
+- `data/nesl/yee3d.json`: what the NESL FDTD preflight knows: the NESL builds (validated, unverified, defective) with their evidence, the node's guard and thresholds, the memory model, the published Kronos rates. **Edit it when a build is validated or found defective.**
+- `data/gallery/kronos_gallery.json`: the gallery study list with one status and note per solver, the feature matrix, the ease-of-use and GUI rows. Accuracy and throughput are not stored there: they are read from the spectrum files (`results/gallery/`, `meep/`, `khronos/`, `palace/`) and from `nesl/results/yee3d_bench_*.csv`.
+- `MS_COMPUTE_FILE`: path of the compute-node file, for a second instance with its own nodes (default `gui/compute.json`).
 - `SCHEMA.md`: structure document, result.json schema and shared metric keys.
 - `TESTING.md` and `test/`: the regression suite (see below).
 

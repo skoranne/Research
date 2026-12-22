@@ -1,0 +1,13 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/yee3d.nesl";
+let li = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/bench_yee3d_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/bench_yee3d_f.txt");
+    nx = li[0]; ny = li[1]; nz = li[2]; r = li[3]; var = li[4]; vac = li[5];
+    c = pf[0]; n = nx * ny * nz;
+    ((st, ce, nb, p), tf) = time((yee_init(n), yee_coef(n, c, vac), yee_nbrs(nx, ny, nz), index(n)));
+    e0 = yee_energy(st, c, ce);
+    (s1, tw) = time(if var == 0 then yee_run(st, nb, c, ce, 1) else yee_run_b(st, p, nx, ny, nz, c, ce, 1));
+    e1 = yee_energy(s1, c, ce);
+    (s2, tr) = time(if var == 0 then yee_run(st, nb, c, ce, r) else yee_run_b(st, p, nx, ny, nz, c, ce, r));
+    e2 = yee_energy(s2, c, ce);
+    (ex, ey, ez, hx, hy, hz) = s2
+in [tf, tw, tr, float(n), sum(ex) + sum(ey) + sum(ez), sum(hx) + sum(hy) + sum(hz), e0, e1, e2] ++ yee_proj(s2);

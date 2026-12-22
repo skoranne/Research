@@ -49,6 +49,8 @@ chapter continues on.
 | | [Metalens](#/metalens) | Meta-atom phase library at the fundamental (FF) or second harmonic (SH), lens layout, angular-spectrum focus, FWHM against the diffraction limit, and a full-wave FDTD job. |
 | Simulate | [Wave & SHG](#/wave) | In-process RCWA fields at FF and SH, R/T/A, SHG efficiency η by reciprocity, enhancement over the film, and λ sweeps that resolve a quasi-BIC. |
 | | [Solvers & compare](#/solvers) | Run several solvers on the same structure, locally or on spark, and compare spectra and metrics side by side. |
+| | [NESL FDTD](#/neslfdtd) | The NESL/VCODE 3D Yee kernel on spark: a preflight for stability, resolution, memory and the NESL build; verified runs; measured rates (see chapter 7). |
+| | [Gallery & comparison](#/gallery) | The 39 Kronos gallery studies against MetaFD, NESL/VCODE, MEEP, Khronos.jl and PALACE: completeness, functionality, accuracy, performance, ease of use, GUI. |
 | | [Jobs](#/jobs) and [Compute nodes](#/compute) | Job list, logs and results; the local machine and the `spark` node. |
 | Optimize | [DOE & optimize](#/doe) | Latin hypercube, Halton, grid and one-factor designs, Nelder–Mead and (1+λ)-ES optimisers, the Pareto front, and *Apply best to structure*. |
 | Devices | [Cloaking](#/cloak), [EUV mirror](#/euv), [Transmons & JJ](#/sqc) | Device designers (see chapters 1, 3 and 6). |
@@ -87,6 +89,7 @@ job cannot take the shared machine down.
 4. [Squeezed light and SPDC](04_squeezed_light_spdc.md): a quasi-BIC LiNbO3 metasurface as a photon-pair and squeezed-light source, with pair rates, Schmidt number, squeezing against pump, thermal limits, energy-condition checks and the CV/GKP link.
 5. [Nonlinear metasurfaces](05_nonlinear_metasurfaces.md): the quasi-BIC dimer for SHG, checked with several independent solvers and optimised with a DOE Pareto study, plus LiNbO3 pillar and nanodisk arrays.
 6. [Transmons and Josephson junctions](06_transmon.md): junction, transmon Hamiltonian, readout resonator and coupling, and electromagnetic extraction with Palace.
+7. [Running the NESL / VCODE FDTD correctly](07_nesl_fdtd.md): what the preflight checks, the plane-wave dispersion test, and how to take a throughput number that can be quoted.
 
 ## How results are verified
 

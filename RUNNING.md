@@ -117,6 +117,7 @@ take a section argument; the header comment of each script lists its sections.
 | `80b_grating_convergence` | Si-grating unit cell vs diffraction orders and quadrature | `julia -t 12 --project=. scripts/80b_grating_convergence.jl` |
 | `81_ln_design` | X-cut LNOI SHG / SPDC design study | `julia --project=. scripts/81_ln_design.jl shg_design` |
 | `82_ln_phonon`, `82b_ln_thermo_rcwa` | LN phonons, κ, G4CMP, thermo-optic limits | `julia --project=. scripts/82_ln_phonon.jl summary` |
+| `85_kronos_gallery` | studies of the Kronos gallery (kronosai.co/gallery) with their independent checks; so far the Bragg mirror | `julia --project=. scripts/85_kronos_gallery.jl bragg` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
 Heavy runs belong on spark (`/scratch1/skoranne/RESEARCH_MM/Research`), wrapped the same way every time:
@@ -153,6 +154,15 @@ julia --project=../julia/MetaFD scripts/bench_nesl_opt.jl
 scripts/gpu_jobs.sh JOB                                  # GPU runs with the lock and the guard
 ```
 
+- 3D Yee FDTD in NESL: `src/yee3d.nesl`, drivers `chk_yee3d` / `bench_yee3d` / `run_yee3d` (fields read from files), harness
+  `scripts/yee3d.jl check|bench|ka|summary` (compiles with `nesljl` at fp64 and fp32 from `$NESL_HOME`, default `~/GITHUB/nesl`;
+  results in `results/yee3d_*`). **Use the Studio page "NESL FDTD" to run it**: it checks stability, resolution, memory and the
+  NESL build before the run, refuses a run with an error, and compares every result with a Julia reference. Which builds are
+  validated or defective is in `julia/MetaFD/gui/data/nesl/yee3d.json`.
+- Solver comparison (MetaFD, NESL/VCODE, MEEP, Khronos.jl, PALACE against the 39 Kronos gallery studies): Studio page
+  "Gallery & comparison", or as text `cd julia/MetaFD && julia --project=gui gui/tools/gallery_report.jl`
+  (writes `results/gallery/comparison.txt`). Reference runs of the Bragg mirror: `meep/bragg_meep.py`,
+  `khronos/bragg_khronos.jl`, `palace/bragg_palace.py`; MEEP time-stepping rate: `meep/box_meep.py`.
 - The original kernels are `cfd.nesl` sections a–e. Sections f–l are the constant-depth rewrite.
 - Runtimes: `cpp_cpu`, `cpp_gpu`, `cpp_gpu_nodag`, `cpp_gpu_t0`, `jl_cpu`, `jl_gpu`. They use vx-cpp from
   `~/nesl-mtp/build/aarch64`; the `*_opt` drivers need its `nesl-slowdown-opt` branch.

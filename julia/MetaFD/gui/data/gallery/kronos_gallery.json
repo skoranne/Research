@@ -1,0 +1,1326 @@
+{
+ "schema": "metafd-gallery/1",
+ "source": "Kronos gallery, kronosai.co/gallery, read 21 Dec 2026.",
+ "tools": [
+  {
+   "id": "kronos",
+   "label": "Kronos (as published)",
+   "short": "Kronos",
+   "note": "commercial; not available to run. Status 'run here' in this column means published by Kronos."
+  },
+  {
+   "id": "metafd",
+   "label": "MetaFD",
+   "short": "MetaFD"
+  },
+  {
+   "id": "nesl",
+   "label": "NESL/VCODE kernel",
+   "short": "NESL/VCODE"
+  },
+  {
+   "id": "meep",
+   "label": "MEEP 1.36",
+   "short": "MEEP"
+  },
+  {
+   "id": "khronos",
+   "label": "Khronos.jl",
+   "short": "Khronos.jl"
+  },
+  {
+   "id": "palace",
+   "label": "PALACE 0.14",
+   "short": "PALACE"
+  }
+ ],
+ "studies": [
+  {
+   "name": "Bragg Mirror Reflectance",
+   "domains": [
+    "Electromagnetics"
+   ],
+   "published": "R(550 nm) = 98.53 %, numerical / analytic = 0.9999",
+   "needs": "1D wave propagation through a layer stack: broadband source, absorbing ends, R and T spectra",
+   "status": {
+    "kronos": "ran",
+    "metafd": "ran",
+    "nesl": "no",
+    "meep": "ran",
+    "khronos": "ran",
+    "palace": "ran"
+   },
+   "notes": {
+    "metafd": "src/gallery.jl, 1D FDTD: R/R_exact = 0.99998 at h = 2 nm",
+    "meep": "meep/bragg_meep.py at 250, 500, 1000 pixels per µm",
+    "nesl": "the 3D kernel has no source or absorber; the 1D NESL kernel could run it as a pulse in a periodic box (gui/jobs/run_nesl.jl), not set up",
+    "khronos": "khronos/bragg_khronos.jl: thin periodic 3D column, CPU backend, 125 to 500 cells per µm; R/R_exact = 1.00000 at 500. Needed a 3 µm PML and four workarounds; on the GPU with default settings R + T is off by 2 to 10 %",
+    "palace": "palace/bragg_palace.py: TEM cell with PMC/PEC walls and matched lumped ports, driven solve at 71 wavelengths, order 2. max |R − R_exact| = 5.3e-4, 1.8e-4 and 2.7e-5 at mesh sizes 40, 17.2 and 8.6 nm (7,636 to 30,042 unknowns, 13 to 50 s on 4 MPI ranks)"
+   },
+   "em": true
+  },
+  {
+   "name": "Silicon Y Junction Splitter",
+   "domains": [
+    "Electromagnetics"
+   ],
+   "published": "arm losses 3.14 and 3.164 dB at 1550 nm (13-width junction, 220 nm SOI)",
+   "needs": "3D FDTD of a silicon photonic component: waveguide-mode source, mode-overlap monitors at the ports, PML",
+   "status": {
+    "kronos": "ran",
+    "metafd": "partial",
+    "nesl": "no",
+    "meep": "can",
+    "khronos": "can",
+    "palace": "partial"
+   },
+   "notes": {
+    "metafd": "2D effective-index FDTD with slab-mode source and modal monitors (src/pic2d.jl); no 3D mode source",
+    "meep": "EigenModeSource, mode decomposition, GDS import; not run here",
+    "khronos": "ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here",
+    "palace": "wave ports give S-parameters, but there is no PML (absorbing boundary only) and a 3D SOI device at 1.55 µm is a very large FEM problem; not run"
+   },
+   "em": true
+  },
+  {
+   "name": "SOI Multimode Interference Splitter",
+   "domains": [
+    "Electromagnetics"
+   ],
+   "published": "3.0 µm wide, best length 7.3 µm, excess loss 0.6333 dB",
+   "needs": "3D FDTD of a silicon photonic component: waveguide-mode source, mode-overlap monitors at the ports, PML",
+   "status": {
+    "kronos": "ran",
+    "metafd": "partial",
+    "nesl": "no",
+    "meep": "can",
+    "khronos": "can",
+    "palace": "partial"
+   },
+   "notes": {
+    "metafd": "2D effective-index FDTD (src/pic2d.jl); not run for this geometry",
+    "meep": "not run here",
+    "khronos": "ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here",
+    "palace": "as the Y junction"
+   },
+   "em": true
+  },
+  {
+   "name": "O-Band Cosine Waveguide Crossing",
+   "domains": [
+    "Electromagnetics"
+   ],
+   "published": "loss 0.63 dB at 1310 nm (161 nm Si, cosine taper)",
+   "needs": "3D FDTD of a silicon photonic component: waveguide-mode source, mode-overlap monitors at the ports, PML",
+   "status": {
+    "kronos": "ran",
+    "metafd": "partial",
+    "nesl": "no",
+    "meep": "can",
+    "khronos": "can",
+    "palace": "partial"
+   },
+   "notes": {
+    "metafd": "pic_crossing in src/pic2d.jl is a 2D crossing model with the same ports; the gallery taper is not set up",
+    "meep": "not run here",
+    "khronos": "ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here",
+    "palace": "as the Y junction"
+   },
+   "em": true
+  },
+  {
+   "name": "Optical Yagi-Uda Radiation",
+   "domains": [
+    "Electromagnetics"
+   ],
+   "published": "directivity 6.264 against 1.505 for the dipole alone (Al rods, 570 nm)",
+   "needs": "3D FDTD with a dispersive metal, a dipole source and a near-to-far-field projection",
+   "status": {
+    "kronos": "ran",
+    "metafd": "partial",
+    "nesl": "no",
+    "meep": "can",
+    "khronos": "can",
+    "palace": "no"
+   },
+   "notes": {
+    "metafd": "dispersive metals by ADE in 3D (src/fdtd3d.jl, src/gold.jl) and CPML; no near-to-far-field projection",
+    "meep": "Drude-Lorentz media, near2far; not run here",
+    "khronos": "ADE Drude/Lorentz, point source and Near2FarMonitor are in the source; not run here",
+    "palace": "no dispersive materials and no dipole source in the installed build"
+   },
+   "em": true
+  },
+  {
+   "name": "Silicon Metasurface Resonance",
+   "domains": [
+    "Electromagnetics"
+   ],
+   "published": "quasi-BIC Q = 2.548e4 and 7046 at asymmetry 20 and 40 nm (650 nm lattice of bar pairs)",
+   "needs": "periodic unit cell, plane-wave source, resonance wavelength and Q from the ring-down or the spectrum",
+   "status": {
+    "kronos": "ran",
+    "metafd": "can",
+    "nesl": "no",
+    "meep": "can",
+    "khronos": "can",
+    "palace": "partial"
+   },
+   "notes": {
+    "metafd": "dimer quasi-BIC unit cells are a Studio preset: RCWA spectra and FDTD3D ring-down give λ_res and Q (gui/jobs/run_fdtd3d.jl); this lattice is not set up",
+    "meep": "periodic cell with harminv; not run here",
+    "khronos": "periodic and Bloch boundaries, plane-wave source, DFT and time monitors; no built-in resonance fit, Q would come from the spectrum; not run here",
+    "palace": "eigenmode solver with periodic boundaries, but a first/second-order absorbing boundary limits a Q of 1e4; not run"
+   },
+   "em": true
+  },
+  {
+   "name": "Ku Band Dual Polarisation Feed",
+   "domains": [
+    "Electromagnetics"
+   ],
+   "published": "Kronos ran this one with frequency-domain FEM, not FDTD",
+   "needs": "frequency-domain solve of a metal waveguide feed: PEC walls, wave ports, S-parameters, far field",
+   "status": {
+    "kronos": "ran",
+    "metafd": "no",
+    "nesl": "no",
+    "meep": "partial",
+    "khronos": "partial",
+    "palace": "can"
+   },
+   "notes": {
+    "metafd": "no metal bodies with waveguide ports",
+    "meep": "perfect-metal geometry in 3D is available, metallic waveguide port modes are not built in; not run",
+    "khronos": "PEC and PMC boundary types are declared but not implemented; a metal body would have to be a high-conductivity material, and the mode source is a dielectric mode solver; not run",
+    "palace": "driven solve with PEC, wave ports and S-parameters is what PALACE is for (far field is accepted by the installed schema); not run"
+   },
+   "em": true
+  },
+  {
+   "name": "Heated Silicon Ring Tuning",
+   "domains": [
+    "Electromagnetics",
+    "Heat Transfer"
+   ],
+   "published": "FDTD coupled to a thermal FEM solve",
+   "needs": "ring-resonator FDTD plus a heat solve that shifts the index",
+   "status": {
+    "kronos": "ran",
+    "metafd": "partial",
+    "nesl": "no",
+    "meep": "partial",
+    "khronos": "partial",
+    "palace": "no"
+   },
+   "notes": {
+    "metafd": "optical half only (2D FDTD of a ring with src/pic2d.jl ports); no thermal solver",
+    "meep": "optical half only",
+    "khronos": "optical half only; no thermal solver",
+    "palace": "no thermal solver"
+   },
+   "em": true
+  },
+  {
+   "name": "Silicon Ring Self Heating",
+   "domains": [
+    "Electromagnetics",
+    "Heat Transfer"
+   ],
+   "published": "FDTD coupled to a thermal FEM solve",
+   "needs": "ring-resonator FDTD plus absorbed power fed to a heat solve",
+   "status": {
+    "kronos": "ran",
+    "metafd": "partial",
+    "nesl": "no",
+    "meep": "partial",
+    "khronos": "partial",
+    "palace": "no"
+   },
+   "notes": {
+    "metafd": "optical half only; no thermal solver",
+    "meep": "optical half only",
+    "khronos": "optical half only; no thermal solver",
+    "palace": "no thermal solver"
+   },
+   "em": true
+  },
+  {
+   "name": "Self-Centring Lens Mount Stress",
+   "domains": [
+    "Ray Optics",
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "sequential ray tracing of a lens prescription; structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Stepper Bracket Thermal Stability",
+   "domains": [
+    "Solid Mechanics",
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact); thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Silicon Rib Junction Bias Sweep",
+   "domains": [
+    "Semiconductors"
+   ],
+   "em": false,
+   "needs": "drift-diffusion device solver",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Embedded Resistor DC Conduction",
+   "domains": [
+    "Electric Currents"
+   ],
+   "em": false,
+   "needs": "DC conduction FEM",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {
+    "palace": "the electrostatic solver solves the same Laplace problem with ε in place of σ; not set up, so counted as no"
+   }
+  },
+  {
+   "name": "Cooke Triplet Optical Analysis",
+   "domains": [
+    "Ray Optics"
+   ],
+   "em": false,
+   "needs": "sequential ray tracing of a lens prescription",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Double Gauss Lens Study",
+   "domains": [
+    "Ray Optics"
+   ],
+   "em": false,
+   "needs": "sequential ray tracing of a lens prescription",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Steel Lattice Mast Buckling",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Lens Mount Natural Frequency",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Light Aircraft Wing Bending",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Titanium Octet Lattice Compression",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Stacked Monitor Desk Mechanics",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Silicon Cantilever Resonator Comb",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Cylindrical Panel Snap Through",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Bicycle Crank Strength Study",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Forged Crane Hook Strength",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Crane Girder Verification",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Two-Level Steel Platform Review",
+   "domains": [
+    "Solid Mechanics"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Plate-Fin Heat Sink Temperatures",
+   "domains": [
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Hollow Cylinder Wall Temperature",
+   "domains": [
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Long Bar Temperature Distribution",
+   "domains": [
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Insulated Slab Heat Flow",
+   "domains": [
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "EliteBoard Assembly and Thermal Study",
+   "domains": [
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Laser Mount Thermal Stability",
+   "domains": [
+    "Solid Mechanics",
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "structural FEM (statics, modes, buckling, contact); thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Motorcycle Brake Disc Heating",
+   "domains": [
+    "Heat Transfer"
+   ],
+   "em": false,
+   "needs": "thermal FEM (conduction, convection)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Serpentine Microchannel Flow",
+   "domains": [
+    "Fluids"
+   ],
+   "em": false,
+   "needs": "incompressible flow solver (CFD)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Confined Rod Vortex Shedding",
+   "domains": [
+    "Fluids"
+   ],
+   "em": false,
+   "needs": "incompressible flow solver (CFD)",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Parametric Two-Spool Turbofan",
+   "domains": [
+    "Parametric CAD"
+   ],
+   "em": false,
+   "needs": "parametric CAD kernel",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Parametric Ku-Band Feed Assembly",
+   "domains": [
+    "Parametric CAD"
+   ],
+   "em": false,
+   "needs": "parametric CAD kernel",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Pelican Bicycle Comparison",
+   "domains": [
+    "Parametric CAD"
+   ],
+   "em": false,
+   "needs": "parametric CAD kernel",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  },
+  {
+   "name": "Custom Folded Optical Table",
+   "domains": [
+    "Parametric CAD"
+   ],
+   "em": false,
+   "needs": "parametric CAD kernel",
+   "status": {
+    "kronos": "ran"
+   },
+   "notes": {}
+  }
+ ],
+ "features": [
+  {
+   "group": "Method",
+   "rows": [
+    {
+     "feature": "Discretisation",
+     "kronos": [
+      "yes",
+      "GPU FDTD (general and time-tiled kernels) plus FEM for other physics, as published"
+     ],
+     "metafd": [
+      "yes",
+      "staggered FDTD: Yee 2nd order and compact 4th/6th order; RCWA; transfer matrix"
+     ],
+     "nesl": [
+      "yes",
+      "Yee 2nd order (3D periodic box); compact 4th order (1D nonlinear kernel, nesl/src/cfd.nesl)"
+     ],
+     "meep": [
+      "yes",
+      "Yee FDTD, 2nd order"
+     ],
+     "khronos": [
+      "yes",
+      "Yee FDTD, 2nd order (src/Kernels/)"
+     ],
+     "palace": [
+      "yes",
+      "high-order FEM, frequency domain (driven, eigenmode); a transient solver is accepted by the schema"
+     ]
+    },
+    {
+     "feature": "Dimensions 1D / 2D / 3D",
+     "kronos": [
+      null,
+      "3D shown; others not published"
+     ],
+     "metafd": [
+      "yes",
+      "nlmaxwell1d.jl, fdtd2d.jl, fdtd3d.jl"
+     ],
+     "nesl": [
+      "partial",
+      "1D (cfd.nesl) and 3D (yee3d.nesl); no 2D kernel"
+     ],
+     "meep": [
+      "yes",
+      "1D, 2D, 3D, cylindrical"
+     ],
+     "khronos": [
+      "partial",
+      "3D and 2D TE/TM; no 1D; cylindrical declared, not implemented"
+     ],
+     "palace": [
+      "partial",
+      "3D meshes (2D mode solves on wave ports)"
+     ]
+    },
+    {
+     "feature": "Single and double precision",
+     "kronos": [
+      "partial",
+      "published rates are single precision"
+     ],
+     "metafd": [
+      "yes",
+      "FDTD3D(backend, T, ...)"
+     ],
+     "nesl": [
+      "yes",
+      "PRECISION FP32 / fp64 (nesljl --precision)"
+     ],
+     "meep": [
+      "partial",
+      "double in this build (single is a compile option)"
+     ],
+     "khronos": [
+      "yes",
+      "Float32 or Float64 per run (src/load_deps.jl)"
+     ],
+     "palace": [
+      "no",
+      "double"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Boundaries",
+   "rows": [
+    {
+     "feature": "Absorbing layer (PML)",
+     "kronos": [
+      "yes",
+      "PML on six faces in the published metalens"
+     ],
+     "metafd": [
+      "yes",
+      "CPML in 1D, 2D, 3D"
+     ],
+     "nesl": [
+      "no",
+      "periodic only"
+     ],
+     "meep": [
+      "yes",
+      "PML"
+     ],
+     "khronos": [
+      "yes",
+      "graded-σ PML (the CPML terms are unused) and an adiabatic absorber; reflection measured here: 1e-2 to 1e-4, falling only linearly with cell size"
+     ],
+     "palace": [
+      "partial",
+      "first/second-order absorbing boundary; no PML key in the schema"
+     ]
+    },
+    {
+     "feature": "Periodic",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "yes",
+      ""
+     ],
+     "nesl": [
+      "yes",
+      "the only boundary"
+     ],
+     "meep": [
+      "yes",
+      ""
+     ],
+     "khronos": [
+      "yes",
+      "run here; unstable with the default chunking, stable with num_chunks = 1"
+     ],
+     "palace": [
+      "yes",
+      "accepted by the schema since 0.14; not run here"
+     ]
+    },
+    {
+     "feature": "Bloch / Floquet phase",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "partial",
+      "RCWA handles oblique incidence; the FDTD solvers are periodic at normal incidence only"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "k_point"
+     ],
+     "khronos": [
+      "yes",
+      "Bloch(k) per axis with complex fields; not run here"
+     ],
+     "palace": [
+      "yes",
+      "FloquetWaveVector accepted by the schema; not run here"
+     ]
+    },
+    {
+     "feature": "PEC / PMC walls",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "no",
+      "not in the FDTD solvers"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "metallic and magnetic boundaries, perfect metal medium"
+     ],
+     "khronos": [
+      "no",
+      "PECBoundary / PMCBoundary are exported types with no update behind them"
+     ],
+     "palace": [
+      "yes",
+      "run here (the TEM cell of the Bragg study)"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Sources and monitors",
+   "rows": [
+    {
+     "feature": "Plane wave",
+     "kronos": [
+      "yes",
+      "metalens illumination"
+     ],
+     "metafd": [
+      "yes",
+      "job runners (run_fdtd3d.jl, run_nl1d.jl), 1D soft source"
+     ],
+     "nesl": [
+      "no",
+      "no source; a plane-wave eigenmode can be loaded as the initial field"
+     ],
+     "meep": [
+      "yes",
+      ""
+     ],
+     "khronos": [
+      "yes",
+      "PlaneWaveSource; run here (a wave along the negative normal radiates nothing)"
+     ],
+     "palace": [
+      "no",
+      "ports and surface currents only"
+     ]
+    },
+    {
+     "feature": "Waveguide mode source / wave port",
+     "kronos": [
+      "yes",
+      "the photonic gallery studies"
+     ],
+     "metafd": [
+      "partial",
+      "2D slab-mode source (src/pic2d.jl); none in 3D"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "EigenModeSource (MPB)"
+     ],
+     "khronos": [
+      "yes",
+      "ModeSource with VectorModesolver.jl; not run here"
+     ],
+     "palace": [
+      "yes",
+      "wave port with a numeric 2D mode solve; accepted by the schema, not run here"
+     ]
+    },
+    {
+     "feature": "Dipole source",
+     "kronos": [
+      "yes",
+      "Yagi-Uda study"
+     ],
+     "metafd": [
+      "partial",
+      "point current in the 1D and 2D solvers"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      ""
+     ],
+     "khronos": [
+      "yes",
+      "UniformSource of zero size"
+     ],
+     "palace": [
+      "no",
+      ""
+     ]
+    },
+    {
+     "feature": "Spectra: R, T, flux",
+     "kronos": [
+      "yes",
+      ""
+     ],
+     "metafd": [
+      "yes",
+      "running Fourier sums and demodulation"
+     ],
+     "nesl": [
+      "no",
+      "no monitor; the final fields are returned"
+     ],
+     "meep": [
+      "yes",
+      "flux regions"
+     ],
+     "khronos": [
+      "yes",
+      "FluxMonitor and DFTMonitor; run here"
+     ],
+     "palace": [
+      "yes",
+      "S-parameters of ports (run here)"
+     ]
+    },
+    {
+     "feature": "Mode overlap / S-parameters",
+     "kronos": [
+      "yes",
+      ""
+     ],
+     "metafd": [
+      "partial",
+      "2D modal monitors (src/pic2d.jl)"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "mode decomposition"
+     ],
+     "khronos": [
+      "yes",
+      "ModeMonitor (forward and backward amplitudes); not run here"
+     ],
+     "palace": [
+      "yes",
+      "port S-parameters"
+     ]
+    },
+    {
+     "feature": "Near-to-far field",
+     "kronos": [
+      "yes",
+      "Yagi-Uda directivity"
+     ],
+     "metafd": [
+      "no",
+      "angular-spectrum propagation for the 2D metalens only"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "near2far"
+     ],
+     "khronos": [
+      "yes",
+      "Near2FarMonitor; not run here"
+     ],
+     "palace": [
+      "partial",
+      "FarField key accepted by the schema (released in 0.15); not run"
+     ]
+    },
+    {
+     "feature": "Resonance frequency and Q",
+     "kronos": [
+      "yes",
+      "metasurface study"
+     ],
+     "metafd": [
+      "yes",
+      "ring-down fit in run_fdtd3d.jl"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "harminv"
+     ],
+     "khronos": [
+      "partial",
+      "time and DFT monitors; no resonance fit"
+     ],
+     "palace": [
+      "yes",
+      "eigenmode solver"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Materials",
+   "rows": [
+    {
+     "feature": "Dispersive (Drude / Lorentz)",
+     "kronos": [
+      "yes",
+      "aluminium in the Yagi-Uda study"
+     ],
+     "metafd": [
+      "yes",
+      "ADE Lorentz, Drude and critical-point poles"
+     ],
+     "nesl": [
+      "partial",
+      "one Lorentz pole per material in the 1D kernel; none in 3D"
+     ],
+     "meep": [
+      "yes",
+      ""
+     ],
+     "khronos": [
+      "yes",
+      "ADE Lorentz / Drude, electric poles"
+     ],
+     "palace": [
+      "no",
+      "frequency-independent materials"
+     ]
+    },
+    {
+     "feature": "Anisotropic",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "partial",
+      "diagonal tensors"
+     ],
+     "nesl": [
+      "partial",
+      "one coefficient vector per E component"
+     ],
+     "meep": [
+      "yes",
+      "full tensors"
+     ],
+     "khronos": [
+      "partial",
+      "diagonal ε and μ only"
+     ],
+     "palace": [
+      "yes",
+      "run here (LiNbO3 in the Studio runner)"
+     ]
+    },
+    {
+     "feature": "Nonlinear χ2 / χ3",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "yes",
+      "the purpose of MetaFD: SHG, Kerr, NLSE"
+     ],
+     "nesl": [
+      "partial",
+      "χ2 and χ3 in the 1D kernel"
+     ],
+     "meep": [
+      "yes",
+      ""
+     ],
+     "khronos": [
+      "partial",
+      "χ3 (Kerr) only; no χ2"
+     ],
+     "palace": [
+      "no",
+      ""
+     ]
+    },
+    {
+     "feature": "Sub-cell permittivity averaging",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "partial",
+      "cell-mean permittivity for layered structures (gallery Bragg study); staircase elsewhere"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "subpixel smoothing"
+     ],
+     "khronos": [
+      "yes",
+      "volume averaging and anisotropic smoothing; run here"
+     ],
+     "palace": [
+      "yes",
+      "conforming mesh: interfaces are exact"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Computing",
+   "rows": [
+    {
+     "feature": "GPU",
+     "kronos": [
+      "yes",
+      "A100, H100, B200 rates published"
+     ],
+     "metafd": [
+      "yes",
+      "CUDA through KernelAbstractions"
+     ],
+     "nesl": [
+      "yes",
+      "vx-cpp --backend=gpu"
+     ],
+     "meep": [
+      "no",
+      "CPU only"
+     ],
+     "khronos": [
+      "yes",
+      "hand-written CUDA kernels; Metal; CPU through KernelAbstractions"
+     ],
+     "palace": [
+      "no",
+      "the installed image is CPU only (omp,cpu)"
+     ]
+    },
+    {
+     "feature": "Runs on this aarch64 node",
+     "kronos": [
+      "no",
+      "commercial service"
+     ],
+     "metafd": [
+      "yes",
+      ""
+     ],
+     "nesl": [
+      "yes",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "conda env pymeep"
+     ],
+     "khronos": [
+      "yes",
+      "only on Julia 1.10 with CUDA.jl 5"
+     ],
+     "palace": [
+      "no",
+      "x86 image on a second node; sources only on spark"
+     ]
+    },
+    {
+     "feature": "Parallel beyond one device",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "no",
+      ""
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "partial",
+      "MPI upstream; this conda build has no MPI"
+     ],
+     "khronos": [
+      "yes",
+      "MPI ranks with halo exchange (src/Distributed.jl); its MPI test is not in the test suite"
+     ],
+     "palace": [
+      "yes",
+      "MPI (run with -np)"
+     ]
+    },
+    {
+     "feature": "Design optimisation",
+     "kronos": [
+      null,
+      "not published"
+     ],
+     "metafd": [
+      "partial",
+      "DOE, Nelder-Mead and ES in the Studio; no adjoint"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "yes",
+      "adjoint solver"
+     ],
+     "khronos": [
+      "yes",
+      "src/Adjoint with ChainRules; not run here"
+     ],
+     "palace": [
+      "no",
+      ""
+     ]
+    }
+   ]
+  }
+ ],
+ "ease": {
+  "note": "How much has to be right before the first correct number comes out. Statements about our own tools are from this repository; about the others, from installing and running them here.",
+  "rows": [
+   {
+    "item": "Getting it to run here",
+    "kronos": "not possible: a commercial service; only its gallery pages and blog are public",
+    "metafd": "one Julia project: Pkg.instantiate; ./start_gui.sh for the Studio",
+    "nesl": "needs the NESL tree (nesljl, a vx-cpp build) on spark; builds differ in correctness, one earlier build computed wrong fields",
+    "meep": "conda env pymeep (no MPI, CPU)",
+    "khronos": "its own Julia 1.10 + CUDA.jl 5 environment (does not load on Julia 1.13); prints a Metal.jl error on Linux and continues",
+    "palace": "apptainer image on an x86 node reached through spark; no aarch64 build"
+   },
+   {
+    "item": "How a problem is described",
+    "kronos": "not public (gallery pages are read only)",
+    "metafd": "a JSON structure document edited in the Studio, or a Julia script",
+    "nesl": "NESL source plus integer and float parameter files; no geometry description",
+    "meep": "a Python script",
+    "khronos": "a Julia script with MEEP-like objects; a MEEP-style Python layer exists",
+    "palace": "a JSON configuration plus a mesh you make yourself in gmsh"
+   },
+   {
+    "item": "Checks before the run",
+    "kronos": "not public",
+    "metafd": "material passivity / Kramers-Kronig audit, solver applicability per pattern, solver invariants page",
+    "nesl": "the NESL FDTD page: stability, resolution, memory against the node, build registry, timing rule; the server refuses a run with an error",
+    "meep": "few: fixed Courant factor, warnings for some set-ups",
+    "khronos": "none found",
+    "palace": "JSON schema validation and a dry run"
+   },
+   {
+    "item": "Checks after the run",
+    "kronos": "each gallery study states its own check against theory or a paper",
+    "metafd": "regression suite with golden values and mutation tests; R + T = 1 reported",
+    "nesl": "every run is compared with a Julia reference (all values, or energy plus six projections)",
+    "meep": "none automatic; the user normalises and checks",
+    "khronos": "none automatic",
+    "palace": "none automatic; solver residuals in the log"
+   },
+   {
+    "item": "Effort for the Bragg mirror here",
+    "kronos": "published as a finished study",
+    "metafd": "one function call (bragg_fdtd) or a button on this page",
+    "nesl": "not possible with the 3D kernel",
+    "meep": "a 90-line script (meep/bragg_meep.py)",
+    "khronos": "a 200-line script after four defects were worked around: the CPU backend stops stepping when the source ends unless KHRONOS_CUDA_GRAPHS=0, periodic faces are unstable with the default chunking, the 0.5 µm PML reflects 1 %, anisotropic smoothing has its two averages swapped",
+    "palace": "a 200-line script: gmsh geometry of a TEM cell, a JSON configuration, an ssh hop to the x86 node; the runs waited 2.5 h for that node's memory guard, then took 13 to 50 s each"
+   }
+  ]
+ },
+ "gui": {
+  "note": "What a user sees without writing code.",
+  "rows": [
+   {
+    "item": "Graphical front end",
+    "kronos": "a web application; the gallery shows set-up, mesh and results of each study",
+    "metafd": "MetaFD Studio: structure builder with 3D view, materials, solver comparison, jobs, DOE, guides",
+    "nesl": "the NESL FDTD page of the Studio (preflight, verified runs, measured rates)",
+    "meep": "none; matplotlib helpers (plot2D)",
+    "khronos": "none; CairoMakie plot helpers (plot2D, plot_monitor)",
+    "palace": "none; ParaView or GLVis for fields. The Studio has a PALACE runner for gratings and films"
+   },
+   {
+    "item": "Field visualisation",
+    "kronos": "yes, in the gallery pages",
+    "metafd": "animated field maps and spectra in the browser",
+    "nesl": "the Ey line of the plane-wave test; no field maps from the kernel",
+    "meep": "scripted plots",
+    "khronos": "scripted CairoMakie plots",
+    "palace": "ParaView output files"
+   },
+   {
+    "item": "Remote jobs and queueing",
+    "kronos": "cloud service",
+    "metafd": "local and ssh nodes, GPU lock, memory guard, time limit, job log",
+    "nesl": "the same job system",
+    "meep": "through the Studio runner only",
+    "khronos": "none",
+    "palace": "through the Studio runner only"
+   },
+   {
+    "item": "Guards against misuse",
+    "kronos": "not public",
+    "metafd": "errors name the unsupported pattern or parameter",
+    "nesl": "a run with a preflight error cannot be started; defective builds are listed with their evidence",
+    "meep": "none",
+    "khronos": "none",
+    "palace": "schema errors"
+   }
+  ]
+ }
+}

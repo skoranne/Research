@@ -20,15 +20,17 @@ derivations, the energy proofs and all results tables.
 | `src/fdtd3d.jl` | 3D GPU compact4 FDTD with ADEs, the LiNbO3 χ2 tensor (3m) and the vector energy-Kerr law. |
 | `src/nlse.jl` | GPU split-step NLSE (SSFM and RK4IP via CUFFT), with GVD from the full Sellmeier, self-steepening and Raman. Coupled SHG equations with QPM. |
 | `src/subgrid1d.jl` | 1D energy-conserving space–time subgridding (SBP-SAT), refinement ratio 2–4. |
+| `src/gallery.jl` | `KronosGallery` (add-on): studies of the Kronos gallery (kronosai.co/gallery) on the MetaFD solvers, each with the independent check the gallery study uses. So far the Bragg mirror: quarter-wave design, exact characteristic-matrix spectrum, 1D FDTD with cell-mean permittivity. |
 | `src/vacuumqed.jl` | `VacuumQED`: planar Lifshitz/Green's-function engine at imaginary frequency. Isotropic and uniaxial layers (closed-form 4×4 Berreman modes), PEC/PMC, LiNbO3 (Zelmon UV + Barker–Loudon IR oscillators, passive; the old non-interlaced TO/LO product is kept as `LN_PH_LEGACY` / `phonons=:legacy`), Au, Si, SiO2. Vacuum-subtracted ⟨EE⟩, ⟨BB⟩, ⟨EB⟩, T_μν(z), Lifshitz pressure/energy/torque, Matsubara sums, `vacuum_invariants` audit gate, worldline QEI check. |
 | `src/spdc.jl` | `SPDC`: anisotropic (diagonal ε) RCWA with internal fields (global-matrix solve, Li factorization from `rcwa.jl`), χ2 overlap of pump and reverse fields, absolute pair-rate density (pairs/s/sr/nm/mW), closed-form TE film overlap. |
 | `src/vacuumcell.jl` | `VacuumCell` (add-on, ported from DMRG `hadamard-lifshitz` 9b3bdbe `src/casimir/`, converted to µm / `HBARC_J_UM4`): periodic RCWA unit-cell Green's function (Li inverse rule) with partition-of-unity Bloch integration for cell-averaged ρ̄(z), P̄(z); Hadamard point-split; isotropic/uniaxial/biaxial/rotated ε tensors; TGTG log-det energy with analytic pressure and torque; `check_material` (Kramers–Kronig on the imaginary axis and passivity). Use as `const VC = VacuumCell`. |
 | `phonon/` | LN phonon / thermal add-on (not part of the module). `LNPhonon.jl`: Christoffel with piezo stiffening, group velocities, Debye mode fractions, caustics, effective Cij fit, G4CMP config writer, Hankel multilayer heat conduction. `ph3/`: GB10-side phono3py / phono3py-gpu tools (`ph3tools.py` fc + κ with MACE-MP-0, `harmonic.py`, `make_nac.py`, `g4params.py` G4CMP isotope/decay constants, `collect.py`, run scripts). `g4cmp/`: Geant4/G4CMP LNOI phonon Monte Carlo (`lnoi_phonon.cc`, `CMakeLists.txt`, `run_mc.sh`, `CrystalMaps/{LiNbO3,SiO2_iso}`). |
 | `legacy/*.jl` | Julia-1.x ports of the original scripts. The bugs fixed are listed in each file header. |
 | `xpp/` | Corrected `kink_corrected.ode`; XPPAUT case files and their outputs. |
-| `meep/` | Independent MEEP 1.36 references for the unit cell, the lens and the Au rod. |
+| `meep/` | Independent MEEP 1.36 references for the unit cell, the lens, the Au rod and the gallery Bragg mirror (`bragg_meep.py`); `box_meep.py` measures MEEP's time-stepping rate on a periodic box. |
+| `khronos/`, `palace/` | Independent Khronos.jl (FDTD) and PALACE (frequency-domain FEM) runs of the gallery Bragg mirror (script, spectra as CSV, and a feature inventory `FEATURES.md` of each solver as installed). |
 
-`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl`, `subgrid1d.jl`, `vacuumqed.jl`, `spdc.jl` and `vacuumcell.jl` are add-on files. A script
+`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl`, `subgrid1d.jl`, `vacuumqed.jl`, `spdc.jl`, `vacuumcell.jl` and `gallery.jl` are add-on files. A script
 does `using MetaFD` and then `include`s them, the same way the scripts in `scripts/` do.
 
 ## Running
@@ -51,6 +53,7 @@ Scripts, in order:
 - `30_gold <stage>`
 - `40_fdtd3d <section>`
 - `50_subgrid`
+- `85_kronos_gallery <section>` (Kronos gallery studies: `bragg`; writes `results/gallery/`; `meep/bragg_meep.py` is the independent MEEP run)
 - `80_vacuum_spdc <section>` (vacuum QED claim tests and SPDC; sections in the script header; writes `results/vacuumqed/`, `results/spdc/`)
 - `82_ln_phonon <section>` (LN phonons, κ, G4CMP parameters, MC post-processing, thermo-optic limits: `elastic ir kappa g4cmp thermal mc export summary`; heavy parts run on the GB10 via `phonon/ph3` and `phonon/g4cmp`; `82b_ln_thermo_rcwa` gives dλr/dn by RCWA; writes `results/ln_phonon/`)
 - `81_ln_design <section>` (X-cut LNOI SHG/SPDC design: `shg_valid shg_design shg_fdtd spdc_map spdc_pyramid spdc_pillars joint tolerance audit summary`; writes `results/ln_design/`)

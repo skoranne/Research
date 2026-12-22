@@ -1,0 +1,9 @@
+runtime,prec,variant,eps,nx,ny,nz,reps,cells,t_setup,t_warm,t_run,Mcell_steps_per_s,state_rel_err,valid,timer_Mcell_steps_per_s
+meep_cpu_t1,fp64,-,vacuum,64,64,64,64,262144,0,0,0.17314,96.8996,-,ok,-
+meep_cpu_t1,fp64,-,vacuum,128,128,128,32,2097152,0,0,0.646278,103.839,-,ok,-
+meep_cpu_t1,fp64,-,eps,128,128,128,32,2097152,0,0,0.692435,96.9172,-,ok,-
+meep_cpu_t1,fp64,-,vacuum,256,256,256,12,16777216,0,0,1.90375,105.753,-,ok,-
+meep_cpu_t8,fp64,-,vacuum,64,64,64,64,262144,0,0,0.114759,146.195,-,ok,-
+meep_cpu_t8,fp64,-,vacuum,128,128,128,32,2097152,0,0,0.559949,119.848,-,ok,-
+meep_cpu_t8,fp64,-,eps,128,128,128,32,2097152,0,0,0.592502,113.264,-,ok,-
+meep_cpu_t8,fp64,-,vacuum,256,256,256,12,16777216,0,0,1.82492,110.321,-,ok,-

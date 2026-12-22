@@ -1,0 +1,9 @@
+load "/scratch1/skoranne/RESEARCH_MM/Research/nesl/src/yee3d.nesl";
+let li = read_int_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_yee3d_i.txt");
+    pf = read_float_seq_from_file("/scratch1/skoranne/RESEARCH_MM/Research/nesl/data/chk_yee3d_f.txt");
+    nx = li[0]; ny = li[1]; nz = li[2]; k = li[3]; var = li[4]; vac = li[5];
+    c = pf[0]; n = nx * ny * nz;
+    ce = yee_coef(n, c, vac);
+    (ex, ey, ez, hx, hy, hz) = if var == 0 then yee_run(yee_init(n), yee_nbrs(nx, ny, nz), c, ce, k)
+                               else yee_run_b(yee_init(n), index(n), nx, ny, nz, c, ce, k)
+in ex ++ ey ++ ez ++ hx ++ hy ++ hz;
