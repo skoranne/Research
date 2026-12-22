@@ -123,7 +123,20 @@ end
     @test PG.path_il(F, B0, 7, 20) == 0
     @test PG.path_il(F, PG.Budget(il_fiber = 0.5, il_mzi = 0.1, il_x_hub = 0.02, il_x_long = 0.003, il_via = 0.05, n_via = 4,
                                   alpha_dev = 0, alpha_long = 0), 7, 20) ≈ 1 + 0.1m[1] + 0.02m[2] + 0.003m[3] + 0.2
-    @test PG.path_il(F, PG.Budget(il_fiber = 0, il_mzi = 0, il_x_hub = 0, il_x_long = 0, alpha_dev = 2, alpha_long = 0), 7, 20) > 0
+    @test PG.path_il(F, PG.Budget(il_fiber = 0, il_mzi = 0, il_x_hub = 0, il_x_long = 0, alpha_dev = 2, alpha_long = 0), 7, 20) ≈
+          2 * m[1] * 400e-4                                            # 400 um of Si per stage at 2 dB/cm
+    # block floorplan: 1612 elements x 400 um x 25 um at fill 0.5; hub block from its 112 elements
+    Bg = PG.Budget(); fp = PG.footprint(F, Bg)
+    @test fp.area_mm2 ≈ 1612 * 0.4 * 0.025 / 0.5
+    @test fp.side_mm ≈ sqrt(32.24) && fp.hub_side_mm ≈ sqrt(112 * 0.01 / 0.5)
+    @test PG.footprint(F, PG.Budget(fill = 0.25)).side_mm ≈ 2 * fp.side_mm / sqrt(2)
+    @test F.dmax == maximum(F.dlong)
+    ld, ll = PG.path_lengths(F, Bg, m)
+    @test ld ≈ m[1] * 400e-4
+    @test ll ≈ 0.1 * (fp.side_mm * (1 + m[4] / F.dmax) + fp.hub_side_mm * (0.5 + m[5] / (F.H - 1)^2))
+    lens = [PG.path_lengths(F, Bg, PG.path_metrics(F, a, b))[2] for a in 1:F.N, b in 1:F.N]
+    @test 0.1 * (fp.side_mm + 0.5fp.hub_side_mm) <= minimum(lens) && maximum(lens) <= 0.1 * (3fp.side_mm + 1.5fp.hub_side_mm)
+    @test PG.path_lengths(Fx, Bg, PG.path_metrics(Fx, 4, 9))[2] ≈ 0.1 * PG.footprint(Fx, Bg).side_mm * (1 + PG.path_metrics(Fx, 4, 9)[4] / Fx.dmax)
     IL = PG.il_matrix(F, PG.Budget())
     rows, cols = PG.downselect(IL, 20)
     @test length(rows) == 20 && length(cols) == 20 && allunique(rows) && allunique(cols)

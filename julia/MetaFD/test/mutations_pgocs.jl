@@ -9,3 +9,7 @@ push!(MUTATIONS, ("pgocs: trace ignores the output selector", "src/pgocs.jl",
     "(pr.sel_out[b] >= 0 && F.branch[j+1, pr.sel_out[b]+1] == k) ? b : 0", "b", ["pgocs"]))
 push!(MUTATIONS, ("pgocs: hub terminal ignores the port member", "src/pgocs.jl",
     "F.slot[k+1, point_of(F, a)+1] * F.g + member_of(F, a)", "F.slot[k+1, point_of(F, a)+1] * F.g", ["pgocs"]))
+push!(MUTATIONS, ("pgocs: floorplan side grows with the fill factor", "src/pgocs.jl",
+    "side_mm = sqrt(ec.total * a1 / B.fill)", "side_mm = sqrt(ec.total * a1 * B.fill)", ["pgocs"]))
+push!(MUTATIONS, ("pgocs: long-haul length ignores the link offset", "src/pgocs.jl",
+    "llong = fp.side_mm * (1 + dl / F.dmax)", "llong = fp.side_mm", ["pgocs"]))

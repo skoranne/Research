@@ -23,7 +23,7 @@ using Printf, Statistics
 
 export Plane, singer_difference_set, is_perfect_difference_set, line_through, points_on_line, lines_through,
        Fabric, nports, route, compile, trace, verify, buckets, Program, Budget, path_metrics, il_matrix,
-       downselect, monolithic_metrics, clos_metrics, element_counts, optimise_layout, longhaul_crossings
+       downselect, monolithic_metrics, clos_metrics, element_counts, footprint, optimise_layout, longhaul_crossings
 
 # ------------------------------------------------------------------ finite field GF(p^M) by a power table
 "Prime factorisation as (prime, exponent) pairs."
@@ -163,6 +163,7 @@ struct Fabric
     rank::Matrix{Int}              # rank[i+1, k+1] = branch index r of hub k at point i, -1 if not incident
     xlong::Matrix{Int}             # xlong[a, r+1] = waveguide crossings of the long-haul link (port a, branch r)
     dlong::Matrix{Int}             # |left - right| terminal index offset of that link
+    dmax::Int                      # largest entry of dlong
 end
 function Fabric(q::Int; g::Int = 1, hub::Symbol = :sas, t::Int = 1, c::Int = 0, D0 = singer_difference_set(q))
     hub in (:sas, :xbar, :benes) || throw(ArgumentError("hub must be :sas, :xbar or :benes"))
@@ -181,9 +182,9 @@ function Fabric(q::Int; g::Int = 1, hub::Symbol = :sas, t::Int = 1, c::Int = 0, 
         end
     end
     N = n * g
-    F0 = Fabric(P, g, N, (q + 1) * g, hub, t, c, lpos, slot, branch, rank, zeros(Int, 0, 0), zeros(Int, 0, 0))
+    F0 = Fabric(P, g, N, (q + 1) * g, hub, t, c, lpos, slot, branch, rank, zeros(Int, 0, 0), zeros(Int, 0, 0), 1)
     xl, dl = longhaul_crossings(F0)
-    Fabric(P, g, N, (q + 1) * g, hub, t, c, lpos, slot, branch, rank, xl, dl)
+    Fabric(P, g, N, (q + 1) * g, hub, t, c, lpos, slot, branch, rank, xl, dl, max(maximum(dl), 1))
 end
 nports(F::Fabric) = F.N
 point_of(F::Fabric, a::Integer) = (a - 1) ÷ F.g          # 0-based point of port a (1-based)
@@ -383,7 +384,8 @@ end
 Loss budget (dB). `il_mzi`: per switch stage traversed; `il_x_hub` / `il_x_long`: per waveguide crossing inside a hub
 / on a long-haul link (different numbers when the long-haul wiring is on separate layers); `il_via`: per layer
 transition, `n_via` of them per connection; `alpha_dev`, `alpha_long`: propagation loss (dB/cm) in the switch stages
-and on the long-haul links; `il_fiber`: per facet. Geometry: `pitch` (um) between terminals, `l_stage` (um) per stage.
+and on the long-haul links; `il_fiber`: per facet. Geometry (see `footprint`): `l_stage` x `w_cell` (um) is the
+area of one switch element, `fill` the fraction of the chip area the switch elements occupy.
 """
 Base.@kwdef struct Budget
     il_fiber::Float64 = 1.0
@@ -394,17 +396,35 @@ Base.@kwdef struct Budget
     n_via::Int = 0
     alpha_dev::Float64 = 1.5
     alpha_long::Float64 = 1.5
-    pitch::Float64 = 3.0
     l_stage::Float64 = 400.0
+    w_cell::Float64 = 25.0
+    fill::Float64 = 0.5
 end
 
-"Physical path length (cm) split into (switch stages, routing: long-haul links + hub mesh). Links are drawn at <= 45 degrees."
+"""
+    footprint(F, B) -> (area_mm2, side_mm, hub_side_mm)
+
+Block floorplan: the chip is a square whose area is (number of switch elements) x l_stage x w_cell / fill, and
+every hub is a square block sized the same way from its own elements. A single column of hubs is not a floorplan:
+the last level of a 1 x H tree alone is H/2 elements wide, so the hubs must be folded into two dimensions.
+"""
+function footprint(F::Fabric, B::Budget)
+    ec = element_counts(F); a1 = B.l_stage * B.w_cell * 1e-6          # mm^2 per switch element
+    (area_mm2 = ec.total * a1 / B.fill, side_mm = sqrt(ec.total * a1 / B.fill), hub_side_mm = sqrt(ec.hub_each * a1 / B.fill))
+end
+
+"""
+Physical path length (cm) split into (switch stages, routing: long-haul links + hub mesh), on the block floorplan
+of `footprint`. A long-haul link runs half a chip side plus a share of a full side that grows with its offset in
+the two-column order (so 0.5 to 1.5 sides); a mesh link of a switch-and-select hub does the same on the hub block.
+These are estimates of scale, not a routed layout.
+"""
 function path_lengths(F::Fabric, B::Budget, m)
     mzi, _, _, dl, dh = m
-    wlong = B.pitch * maximum(F.dlong)                     # channel width = largest vertical offset
-    llong = 2 * hypot(wlong, B.pitch * dl / 2)             # two links with mean offset dl/2
-    lhub = F.hub == :sas ? hypot(B.pitch * (F.H - 1)^2, B.pitch * dh) : 0.0
-    (mzi * B.l_stage * 1e-4, (llong + lhub) * 1e-4)
+    fp = footprint(F, B)
+    llong = fp.side_mm * (1 + dl / F.dmax)                 # two links, each side * (1/2 + offset / largest offset)
+    lhub = F.hub == :sas ? fp.hub_side_mm * (0.5 + dh / (F.H - 1)^2) : 0.0
+    (mzi * B.l_stage * 1e-4, (llong + lhub) * 0.1)
 end
 
 "Insertion loss (dB) of the connection a -> b, fibre to fibre."

@@ -293,8 +293,9 @@ function sec_fabric()
     say("  The 2D models have no out-of-plane scattering, no roughness and no heater: lower bounds. The assumed stage and in-plane")
     say("  crossing losses are round numbers of the order of published devices, not results of this work.")
     say("assumed, not simulated: fibre coupling 1.0 dB per facet; propagation 1.5 dB/cm (Si strip), 0.2 dB/cm (SiN); layer transition")
-    say("  0.075 dB (4 per multilayer wiring region, independent of the gap: optimistic for the larger gaps); terminal pitch 3 um;")
-    say("  400 um of Si waveguide per switch stage.")
+    say("  0.075 dB (4 per multilayer wiring region, independent of the gap: optimistic for the larger gaps); 400 um of Si waveguide")
+    say("  per switch stage; block floorplan for the routing lengths: 400 um x 25 um per switch element, half of the chip area used by")
+    say("  switch elements, a long-haul link runs 0.5 to 1.5 chip sides and a hub mesh link 0.5 to 1.5 hub sides (scale estimates).")
     mz = max(fd_mzi, as_mzi)
     techs = Any[("A: single Si layer, in-plane crossings", Budget(il_fiber = 1.0, il_mzi = mz, il_x_hub = as_xp, il_x_long = as_xp,
                                                                    alpha_dev = 1.5, alpha_long = 1.5))]
@@ -339,9 +340,16 @@ function sec_fabric()
     say(@sprintf("  Palomar (free-space MEMS, arXiv:2208.10041): insertion loss typically < 2 dB for all %d connections, return loss -46 dB", NPORT^2))
     say(@sprintf("  this PIC: %.1f dB (best path) to %.1f dB (worst path) above that 2 dB figure", minimum(S) - 2, maximum(S) - 2))
     ig = findfirst(v -> abs(v - 1.2) < 1e-9, gaps)
-    say(@sprintf("  on-chip reflections (2D FDTD, per element): directional coupler %.1f dB, interlayer crossing %.1f dB; the return loss of the", C["dc_R_dB"],
+    fp = footprint(F, B)
+    say(@sprintf("  floorplan: %.0f mm^2 (%.1f mm square) at fill %.2f, hub blocks %.1f mm square; one 26 x 33 mm reticle is 858 mm^2: %s", fp.area_mm2,
+                 fp.side_mm, B.fill, fp.hub_side_mm, fp.area_mm2 <= 858 ? "fits" : "does NOT fit one reticle"))
+    nc = 2 * m[1]; Rc = C["dc_R_dB"]
+    say(@sprintf("  return loss: a path holds %d directional couplers reflecting %.1f dB each (2D FDTD at 20 nm; -40 to -43 dB at 30 nm, so the", nc, Rc))
+    say(@sprintf("  value is still falling with the grid and is an upper bound). Their sum is %.1f dB if incoherent and %.1f dB in the coherent", Rc + 10log10(nc),
+                 Rc + 20log10(nc)))
+    say("  worst case, at the chip input and before the round-trip loss of the stages in front of each coupler. Palomar: worst case -38 dB.")
+    say(@sprintf("  The interlayer crossings (%.1f dB each) do not matter; the fibre facets are not modelled. Return loss is NOT shown to meet -38 dB.",
                  C["x_sin_sin_R_dB"][ig]))
-    say("  packaged switch is then set by the fibre facets (angled facets / index matching), which are not modelled here")
     histogram(vec(S); bins = 60, xlabel = "insertion loss (dB)", ylabel = "connections", legend = false,
               title = @sprintf("PG(2,%d) x %d OCS, %d x %d", best[1], best[2], NPORT, NPORT))
     savefig(joinpath(OUT, "il_histogram.png"))
