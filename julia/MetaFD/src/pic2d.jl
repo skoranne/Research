@@ -323,7 +323,7 @@ end
 """
     pic_interlayer(gaps; n_bus, t_bus, n_bar, t_bar, w_bar, L=18, margin=2, ...) -> NamedTuple
 
-Side view (pol :E, TE slab mode) of a bus waveguide layer (thickness t_bus, index n_bus) passing a crossing
+Side view (pol :E, TE slab mode; `pol = :H` for the TM slab mode, bus and bar of one material) of a bus waveguide layer (thickness t_bus, index n_bus) passing a crossing
 waveguide of another layer seen end-on (a t_bar x w_bar bar at vertical gap `gaps[k]`). Batch member 1 is the bus
 alone (reference); the loss per crossing is T_k / T_1. The bus is a slab (infinitely wide out of plane).
 
@@ -333,24 +333,26 @@ projects on the mode profile at first order, so the two values differ by the unc
 """
 function pic_interlayer(gaps::AbstractVector; n_bus = PIC_N_SIN, t_bus = 0.4, n_bar = PIC_N_SIN, t_bar = 0.4, w_bar = 1.0,
                         n_clad = PIC_N_SIO2, h = 0.02, lams = PIC_OBAND, npml::Int = 40, L = 18.0, margin = 2.0,
-                        scheme = :compact4)
+                        scheme = :compact4, pol::Symbol = :E)
     L >= 14 || throw(ArgumentError("L must be at least 14 um (monitors need 6 um behind the bar)"))
     pad = npml * h; gmax = maximum(gaps)
     Lx = 2pad + 2margin + t_bus + gmax + t_bar; Ly = 2pad + L
     xb = pad + margin + t_bus / 2; yc = pad + 5.5
     bus = (x, y) -> abs(x - xb) <= t_bus / 2
+    pol == :E || n_bus == n_bar || throw(ArgumentError("pic_interlayer with pol :H needs bus and bar of one material"))
     regs = Vector{Any}[[(bus, n_bus^2)]]
     for g in gaps
         xbar = xb + t_bus / 2 + g + t_bar / 2
-        push!(regs, [(bus, n_bus^2), ((x, y) -> abs(x - xbar) <= t_bar / 2 && abs(y - yc) <= w_bar / 2, n_bar^2)])
+        bar = (x, y) -> abs(x - xbar) <= t_bar / 2 && abs(y - yc) <= w_bar / 2
+        push!(regs, pol == :E ? [(bus, n_bus^2), (bar, n_bar^2)] : [((x, y) -> bus(x, y) || bar(x, y), n_bus^2)])   # pol :H: one region per member
     end
-    sim = PICSim(:E, regs, Lx, Ly, h; eps_bg = n_clad^2, lams = lams, npml = npml, scheme = scheme)
+    sim = PICSim(pol, regs, Lx, Ly, h; eps_bg = n_clad^2, lams = lams, npml = npml, scheme = scheme)
     hs = margin
     pic_add_source!(sim, :y, pad + 1.0, xb, t_bus, n_bus, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "in", :y, pad + 2.6, xb, t_bus, n_bus, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "near", :y, yc + 6.0, xb, t_bus, n_bus, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "out", :y, Ly - pad - 1.5, xb, t_bus, n_bus, n_clad; halfspan = hs)
-    ng = n_bus^2 / pic_slab_mode(n_bus, n_clad, t_bus, 1 / sim.f0; pol = :E).neff
+    ng = n_bus^2 / pic_slab_mode(n_bus, n_clad, t_bus, 1 / sim.f0; pol = pol).neff
     pic_run!(sim; T_end = sim.t0 + 5sim.tw + ng * L + 10)
     Pi, Ri, th = pic_power(sim.mons[1])
     Pn, _, _ = pic_power(sim.mons[2]; theta = th); Po, _, _ = pic_power(sim.mons[3]; theta = th)
@@ -359,10 +361,17 @@ function pic_interlayer(gaps::AbstractVector; n_bus = PIC_N_SIN, t_bus = 0.4, n_
      Rref = (Ri ./ Pi)[:, 1], residual = pic_residual(sim), sim = sim)
 end
 
-"Centre line x(y) and horizontal half-width factor of a cosine S-bend from x0 to x0 + dx over y0 .. y0 + Ls."
-function pic_sbend(y, y0, Ls, x0, dx)
+"""
+Centre line x(y) and horizontal half-width factor of an S-bend from x0 to x0 + dx over y0 .. y0 + Ls. `shape = :cos`:
+half a cosine period, whose curvature is largest at the two ends, where it meets the straight guides. `shape = :sin`:
+s - sin(2 pi s) / (2 pi), whose curvature is zero at the ends and in the middle, so that no junction has a step of
+curvature (a step shifts the mode sideways and loses power; it matters for weakly confined guides).
+"""
+function pic_sbend(y, y0, Ls, x0, dx; shape::Symbol = :cos)
     s = clamp((y - y0) / Ls, 0.0, 1.0)
-    x0 + dx * (1 - cos(π * s)) / 2, hypot(1.0, dx * π / (2Ls) * sin(π * s))
+    shape == :cos && return x0 + dx * (1 - cos(π * s)) / 2, hypot(1.0, dx * π / (2Ls) * sin(π * s))
+    shape == :sin || throw(ArgumentError("shape must be :cos or :sin"))
+    x0 + dx * (s - sin(2π * s) / (2π)), hypot(1.0, dx / Ls * (1 - cos(2π * s)))
 end
 
 """
@@ -371,7 +380,7 @@ coordinates centred on the device axis; the guides are `sep` apart at both ends.
 excited. Returns bar (left, top) and cross (right, top) power transmission, the reflection into port 1, the power
 coupled back into the other input guide (`iso`) and the phase of cross relative to bar.
 """
-function pic_two_guide(pol::Symbol, insides::AbstractVector, Ly; width, n_core, n_clad, sep, h, lams, npml, margin, scheme)
+function pic_two_guide(pol::Symbol, insides::AbstractVector, Ly; width, n_core, n_clad, sep, h, lams, npml, margin, scheme, settle = 1.0)
     pad = npml * h; Lx = 2pad + 2margin + sep + width; xm = Lx / 2; d0 = sep / 2
     regs = Vector{Any}[[((x, y) -> ins(x - xm, y), n_core^2)] for ins in insides]
     sim = PICSim(pol, regs, Lx, Ly, h; eps_bg = n_clad^2, lams = lams, npml = npml, scheme = scheme)
@@ -382,7 +391,7 @@ function pic_two_guide(pol::Symbol, insides::AbstractVector, Ly; width, n_core, 
     pic_add_monitor!(sim, "cross", :y, Ly - pad - 1.5, xm + d0, width, n_core, n_clad; halfspan = hs)
     pic_add_monitor!(sim, "iso", :y, pad + 2.6, xm + d0, width, n_core, n_clad; halfspan = hs)
     ng = n_core^2 / pic_slab_mode(n_core, n_clad, width, 1 / sim.f0; pol = pol).neff
-    pic_run!(sim; T_end = sim.t0 + 5sim.tw + ng * Ly + 10)
+    pic_run!(sim; T_end = sim.t0 + 5sim.tw + settle * ng * Ly + 10)       # raise `settle` to let late reflections leave (see `residual`)
     Pi, Ri, th = pic_power(sim.mons[1])
     Pb, _, _ = pic_power(sim.mons[2]; theta = th); Pc, _, _ = pic_power(sim.mons[3]; theta = th)
     _, Piso, _ = pic_power(sim.mons[4]; theta = th)
@@ -399,12 +408,13 @@ length Ls, straight coupling length Lcs[k] (batch). `pol = :H` is the quasi-TE s
 index), `pol = :E` the quasi-TM strip mode (pass `n_core = pic_soi_core_tm()`). See `pic_two_guide` for the result.
 """
 function pic_dc(Lcs::AbstractVector; pol::Symbol = :H, gap = 0.2, width = 0.4, n_core = pic_soi_core(), n_clad = PIC_N_SIO2,
-                sep = 3.0, Ls = 8.0, h = 0.02, lams = PIC_OBAND, npml::Int = 40, lead = 3.0, margin = 1.4, scheme = :compact4)
+                sep = 3.0, Ls = 8.0, h = 0.02, lams = PIC_OBAND, npml::Int = 40, lead = 3.0, margin = 1.4, scheme = :compact4,
+                bend::Symbol = :cos)
     pad = npml * h; Ly = 2pad + 2lead + 2Ls + maximum(Lcs); yc = Ly / 2; d0 = sep / 2; d1 = (width + gap) / 2
     insides = map(Lcs) do Lc
         ya = yc - Lc / 2 - Ls; yb = yc + Lc / 2
         (x, y) -> begin
-            d, f = y < yc ? pic_sbend(y, ya, Ls, d0, d1 - d0) : pic_sbend(y, yb, Ls, d1, d0 - d1)
+            d, f = y < yc ? pic_sbend(y, ya, Ls, d0, d1 - d0; shape = bend) : pic_sbend(y, yb, Ls, d1, d0 - d1; shape = bend)
             abs(abs(x) - d) <= width / 2 * f
         end
     end
@@ -412,22 +422,29 @@ function pic_dc(Lcs::AbstractVector; pol::Symbol = :H, gap = 0.2, width = 0.4, n
                   margin = margin, scheme = scheme)
 end
 
-"Offset and horizontal half-width factor of a one-period cosine bump of amplitude `amp` over y0 .. y0 + L."
-function pic_bump(y, y0, L, amp)
+"""
+Offset and horizontal half-width factor of a bump of amplitude `amp` over y0 .. y0 + L: one cosine period (`shape = :cos`)
+or two `:sin` S-bends back to back (no step of curvature anywhere, see `pic_sbend`).
+"""
+function pic_bump(y, y0, L, amp; shape::Symbol = :cos)
     s = clamp((y - y0) / L, 0.0, 1.0)
-    amp * (1 - cos(2π * s)) / 2, hypot(1.0, amp * π / L * sin(2π * s))
+    shape == :cos && return amp * (1 - cos(2π * s)) / 2, hypot(1.0, amp * π / L * sin(2π * s))
+    shape == :sin || throw(ArgumentError("shape must be :cos or :sin"))
+    u = s <= 0.5 ? 2s : 2 - 2s
+    amp * (u - sin(2π * u) / (2π)), hypot(1.0, 2amp / L * (1 - cos(2π * u)))
 end
 "Extra path length of that bump over the straight line (um), by quadrature."
-function pic_bump_extra(L, amp; n::Int = 4000)
+function pic_bump_extra(L, amp; n::Int = 4000, shape::Symbol = :cos)
     ds = L / n
-    sum(hypot(1.0, amp * π / L * sin(2π * (j - 0.5) / n)) - 1 for j in 1:n) * ds
+    shape == :cos && return sum(hypot(1.0, amp * π / L * sin(2π * (j - 0.5) / n)) - 1 for j in 1:n) * ds
+    sum(pic_bump((j - 0.5) * ds, 0.0, L, amp; shape = shape)[2] - 1 for j in 1:n) * ds
 end
 "Amplitude added to an arm bump of base amplitude `dm` so that this arm is `dL` longer than the other."
-function pic_bump_amp(L, dm, dL)
-    lo = 0.0; hi = 4.0; base = pic_bump_extra(L, dm)
+function pic_bump_amp(L, dm, dL; shape::Symbol = :cos)
+    lo = 0.0; hi = 4.0; base = pic_bump_extra(L, dm; shape = shape)
     for _ in 1:80
         mid = (lo + hi) / 2
-        pic_bump_extra(L, dm + mid) - base < dL ? (lo = mid) : (hi = mid)
+        pic_bump_extra(L, dm + mid; shape = shape) - base < dL ? (lo = mid) : (hi = mid)
     end
     (lo + hi) / 2
 end
@@ -435,14 +452,16 @@ end
 """
     pic_winc(designs; gap, width, ...) -> NamedTuple
 
-Top view (pol :H) of a wavelength-insensitive 2 x 2 coupler: two directional couplers of straight lengths `La`,
+Top view (pol :H, the quasi-TE strip mode; `pol = :E` with the TM slab index for quasi-TM) of a wavelength-insensitive 2 x 2 coupler: two directional couplers of straight lengths `La`,
 `Lb` joined by a section of length `Lm` in which both arms bulge outward by `dm` (so that they decouple) and the
 left arm by `dm + A`, which makes it longer by the delay that flattens the splitting ratio. Each design is a
-NamedTuple `(La, Lb, A)`. See `pic_two_guide` for the result; `pic_winc_model` is the circuit model.
+NamedTuple `(La, Lb, A)`. `bend` is the shape of the S-bends and of the bulges (`pic_sbend`); `settle` multiplies the
+transit time the run allows (the reflection is only as good as the residual field is small). See `pic_two_guide` for
+the result; `pic_winc_model` is the circuit model.
 """
 function pic_winc(designs::AbstractVector; gap = 0.2, width = 0.4, n_core = pic_soi_core(), n_clad = PIC_N_SIO2, sep = 3.0,
                   Ls = 8.0, Lm = 14.0, dm = 0.9, h = 0.02, lams = PIC_OBAND, npml::Int = 40, lead = 3.0, margin = 1.4,
-                  scheme = :compact4)
+                  scheme = :compact4, pol::Symbol = :H, bend::Symbol = :cos, settle = 1.0)
     pad = npml * h; body = maximum(d.La + d.Lb for d in designs) + Lm
     Ly = 2pad + 2lead + 2Ls + body; d0 = sep / 2; d1 = (width + gap) / 2
     maximum(d1 + dm + d.A for d in designs) <= d0 + margin - 0.8 || throw(ArgumentError("pic_winc: the arm bump leaves the domain"))
@@ -450,19 +469,19 @@ function pic_winc(designs::AbstractVector; gap = 0.2, width = 0.4, n_core = pic_
         y1 = pad + lead + Ls; y2 = y1 + d.La; y3 = y2 + Lm; y4 = y3 + d.Lb
         (x, y) -> begin
             if y < y1
-                o, f = pic_sbend(y, y1 - Ls, Ls, d0, d1 - d0); abs(abs(x) - o) <= width / 2 * f
+                o, f = pic_sbend(y, y1 - Ls, Ls, d0, d1 - d0; shape = bend); abs(abs(x) - o) <= width / 2 * f
             elseif y > y4
-                o, f = pic_sbend(y, y4, Ls, d1, d0 - d1); abs(abs(x) - o) <= width / 2 * f
+                o, f = pic_sbend(y, y4, Ls, d1, d0 - d1; shape = bend); abs(abs(x) - o) <= width / 2 * f
             elseif y2 < y < y3
-                oL, fL = pic_bump(y, y2, Lm, dm + d.A); oR, fR = pic_bump(y, y2, Lm, dm)
+                oL, fL = pic_bump(y, y2, Lm, dm + d.A; shape = bend); oR, fR = pic_bump(y, y2, Lm, dm; shape = bend)
                 abs(-x - d1 - oL) <= width / 2 * fL || abs(x - d1 - oR) <= width / 2 * fR
             else
                 abs(abs(x) - d1) <= width / 2
             end
         end
     end
-    pic_two_guide(:H, insides, Ly; width = width, n_core = n_core, n_clad = n_clad, sep = sep, h = h, lams = lams, npml = npml,
-                  margin = margin, scheme = scheme)
+    pic_two_guide(pol, insides, Ly; width = width, n_core = n_core, n_clad = n_clad, sep = sep, h = h, lams = lams, npml = npml,
+                  margin = margin, scheme = scheme, settle = settle)
 end
 
 """

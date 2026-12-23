@@ -901,15 +901,18 @@ $0.5\um$ with tips of $\NdHopTip\um$ over $\NdHopL\um$ loses $\NdHop\dB$, so the
 other through the patch loses $\NdSinSin\dB$. A wiring region has two transitions of each kind, a path has three
 regions: $12$ transitions, $\NmTrans\dB$.
 
-\paragraph{Facet.} The mode of a strip cross-section is found with a scalar finite-difference solver, a five-point
-operator with shift-invert and Rayleigh-quotient iteration (\code{pic\_tip\_mode}), and overlapped with a Gaussian
-fibre mode; we take the worse of $1271$ and $1331$~nm. A single tip of the $0.4\um$ layer, $\NdFacetTip\um$
-wide, loses $\NdFacet\dB$: its mode has a cusp that no Gaussian fits. A thin film ($2.5\times0.05\um$) fits better,
+\paragraph{Facet.} The quasi-TE mode of a strip cross-section is found with a semi-vectorial finite-difference
+solver, a five-point operator for the field component across the width with shift-invert and Rayleigh-quotient
+iteration (\code{pic\_tip\_mode}), and overlapped with a Gaussian fibre mode; we take the worse of $1271$ and
+$1331$~nm. A scalar operator must not be used here: it confines a tip that is narrower than the film is thick far
+too well (for a $0.33\times0.4\um$ tip at $1550$~nm it gives an index of $1.498$ where the semi-vectorial
+operator gives $1.463$), and the fibre mode it selects is then too small. A single tip of the $0.4\um$ layer,
+$\NdFacetTip\um$ wide, loses $\NdFacet\dB$: its mode has a cusp that no Gaussian fits. A thin film ($2.5\times0.05\um$) fits better,
 $\NdThin\dB$, but the hop into it from the $0.4\um$ layer costs $\NdThinHop\dB$. \emph{Two tips side by side} have a
 rounder fundamental mode: $\NmTipW\um$ wide and $\NmTipS\um$ apart they lose $\NmFacetBest\dB$ to a fibre mode of
 $\NmMfd\um$. Over $\pm10$~nm of width and $\pm0.1\um$ of spacing the loss stays below $\NmFacet\dB$, and that value is
-used. The number is a mode overlap. It leaves out the fork that feeds the two tips, the tapers, vector corrections,
-misalignment, and the lens or splice between a fibre of this mode size and standard fibre.
+used. The number is a mode overlap. It leaves out the fork that feeds the two tips, the tapers, the minor field
+components, misalignment, and the lens or splice between a fibre of this mode size and standard fibre.
 
 \paragraph{Element length.} The wavelength-insensitive coupler of Sec.~\ref{sec:winc} is $\NmCoupler\um$ long. A
 phase shifter needs $P_\pi=\NthPpi$~mW whatever its length (Sec.~\ref{sec:thermal}); over $\NmHeater\um$ that is a rise
@@ -930,8 +933,8 @@ $2\dB$.} Three things qualify it.
       holds: up to $1\dB$/cm in Si at $0.02\dB$/cm in SiN, or up to $0.05\dB$/cm in SiN at $0.5\dB$/cm in Si.
 \item \emph{Polarisation.} The switch carries one polarisation. With the diversity scheme of Sec.~\ref{sec:pol} it
       is at $\NmPol\dB$. Palomar is polarisation-insensitive; the match holds on polarisation-maintaining links.
-\item \emph{Return loss} is not shown (Sec.~\ref{sec:score}), and every component number is from a 2D or scalar
-      model.
+\item \emph{Return loss} is not shown (Sec.~\ref{sec:score}), and every component number is from a 2D or
+      semi-vectorial model.
 \end{enumerate}
 
 \begin{table}[t]\centering\small
@@ -1536,9 +1539,10 @@ ports, stays at or below that loss (\code{results/ocs\_cad/match2}).
       3D calculation. Switching dynamics, heater power and calibration of $55\,490$ elements are not modelled.
 \item The polarisation rotator, the fibre facets and the layer transitions are not designed; their numbers are
       assumptions or, in Sec.~\ref{sec:beyond}, targets.
-\item The match to $2\dB$ of Sec.~\ref{sec:match} needs a two-tip facet to a $2\um$ fibre mode, a third SiN patch
-      layer, a layer gap of $1.4\um$, tips of $0.08$ to $0.14\um$, and waveguide losses that only a process can give.
-      The facet number is a scalar mode overlap; the transitions are a 2D model checked by 2D FDTD.
+\item The match to $2\dB$ of Sec.~\ref{sec:match} needs a two-tip facet to a $\NmMfd\um$ fibre mode, a third SiN
+      patch layer, a layer gap of $1.4\um$, tips of $\NdSiTip$ to $\NmTipW\um$, and waveguide losses that only a
+      process can give. The facet number is a semi-vectorial mode overlap; the transitions are a 2D model checked by
+      2D FDTD.
 \item The switching time is from a 2D thermal model with an ideal heat sink; the heater driver is not modelled.
 \item The LLM server is a design at the level of counts, rates and the switch. The engine figures are cycle-model
       numbers of~\cite{bscjulia}; the memory modules, serialisers and link budget are not designed, and the

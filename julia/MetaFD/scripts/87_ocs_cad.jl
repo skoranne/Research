@@ -13,6 +13,9 @@
 #   match   [OUTDIR]                     the specification with every on-chip part designed (two-tip facet, transitions,
 #                                        1.4 um layer gap, element length; results of 86_pg_ocs.jl designed, match2), its
 #                                        design, and a protocol compiled on it: does it match Palomar's 2 dB?
+#   sp90    [trench|plain]               the all-nitride switch of scripts/86b_ocs_sp90.jl (results/ocs_sp90) as a specification:
+#                                        one fabric for both polarisations, idle elements unheated, heater power against
+#                                        Palomar's 108 W; design and protocol as for `match` (results/ocs_cad/sp90[_plain])
 #   protocol DESIGN.json PROTOCOL.json [OUT.json]   compile an ocs-protocol/1 object (frames of connect / release / group
 #                                        patterns) into an ocs-timeline/1 object (src/ocs_router.jl)
 #   incidence                            configurations, character spectra, crossing bounds, multipliers, stage bound:
@@ -81,6 +84,9 @@ function report(d)
     xt = dget(d, "crosstalk")
     xt === nothing || println(io, @sprintf("  crosstalk (element leaks, floor %.0f dB): %.1f dB worst found, %.1f dB with the aggressors in phase", dget(xt, "element_floor_dB"),
                                            dget(xt, "worst_found_dB"), dget(xt, "in_phase_worst_dB")))
+    ht = dget(d, "heaters")
+    ht === nothing || println(io, @sprintf("  heaters (idle elements unheated, %.0f mW per heated element): %.1f heated per connection, %.0f W mean, %.0f W bound",
+                                           dget(ht, "power_per_element_mW"), dget(ht, "heated_per_connection_mean"), dget(ht, "mean_W"), dget(ht, "bound_W")))
     po = dget(d, "polarisation")
     po === nothing || println(io, @sprintf("  polarisation diversity: 2 fabrics, +%.2f dB (TE) / +%.2f dB (TM), PDL %.2f dB, wrong-fabric light %.1f dB; worst loss %.2f dB; %.0f mm^2, %d elements",
                                            dget(po, "added_loss_te_dB"), dget(po, "added_loss_tm_dB"), dget(po, "pdl_dB"), dget(po, "wrong_fabric_light_dB"), dget(po, "il_max_dB"),
@@ -415,9 +421,41 @@ function match_spec()
     spec
 end
 
-function cmd_match(dir = nothing)
+"""
+Specification of the all-nitride switch (scripts/86b_ocs_sp90.jl, results/ocs_sp90): one fabric for both polarisations.
+The designer takes one number per part, so every part is entered with the worse of its two polarisations and the
+element models of both polarisations at all wavelengths; the result is an upper bound of the budget of ocs_sp90.
+`trenches` selects the heater of the phase shifter (with or without isolation trenches).
+"""
+function sp90_spec(; trenches::Bool = true)
+    f = joinpath(ROOT, "results", "ocs_sp90", "keys_budget.toml"); isfile(f) || error("run scripts/86b_ocs_sp90.jl budget first")
+    K = TOML.parsefile(f); T = TOML.parsefile(joinpath(ROOT, "results", "ocs_sp90", "keys_thermal.toml")); Fc = TOML.parsefile(joinpath(ROOT, "results", "ocs_sp90", "keys_facet.toml"))
+    spec = default_spec(136; name = trenches ? "pg-ocs-sp90" : "pg-ocs-sp90-plain"); t = spec["technology"]
+    x = max(K["x_te_counted_dB"], K["x_tm_counted_dB"])
+    t["il_fiber_dB"] = round(max(Fc["facet_te_dB"], Fc["facet_tm_dB"]); digits = 4); t["il_crossing_hub_dB"] = round(x; digits = 5); t["il_crossing_longhaul_dB"] = round(x; digits = 5)
+    t["il_transition_dB"] = round(max(K["via_te_dB"], K["via_tm_dB"]); digits = 4); t["transitions_per_path"] = 6
+    t["alpha_switch_dB_per_cm"] = 0.05; t["alpha_routing_dB_per_cm"] = 0.05
+    t["stage_length_um"] = K["element_um"]; t["element_width_um"] = 20.0; t["fill"] = 0.6
+    t["coupler_kappa"] = round.(vcat(K["kappa_te"], K["kappa_tm"]); digits = 4); t["coupler_excess_dB"] = round.(vcat(K["excess_te_dB"], K["excess_tm_dB"]); digits = 4)
+    t["il_stage_dB"] = round(maximum(t["coupler_excess_dB"]) * 2; digits = 4); t["element_floor_dB"] = -35.0; t["idle_elements"] = "unheated"
+    t["heater_power_mW"] = round(T[trenches ? "heat_P_pi_trench_mW" : "heat_P_pi_plain_mW"]; digits = 1)
+    t["coupler_reflection_dB"] = round(K["coupler_R_dB"]; digits = 1); t["couplers_per_stage"] = 2
+    spec["targets"]["crosstalk_dB"] = -40.0; spec["targets"]["heater_power_W"] = 108.0
+    spec["notes"] = Any["all-nitride (SkyWater SP90 class), one fabric for both polarisations: every part is entered with the worse polarisation; core 0.6 x 0.5 um, O band",
+                        "every dimension is an assumption (SkyWater publishes none); waveguide loss 0.05 dB/cm assumed; 2D effective-index FDTD, semi-vectorial facet overlap",
+                        trenches ? "phase shifter with isolation trenches (an assumption beyond the heaters SkyWater lists)" : "phase shifter without trenches"]
+    spec
+end
+
+function cmd_sp90(which = "trench")
+    dir = outdir(which == "plain" ? "sp90_plain" : "sp90"); mkpath(dir)
+    write(joinpath(dir, "spec.json"), json_string(sp90_spec(; trenches = which != "plain")))
+    cmd_match(dir; spec_written = true)
+end
+
+function cmd_match(dir = nothing; spec_written::Bool = false)
     dir = dir === nothing ? outdir("match2") : dir; mkpath(dir)
-    write(joinpath(dir, "spec.json"), json_string(match_spec()))
+    spec_written || write(joinpath(dir, "spec.json"), json_string(match_spec()))
     df = cmd_design(joinpath(dir, "spec.json"), dir); d = json_parse(read(df, String)); F, IL, ins, outs, ts = design_context(d)
     write(joinpath(dir, "protocol.json"), json_string(example_protocol(F; ports_in = ins, ports_out = outs, slot_us = 1000.0)))
     cmd_protocol(df, joinpath(dir, "protocol.json"))
@@ -498,6 +536,7 @@ if abspath(PROGRAM_FILE) == @__FILE__
     c == "tex" ? cmd_tex(a...) :
     c == "llm" ? cmd_llm(a...) :
     c == "match" ? cmd_match(a...) :
+    c == "sp90" ? cmd_sp90(a...) :
     c == "protocol" ? cmd_protocol(a...) :
     c == "incidence" ? cmd_incidence(a...) :
     c == "demo" ? cmd_demo() : error("unknown command $c; see the header of this script")

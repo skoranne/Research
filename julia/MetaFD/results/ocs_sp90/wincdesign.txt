@@ -1,0 +1,17 @@
+# wincdesign   CPU 2 threads   2026-12-22 14:50
+One wavelength-insensitive coupler for both polarisations: two directional couplers (gap 0.5 um) of lengths La and Lb with a path
+difference dL between them, made by bulging one arm more than the other over 40.0 um. S-bends (24.0 um) and bulges are of the shape
+s - sin(2 pi s) / (2 pi): no junction has a step of curvature. Circuit model: phase per length from the FDTD length sweeps (lengths
+with kappa < 0.92); bend and bulge terms by quadrature of the coupling, scaled by the FDTD bend term of the sweep over the same quadrature.
+  TE: cross-over length 35.68 33.83 32.15 30.55 um, bend-equivalent length 11.85 11.96 12.06 12.13 um (FDTD / quadrature on the sweep 1.119 1.117 1.115 1.109)
+  TM: cross-over length 34.57 33.05 31.66 30.39 um, bend-equivalent length 12.14 12.18 12.23 12.30 um (FDTD / quadrature on the sweep 1.124 1.114 1.106 1.098)
+  best for both: La = 23.0 um, Lb = 5.5 um, dL = 0.265 um; largest |kappa - 1/2| = 0.0061
+     TE kappa @ 1271 .. 1331: 0.5001 0.5040 0.5035 0.5022
+     TM kappa @ 1271 .. 1331: 0.4983 0.4992 0.4971 0.4939
+  best for TE alone: La = 24.0, Lb = 6.0, dL = 0.260: |kappa - 1/2| <= 0.0037
+  best for TM alone: La = 24.0, Lb = 6.0, dL = 0.265: |kappa - 1/2| <= 0.0017
+  tolerance of the common design (largest |kappa - 1/2| over both polarisations and the band):
+     coupling 5 % stronger / weaker: 0.0120 / 0.0096;   dL +- 10 nm: 0.0169 / 0.0225
+     quasi-TM coupling 6 % stronger than modelled, as the semi-vectorial solver of the modes section indicates: TM |kappa - 1/2| <= 0.0065
+  delay section: both arms bulge 0.6 um, one arm 1.380 um more (smallest bend radius 32 um). Coupler length 116.5 um.
+[wincdesign done in 10.1 s]

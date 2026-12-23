@@ -1,0 +1,86 @@
+# budget   CPU 4 threads   2026-12-22 16:52
+All-nitride projective-plane switch against Palomar (136 x 136, 2 dB worst case, both polarisations, -38 dB return loss, 108 W).
+
+1. Switch element: Mach-Zehnder of two wavelength-insensitive couplers (redesigned coupler, bulge 1.380 um), the same for both polarisations.
+   Coupler numbers: per wavelength the value furthest from 1/2, the largest loss and the largest reflection over the 3 grids on which the
+   two guides are mirror images (40 and 25 nm, and 30 nm with the axis on a grid line when run: wincconv_*.txt, wincsym_*.txt).
+   pol   kappa @ 1271 1291 1311 1331        coupler loss dB                 leak of an idle element dB        coupler reflection dB
+   TE    0.4950 0.5047 0.5075 0.5093        0.0025 0.0025 0.0025 0.0029         -40.1  -40.5  -36.5  -34.6         -50.1
+   TM    0.4997 0.5024 0.5021 0.5012        0.0027 0.0027 0.0027 0.0027         -65.0  -46.4  -47.7  -52.2         -59.8
+   On the 30 nm grid with the axis off a grid line the two guides are rasterised unequally. That run is kept as a tolerance case:
+   TE    0.4800 0.4893 0.5075 0.5093        0.0025 0.0025 0.0025 0.0030         -28.0  -33.4  -36.5  -34.6         -50.1
+   TM    0.5087 0.5096 0.5080 0.5059        0.0027 0.0027 0.0027 0.0027         -35.2  -34.3  -35.9  -38.6         -53.1
+   The splitting stays flat over the band; its level depends on the phase of the delay section: 10 nm of path difference puts kappa up to
+   0.022 from 1/2 (wincdesign.txt), and a width difference of 1.3 nm between the two arms over that section is the same phase. A fabricated coupler
+   therefore needs its level verified on test structures or trimmed; the budget below is the nominal case, and section 5 gives both.
+   A loss below 0.0025 / 0.0027 dB (TE / TM) is not resolved by the monitors and is counted as that. Idle elements rest unheated, so they leak
+   (1 - 2 kappa)^2; a heated element leaks the assumed floor of -35 dB.
+   length: two couplers of 120.5 um and a heated arm of 200 um (149 K between the arms for pi): 460 um per element, 20 um wide.
+
+2. Layer gap: crossings want the wiring layers far apart, transitions want them close (worst loss of both polarisations with the computed
+   facet and 0.05 dB/cm; a crossing is never counted below 1e-4 dB, the resolution of its FDTD)
+   layers apart um   crossing dB TE / TM      transition (two hops) dB TE / TM    worst path dB
+       1.1           0.00033 / 0.00049            0.0056 / 0.0299                  2.071
+       1.2           0.00020 / 0.00024            0.0060 / 0.0194                  1.596
+       1.4           0.00008 / 0.00005            0.0211 / 0.0306                  1.454
+   chosen: layers 1.4 um apart (oxide 0.45 um on each side of the patch, tips 0.20 um, 600 um per hop).
+   facet (computed overlap): TE 0.295, TM 0.286 dB.
+
+3. Fabric chosen for both polarisations (computed facet, waveguide loss 0.05 dB/cm: an assumption, SkyWater states none)
+   PG(2,5) with 5 ports per point, best 136 x 136 of 155: TE min 1.10, mean 1.24, max 1.42 dB; TM min 1.13, mean 1.27, max 1.45 dB
+   worst path (TM): facets 0.57 + elements 0.11 + crossings 0.16 + transitions 0.22 + propagation 0.39 = 1.45 dB
+   (16 stages, 1592 crossings, 6 transitions with 0.72 cm of tapers counted in them, 7.90 cm of other waveguide); polarisation-dependent loss of a path, facets included, at most 0.031 dB; chip 851 mm^2 (29.2 x 29.2 mm)
+   The chip fits one 26 x 33 mm exposure field (858 mm^2), with nothing to spare.
+   The heated arm sets the size: heater length um / rise between the arms K / element um / chip mm^2
+      150 / 199 / 410 / 758
+      200 / 149 / 460 / 851
+      250 / 120 / 510 / 943  (more than one field)
+      300 / 100 / 560 / 1036  (more than one field)
+
+4. Worst-case loss of both polarisations (dB) against what is not known about the process
+   facet dB \ waveguide loss dB/cm      0.02     0.05     0.10     0.20     0.50
+   0.295 / 0.286 (computed)          1.20     1.45     1.88     2.74*    5.33*
+   0.500 (SkyWater's bound)           1.62     1.88     2.31*    3.17*    5.75*
+   (* above Palomar's 2 dB.) Both polarisations are in every entry: there is no polarisation-diversity term to add.
+
+5. Crosstalk from element leaks, idle elements unheated (every waveguide followed; worst of the wavelengths; random settings and a search)
+   TE: idle leak -34.7 dB at 1331 nm: worst of 20 random -61.3 dB, worst found by search -61.8 dB (with idle elements heated: -61.7 dB)
+   TM: idle leak -35.0 dB at 1271 nm: worst of 20 random -61.5 dB, worst found by search -62.2 dB (with idle elements heated: -61.5 dB)
+   with the two guides of every coupler unequal as on the off-axis 30 nm grid:
+   TE: idle leak -28.0 dB at 1271 nm: worst of 20 random -50.9 dB, worst found by search -50.6 dB (with idle elements heated: -50.6 dB)
+   TM: idle leak -34.3 dB at 1291 nm: worst of 20 random -60.8 dB, worst found by search -61.4 dB (with idle elements heated: -60.7 dB)
+   Crossings are not in this number (the side-view FDTD gives their loss, not what the crossed guide captures).
+
+6. Heater power of 136 connections (only the elements on a path whose state needs the heater are powered)
+   heated elements: 7.2 per path on average, 982 in all (mean of 200 random settings), at most 1024; bound 1429 if every path took its worst
+   no trenches    P_pi 140 mW: 138 W mean, 143 W largest of the random settings, 200 W bound; settles in 76 us
+   with trenches  P_pi 40 mW: 39 W mean, 41 W largest of the random settings, 57 W bound; settles in 165 us
+   Palomar: 108 W for the whole system. The silicon design of results/pg_ocs would take 13.5 mW per heated element.
+
+7. Return loss from the couplers alone (incoherent sum over the two couplers of each stage; facets and transitions not included)
+   40 nm                  TE  -57.5 dB   TM  -60.0 dB
+   30 nm off axis         TE  -50.1 dB   TM  -53.1 dB
+   25 nm                  TE  -56.0 dB   TM  -59.8 dB
+   30 nm on axis          TE  -50.1 dB   TM   -
+   40 nm, twice as long   TE  -53.2 dB   TM  -59.9 dB
+   The reflection of one coupler lies between -60.0 and -50.1 dB from run to run: -45.0 to -35.1 dB for the 32 couplers of a path as an incoherent sum,
+   -20.0 dB if the largest value held and all reflected in phase. Palomar: -38 dB. The range straddles it: not shown either way.
+   The run of twice the length leaves 4e-07 of the peak field in the domain and gives the same reflection: it is a property of the structure as
+   the grid draws it, not of the run length. It changes with the grid, so the 2D model does not fix its value; it needs a measurement.
+
+8. Electro-optic alternative with the thin-film lithium niobate numbers of results/skywater_tfln (1550 nm, assumed geometry)
+   V_pi L 2.24 V cm (push-pull, 5 um electrode gap): 2237 um of electrode for pi at 10 V; two nitride-to-niobate tapers of 40 um (0.0022 dB each) per arm.
+   Element 2570 um long: the chosen fabric would be 4754 mm^2 (5.5 exposure fields), and a circuit switch holds its state, where lithium niobate
+   drifts under a constant voltage (results/skywater_tfln/thermal.txt). No heater power, nanosecond switching, but not for this fabric at this size.
+
+9. Against Palomar
+   insertion loss, both polarisations: 1.45 dB with the computed facet and 0.05 dB/cm (below 2 dB); 1.88 dB with 0.5 dB facets.
+   polarisation: one fabric for both, path PDL <= 0.031 dB (effective-index model for the chip, semi-vectorial facets). The silicon design needed two fabrics and 4.10 dB.
+   crosstalk -61.3 dB (-50.6 dB with unequal coupler guides); return loss term -45.0 to -35.1 dB; heater power 39 to 138 W (Palomar 108 W);
+   settling 76 to 165 us (Palomar: milliseconds).
+   Open: every dimension is assumed, not SkyWater's. The element, the crossing and the transitions are 2D models (effective index): the
+   semi-vectorial solver puts the TM coupling about 5 % above the TE coupling and both about 20 % below this model (modes.txt), which moves the TM
+   coupler to |kappa - 1/2| <= 0.014 unless the lengths are re-centred (wincfit.txt), so the lengths to fabricate need a vector 3D
+   calculation. The facet is a mode overlap without tapers or misalignment. Waveguide loss, heater trenches, the film thickness and the
+   number of nitride layers are process questions. Nothing here is a fabricated or measured device.
+[budget done in 51.3 s]

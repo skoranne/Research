@@ -1,0 +1,7 @@
+# wincsym_te   CPU 8 threads   2026-12-22 16:17
+the redesigned coupler, quasi-TE, at h = 30 nm with its axis on a grid line (margin 2.22 um instead of 2.20 um)
+   axis position in cells: h = 40 nm 140.00, 30 nm 173.33, 25 nm 200.00 with the margin of the other runs; 174.00 here.
+   Off a grid line the two guides are rasterised differently: the coupler is then one of two slightly unequal guides.
+   cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331          R dB    residual
+   0.4950 0.5020 0.5049 0.5065        +0.0003 +0.0005 +0.0005 +0.0007       -50.1   1e-03
+[wincsym_te done in 1083.1 s]

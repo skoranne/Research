@@ -1322,7 +1322,7 @@
     ]
   },
   "technology": {
-    "il_fiber_dB": 0.3166,
+    "il_fiber_dB": 0.3207,
     "il_stage_dB": 0.0324,
     "il_crossing_hub_dB": 0.0001,
     "il_crossing_longhaul_dB": 0.0001,
@@ -1345,14 +1345,14 @@
   },
   "loss": {
     "connections": 18496,
-    "il_min_dB": 1.6459,
-    "il_median_dB": 1.7402,
-    "il_mean_dB": 1.7427,
-    "il_p95_dB": 1.8027,
-    "il_max_dB": 1.8299,
+    "il_min_dB": 1.6541,
+    "il_median_dB": 1.7484,
+    "il_mean_dB": 1.7509,
+    "il_p95_dB": 1.8109,
+    "il_max_dB": 1.8381,
     "histogram": {
       "edges_dB": [1.6, 1.6125, 1.625, 1.6375, 1.65, 1.6625, 1.675, 1.6875, 1.7, 1.7125, 1.725, 1.7375, 1.75, 1.7625, 1.775, 1.7875, 1.8, 1.8125, 1.825, 1.8375, 1.85, 1.8625, 1.875, 1.8875, 1.9],
-      "counts": [0, 0, 0, 5, 113, 254, 560, 741, 1329, 3098, 2580, 2696, 1924, 1674, 1448, 942, 742, 340, 50, 0, 0, 0, 0, 0]
+      "counts": [0, 0, 0, 0, 22, 175, 315, 664, 809, 2056, 2895, 2680, 2586, 1670, 1642, 1290, 876, 618, 190, 8, 0, 0, 0, 0]
     },
     "worst_connection": {
       "input": 60,
@@ -1365,7 +1365,7 @@
       "length_switch_cm": 0.32,
       "length_routing_cm": 4.656,
       "breakdown_dB": {
-        "facets": 0.6332,
+        "facets": 0.6414,
         "stages": 0.5114,
         "crossings": 0.161,
         "transitions": 0.2712,
@@ -1387,12 +1387,13 @@
     "element_floor_dB": -35.0,
     "note": "element leaks followed through every waveguide; search over permutations, a lower bound on the worst case; crossings not included"
   },
+  "heaters": null,
   "polarisation": null,
   "targets": [
     {
       "target": "il_max_dB",
       "limit": 2.0,
-      "value": 1.8299,
+      "value": 1.8381,
       "met": true
     },
     {
@@ -1424,8 +1425,8 @@
       "hub": "sas",
       "ports_built": 140,
       "hub_size": 60,
-      "il_max_dB": 2.0351,
-      "il_mean_dB": 1.8538,
+      "il_max_dB": 2.0433,
+      "il_mean_dB": 1.862,
       "elements": 50120,
       "chip_side_mm": 18.2793
     },
@@ -1435,8 +1436,8 @@
       "hub": "xbar",
       "ports_built": 140,
       "hub_size": 60,
-      "il_max_dB": 6.1028,
-      "il_mean_dB": 3.6022,
+      "il_max_dB": 6.111,
+      "il_mean_dB": 3.6104,
       "elements": 25760,
       "chip_side_mm": 13.1047
     },
@@ -1446,8 +1447,8 @@
       "hub": "sas",
       "ports_built": 143,
       "hub_size": 44,
-      "il_max_dB": 1.8812,
-      "il_mean_dB": 1.7697,
+      "il_max_dB": 1.8894,
+      "il_mean_dB": 1.7779,
       "elements": 50050,
       "chip_side_mm": 18.2665
     },
@@ -1457,8 +1458,8 @@
       "hub": "xbar",
       "ports_built": 143,
       "hub_size": 44,
-      "il_max_dB": 4.7627,
-      "il_mean_dB": 2.9172,
+      "il_max_dB": 4.7709,
+      "il_mean_dB": 2.9254,
       "elements": 26026,
       "chip_side_mm": 13.1722
     },
@@ -1468,8 +1469,8 @@
       "hub": "sas",
       "ports_built": 147,
       "hub_size": 35,
-      "il_max_dB": 1.9147,
-      "il_mean_dB": 1.8291,
+      "il_max_dB": 1.9229,
+      "il_mean_dB": 1.8373,
       "elements": 51156,
       "chip_side_mm": 18.4673
     },
@@ -1479,8 +1480,8 @@
       "hub": "xbar",
       "ports_built": 147,
       "hub_size": 35,
-      "il_max_dB": 4.0986,
-      "il_mean_dB": 2.6275,
+      "il_max_dB": 4.1068,
+      "il_mean_dB": 2.6357,
       "elements": 26901,
       "chip_side_mm": 13.3918
     },
@@ -1490,8 +1491,8 @@
       "hub": "sas",
       "ports_built": 155,
       "hub_size": 30,
-      "il_max_dB": 1.8299,
-      "il_mean_dB": 1.7427,
+      "il_max_dB": 1.8381,
+      "il_mean_dB": 1.7509,
       "elements": 55490,
       "chip_side_mm": 19.2337
     },
@@ -1501,8 +1502,8 @@
       "hub": "xbar",
       "ports_built": 155,
       "hub_size": 30,
-      "il_max_dB": 3.6564,
-      "il_mean_dB": 2.3817,
+      "il_max_dB": 3.6646,
+      "il_mean_dB": 2.3899,
       "elements": 29450,
       "chip_side_mm": 14.0119
     },
@@ -1512,8 +1513,8 @@
       "hub": "sas",
       "ports_built": 171,
       "hub_size": 24,
-      "il_max_dB": 1.9021,
-      "il_mean_dB": 1.7659,
+      "il_max_dB": 1.9103,
+      "il_mean_dB": 1.7741,
       "elements": 65322,
       "chip_side_mm": 20.8682
     },
@@ -1523,8 +1524,8 @@
       "hub": "xbar",
       "ports_built": 171,
       "hub_size": 24,
-      "il_max_dB": 3.0624,
-      "il_mean_dB": 2.1116,
+      "il_max_dB": 3.0706,
+      "il_mean_dB": 2.1198,
       "elements": 35226,
       "chip_side_mm": 15.3245
     },
@@ -1534,8 +1535,8 @@
       "hub": "sas",
       "ports_built": 146,
       "hub_size": 18,
-      "il_max_dB": 1.9702,
-      "il_mean_dB": 1.8832,
+      "il_max_dB": 1.9784,
+      "il_mean_dB": 1.8914,
       "elements": 47012,
       "chip_side_mm": 17.7035
     },
@@ -1545,8 +1546,8 @@
       "hub": "xbar",
       "ports_built": 146,
       "hub_size": 18,
-      "il_max_dB": 2.8563,
-      "il_mean_dB": 2.0929,
+      "il_max_dB": 2.8645,
+      "il_mean_dB": 2.1011,
       "elements": 25988,
       "chip_side_mm": 13.1626
     },
@@ -1556,8 +1557,8 @@
       "hub": "sas",
       "ports_built": 182,
       "hub_size": 20,
-      "il_max_dB": 2.0225,
-      "il_mean_dB": 1.8798,
+      "il_max_dB": 2.0307,
+      "il_mean_dB": 1.888,
       "elements": 72436,
       "chip_side_mm": 21.9751
     },
@@ -1567,8 +1568,8 @@
       "hub": "xbar",
       "ports_built": 182,
       "hub_size": 20,
-      "il_max_dB": 2.8342,
-      "il_mean_dB": 2.0672,
+      "il_max_dB": 2.8424,
+      "il_mean_dB": 2.0754,
       "elements": 39676,
       "chip_side_mm": 16.2637
     },
@@ -1578,8 +1579,8 @@
       "hub": "sas",
       "ports_built": 183,
       "hub_size": 14,
-      "il_max_dB": 2.0559,
-      "il_mean_dB": 1.8553,
+      "il_max_dB": 2.0641,
+      "il_mean_dB": 1.8635,
       "elements": 71370,
       "chip_side_mm": 21.8128
     },
@@ -1589,8 +1590,8 @@
       "hub": "xbar",
       "ports_built": 183,
       "hub_size": 14,
-      "il_max_dB": 2.4828,
-      "il_mean_dB": 1.9484,
+      "il_max_dB": 2.491,
+      "il_mean_dB": 1.9566,
       "elements": 40626,
       "chip_side_mm": 16.4572
     }

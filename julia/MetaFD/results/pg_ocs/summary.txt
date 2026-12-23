@@ -588,7 +588,7 @@ SiN 0.4 bus under SiN 0.4 x 1.0 guide at larger layer gaps (side view, h = 20 nm
   designed here, and a transition across a larger gap is harder. With polarisation diversity the switch stays above 2 dB.
 [gapext done in 357.8 s]
 
-# designed   CPU 8 threads   2026-12-22 00:54
+# designed   CPU 8 threads   2026-12-22 17:58
 The two parts that beyond.txt and gapext.txt only set targets for: layer transitions and fibre facets (src/pic_trans.jl).
 Side-view models: a width taper is a core index falling from the wide-guide value to the tip value (effective-index method).
 
@@ -602,8 +602,8 @@ Side-view models: a width taper is a core index falling from the wide-guide valu
    middle of the gap, present only at a transition, makes it two hops across 0.5 um (0.4 + 0.5 + 0.4 + 0.5 + 0.4 um).
 
 2. Check of the eigenmode expansion against the 2D FDTD on two short tapers (1 um sections, index profile of 1301 nm, leads included)
-   SiN -> SiN, gap 0.45 um, tip 0.30 um, 100 um: expansion 0.3476 0.3033 0.2557 0.2071 dB;  FDTD (h = 40 nm) 0.3052 0.2792 0.2526 0.2198 dB;  R -47.0 dB, residual 5e-04, 310 s
-   Si -> SiN,  gap 0.20 um, tip 0.10 um,  40 um: expansion 0.0783 0.0632 0.0605 0.0581 dB;  FDTD (h = 20 nm) 0.0764 0.0619 0.0656 0.0575 dB;  R -24.8 dB, residual 4e-05, 504 s
+   SiN -> SiN, gap 0.45 um, tip 0.30 um, 100 um: expansion 0.3476 0.3033 0.2557 0.2071 dB;  FDTD (h = 40 nm) 0.3052 0.2792 0.2526 0.2198 dB;  R -47.0 dB, residual 5e-04, 324 s
+   Si -> SiN,  gap 0.20 um, tip 0.10 um,  40 um: expansion 0.0783 0.0632 0.0605 0.0581 dB;  FDTD (h = 20 nm) 0.0764 0.0619 0.0656 0.0575 dB;  R -24.8 dB, residual 4e-05, 536 s
    largest difference 0.042 dB and 0.005 dB. The reflection is that of the 1 um index steps, not of a smooth taper.
 
 3. Designs by the expansion (index profile of each wavelength; loss in dB at 1271 1291 1311 1331 nm)
@@ -621,69 +621,83 @@ Side-view models: a width taper is a core index falling from the wide-guide valu
    Si -> SiN, gap 0.2 um, tips 0.08 um, 200 um long: 0.0261 0.0264 0.0213 0.0276
    chosen: Si <-> first SiN layer 0.028 dB (tip 0.08 um, 200 um); first <-> second SiN layer 2 x 0.009 = 0.018 dB (tips 0.20 um, 2 x 400 um)
 
-4. Fibre facet: overlap of the tip mode (scalar cross-section solver) with a Gaussian fibre mode; worse of 1271 and 1331 nm
-   SiN tip 0.14 x 0.40 um: best fibre mode-field diameter 2.75 um, overlap loss 0.456 dB
-   SiN tip 0.15 x 0.40 um: best fibre mode-field diameter 2.50 um, overlap loss 0.438 dB
-   SiN tip 0.16 x 0.40 um: best fibre mode-field diameter 2.25 um, overlap loss 0.439 dB
-   SiN tip 0.17 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.421 dB
-   SiN tip 0.18 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.506 dB
-   thin SiN film 2.0 x 0.05 um: best diameter 3.50 um, overlap loss 0.283 dB
-   thin SiN film 2.5 x 0.05 um: best diameter 3.25 um, overlap loss 0.270 dB
+4. Fibre facet: overlap of the quasi-TE tip mode (semi-vectorial cross-section solver) with a Gaussian fibre mode; worse of 1271 and
+   1331 nm. (A scalar solver, used here at first, confines a narrow tip far too well: results/ocs_sp90/modes.txt.)
+   SiN tip 0.16 x 0.40 um: the quasi-TE mode is not bound within the 20 um window: left out
+   SiN tip 0.19 x 0.40 um: best fibre mode-field diameter 3.75 um, overlap loss 0.429 dB
+   SiN tip 0.22 x 0.40 um: best fibre mode-field diameter 2.50 um, overlap loss 0.362 dB
+   SiN tip 0.25 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.309 dB
+   SiN tip 0.28 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.456 dB
+   thin SiN film 2.0 x 0.05 um: best diameter 3.75 um, overlap loss 0.282 dB
+   thin SiN film 2.5 x 0.05 um: best diameter 3.50 um, overlap loss 0.268 dB
    thin SiN film 3.0 x 0.05 um: best diameter 3.25 um, overlap loss 0.287 dB
-   The thin film couples better (0.270 dB), but the hop into it from the 0.4 um layer costs 0.304 dB (tip 0.10 um, 400 um): 0.573 dB in all.
-   chosen: the tip of the 0.4 um layer itself, 0.17 um wide, to a 2.00 um fibre mode: 0.421 dB per facet.
-   Not in this number: the loss of the taper that makes the tip, vector corrections, misalignment, and the lens or splice between
+   The thin film couples better (0.268 dB), but the hop into it from the 0.4 um layer costs 0.304 dB (tip 0.10 um, 400 um): 0.572 dB in all.
+   chosen: the tip of the 0.4 um layer itself, 0.25 um wide, to a 2.00 um fibre mode: 0.309 dB per facet.
+   Not in this number: the loss of the taper that makes the tip, the minor field components, misalignment, and the lens or splice between
    a fibre of this mode size and standard fibre. A cleaved standard fibre (9.2 um) would lose several dB on this tip.
 
 5. The budget of gapext.txt with these parts in place of the targets (layer gap 1.4 um, wavelength-insensitive coupler)
-   PG(2,5) with 5 ports per point, best 136 x 136: min 1.94, mean 2.04, max 2.14 dB
-   worst path: facets 0.84 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.35 = 2.14 dB (one polarisation)
-   with polarisation diversity 4.41 dB. Computed here: facets (overlap only), elements, crossings, transitions. Assumed: 0.5 dB/cm in Si,
+   PG(2,5) with 5 ports per point, best 136 x 136: min 1.72, mean 1.82, max 1.91 dB
+   worst path: facets 0.62 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.35 = 1.91 dB (one polarisation)
+   with polarisation diversity 4.19 dB. Computed here: facets (overlap only), elements, crossings, transitions. Assumed: 0.5 dB/cm in Si,
    0.02 dB/cm in SiN, elements of 300 x 20 um.
-   This is 0.14 dB above Palomar's 2 dB: with a designed facet the any-to-any chip does not reach it, even for one polarisation.
-[designed done in 951.4 s]
+   This is 0.09 dB below Palomar's 2 dB for one polarisation.
+[designed done in 1002.5 s]
 
-# match2   CPU 8 threads   2026-12-22 06:39
+# match2   CPU 8 threads   2026-12-22 18:15
 Can the any-to-any switch match Palomar's 2 dB with every on-chip part designed? Continues designed.txt.
 
-1. Fibre facet with two tips side by side in the 0.4 um SiN layer (the fundamental mode of the pair is rounder than that of one tip)
+1. Fibre facet with two tips side by side in the 0.4 um SiN layer (the fundamental mode of the pair is rounder than that of one tip);
+   quasi-TE mode of the semi-vectorial cross-section solver
    tip width um   spacing um   best fibre mode-field diameter um   overlap loss dB (worse of 1271 and 1331 nm)
-      0.11          0.5                  2.25                           0.296
-      0.11          0.6                  2.50                           0.286
-      0.11          0.7                  2.75                           0.280
-      0.12          0.5                  2.00                           0.276
-      0.12          0.6                  2.25                           0.265
-      0.12          0.7                  2.50                           0.273
-      0.13          0.5                  2.00                           0.275
-      0.13          0.6                  2.00                           0.257
-      0.13          0.7                  2.25                           0.258
-      0.14          0.5                  2.00                           0.337
-      0.14          0.6                  2.00                           0.263
-      0.14          0.7                  2.00                           0.256
-      0.15          0.5                  2.00                           0.421
-      0.15          0.6                  2.00                           0.317
-      0.15          0.7                  2.00                           0.275
-   chosen: two tips of 0.14 um, 0.7 um apart, fibre mode 2.00 um: 0.256 dB per facet (one tip: 0.421 dB). Within 10 nm of width and
-   0.1 um of spacing the loss stays below 0.317 dB; that value is used. Not modelled: the fork that feeds the two tips, the tapers,
-   vector corrections, misalignment, and the lens or splice to standard fibre.
+      0.14          0.6                  3.25                           0.327
+      0.14          0.7                  3.50                           0.316
+      0.14          0.8                  3.75                           0.310
+      0.15          0.6                  2.75                           0.302
+      0.15          0.7                  3.00                           0.295
+      0.15          0.8                  3.25                           0.287
+      0.16          0.6                  2.50                           0.290
+      0.16          0.7                  2.75                           0.280
+      0.16          0.8                  3.00                           0.271
+      0.17          0.6                  2.50                           0.289
+      0.17          0.7                  2.50                           0.278
+      0.17          0.8                  2.75                           0.265
+      0.18          0.6                  2.25                           0.262
+      0.18          0.7                  2.50                           0.264
+      0.18          0.8                  2.50                           0.274
+      0.19          0.6                  2.25                           0.283
+      0.19          0.7                  2.25                           0.262
+      0.19          0.8                  2.50                           0.253
+      0.20          0.6                  2.00                           0.259
+      0.20          0.7                  2.25                           0.255
+      0.20          0.8                  2.25                           0.273
+      0.21          0.6                  2.00                           0.271
+      0.21          0.7                  2.00                           0.241
+      0.21          0.8                  2.25                           0.257
+      0.22          0.6                  2.00                           0.321
+      0.22          0.7                  2.00                           0.253
+      0.22          0.8                  2.00                           0.246
+   chosen: two tips of 0.21 um, 0.7 um apart, fibre mode 2.00 um: 0.241 dB per facet (one tip: 0.309 dB). Within 10 nm of width and
+   0.1 um of spacing the loss stays below 0.321 dB; that value is used. Not modelled: the fork that feeds the two tips, the tapers,
+   the minor field components, misalignment, and the lens or splice to standard fibre.
 
 2. Length of a switch element from its parts
    wavelength-insensitive coupler 63.5 um (two bends of 8 um, couplers 23.5 and 10.0 um, delay section 14 um); two of them and a heated arm
    of 60 um (pi at 13.5 mW needs a rise of 59 K over that length, 2D heat model): 200 um per element, against 300 um in beyond.txt.
 
 3. Budget (layer gap 1.4 um, wavelength-insensitive coupler, transitions of designed.txt, element 20 um wide, fill 0.6)
-   PG(2,5) with 5 ports per point, best 136 x 136 of 155: min 1.64, mean 1.74, max 1.83 dB; 370 mm^2
-   worst path: facets 0.63 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.25 = 1.83 dB (one polarisation)
+   PG(2,5) with 5 ports per point, best 136 x 136 of 155: min 1.65, mean 1.75, max 1.84 dB; 370 mm^2
+   worst path: facets 0.64 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.25 = 1.84 dB (one polarisation)
    (16 stages, 1610 crossings, 12 transitions, 0.32 cm of Si at 0.5 dB/cm and 4.66 cm of SiN at 0.02 dB/cm)
-   This is 0.17 dB below Palomar's worst case of 2 dB, for one polarisation.
+   This is 0.16 dB below Palomar's worst case of 2 dB, for one polarisation.
 
 4. What the result rests on: worst-case loss in dB against the waveguide losses, which are process numbers and not computed here
    Si dB/cm \ SiN dB/cm      0.02     0.05     0.10     0.20
-        0.5                 1.83     1.97     2.21*    2.68*
-        1.0                 1.99     2.13*    2.37*    2.84*
-        1.5                 2.15*    2.29*    2.53*    3.00*
-        2.0                 2.31*    2.45*    2.69*    3.16*
+        0.5                 1.84     1.98     2.21*    2.69*
+        1.0                 2.00     2.14*    2.37*    2.85*
+        1.5                 2.16*    2.30*    2.53*    3.01*
+        2.0                 2.32*    2.46*    2.69*    3.17*
    (* above 2 dB.) With polarisation diversity add 2.27 dB: above 2 dB everywhere. Palomar is polarisation-insensitive; this switch
    matches 2 dB only on polarisation-maintaining links with one polarisation, and only inside the unstarred part of this table.
-[match2 done in 158.7 s]
+[match2 done in 209.4 s]
 

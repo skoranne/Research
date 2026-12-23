@@ -1,0 +1,8 @@
+# tmcheck   CPU 4 threads   2026-12-22 13:57   (run as the first part of the transition section, re-filed here unchanged)
+The TM mode solver and its eigenmode expansion against the 2D FDTD (Hz solver): two uniform layers of the film, 0.45 um apart, that overlap
+over a length; light launched in the lower one, power in the upper one at the exit.
+   overlap 10 um: expansion 0.4291 0.4689 0.5093 0.5501;  FDTD (h = 30 nm) 0.4170 0.4633 0.4980 0.5425
+   overlap 20 um: expansion 0.9517 0.9783 0.9941 0.9983;  FDTD (h = 30 nm) 0.9329 0.9613 0.9787 0.9845
+   largest difference 0.019 of the launched power (R -24.5 dB, residual 3e-05, 839 s). The abrupt ends of the layers scatter; the expansion
+   carries forward waves only. A taper of the index cannot be run in the TM solver (one core material), so the TM designs of the transition
+   section rest on the expansion alone; the TE expansion was checked against FDTD on tapers in results/pg_ocs/designed.txt.

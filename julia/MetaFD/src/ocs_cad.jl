@@ -17,7 +17,7 @@ using Printf, Statistics
 using ..PGOCS
 import ..PGOCS: point_of, member_of, terminal, path_lengths, path_il, clog2, element_il
 
-export json_parse, json_string, default_spec, budget_of, design, fabric_of, route_request, fabric_tikz, fabric_svg,
+export json_parse, json_string, default_spec, budget_of, design, fabric_of, route_request, fabric_tikz, fabric_svg, heated_elements,
        plane_tikz, torus_tikz, dget, SPEC_FORMAT, DESIGN_FORMAT, REQUEST_FORMAT, PROGRAM_FORMAT
 
 const SPEC_FORMAT = "pg-ocs-spec/1"
@@ -190,7 +190,7 @@ default_spec(ports::Integer = 136; name::AbstractString = "palomar-class-$(ports
 "`Budget` from the `technology` object of a specification (missing keys keep the `Budget` defaults)."
 function budget_of(tech::AbstractDict)
     known = Set(first.(TECH_KEYS))
-    push!(known, "coupler_reflection_dB", "couplers_per_stage", "coupler_kappa", "coupler_excess_dB", "element_floor_dB")
+    push!(known, "coupler_reflection_dB", "couplers_per_stage", "coupler_kappa", "coupler_excess_dB", "element_floor_dB", "idle_elements", "heater_power_mW")
     for k in keys(tech)
         k in known || throw(ArgumentError("technology: unknown key \"$k\""))
     end
@@ -209,16 +209,27 @@ end
     elements_of_tech(tech) -> Vector{ElementModel} or nothing
 
 Switch-element models, one per wavelength, when the technology gives `coupler_kappa` (a number or one value per
-wavelength), with optional `coupler_excess_dB` (same shape) and `element_floor_dB` (default -35).
+wavelength), with optional `coupler_excess_dB` (same shape) and `element_floor_dB` (default -35). `ElementModel` rests
+idle elements in the heated state (arm phase pi), which leaks only the floor; `"idle_elements": "unheated"` exchanges
+the two states, so that idle elements take no power and leak (1 - 2 kappa)^2.
 """
 function elements_of_tech(tech)
     haskey(tech, "coupler_kappa") || return nothing
     k = tech["coupler_kappa"]; ks = k isa AbstractVector ? Float64.(k) : [Float64(k)]
     e = get(tech, "coupler_excess_dB", 0.0); es = e isa AbstractVector ? Float64.(e) : fill(Float64(e), length(ks))
     length(es) == length(ks) || throw(ArgumentError("technology.coupler_excess_dB must have one value per coupler_kappa"))
-    fl = Float64(get(tech, "element_floor_dB", -35.0))
-    [ElementModel(a; il_dc_dB = b, floor_dB = fl) for (a, b) in zip(ks, es)]
+    fl = Float64(get(tech, "element_floor_dB", -35.0)); idle = get(tech, "idle_elements", "heated")
+    idle in ("heated", "unheated") || throw(ArgumentError("technology.idle_elements must be \"heated\" or \"unheated\""))
+    Es = [ElementModel(a; il_dc_dB = b, floor_dB = fl) for (a, b) in zip(ks, es)]
+    idle == "heated" ? Es : [ElementModel((E.t[2], E.t[1]), (E.leak[2], E.leak[1])) for E in Es]     # the resting state is the one without heater power
 end
+"""
+    heated_elements(F, a, b) -> number of elements of the connection a -> b that need heater power
+
+For `idle_elements = "unheated"`: the heated elements are those whose state bit is 1, the ones in the binary
+expansions of the two selector branches and the two hub terminals; idle elements take no power.
+"""
+heated_elements(F::Fabric, a::Integer, b::Integer) = (r = route(F, a, b); count_ones(r[2]) + count_ones(r[3]) + count_ones(r[4]) + count_ones(r[5]))
 "Loss matrix: the stage model of the budget, or, with element models and switch-and-select hubs, the worst wavelength of the state-dependent loss."
 loss_matrix(F::Fabric, B::Budget, Es) = (Es === nothing || F.hub != :sas) ? il_matrix(F, B) :
                                         reduce((x, y) -> max.(x, y), [il_matrix(F, B, E) for E in Es])
@@ -333,6 +344,17 @@ function design(spec::AbstractDict; log = nothing)
         xt = obj("worst_found_dB" => r4(w), "in_phase_worst_dB" => r4(c), "element_floor_dB" => Float64(get(tech, "element_floor_dB", -35.0)),
                  "note" => "element leaks followed through every waveguide; search over permutations, a lower bound on the worst case; crossings not included")
     end
+    # heater power, when idle elements rest unheated: only the heated elements of the connections draw power
+    ht = nothing
+    if haskey(tech, "heater_power_mW")
+        get(tech, "idle_elements", "heated") == "unheated" || throw(ArgumentError("technology.heater_power_mW needs \"idle_elements\": \"unheated\""))
+        F.hub == :sas || throw(ArgumentError("technology.heater_power_mW needs switch-and-select hubs"))
+        P1 = Float64(tech["heater_power_mW"]); nh = [heated_elements(F, a, b) for a in best.rows, b in best.cols]
+        bound = sum(maximum(nh; dims = 2))                                       # every input on its most expensive output (not a permutation: an upper bound)
+        ht = obj("power_per_element_mW" => P1, "heated_per_connection_mean" => r4(mean(nh)), "heated_per_connection_max" => maximum(nh),
+                 "mean_W" => r4(Int(ports) * mean(nh) * P1 * 1e-3), "bound_W" => r4(bound * P1 * 1e-3),
+                 "note" => "mean over all connections of the used ports; the bound takes the most expensive output of every input")
+    end
     # polarisation diversity: two fabrics
     ilv = v[end] + (pol === nothing ? 0.0 : max(pol.il_te, pol.il_tm)); area = (pol === nothing ? 1 : 2) * fp.area_mm2
     polo = pol === nothing ? nothing :
@@ -355,6 +377,12 @@ function design(spec::AbstractDict; log = nothing)
         pol === nothing ? push!(verdict, obj("target" => "pdl_dB", "limit" => targ["pdl_dB"], "value" => nothing, "met" => false,
                                              "note" => "no polarisation object: the switch handles one polarisation only")) :
         push!(verdict, obj("target" => "pdl_dB", "limit" => targ["pdl_dB"], "value" => r4(pol.pdl), "met" => pol.pdl <= targ["pdl_dB"]))
+    end
+    if haskey(targ, "heater_power_W")
+        ht === nothing ? push!(verdict, obj("target" => "heater_power_W", "limit" => targ["heater_power_W"], "value" => nothing, "met" => false,
+                                            "note" => "no heater_power_mW in the technology: not evaluated")) :
+        push!(verdict, obj("target" => "heater_power_W", "limit" => targ["heater_power_W"], "value" => ht[5].second, "met" => ht[5].second <= targ["heater_power_W"],
+                           "note" => "upper bound over all settings"))
     end
     if haskey(targ, "return_loss_dB")
         rl === nothing ? push!(verdict, obj("target" => "return_loss_dB", "limit" => targ["return_loss_dB"], "value" => nothing, "met" => false,
@@ -382,10 +410,10 @@ function design(spec::AbstractDict; log = nothing)
                          "difference_pair_columns" => ["delta", "d1", "d2"],
                          "difference_pairs" => [[d, P.dpair[d]...] for d in 1:P.n-1]),
         "technology" => vcat(Obj([k => getfield(B, f) for (k, f) in TECH_KEYS]),
-                             Obj([k => tech[k] for k in ("coupler_kappa", "coupler_excess_dB", "element_floor_dB") if haskey(tech, k)])),
+                             Obj([k => tech[k] for k in ("coupler_kappa", "coupler_excess_dB", "element_floor_dB", "idle_elements", "heater_power_mW") if haskey(tech, k)])),
         "floorplan" => obj("area_mm2" => r4(fp.area_mm2), "side_mm" => r4(fp.side_mm), "hub_side_mm" => r4(fp.hub_side_mm),
                            "note" => "block estimate from the element count; not a routed layout"),
-        "loss" => loss, "return_loss" => rl, "crosstalk" => xt, "polarisation" => polo, "targets" => verdict, "meets_targets" => !isempty(verdict) && all(t -> t[4].second, verdict),
+        "loss" => loss, "return_loss" => rl, "crosstalk" => xt, "heaters" => ht, "polarisation" => polo, "targets" => verdict, "meets_targets" => !isempty(verdict) && all(t -> t[4].second, verdict),
         "candidates" => table)
 end
 

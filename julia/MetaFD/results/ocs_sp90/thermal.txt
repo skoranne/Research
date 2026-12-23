@@ -1,0 +1,19 @@
+# thermal   CPU 4 threads   2026-12-22 13:51
+Thermo-optic phase shifter of the nitride strip: 2D heat conduction in the cross-section (src/pic_thermal.jl), heater 3 um wide, 2 um
+of oxide above the core, mode coefficient 2.176e-05 /K (mean of the polarisations), film 20 W/(m K). The other arm of the element is 8 um
+away and the next element 20 um: `arm` and `next` are their temperatures relative to the heated core. The phase that switches is the
+difference between the arms, so the power for pi is P_pi / (1 - arm).
+   oxide below um   trenches (inner edge um)   P_pi mW   arm     next    P_pi between the arms mW   rise 10-90 % us   settle to 99 % us
+       4               none                    109.9    0.216   0.012           140.1                   32.8               76.4
+       4               4                        73.4    0.009   0.000            74.1                   45.7               96.8
+       6               none                     89.1    0.293   0.032           126.1                   52.3              124.9
+       6               3                        39.6    0.000   0.000            39.6                   78.3              165.1
+   Silicon for comparison (results/pg_ocs): 13.5 mW and 20 us. Nitride moves its index nine times less per kelvin.
+   Trenches are an assumption beyond what SkyWater lists (heaters); without them the element needs the first or the third row.
+
+   heater length um   temperature rise between the arms for pi K
+         150                       199
+         210                       142
+         300                       100
+         400                        75
+[thermal done in 342.1 s]

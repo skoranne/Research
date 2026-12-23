@@ -180,6 +180,24 @@ end
         s6 = deepcopy(spec); s6[bad.first] = bad.second; @test_throws ArgumentError CAD.design(s6)
     end
     s7 = deepcopy(spec); s7["technology"]["coupler_excess_dB"] = Any[0.01]; @test_throws ArgumentError CAD.design(s7)
+    # idle elements at rest unheated (a thermo-optic switch cannot hold thousands of idle heaters on) and the heater power that follows
+    s8 = deepcopy(spec); delete!(s8, "polarisation"); delete!(s8["targets"], "pdl_dB"); s8["technology"]["idle_elements"] = "unheated"; s8["technology"]["heater_power_mW"] = 40.0
+    s8["targets"]["heater_power_W"] = 5.0; d8 = CAD.json_parse(CAD.json_string(CAD.design(s8))); F8 = CAD.fabric_of(d8)
+    i8 = Int.(d8["used_ports"]["inputs"]); o8 = Int.(d8["used_ports"]["outputs"])
+    U = [PGOCS.ElementModel((E.t[2], E.t[1]), (E.leak[2], E.leak[1])) for E in Es]
+    @test d8["crosstalk"]["worst_found_dB"] ≈ maximum(PGOCS.worst_crosstalk(F8, E, i8, o8; restarts = 3, sweeps = 1, seed = 7)[2] for E in U) atol = 1e-4
+    @test d8["crosstalk"]["worst_found_dB"] != CAD.dget(CAD.dget(d4, "crosstalk"), "worst_found_dB") && d8["technology"]["idle_elements"] == "unheated"
+    nh = [CAD.heated_elements(F8, a, b) for a in i8, b in o8]; h8 = d8["heaters"]
+    @test all(CAD.heated_elements(F8, a, b) == sum(count_ones, PGOCS.route(F8, a, b)[2:5]) for a in i8[1:3], b in o8)
+    @test h8["mean_W"] ≈ 12 * sum(nh) / length(nh) * 0.04 atol = 1e-3
+    @test h8["bound_W"] ≈ sum(maximum(nh; dims = 2)) * 0.04 atol = 1e-3
+    @test h8["bound_W"] >= h8["mean_W"] && h8["heated_per_connection_max"] == maximum(nh)
+    v8 = Dict(t["target"] => t for t in d8["targets"]); @test v8["heater_power_W"]["value"] == h8["bound_W"] && v8["heater_power_W"]["met"] == (h8["bound_W"] <= 5.0)
+    s9 = deepcopy(s8); s9["targets"]["heater_power_W"] = 0.01; @test !CAD.dget(CAD.design(s9), "meets_targets")
+    s10 = deepcopy(s8); delete!(s10["technology"], "heater_power_mW"); @test !CAD.dget(CAD.design(s10), "meets_targets")     # a power target without a heater power is not met
+    @test CAD.dget(CAD.design(s10), "heaters") === nothing
+    s11 = deepcopy(s8); s11["technology"]["idle_elements"] = "heated"; @test_throws ArgumentError CAD.design(s11)             # heater power of idle-heated elements is not modelled
+    s12 = deepcopy(s8); s12["technology"]["idle_elements"] = "off"; @test_throws ArgumentError CAD.design(s12)
     # a compiled request reports the same state-dependent loss
     req = Dict{String,Any}("format" => CAD.REQUEST_FORMAT, "connections" => Any[Any[ins[1], outs[3]], Any[ins[2], outs[1]]])
     pr = CAD.route_request(d, req)

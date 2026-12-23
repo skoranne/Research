@@ -1,4 +1,4 @@
-# designed   CPU 8 threads   2026-12-22 00:54
+# designed   CPU 8 threads   2026-12-22 17:58
 The two parts that beyond.txt and gapext.txt only set targets for: layer transitions and fibre facets (src/pic_trans.jl).
 Side-view models: a width taper is a core index falling from the wide-guide value to the tip value (effective-index method).
 
@@ -12,8 +12,8 @@ Side-view models: a width taper is a core index falling from the wide-guide valu
    middle of the gap, present only at a transition, makes it two hops across 0.5 um (0.4 + 0.5 + 0.4 + 0.5 + 0.4 um).
 
 2. Check of the eigenmode expansion against the 2D FDTD on two short tapers (1 um sections, index profile of 1301 nm, leads included)
-   SiN -> SiN, gap 0.45 um, tip 0.30 um, 100 um: expansion 0.3476 0.3033 0.2557 0.2071 dB;  FDTD (h = 40 nm) 0.3052 0.2792 0.2526 0.2198 dB;  R -47.0 dB, residual 5e-04, 310 s
-   Si -> SiN,  gap 0.20 um, tip 0.10 um,  40 um: expansion 0.0783 0.0632 0.0605 0.0581 dB;  FDTD (h = 20 nm) 0.0764 0.0619 0.0656 0.0575 dB;  R -24.8 dB, residual 4e-05, 504 s
+   SiN -> SiN, gap 0.45 um, tip 0.30 um, 100 um: expansion 0.3476 0.3033 0.2557 0.2071 dB;  FDTD (h = 40 nm) 0.3052 0.2792 0.2526 0.2198 dB;  R -47.0 dB, residual 5e-04, 324 s
+   Si -> SiN,  gap 0.20 um, tip 0.10 um,  40 um: expansion 0.0783 0.0632 0.0605 0.0581 dB;  FDTD (h = 20 nm) 0.0764 0.0619 0.0656 0.0575 dB;  R -24.8 dB, residual 4e-05, 536 s
    largest difference 0.042 dB and 0.005 dB. The reflection is that of the 1 um index steps, not of a smooth taper.
 
 3. Designs by the expansion (index profile of each wavelength; loss in dB at 1271 1291 1311 1331 nm)
@@ -31,24 +31,25 @@ Side-view models: a width taper is a core index falling from the wide-guide valu
    Si -> SiN, gap 0.2 um, tips 0.08 um, 200 um long: 0.0261 0.0264 0.0213 0.0276
    chosen: Si <-> first SiN layer 0.028 dB (tip 0.08 um, 200 um); first <-> second SiN layer 2 x 0.009 = 0.018 dB (tips 0.20 um, 2 x 400 um)
 
-4. Fibre facet: overlap of the tip mode (scalar cross-section solver) with a Gaussian fibre mode; worse of 1271 and 1331 nm
-   SiN tip 0.14 x 0.40 um: best fibre mode-field diameter 2.75 um, overlap loss 0.456 dB
-   SiN tip 0.15 x 0.40 um: best fibre mode-field diameter 2.50 um, overlap loss 0.438 dB
-   SiN tip 0.16 x 0.40 um: best fibre mode-field diameter 2.25 um, overlap loss 0.439 dB
-   SiN tip 0.17 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.421 dB
-   SiN tip 0.18 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.506 dB
-   thin SiN film 2.0 x 0.05 um: best diameter 3.50 um, overlap loss 0.283 dB
-   thin SiN film 2.5 x 0.05 um: best diameter 3.25 um, overlap loss 0.270 dB
+4. Fibre facet: overlap of the quasi-TE tip mode (semi-vectorial cross-section solver) with a Gaussian fibre mode; worse of 1271 and
+   1331 nm. (A scalar solver, used here at first, confines a narrow tip far too well: results/ocs_sp90/modes.txt.)
+   SiN tip 0.16 x 0.40 um: the quasi-TE mode is not bound within the 20 um window: left out
+   SiN tip 0.19 x 0.40 um: best fibre mode-field diameter 3.75 um, overlap loss 0.429 dB
+   SiN tip 0.22 x 0.40 um: best fibre mode-field diameter 2.50 um, overlap loss 0.362 dB
+   SiN tip 0.25 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.309 dB
+   SiN tip 0.28 x 0.40 um: best fibre mode-field diameter 2.00 um, overlap loss 0.456 dB
+   thin SiN film 2.0 x 0.05 um: best diameter 3.75 um, overlap loss 0.282 dB
+   thin SiN film 2.5 x 0.05 um: best diameter 3.50 um, overlap loss 0.268 dB
    thin SiN film 3.0 x 0.05 um: best diameter 3.25 um, overlap loss 0.287 dB
-   The thin film couples better (0.270 dB), but the hop into it from the 0.4 um layer costs 0.304 dB (tip 0.10 um, 400 um): 0.573 dB in all.
-   chosen: the tip of the 0.4 um layer itself, 0.17 um wide, to a 2.00 um fibre mode: 0.421 dB per facet.
-   Not in this number: the loss of the taper that makes the tip, vector corrections, misalignment, and the lens or splice between
+   The thin film couples better (0.268 dB), but the hop into it from the 0.4 um layer costs 0.304 dB (tip 0.10 um, 400 um): 0.572 dB in all.
+   chosen: the tip of the 0.4 um layer itself, 0.25 um wide, to a 2.00 um fibre mode: 0.309 dB per facet.
+   Not in this number: the loss of the taper that makes the tip, the minor field components, misalignment, and the lens or splice between
    a fibre of this mode size and standard fibre. A cleaved standard fibre (9.2 um) would lose several dB on this tip.
 
 5. The budget of gapext.txt with these parts in place of the targets (layer gap 1.4 um, wavelength-insensitive coupler)
-   PG(2,5) with 5 ports per point, best 136 x 136: min 1.94, mean 2.04, max 2.14 dB
-   worst path: facets 0.84 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.35 = 2.14 dB (one polarisation)
-   with polarisation diversity 4.41 dB. Computed here: facets (overlap only), elements, crossings, transitions. Assumed: 0.5 dB/cm in Si,
+   PG(2,5) with 5 ports per point, best 136 x 136: min 1.72, mean 1.82, max 1.91 dB
+   worst path: facets 0.62 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.35 = 1.91 dB (one polarisation)
+   with polarisation diversity 4.19 dB. Computed here: facets (overlap only), elements, crossings, transitions. Assumed: 0.5 dB/cm in Si,
    0.02 dB/cm in SiN, elements of 300 x 20 um.
-   This is 0.14 dB above Palomar's 2 dB: with a designed facet the any-to-any chip does not reach it, even for one polarisation.
-[designed done in 951.4 s]
+   This is 0.09 dB below Palomar's 2 dB for one polarisation.
+[designed done in 1002.5 s]

@@ -1,0 +1,6 @@
+# wincsettle_te   CPU 8 threads   2026-12-22 16:36
+the redesigned coupler, quasi-TE, h = 40 nm, run for twice the transit time: is its reflection real or what is left in the domain at the end?
+   run        cross @ 1271 1291 1311 1331        R dB @ 1271 .. 1331               residual
+   winccheck  0.4983 0.5047 0.5075 0.5093         -57.5 (worst)                    (see winccheck_te.txt)
+   twice      0.4983 0.5047 0.5075 0.5093         -53.2  -64.0  -59.1  -65.3       2e-06
+[wincsettle_te done in 948.0 s]

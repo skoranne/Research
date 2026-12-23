@@ -1,0 +1,43 @@
+{
+  "architecture": {
+    "family": "projective-plane",
+    "hub": "auto",
+    "layout_search": "full",
+    "max_overbuild": 1.4,
+    "ports_per_point": "auto",
+    "q": "auto",
+    "q_candidates": [2, 3, 4, 5, 7, 8, 9, 11, 13]
+  },
+  "format": "pg-ocs-spec/1",
+  "name": "pg-ocs-sp90",
+  "notes": ["all-nitride (SkyWater SP90 class), one fabric for both polarisations: every part is entered with the worse polarisation; core 0.6 x 0.5 um, O band", "every dimension is an assumption (SkyWater publishes none); waveguide loss 0.05 dB/cm assumed; 2D effective-index FDTD, semi-vectorial facet overlap", "phase shifter with isolation trenches (an assumption beyond the heaters SkyWater lists)"],
+  "objective": "il_max",
+  "ports": 136,
+  "targets": {
+    "crosstalk_dB": -40.0,
+    "heater_power_W": 108.0,
+    "il_max_dB": 2.0,
+    "reticle_mm2": 858.0,
+    "return_loss_dB": -38.0
+  },
+  "technology": {
+    "alpha_routing_dB_per_cm": 0.05,
+    "alpha_switch_dB_per_cm": 0.05,
+    "coupler_excess_dB": [0.0025, 0.0025, 0.0025, 0.0029, 0.0027, 0.0027, 0.0027, 0.0027],
+    "coupler_kappa": [0.495, 0.5047, 0.5075, 0.5093, 0.4997, 0.5024, 0.5021, 0.5012],
+    "coupler_reflection_dB": -50.1,
+    "couplers_per_stage": 2,
+    "element_floor_dB": -35.0,
+    "element_width_um": 20.0,
+    "fill": 0.6,
+    "heater_power_mW": 39.6,
+    "idle_elements": "unheated",
+    "il_crossing_hub_dB": 0.0001,
+    "il_crossing_longhaul_dB": 0.0001,
+    "il_fiber_dB": 0.2948,
+    "il_stage_dB": 0.0058,
+    "il_transition_dB": 0.0366,
+    "stage_length_um": 460.0,
+    "transitions_per_path": 6
+  }
+}

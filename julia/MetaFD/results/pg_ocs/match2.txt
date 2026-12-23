@@ -1,43 +1,56 @@
-# match2   CPU 8 threads   2026-12-22 06:39
+# match2   CPU 8 threads   2026-12-22 18:15
 Can the any-to-any switch match Palomar's 2 dB with every on-chip part designed? Continues designed.txt.
 
-1. Fibre facet with two tips side by side in the 0.4 um SiN layer (the fundamental mode of the pair is rounder than that of one tip)
+1. Fibre facet with two tips side by side in the 0.4 um SiN layer (the fundamental mode of the pair is rounder than that of one tip);
+   quasi-TE mode of the semi-vectorial cross-section solver
    tip width um   spacing um   best fibre mode-field diameter um   overlap loss dB (worse of 1271 and 1331 nm)
-      0.11          0.5                  2.25                           0.296
-      0.11          0.6                  2.50                           0.286
-      0.11          0.7                  2.75                           0.280
-      0.12          0.5                  2.00                           0.276
-      0.12          0.6                  2.25                           0.265
-      0.12          0.7                  2.50                           0.273
-      0.13          0.5                  2.00                           0.275
-      0.13          0.6                  2.00                           0.257
-      0.13          0.7                  2.25                           0.258
-      0.14          0.5                  2.00                           0.337
-      0.14          0.6                  2.00                           0.263
-      0.14          0.7                  2.00                           0.256
-      0.15          0.5                  2.00                           0.421
-      0.15          0.6                  2.00                           0.317
-      0.15          0.7                  2.00                           0.275
-   chosen: two tips of 0.14 um, 0.7 um apart, fibre mode 2.00 um: 0.256 dB per facet (one tip: 0.421 dB). Within 10 nm of width and
-   0.1 um of spacing the loss stays below 0.317 dB; that value is used. Not modelled: the fork that feeds the two tips, the tapers,
-   vector corrections, misalignment, and the lens or splice to standard fibre.
+      0.14          0.6                  3.25                           0.327
+      0.14          0.7                  3.50                           0.316
+      0.14          0.8                  3.75                           0.310
+      0.15          0.6                  2.75                           0.302
+      0.15          0.7                  3.00                           0.295
+      0.15          0.8                  3.25                           0.287
+      0.16          0.6                  2.50                           0.290
+      0.16          0.7                  2.75                           0.280
+      0.16          0.8                  3.00                           0.271
+      0.17          0.6                  2.50                           0.289
+      0.17          0.7                  2.50                           0.278
+      0.17          0.8                  2.75                           0.265
+      0.18          0.6                  2.25                           0.262
+      0.18          0.7                  2.50                           0.264
+      0.18          0.8                  2.50                           0.274
+      0.19          0.6                  2.25                           0.283
+      0.19          0.7                  2.25                           0.262
+      0.19          0.8                  2.50                           0.253
+      0.20          0.6                  2.00                           0.259
+      0.20          0.7                  2.25                           0.255
+      0.20          0.8                  2.25                           0.273
+      0.21          0.6                  2.00                           0.271
+      0.21          0.7                  2.00                           0.241
+      0.21          0.8                  2.25                           0.257
+      0.22          0.6                  2.00                           0.321
+      0.22          0.7                  2.00                           0.253
+      0.22          0.8                  2.00                           0.246
+   chosen: two tips of 0.21 um, 0.7 um apart, fibre mode 2.00 um: 0.241 dB per facet (one tip: 0.309 dB). Within 10 nm of width and
+   0.1 um of spacing the loss stays below 0.321 dB; that value is used. Not modelled: the fork that feeds the two tips, the tapers,
+   the minor field components, misalignment, and the lens or splice to standard fibre.
 
 2. Length of a switch element from its parts
    wavelength-insensitive coupler 63.5 um (two bends of 8 um, couplers 23.5 and 10.0 um, delay section 14 um); two of them and a heated arm
    of 60 um (pi at 13.5 mW needs a rise of 59 K over that length, 2D heat model): 200 um per element, against 300 um in beyond.txt.
 
 3. Budget (layer gap 1.4 um, wavelength-insensitive coupler, transitions of designed.txt, element 20 um wide, fill 0.6)
-   PG(2,5) with 5 ports per point, best 136 x 136 of 155: min 1.64, mean 1.74, max 1.83 dB; 370 mm^2
-   worst path: facets 0.63 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.25 = 1.83 dB (one polarisation)
+   PG(2,5) with 5 ports per point, best 136 x 136 of 155: min 1.65, mean 1.75, max 1.84 dB; 370 mm^2
+   worst path: facets 0.64 + elements 0.51 + crossings 0.16 + transitions 0.27 + propagation 0.25 = 1.84 dB (one polarisation)
    (16 stages, 1610 crossings, 12 transitions, 0.32 cm of Si at 0.5 dB/cm and 4.66 cm of SiN at 0.02 dB/cm)
-   This is 0.17 dB below Palomar's worst case of 2 dB, for one polarisation.
+   This is 0.16 dB below Palomar's worst case of 2 dB, for one polarisation.
 
 4. What the result rests on: worst-case loss in dB against the waveguide losses, which are process numbers and not computed here
    Si dB/cm \ SiN dB/cm      0.02     0.05     0.10     0.20
-        0.5                 1.83     1.97     2.21*    2.68*
-        1.0                 1.99     2.13*    2.37*    2.84*
-        1.5                 2.15*    2.29*    2.53*    3.00*
-        2.0                 2.31*    2.45*    2.69*    3.16*
+        0.5                 1.84     1.98     2.21*    2.69*
+        1.0                 2.00     2.14*    2.37*    2.85*
+        1.5                 2.16*    2.30*    2.53*    3.01*
+        2.0                 2.32*    2.46*    2.69*    3.17*
    (* above 2 dB.) With polarisation diversity add 2.27 dB: above 2 dB everywhere. Palomar is polarisation-insensitive; this switch
    matches 2 dB only on polarisation-maintaining links with one polarisation, and only inside the unstarred part of this table.
-[match2 done in 158.7 s]
+[match2 done in 209.4 s]

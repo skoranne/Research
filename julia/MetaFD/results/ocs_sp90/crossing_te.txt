@@ -1,0 +1,11 @@
+# crossing_te   CPU 4 threads   2026-12-22 14:24
+side view (Ez solver, TE slab mode of the bus layer), h = 25 nm: a 1.0 x 0.5 um guide of the other wiring layer crosses above a 0.5 um film
+  reference member: T-1 = +2.9e-06, R = 1.1e-11, residual 2.5e-08
+  gap um    loss dB, far monitor @ 1271 1291 1311 1331     near monitor                          reflection dB (worst)
+   1.00     0.000238 0.000329 0.000426 0.000523     0.000207 0.000284 0.000376 0.000480       -99.8
+   1.10     0.000164 0.000219 0.000274 0.000326     0.000122 0.000168 0.000226 0.000292      -103.9
+   1.20     0.000114 0.000145 0.000173 0.000196     0.000065 0.000095 0.000133 0.000178      -107.3
+   1.40     0.000057 0.000061 0.000057 0.000051     0.000018 0.000036 0.000057 0.000079      -111.6
+   1.60     0.000027 0.000018 0.000004 -0.000009     0.000027 0.000041 0.000051 0.000058      -110.2
+  the two monitors differ by up to 6.7e-05 dB: that is the resolution of these numbers.
+[crossing_te done in 1019.4 s]

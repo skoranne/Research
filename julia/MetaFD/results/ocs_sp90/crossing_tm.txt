@@ -1,0 +1,11 @@
+# crossing_tm   CPU 4 threads   2026-12-22 14:24
+side view (Hz solver, TM slab mode of the bus layer), h = 25 nm: a 1.0 x 0.5 um guide of the other wiring layer crosses above a 0.5 um film
+  reference member: T-1 = +4.6e-06, R = 3.4e-12, residual 2.3e-08
+  gap um    loss dB, far monitor @ 1271 1291 1311 1331     near monitor                          reflection dB (worst)
+   1.00     0.000752 0.000855 0.000931 0.000966     0.000755 0.000853 0.000922 0.000951       -93.5
+   1.10     0.000419 0.000466 0.000491 0.000484     0.000421 0.000463 0.000483 0.000473       -97.5
+   1.20     0.000221 0.000238 0.000237 0.000210     0.000223 0.000235 0.000231 0.000205      -101.1
+   1.40     0.000046 0.000040 0.000023 -0.000010     0.000049 0.000041 0.000024 -0.000006      -107.0
+   1.60     -0.000000 -0.000009 -0.000024 -0.000047     0.000001 -0.000009 -0.000024 -0.000045      -110.7
+  the two monitors differ by up to 1.5e-05 dB: that is the resolution of these numbers.
+[crossing_tm done in 1258.6 s]

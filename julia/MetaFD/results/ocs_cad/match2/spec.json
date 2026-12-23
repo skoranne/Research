@@ -31,7 +31,7 @@
     "fill": 0.6,
     "il_crossing_hub_dB": 0.0001,
     "il_crossing_longhaul_dB": 0.0001,
-    "il_fiber_dB": 0.3166,
+    "il_fiber_dB": 0.3207,
     "il_stage_dB": 0.0324,
     "il_transition_dB": 0.0226,
     "stage_length_um": 200.0,

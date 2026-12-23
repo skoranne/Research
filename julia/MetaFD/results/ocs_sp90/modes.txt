@@ -1,0 +1,3 @@
+# modes   CPU 4 threads   2026-12-22 14:57
+Assumed all-nitride stack (SkyWater publishes no SP90 thicknesses, indices, losses or rules; see src/ocs_sp90.jl):
+  Si3N4 core 0.60 x 0.50 um (index 1.995) in SiO2 (1.4468) at 1310 nm; coupler gap 0.50 um; two wiring layers of the same film with a patch

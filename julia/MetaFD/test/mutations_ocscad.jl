@@ -15,3 +15,7 @@ push!(MUTATIONS, ("ocscad: element loss takes the best wavelength", "src/ocs_cad
     "reduce((x, y) -> max.(x, y), [il_matrix(F, B, E) for E in Es])", "reduce((x, y) -> min.(x, y), [il_matrix(F, B, E) for E in Es])", ["ocscad"]))
 push!(MUTATIONS, ("ocscad: torus picture swaps rows and columns", "src/ocs_cad.jl",
     "x = mod(i, b); y = -mod(i, a)", "x = mod(i, a); y = -mod(i, b)", ["ocscad"]))
+push!(MUTATIONS, ("ocscad: idle elements stay heated when the specification says unheated", "src/ocs_cad.jl",
+    "idle == \"heated\" ? Es : [ElementModel((E.t[2], E.t[1]), (E.leak[2], E.leak[1])) for E in Es]", "Es", ["ocscad"]))
+push!(MUTATIONS, ("ocscad: heater power bound taken as the mean", "src/ocs_cad.jl",
+    "bound = sum(maximum(nh; dims = 2))", "bound = sum(nh) / size(nh, 2)", ["ocscad"]))

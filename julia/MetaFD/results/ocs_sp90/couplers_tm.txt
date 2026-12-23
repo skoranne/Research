@@ -1,0 +1,12 @@
+# couplers_tm   CPU 8 threads   2026-12-22 13:05
+directional coupler, quasi-TM, top view (Ez solver, core index 1.7636), guides 0.60 um, gap 0.50 um, cosine S-bends 16 um long,
+ports 3.0 um apart, h = 40 nm. kappa = sin^2(c0 + c1 Lc) per wavelength.
+  Lc um   cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331           R dB    residual
+    0.0   0.1153 0.1276 0.1409 0.1552        +0.0025 +0.0025 +0.0021 +0.0015        -62.3   3e-04
+    8.0   0.4247 0.4601 0.4962 0.5327        +0.0038 +0.0035 +0.0032 +0.0030        -62.1   3e-04
+   16.0   0.7724 0.8147 0.8540 0.8895        +0.0031 +0.0026 +0.0024 +0.0023        -61.4   3e-04
+   24.0   0.9800 0.9932 0.9974 0.9920        +0.0030 +0.0030 +0.0025 +0.0021        -64.7   3e-04
+  cross-over length Lpi um: 34.80 33.52 33.05 34.49    bend-equivalent length um: 7.71 7.87 8.33 9.61
+  supermodes of the two straight guides (finite differences, no bends): Lpi um: 35.73 33.59 31.67 29.94
+  FDTD / supermodes: 0.974 0.998 1.044 1.152
+[couplers_tm done in 484.2 s]

@@ -1,0 +1,18 @@
+{
+  "translations": 31,
+  "multipliers": [1, 5, 25],
+  "automorphisms_used": 93,
+  "hub_classes": 1,
+  "port_group_classes": 1,
+  "link_classes": 6,
+  "distinct_designs": {
+    "hub": 1,
+    "selector": 1,
+    "link": 6
+  },
+  "instances": {
+    "hubs": 31,
+    "selectors": 310,
+    "links": 1860
+  }
+}

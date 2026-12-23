@@ -1,0 +1,12 @@
+# wincfit   CPU 2 threads   2026-12-22 14:14
+The first coupler is flat over the band and sits above 1/2 in both polarisations (winc_te.txt, winc_tm.txt): its couplers are a few per
+cent too long. The circuit model is fitted to the two FDTD sweeps (one factor on the bend and bulge term, one on the phase per length):
+  TE: bend term x 0.875, phase per length x 1.025; the model then differs from the FDTD by 0.0045 rms in kappa
+  TM: bend term x 0.870, phase per length x 1.025; the model then differs from the FDTD by 0.0026 rms in kappa
+  redesign with the fitted model: La = 25.0 um, Lb = 7.5 um, dL = 0.265 um (bulge A = 1.380 um); largest |kappa - 1/2| = 0.0045
+     TE kappa @ 1271 .. 1331: 0.4986 0.5016 0.5016 0.5025
+     TM kappa @ 1271 .. 1331: 0.4975 0.4980 0.4967 0.4955
+  with quasi-TM coupling 6 % stronger than in this model (semi-vectorial solver, modes.txt): TM |kappa - 1/2| <= 0.0142; a common design for
+  that case exists too: La = 24.0, Lb = 7.0, dL = 0.265 with |kappa - 1/2| <= 0.0054 (circuit model only).
+  Coupler length 120.5 um.
+[wincfit done in 33.0 s]

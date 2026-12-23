@@ -59,11 +59,14 @@ Lengths in um, conductivities in W/(m K), volumetric heat capacities in J/(m^3 K
 Returns `R` (K m / W), `P_pi_mW`, the 10-90 % rise time `t_rise_us` and the 1/e time `tau_us` of the core
 temperature after a power step, `settle99_us` (time to 99 % of the final value), and `leak`: the temperature of a
 core-height point `x_probe` um to the side relative to the driven core (thermal crosstalk to a neighbour).
+The core may be any material (`k_si`, `c_si`, `dndT` are its conductivity, heat capacity and the thermo-optic
+coefficient of the mode). `trench_at` (um from the centre) puts an air trench `trench_w` wide on each side, etched
+from the top of the cladding down by `trench_depth` (default: to the substrate).
 """
 function thermal_phase_shifter(; w_core = 0.40, t_core = 0.22, t_box = 2.0, t_clad = 1.0, w_heat = 2.0, t_heat = 0.12,
                                width = 40.0, h = 0.05, lam = 1.31, dndT = 1.86e-4, k_si = 148.0, k_ox = 1.38, k_heat = 29.0,
                                c_si = 1.63e6, c_ox = 1.64e6, c_heat = 3.2e6, dt = 0.1e-6, t_end = 120e-6, x_probe = 25.0,
-                               uniform::Bool = false)
+                               uniform::Bool = false, trench_at = nothing, trench_w = 4.0, trench_depth = nothing)
     nx = round(Int, width / h); ny = round(Int, (t_box + t_core + t_clad + t_heat) / h)
     xs = [(i - 0.5) * h - width / 2 for i in 1:nx]; ys = [(j - 0.5) * h for j in 1:ny]
     ytop = t_box + t_core + t_clad
@@ -77,6 +80,13 @@ function thermal_phase_shifter(; w_core = 0.40, t_core = 0.22, t_box = 2.0, t_cl
             uniform || (k[i, j] = k_heat; c[i, j] = c_heat); src[i, j] = 1.0
         elseif y >= ytop && !uniform
             k[i, j] = 1e-6; c[i, j] = 1e-3                       # air beside the heater: no conduction, no capacity
+        end
+    end
+    if trench_at !== nothing                                     # air trenches on both sides, etched down from the top of the cladding
+        trench_at > max(w_core, w_heat) / 2 || throw(ArgumentError("trench_at must lie outside the core and the heater"))
+        ybot = trench_depth === nothing ? 0.0 : ytop - trench_depth
+        for j in 1:ny, i in 1:nx
+            (trench_at <= abs(xs[i]) <= trench_at + trench_w && ybot <= ys[j] < ytop) && (k[i, j] = 1e-6; c[i, j] = 1e-3)
         end
     end
     src ./= sum(src)                                             # 1 W per metre of waveguide over the heater cells

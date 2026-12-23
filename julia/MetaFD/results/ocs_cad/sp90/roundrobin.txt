@@ -1,0 +1,1 @@
+all-to-all schedule (translations of Z_31 x Z_5): 154 rounds, 18360 circuits among the used ports, every round traced: true; worst loss 1.4791 dB

@@ -1,0 +1,34 @@
+design pg-ocs-sp90-plain: 136 x 136 optical circuit switch on PG(2,5)
+  plane: 31 points and lines, 6 points per line, difference set [1, 5, 17, 22, 23, 25]
+  fabric: 5 port(s) per point, 155 ports built (19 spare), 31 hubs of 30 x 30 (sas), 55490 switch elements, 1860 long-haul waveguides
+  floorplan: 851 mm^2, 29.2 mm square, hub blocks 5.2 mm square
+  insertion loss over 18496 connections: min 1.16, median 1.29, mean 1.30, 95 % 1.42, max 1.48 dB
+  worst connection 42 -> 65 through hub 7: 16 stages 0.12 dB, 1592 crossings 0.16 dB, 6 transitions 0.22 dB, propagation 0.40 dB, facets 0.59 dB
+  return loss (on-chip couplers): 32 couplers at -50.1 dB: -35.0 dB incoherent, -20.0 dB coherent worst case
+  crosstalk (element leaks, floor -35 dB): -61.2 dB worst found, -54.1 dB with the aggressors in phase
+  heaters (idle elements unheated, 140 mW per heated element): 7.2 heated per connection, 138 W mean, 200 W bound
+  targets:
+    il_max_dB        limit     2.00   value     1.48   met
+    reticle_mm2      limit   858.00   value   850.85   met
+    crosstalk_dB     limit   -40.00   value   -61.20   met
+    heater_power_W   limit   108.00   value   200.20   NOT met
+    return_loss_dB   limit   -38.00   value   -35.05   NOT met
+  meets all targets: false
+  candidates evaluated:
+     q   g   hub    N    H   IL max  IL mean   elements   chip mm
+     2  20   sas   140   60     1.67     1.42      50120      27.7
+     2  20   xbar  140   60     1.99     1.48      25760      19.9
+     3  11   sas   143   44     1.53     1.33      50050      27.7
+     3  11   xbar  143   44     1.75     1.36      26026      20.0
+     4   7   sas   147   35     1.50     1.32      51156      28.0
+     4   7   xbar  147   35     1.63     1.32      26901      20.3
+     5   5   sas   155   30     1.48     1.30      55490      29.2
+     5   5   xbar  155   30     1.57     1.29      29450      21.3
+     7   3   sas   171   24     1.60     1.33      65322      31.6
+     7   3   xbar  171   24     1.54     1.29      35226      23.2
+     8   2   sas   146   18     1.59     1.30      47012      26.8
+     8   2   xbar  146   18     1.51     1.26      25988      20.0
+     9   2   sas   182   20     1.65     1.39      72436      33.3
+     9   2   xbar  182   20     1.61     1.33      39676      24.7
+    13   1   sas   183   14     1.75     1.42      71370      33.1
+    13   1   xbar  183   14     1.70     1.36      40626      25.0

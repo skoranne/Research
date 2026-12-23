@@ -1,0 +1,8 @@
+# wincconv_te   CPU 8 threads   2026-12-22 15:32
+grid convergence of the redesigned coupler, quasi-TE, bulge 1.380 um: the same structure at finer grids
+   h nm    cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331          R dB    residual
+     40    0.4983 0.5047 0.5075 0.5093        +0.0004 +0.0005 +0.0005 +0.0007       -57.5   (winccheck)
+     30    0.4800 0.4893 0.4952 0.5008        +0.0004 +0.0005 +0.0005 +0.0007       -50.1   1e-03
+     25    0.4980 0.5045 0.5070 0.5084        +0.0002 +0.0004 +0.0004 +0.0006       -56.0   7e-04
+   kappa moves by at most 0.0008 from 40 nm to the finest grid; the reflection goes from -57.5 to -56.0 dB.
+[wincconv_te done in 3270.6 s]

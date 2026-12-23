@@ -245,15 +245,17 @@ function sec_designed()
     hop = best["sin"]; up = best["si"]; t12 = 2 * hop[1]
     say(@sprintf("   chosen: Si <-> first SiN layer %.3f dB (tip %.2f um, %d um); first <-> second SiN layer 2 x %.3f = %.3f dB (tips %.2f um, 2 x %d um)", up[1], up[2], up[3],
                  hop[1], t12, hop[2], hop[3]))
-    say("\n4. Fibre facet: overlap of the tip mode (scalar cross-section solver) with a Gaussian fibre mode; worse of 1271 and 1331 nm")
-    mfds = 2.0:0.25:4.5; fac = (Inf, 0.0, 0.0)
-    for w in (0.14, 0.15, 0.16, 0.17, 0.18)
-        worst = zeros(length(mfds))
+    say("\n4. Fibre facet: overlap of the quasi-TE tip mode (semi-vectorial cross-section solver) with a Gaussian fibre mode; worse of 1271 and")
+    say("   1331 nm. (A scalar solver, used here at first, confines a narrow tip far too well: results/ocs_sp90/modes.txt.)")
+    mfds = 2.0:0.25:5.0; fac = (Inf, 0.0, 0.0)
+    for w in (0.16, 0.19, 0.22, 0.25, 0.28)
+        worst = zeros(length(mfds)); bound = true
         for l in (1.271, 1.331)
-            m = pic_tip_mode(w, 0.4; n_core = PIC_N_SIN, n_clad = PIC_N_SIO2, lam = l, h = 0.05, half = 10.0)
-            m.nodeless || error("tip mode $w: not the fundamental mode")
+            m = pic_tip_mode(w, 0.4; n_core = PIC_N_SIN, n_clad = PIC_N_SIO2, lam = l, h = 0.05, half = 10.0, pol = :te)
+            bound &= m.nodeless                                   # a tip that hardly guides has no isolated mode in the window
             worst .= max.(worst, [-pic_dB(pic_gauss_overlap(m, d)) for d in mfds])
         end
+        bound || (say(@sprintf("   SiN tip %.2f x 0.40 um: the quasi-TE mode is not bound within the 20 um window: left out", w)); continue)
         i = argmin(worst); say(@sprintf("   SiN tip %.2f x 0.40 um: best fibre mode-field diameter %.2f um, overlap loss %.3f dB", w, mfds[i], worst[i]))
         worst[i] < fac[1] && (fac = (worst[i], w, mfds[i]))
     end
@@ -261,7 +263,7 @@ function sec_designed()
     for w in (2.0, 2.5, 3.0)
         worst = zeros(length(mfds))
         for l in (1.271, 1.331)
-            m = pic_tip_mode(w, 0.05; n_core = PIC_N_SIN, n_clad = PIC_N_SIO2, lam = l, h = 0.05, half = 10.0)
+            m = pic_tip_mode(w, 0.05; n_core = PIC_N_SIN, n_clad = PIC_N_SIO2, lam = l, h = 0.05, half = 10.0, pol = :te)
             worst .= max.(worst, [-pic_dB(pic_gauss_overlap(m, d)) for d in mfds])
         end
         i = argmin(worst); say(@sprintf("   thin SiN film %.1f x 0.05 um: best diameter %.2f um, overlap loss %.3f dB", w, mfds[i], worst[i]))
@@ -271,7 +273,7 @@ function sec_designed()
                           tA = 0.4, tB = 0.05, gap = 0.2, margin = 5.0) for l in PIC_OBAND)
     say(@sprintf("   The thin film couples better (%.3f dB), but the hop into it from the 0.4 um layer costs %.3f dB (tip 0.10 um, 400 um): %.3f dB in all.", thin[1], th, thin[1] + th))
     say(@sprintf("   chosen: the tip of the 0.4 um layer itself, %.2f um wide, to a %.2f um fibre mode: %.3f dB per facet.", fac[2], fac[3], fac[1]))
-    say("   Not in this number: the loss of the taper that makes the tip, vector corrections, misalignment, and the lens or splice between")
+    say("   Not in this number: the loss of the taper that makes the tip, the minor field components, misalignment, and the lens or splice between")
     say("   a fibre of this mode size and standard fibre. A cleaved standard fibre (9.2 um) would lose several dB on this tip.")
     say("\n5. The budget of gapext.txt with these parts in place of the targets (layer gap 1.4 um, wavelength-insensitive coupler)")
     C = TOML.parsefile(COMPF); Ew = elements_of(C, "winc"); pol = max(C["pol_il_te_dB"], C["pol_il_tm_dB"]); x = crossing_loss(C, 1.4)
@@ -298,11 +300,11 @@ function sec_designed()
 end
 
 # ---------------------------------------------------------------- match2
-"Worst overlap loss over the band edges and the best fibre mode size for a facet coupler made of `strips` in the 0.4 um layer."
-function facet_scan(strips; mfds = 2.0:0.25:4.5)
+"Worst overlap loss over the band edges and the best fibre mode size for a facet coupler made of `strips` in the 0.4 um layer (quasi-TE, semi-vectorial)."
+function facet_scan(strips; mfds = 2.0:0.25:5.0)
     worst = zeros(length(mfds))
     for l in (1.271, 1.331)
-        m = pic_tip_mode(strips, 0.4; n_core = PIC_N_SIN, n_clad = PIC_N_SIO2, lam = l, h = 0.05, half = 10.0)
+        m = pic_tip_mode(strips, 0.4; n_core = PIC_N_SIN, n_clad = PIC_N_SIO2, lam = l, h = 0.05, half = 10.0, pol = :te)
         m.nodeless || error("facet mode of $(strips) is not the fundamental mode")
         worst .= max.(worst, [-pic_dB(pic_gauss_overlap(m, d)) for d in mfds])
     end
@@ -313,10 +315,11 @@ function sec_match2()
     C = TOML.parsefile(COMPF); haskey(C, "designed_si_sin_dB") || error("run the section `designed` first")
     Ew = elements_of(C, "winc"); pol = max(C["pol_il_te_dB"], C["pol_il_tm_dB"]); x = crossing_loss(C, 1.4)
     say("Can the any-to-any switch match Palomar's 2 dB with every on-chip part designed? Continues designed.txt.")
-    say("\n1. Fibre facet with two tips side by side in the 0.4 um SiN layer (the fundamental mode of the pair is rounder than that of one tip)")
+    say("\n1. Fibre facet with two tips side by side in the 0.4 um SiN layer (the fundamental mode of the pair is rounder than that of one tip);")
+    say("   quasi-TE mode of the semi-vectorial cross-section solver")
     say("   tip width um   spacing um   best fibre mode-field diameter um   overlap loss dB (worse of 1271 and 1331 nm)")
     best = (C["designed_facet_dB"], C["designed_facet_tip_um"], 0.0, C["designed_facet_mfd_um"]); rows = Vector{Float64}[]
-    for w in (0.11, 0.12, 0.13, 0.14, 0.15), sp in (0.5, 0.6, 0.7)
+    for w in (0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22), sp in (0.6, 0.7, 0.8)
         l, d = facet_scan([(-sp / 2, w), (sp / 2, w)]); push!(rows, Float64[w, sp, d, l])
         say(@sprintf("      %.2f          %.1f                  %.2f                           %.3f", w, sp, d, l))
         l < best[1] && (best = (l, w, sp, d))
@@ -325,7 +328,7 @@ function sec_match2()
     say(@sprintf("   chosen: two tips of %.2f um, %.1f um apart, fibre mode %.2f um: %.3f dB per facet (one tip: %.3f dB). Within 10 nm of width and", best[2], best[3], best[4],
                  best[1], C["designed_facet_dB"]))
     say(@sprintf("   0.1 um of spacing the loss stays below %.3f dB; that value is used. Not modelled: the fork that feeds the two tips, the tapers,", tol))
-    say("   vector corrections, misalignment, and the lens or splice to standard fibre.")
+    say("   the minor field components, misalignment, and the lens or splice to standard fibre.")
     facet = tol
     say("\n2. Length of a switch element from its parts")
     d = C["winc_design"]; lc = 2 * 8.0 + d[1] + d[2] + 14.0; lh = 60.0; dT = C["thermal_P_pi_mW"] * 1e-3 * C["thermal_R_KmW"] / (lh * 1e-6)

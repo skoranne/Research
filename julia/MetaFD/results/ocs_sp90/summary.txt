@@ -1,0 +1,332 @@
+# modes   CPU 4 threads   2026-12-22 14:57
+Assumed all-nitride stack (SkyWater publishes no SP90 thicknesses, indices, losses or rules; see src/ocs_sp90.jl):
+  Si3N4 core 0.60 x 0.50 um (index 1.995) in SiO2 (1.4468) at 1310 nm; coupler gap 0.50 um; two wiring layers of the same film with a patch
+
+# couplers_te   CPU 8 threads   2026-12-22 13:05
+directional coupler, quasi-TE, top view (Hz solver, core index 1.8297), guides 0.60 um, gap 0.50 um, cosine S-bends 16 um long,
+ports 3.0 um apart, h = 40 nm. kappa = sin^2(c0 + c1 Lc) per wavelength.
+  Lc um   cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331           R dB    residual
+    0.0   0.1022 0.1160 0.1309 0.1468        +0.0011 +0.0014 +0.0019 +0.0024        -54.3   4e-04
+    8.0   0.3907 0.4323 0.4756 0.5199        +0.0065 +0.0054 +0.0043 +0.0037        -58.1   4e-04
+   16.0   0.7348 0.7864 0.8346 0.8793        +0.0015 +0.0031 +0.0043 +0.0040        -63.5   4e-04
+   24.0   0.9584 0.9836 0.9965 0.9938        +0.0068 +0.0051 +0.0029 +0.0023        -59.5   4e-04
+  cross-over length Lpi um: 36.17 34.36 32.93 33.90    bend-equivalent length um: 7.55 7.67 7.89 9.08
+  supermodes of the two straight guides (finite differences, no bends): Lpi um: 36.45 34.08 31.97 30.08
+  FDTD / supermodes: 0.992 1.008 1.030 1.127
+[couplers_te done in 565.3 s]
+
+# couplers_tm   CPU 8 threads   2026-12-22 13:05
+directional coupler, quasi-TM, top view (Ez solver, core index 1.7636), guides 0.60 um, gap 0.50 um, cosine S-bends 16 um long,
+ports 3.0 um apart, h = 40 nm. kappa = sin^2(c0 + c1 Lc) per wavelength.
+  Lc um   cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331           R dB    residual
+    0.0   0.1153 0.1276 0.1409 0.1552        +0.0025 +0.0025 +0.0021 +0.0015        -62.3   3e-04
+    8.0   0.4247 0.4601 0.4962 0.5327        +0.0038 +0.0035 +0.0032 +0.0030        -62.1   3e-04
+   16.0   0.7724 0.8147 0.8540 0.8895        +0.0031 +0.0026 +0.0024 +0.0023        -61.4   3e-04
+   24.0   0.9800 0.9932 0.9974 0.9920        +0.0030 +0.0030 +0.0025 +0.0021        -64.7   3e-04
+  cross-over length Lpi um: 34.80 33.52 33.05 34.49    bend-equivalent length um: 7.71 7.87 8.33 9.61
+  supermodes of the two straight guides (finite differences, no bends): Lpi um: 35.73 33.59 31.67 29.94
+  FDTD / supermodes: 0.974 0.998 1.044 1.152
+[couplers_tm done in 484.2 s]
+
+# wincdesign   CPU 2 threads   2026-12-22 14:50
+One wavelength-insensitive coupler for both polarisations: two directional couplers (gap 0.5 um) of lengths La and Lb with a path
+difference dL between them, made by bulging one arm more than the other over 40.0 um. S-bends (24.0 um) and bulges are of the shape
+s - sin(2 pi s) / (2 pi): no junction has a step of curvature. Circuit model: phase per length from the FDTD length sweeps (lengths
+with kappa < 0.92); bend and bulge terms by quadrature of the coupling, scaled by the FDTD bend term of the sweep over the same quadrature.
+  TE: cross-over length 35.68 33.83 32.15 30.55 um, bend-equivalent length 11.85 11.96 12.06 12.13 um (FDTD / quadrature on the sweep 1.119 1.117 1.115 1.109)
+  TM: cross-over length 34.57 33.05 31.66 30.39 um, bend-equivalent length 12.14 12.18 12.23 12.30 um (FDTD / quadrature on the sweep 1.124 1.114 1.106 1.098)
+  best for both: La = 23.0 um, Lb = 5.5 um, dL = 0.265 um; largest |kappa - 1/2| = 0.0061
+     TE kappa @ 1271 .. 1331: 0.5001 0.5040 0.5035 0.5022
+     TM kappa @ 1271 .. 1331: 0.4983 0.4992 0.4971 0.4939
+  best for TE alone: La = 24.0, Lb = 6.0, dL = 0.260: |kappa - 1/2| <= 0.0037
+  best for TM alone: La = 24.0, Lb = 6.0, dL = 0.265: |kappa - 1/2| <= 0.0017
+  tolerance of the common design (largest |kappa - 1/2| over both polarisations and the band):
+     coupling 5 % stronger / weaker: 0.0120 / 0.0096;   dL +- 10 nm: 0.0169 / 0.0225
+     quasi-TM coupling 6 % stronger than modelled, as the semi-vectorial solver of the modes section indicates: TM |kappa - 1/2| <= 0.0065
+  delay section: both arms bulge 0.6 um, one arm 1.380 um more (smallest bend radius 32 um). Coupler length 116.5 um.
+[wincdesign done in 10.1 s]
+
+# winc_te   CPU 8 threads   2026-12-22 13:19
+wavelength-insensitive coupler, quasi-TE, FDTD at h = 40 nm: La = 23.0, Lb = 5.5 um, sweep of the extra bulge A of the delay arm
+     A um    dL um    cross @ 1271 1291 1311 1331        spread    1 - bar - cross @ 1271 .. 1331          R dB
+   1.280   0.236    0.5431 0.5372 0.5244 0.5077       0.0354    +0.0004 +0.0005 +0.0007 +0.0008       -55.9
+   1.330   0.251    0.5369 0.5402 0.5368 0.5288       0.0114    +0.0004 +0.0005 +0.0007 +0.0008       -55.9
+   1.380   0.265    0.5300 0.5424 0.5483 0.5492       0.0192    +0.0004 +0.0005 +0.0007 +0.0008       -55.9
+   1.430   0.280    0.5220 0.5435 0.5590 0.5691       0.0471    +0.0004 +0.0005 +0.0007 +0.0008       -55.8
+   1.480   0.295    0.5150 0.5436 0.5668 0.5849       0.0699    +0.0004 +0.0005 +0.0007 +0.0008       -55.7
+   residual 5e-04
+[winc_te done in 2885.9 s]
+
+# winc_tm   CPU 8 threads   2026-12-22 13:19
+wavelength-insensitive coupler, quasi-TM, FDTD at h = 40 nm: La = 23.0, Lb = 5.5 um, sweep of the extra bulge A of the delay arm
+     A um    dL um    cross @ 1271 1291 1311 1331        spread    1 - bar - cross @ 1271 .. 1331          R dB
+   1.280   0.236    0.5368 0.5269 0.5125 0.4960       0.0408    +0.0005 +0.0004 +0.0004 +0.0004       -59.8
+   1.330   0.251    0.5369 0.5355 0.5294 0.5206       0.0163    +0.0005 +0.0004 +0.0004 +0.0004       -60.0
+   1.380   0.265    0.5363 0.5424 0.5436 0.5416       0.0073    +0.0005 +0.0004 +0.0004 +0.0004       -60.1
+   1.430   0.280    0.5349 0.5480 0.5564 0.5612       0.0264    +0.0005 +0.0004 +0.0004 +0.0004       -60.1
+   1.480   0.295    0.5325 0.5524 0.5677 0.5793       0.0468    +0.0005 +0.0004 +0.0004 +0.0004       -60.2
+   residual 3e-04
+[winc_tm done in 2341.5 s]
+
+# wincfit   CPU 2 threads   2026-12-22 14:14
+The first coupler is flat over the band and sits above 1/2 in both polarisations (winc_te.txt, winc_tm.txt): its couplers are a few per
+cent too long. The circuit model is fitted to the two FDTD sweeps (one factor on the bend and bulge term, one on the phase per length):
+  TE: bend term x 0.875, phase per length x 1.025; the model then differs from the FDTD by 0.0045 rms in kappa
+  TM: bend term x 0.870, phase per length x 1.025; the model then differs from the FDTD by 0.0026 rms in kappa
+  redesign with the fitted model: La = 25.0 um, Lb = 7.5 um, dL = 0.265 um (bulge A = 1.380 um); largest |kappa - 1/2| = 0.0045
+     TE kappa @ 1271 .. 1331: 0.4986 0.5016 0.5016 0.5025
+     TM kappa @ 1271 .. 1331: 0.4975 0.4980 0.4967 0.4955
+  with quasi-TM coupling 6 % stronger than in this model (semi-vectorial solver, modes.txt): TM |kappa - 1/2| <= 0.0142; a common design for
+  that case exists too: La = 24.0, Lb = 7.0, dL = 0.265 with |kappa - 1/2| <= 0.0054 (circuit model only).
+  Coupler length 120.5 um.
+[wincfit done in 33.0 s]
+
+# winccheck_te   CPU 8 threads   2026-12-22 14:15
+redesigned coupler, quasi-TE, FDTD at h = 40 nm (18 cells per wavelength in the film, as 25 nm is for silicon): La = 25.0, Lb = 7.5 um
+     A um    dL um    cross @ 1271 1291 1311 1331        spread    1 - bar - cross @ 1271 .. 1331          R dB
+   1.340   0.253    0.4969 0.4957 0.4913 0.4871       0.0098    +0.0004 +0.0005 +0.0005 +0.0007       -57.5
+   1.380   0.265    0.4983 0.5047 0.5075 0.5093       0.0110    +0.0004 +0.0005 +0.0005 +0.0007       -57.5
+   1.420   0.277    0.4991 0.5128 0.5225 0.5303       0.0312    +0.0004 +0.0005 +0.0005 +0.0007       -57.5
+   residual 4e-04
+[winccheck_te done in 2148.0 s]
+
+# winccheck_tm   CPU 8 threads   2026-12-22 14:15
+redesigned coupler, quasi-TM, FDTD at h = 40 nm (18 cells per wavelength in the film, as 25 nm is for silicon): La = 25.0, Lb = 7.5 um
+     A um    dL um    cross @ 1271 1291 1311 1331        spread    1 - bar - cross @ 1271 .. 1331          R dB
+   1.340   0.253    0.4935 0.4896 0.4838 0.4784       0.0151    +0.0005 +0.0005 +0.0005 +0.0005       -60.2
+   1.380   0.265    0.5001 0.5024 0.5021 0.5012       0.0023    +0.0005 +0.0005 +0.0005 +0.0005       -60.0
+   1.420   0.277    0.5059 0.5141 0.5192 0.5230       0.0171    +0.0005 +0.0005 +0.0005 +0.0005       -59.7
+   residual 3e-04
+[winccheck_tm done in 1918.3 s]
+
+# wincconv_te   CPU 8 threads   2026-12-22 15:32
+grid convergence of the redesigned coupler, quasi-TE, bulge 1.380 um: the same structure at finer grids
+   h nm    cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331          R dB    residual
+     40    0.4983 0.5047 0.5075 0.5093        +0.0004 +0.0005 +0.0005 +0.0007       -57.5   (winccheck)
+     30    0.4800 0.4893 0.4952 0.5008        +0.0004 +0.0005 +0.0005 +0.0007       -50.1   1e-03
+     25    0.4980 0.5045 0.5070 0.5084        +0.0002 +0.0004 +0.0004 +0.0006       -56.0   7e-04
+   kappa moves by at most 0.0008 from 40 nm to the finest grid; the reflection goes from -57.5 to -56.0 dB.
+[wincconv_te done in 3270.6 s]
+
+# wincconv_tm   CPU 8 threads   2026-12-22 15:32
+grid convergence of the redesigned coupler, quasi-TM, bulge 1.380 um: the same structure at finer grids
+   h nm    cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331          R dB    residual
+     40    0.5001 0.5024 0.5021 0.5012        +0.0005 +0.0005 +0.0005 +0.0005       -60.0   (winccheck)
+     30    0.5087 0.5096 0.5080 0.5059        +0.0006 +0.0005 +0.0005 +0.0006       -53.1   8e-04
+     25    0.4997 0.5019 0.5014 0.5003        +0.0005 +0.0005 +0.0005 +0.0005       -59.8   4e-04
+   kappa moves by at most 0.0009 from 40 nm to the finest grid; the reflection goes from -60.0 to -59.8 dB.
+[wincconv_tm done in 2604.0 s]
+
+# wincsym_te   CPU 8 threads   2026-12-22 16:17
+the redesigned coupler, quasi-TE, at h = 30 nm with its axis on a grid line (margin 2.22 um instead of 2.20 um)
+   axis position in cells: h = 40 nm 140.00, 30 nm 173.33, 25 nm 200.00 with the margin of the other runs; 174.00 here.
+   Off a grid line the two guides are rasterised differently: the coupler is then one of two slightly unequal guides.
+   cross @ 1271 1291 1311 1331        1 - bar - cross @ 1271 .. 1331          R dB    residual
+   0.4950 0.5020 0.5049 0.5065        +0.0003 +0.0005 +0.0005 +0.0007       -50.1   1e-03
+[wincsym_te done in 1083.1 s]
+
+# wincsettle_te   CPU 8 threads   2026-12-22 16:36
+the redesigned coupler, quasi-TE, h = 40 nm, run for twice the transit time: is its reflection real or what is left in the domain at the end?
+   run        cross @ 1271 1291 1311 1331        R dB @ 1271 .. 1331               residual
+   winccheck  0.4983 0.5047 0.5075 0.5093         -57.5 (worst)                    (see winccheck_te.txt)
+   twice      0.4983 0.5047 0.5075 0.5093         -53.2  -64.0  -59.1  -65.3       2e-06
+[wincsettle_te done in 948.0 s]
+
+# wincsettle_tm   CPU 8 threads   2026-12-22 16:36
+the redesigned coupler, quasi-TM, h = 40 nm, run for twice the transit time: is its reflection real or what is left in the domain at the end?
+   run        cross @ 1271 1291 1311 1331        R dB @ 1271 .. 1331               residual
+   winccheck  0.5001 0.5024 0.5021 0.5012         -60.0 (worst)                    (see winccheck_tm.txt)
+   twice      0.5001 0.5024 0.5021 0.5012         -66.3  -63.9  -59.9  -65.6       4e-07
+[wincsettle_tm done in 814.3 s]
+
+# crossing_te   CPU 4 threads   2026-12-22 14:24
+side view (Ez solver, TE slab mode of the bus layer), h = 25 nm: a 1.0 x 0.5 um guide of the other wiring layer crosses above a 0.5 um film
+  reference member: T-1 = +2.9e-06, R = 1.1e-11, residual 2.5e-08
+  gap um    loss dB, far monitor @ 1271 1291 1311 1331     near monitor                          reflection dB (worst)
+   1.00     0.000238 0.000329 0.000426 0.000523     0.000207 0.000284 0.000376 0.000480       -99.8
+   1.10     0.000164 0.000219 0.000274 0.000326     0.000122 0.000168 0.000226 0.000292      -103.9
+   1.20     0.000114 0.000145 0.000173 0.000196     0.000065 0.000095 0.000133 0.000178      -107.3
+   1.40     0.000057 0.000061 0.000057 0.000051     0.000018 0.000036 0.000057 0.000079      -111.6
+   1.60     0.000027 0.000018 0.000004 -0.000009     0.000027 0.000041 0.000051 0.000058      -110.2
+  the two monitors differ by up to 6.7e-05 dB: that is the resolution of these numbers.
+[crossing_te done in 1019.4 s]
+
+# crossing_tm   CPU 4 threads   2026-12-22 14:24
+side view (Hz solver, TM slab mode of the bus layer), h = 25 nm: a 1.0 x 0.5 um guide of the other wiring layer crosses above a 0.5 um film
+  reference member: T-1 = +4.6e-06, R = 3.4e-12, residual 2.3e-08
+  gap um    loss dB, far monitor @ 1271 1291 1311 1331     near monitor                          reflection dB (worst)
+   1.00     0.000752 0.000855 0.000931 0.000966     0.000755 0.000853 0.000922 0.000951       -93.5
+   1.10     0.000419 0.000466 0.000491 0.000484     0.000421 0.000463 0.000483 0.000473       -97.5
+   1.20     0.000221 0.000238 0.000237 0.000210     0.000223 0.000235 0.000231 0.000205      -101.1
+   1.40     0.000046 0.000040 0.000023 -0.000010     0.000049 0.000041 0.000024 -0.000006      -107.0
+   1.60     -0.000000 -0.000009 -0.000024 -0.000047     0.000001 -0.000009 -0.000024 -0.000045      -110.7
+  the two monitors differ by up to 1.5e-05 dB: that is the resolution of these numbers.
+[crossing_tm done in 1258.6 s]
+
+# tmcheck   CPU 4 threads   2026-12-22 13:57   (run as the first part of the transition section, re-filed here unchanged)
+The TM mode solver and its eigenmode expansion against the 2D FDTD (Hz solver): two uniform layers of the film, 0.45 um apart, that overlap
+over a length; light launched in the lower one, power in the upper one at the exit.
+   overlap 10 um: expansion 0.4291 0.4689 0.5093 0.5501;  FDTD (h = 30 nm) 0.4170 0.4633 0.4980 0.5425
+   overlap 20 um: expansion 0.9517 0.9783 0.9941 0.9983;  FDTD (h = 30 nm) 0.9329 0.9613 0.9787 0.9845
+   largest difference 0.019 of the launched power (R -24.5 dB, residual 3e-05, 839 s). The abrupt ends of the layers scatter; the expansion
+   carries forward waves only. A taper of the index cannot be run in the TM solver (one core material), so the TM designs of the transition
+   section rest on the expansion alone; the TE expansion was checked against FDTD on tapers in results/pg_ocs/designed.txt.
+
+# transition   CPU 2 threads   2026-12-22 14:45
+Transition between the wiring layers: two hops through a patch of the same film that is present only there. Each hop: the lower guide
+tapers from the wiring width to a tip while the upper one widens from a tip (side-view eigenmode expansion, 1 um sections, index of each
+width by the effective-index method in the polarisation concerned; tmcheck.txt checks the TM solver). Loss of one hop in dB at
+1271 1291 1311 1331 nm against the oxide on each side of the patch:
+   oxide 0.30 um (layers 1.1 um apart), tips 0.20 um, 400 um long: TE 0.0054 0.0015 0.0068 0.0020   TM 0.0096 0.0039 0.0129 0.0367
+   oxide 0.30 um (layers 1.1 um apart), tips 0.15 um, 400 um long: TE 0.0008 0.0028 0.0024 0.0008   TM 0.0123 0.0149 0.0023 0.0146
+   oxide 0.30 um (layers 1.1 um apart), tips 0.20 um, 600 um long: TE 0.0045 0.0015 0.0023 0.0077   TM 0.0035 0.0261 0.0444 0.0302
+   oxide 0.35 um (layers 1.2 um apart), tips 0.20 um, 400 um long: TE 0.0021 0.0016 0.0042 0.0027   TM 0.0243 0.0116 0.0028 0.0151
+   oxide 0.35 um (layers 1.2 um apart), tips 0.15 um, 400 um long: TE 0.0015 0.0006 0.0030 0.0010   TM 0.0034 0.0075 0.0097 0.0020
+   oxide 0.35 um (layers 1.2 um apart), tips 0.20 um, 600 um long: TE 0.0005 0.0008 0.0023 0.0045   TM 0.0223 0.0034 0.0162 0.0321
+   oxide 0.45 um (layers 1.4 um apart), tips 0.20 um, 400 um long: TE 0.0824 0.0361 0.0419 0.0165   TM 0.0080 0.0022 0.0116 0.0057
+   oxide 0.45 um (layers 1.4 um apart), tips 0.15 um, 400 um long: TE 0.1198 0.0610 0.0418 0.0266   TM 0.0033 0.0027 0.0010 0.0071
+   oxide 0.45 um (layers 1.4 um apart), tips 0.20 um, 600 um long: TE 0.0064 0.0106 0.0006 0.0041   TM 0.0014 0.0116 0.0012 0.0153
+   best per layer gap (the budget chooses the gap together with the crossing loss):
+     layers 1.1 um apart: tips 0.15 um, 400 um per hop: 0.0028 dB (TE), 0.0149 dB (TM) per hop
+     layers 1.2 um apart: tips 0.15 um, 400 um per hop: 0.0030 dB (TE), 0.0097 dB (TM) per hop
+     layers 1.4 um apart: tips 0.20 um, 600 um per hop: 0.0106 dB (TE), 0.0153 dB (TM) per hop
+   The loss is not monotone in the length: what is left in the other supermode beats. Not in these numbers: the real three-dimensional
+   taper and misalignment between the layers. A 0.15 um tip in a 0.5 um film is a demanding etch.
+[transition done in 252.9 s]
+
+# facet   CPU 2 threads   2026-12-22 14:31
+Fibre facet in the 0.5 um film: overlap of the tip mode with a Gaussian fibre mode. Semi-vectorial cross-section solver, one mode per
+polarisation (the scalar solver of results/pg_ocs is not used: see the cross-check of the modes section).
+
+1. Scan at 1301 nm: loss in dB to the fibre mode that suits both polarisations best
+   tips   width um   spacing um   fibre mode um   TE dB    TM dB    TE - TM dB   index TE / TM
+    1      0.15         -              3.25         0.544    0.586     -0.043      1.4503 / 1.4592
+    1      0.20         -              2.00         0.431    0.478     -0.047      1.4580 / 1.4812
+    1      0.25         -              2.00         0.367    0.855     -0.488      1.4799 / 1.5040
+    1      0.30         -              2.00         0.702    1.316     -0.614      1.5011 / 1.5325
+    2      0.15        0.7             2.25         0.250    0.235     +0.016      1.4614 / 1.4761
+    2      0.15        0.9             2.50         0.270    0.267     +0.003      1.4585 / 1.4713
+    2      0.18        0.8             2.00         0.258    0.253     +0.004      1.4678 / 1.4883
+    2      0.20        0.7             2.00         0.227    0.377     -0.151      1.4764 / 1.5043
+    2      0.20        0.8             2.00         0.235    0.350     -0.115      1.4732 / 1.4999
+    2      0.25        0.8             2.00         0.371    0.555     -0.184      1.5017 / 1.5245
+
+2. Chosen: 2 tips of 0.15 um, 0.7 um apart, fibre mode 2.25 um. Over the band:
+   1271 nm: TE 0.224 dB, TM 0.286 dB
+   1331 nm: TE 0.295 dB, TM 0.199 dB
+   used in the budget: TE 0.295 dB, TM 0.286 dB per facet (polarisation-dependent loss of a facet 0.008 dB).
+   Not modelled: the tapers, misalignment, the lens or splice to standard fibre, reflection. SkyWater states less than 0.5 dB for its
+   tapered-fibre packaging without wavelength or structure; the budget is given for both.
+
+3. The facet of results/pg_ocs/match2.txt (two tips of 0.14 um, 0.7 um apart, 0.4 um film; 0.256 dB to a 2.0 um mode by the scalar solver)
+   quasi-TE, semi-vectorial: index 1.4545 (cladding 1.4468); 1.109 dB to the 2.0 um mode; best 0.316 dB, to a 3.50 um mode.
+   The 1.83 dB budget of that file counted 0.317 dB per facet.
+[facet done in 802.1 s]
+
+# thermal   CPU 4 threads   2026-12-22 13:51
+Thermo-optic phase shifter of the nitride strip: 2D heat conduction in the cross-section (src/pic_thermal.jl), heater 3 um wide, 2 um
+of oxide above the core, mode coefficient 2.176e-05 /K (mean of the polarisations), film 20 W/(m K). The other arm of the element is 8 um
+away and the next element 20 um: `arm` and `next` are their temperatures relative to the heated core. The phase that switches is the
+difference between the arms, so the power for pi is P_pi / (1 - arm).
+   oxide below um   trenches (inner edge um)   P_pi mW   arm     next    P_pi between the arms mW   rise 10-90 % us   settle to 99 % us
+       4               none                    109.9    0.216   0.012           140.1                   32.8               76.4
+       4               4                        73.4    0.009   0.000            74.1                   45.7               96.8
+       6               none                     89.1    0.293   0.032           126.1                   52.3              124.9
+       6               3                        39.6    0.000   0.000            39.6                   78.3              165.1
+   Silicon for comparison (results/pg_ocs): 13.5 mW and 20 us. Nitride moves its index nine times less per kelvin.
+   Trenches are an assumption beyond what SkyWater lists (heaters); without them the element needs the first or the third row.
+
+   heater length um   temperature rise between the arms for pi K
+         150                       199
+         210                       142
+         300                       100
+         400                        75
+[thermal done in 342.1 s]
+
+# budget   CPU 4 threads   2026-12-22 16:52
+All-nitride projective-plane switch against Palomar (136 x 136, 2 dB worst case, both polarisations, -38 dB return loss, 108 W).
+
+1. Switch element: Mach-Zehnder of two wavelength-insensitive couplers (redesigned coupler, bulge 1.380 um), the same for both polarisations.
+   Coupler numbers: per wavelength the value furthest from 1/2, the largest loss and the largest reflection over the 3 grids on which the
+   two guides are mirror images (40 and 25 nm, and 30 nm with the axis on a grid line when run: wincconv_*.txt, wincsym_*.txt).
+   pol   kappa @ 1271 1291 1311 1331        coupler loss dB                 leak of an idle element dB        coupler reflection dB
+   TE    0.4950 0.5047 0.5075 0.5093        0.0025 0.0025 0.0025 0.0029         -40.1  -40.5  -36.5  -34.6         -50.1
+   TM    0.4997 0.5024 0.5021 0.5012        0.0027 0.0027 0.0027 0.0027         -65.0  -46.4  -47.7  -52.2         -59.8
+   On the 30 nm grid with the axis off a grid line the two guides are rasterised unequally. That run is kept as a tolerance case:
+   TE    0.4800 0.4893 0.5075 0.5093        0.0025 0.0025 0.0025 0.0030         -28.0  -33.4  -36.5  -34.6         -50.1
+   TM    0.5087 0.5096 0.5080 0.5059        0.0027 0.0027 0.0027 0.0027         -35.2  -34.3  -35.9  -38.6         -53.1
+   The splitting stays flat over the band; its level depends on the phase of the delay section: 10 nm of path difference puts kappa up to
+   0.022 from 1/2 (wincdesign.txt), and a width difference of 1.3 nm between the two arms over that section is the same phase. A fabricated coupler
+   therefore needs its level verified on test structures or trimmed; the budget below is the nominal case, and section 5 gives both.
+   A loss below 0.0025 / 0.0027 dB (TE / TM) is not resolved by the monitors and is counted as that. Idle elements rest unheated, so they leak
+   (1 - 2 kappa)^2; a heated element leaks the assumed floor of -35 dB.
+   length: two couplers of 120.5 um and a heated arm of 200 um (149 K between the arms for pi): 460 um per element, 20 um wide.
+
+2. Layer gap: crossings want the wiring layers far apart, transitions want them close (worst loss of both polarisations with the computed
+   facet and 0.05 dB/cm; a crossing is never counted below 1e-4 dB, the resolution of its FDTD)
+   layers apart um   crossing dB TE / TM      transition (two hops) dB TE / TM    worst path dB
+       1.1           0.00033 / 0.00049            0.0056 / 0.0299                  2.071
+       1.2           0.00020 / 0.00024            0.0060 / 0.0194                  1.596
+       1.4           0.00008 / 0.00005            0.0211 / 0.0306                  1.454
+   chosen: layers 1.4 um apart (oxide 0.45 um on each side of the patch, tips 0.20 um, 600 um per hop).
+   facet (computed overlap): TE 0.295, TM 0.286 dB.
+
+3. Fabric chosen for both polarisations (computed facet, waveguide loss 0.05 dB/cm: an assumption, SkyWater states none)
+   PG(2,5) with 5 ports per point, best 136 x 136 of 155: TE min 1.10, mean 1.24, max 1.42 dB; TM min 1.13, mean 1.27, max 1.45 dB
+   worst path (TM): facets 0.57 + elements 0.11 + crossings 0.16 + transitions 0.22 + propagation 0.39 = 1.45 dB
+   (16 stages, 1592 crossings, 6 transitions with 0.72 cm of tapers counted in them, 7.90 cm of other waveguide); polarisation-dependent loss of a path, facets included, at most 0.031 dB; chip 851 mm^2 (29.2 x 29.2 mm)
+   The chip fits one 26 x 33 mm exposure field (858 mm^2), with nothing to spare.
+   The heated arm sets the size: heater length um / rise between the arms K / element um / chip mm^2
+      150 / 199 / 410 / 758
+      200 / 149 / 460 / 851
+      250 / 120 / 510 / 943  (more than one field)
+      300 / 100 / 560 / 1036  (more than one field)
+
+4. Worst-case loss of both polarisations (dB) against what is not known about the process
+   facet dB \ waveguide loss dB/cm      0.02     0.05     0.10     0.20     0.50
+   0.295 / 0.286 (computed)          1.20     1.45     1.88     2.74*    5.33*
+   0.500 (SkyWater's bound)           1.62     1.88     2.31*    3.17*    5.75*
+   (* above Palomar's 2 dB.) Both polarisations are in every entry: there is no polarisation-diversity term to add.
+
+5. Crosstalk from element leaks, idle elements unheated (every waveguide followed; worst of the wavelengths; random settings and a search)
+   TE: idle leak -34.7 dB at 1331 nm: worst of 20 random -61.3 dB, worst found by search -61.8 dB (with idle elements heated: -61.7 dB)
+   TM: idle leak -35.0 dB at 1271 nm: worst of 20 random -61.5 dB, worst found by search -62.2 dB (with idle elements heated: -61.5 dB)
+   with the two guides of every coupler unequal as on the off-axis 30 nm grid:
+   TE: idle leak -28.0 dB at 1271 nm: worst of 20 random -50.9 dB, worst found by search -50.6 dB (with idle elements heated: -50.6 dB)
+   TM: idle leak -34.3 dB at 1291 nm: worst of 20 random -60.8 dB, worst found by search -61.4 dB (with idle elements heated: -60.7 dB)
+   Crossings are not in this number (the side-view FDTD gives their loss, not what the crossed guide captures).
+
+6. Heater power of 136 connections (only the elements on a path whose state needs the heater are powered)
+   heated elements: 7.2 per path on average, 982 in all (mean of 200 random settings), at most 1024; bound 1429 if every path took its worst
+   no trenches    P_pi 140 mW: 138 W mean, 143 W largest of the random settings, 200 W bound; settles in 76 us
+   with trenches  P_pi 40 mW: 39 W mean, 41 W largest of the random settings, 57 W bound; settles in 165 us
+   Palomar: 108 W for the whole system. The silicon design of results/pg_ocs would take 13.5 mW per heated element.
+
+7. Return loss from the couplers alone (incoherent sum over the two couplers of each stage; facets and transitions not included)
+   40 nm                  TE  -57.5 dB   TM  -60.0 dB
+   30 nm off axis         TE  -50.1 dB   TM  -53.1 dB
+   25 nm                  TE  -56.0 dB   TM  -59.8 dB
+   30 nm on axis          TE  -50.1 dB   TM   -
+   40 nm, twice as long   TE  -53.2 dB   TM  -59.9 dB
+   The reflection of one coupler lies between -60.0 and -50.1 dB from run to run: -45.0 to -35.1 dB for the 32 couplers of a path as an incoherent sum,
+   -20.0 dB if the largest value held and all reflected in phase. Palomar: -38 dB. The range straddles it: not shown either way.
+   The run of twice the length leaves 4e-07 of the peak field in the domain and gives the same reflection: it is a property of the structure as
+   the grid draws it, not of the run length. It changes with the grid, so the 2D model does not fix its value; it needs a measurement.
+
+8. Electro-optic alternative with the thin-film lithium niobate numbers of results/skywater_tfln (1550 nm, assumed geometry)
+   V_pi L 2.24 V cm (push-pull, 5 um electrode gap): 2237 um of electrode for pi at 10 V; two nitride-to-niobate tapers of 40 um (0.0022 dB each) per arm.
+   Element 2570 um long: the chosen fabric would be 4754 mm^2 (5.5 exposure fields), and a circuit switch holds its state, where lithium niobate
+   drifts under a constant voltage (results/skywater_tfln/thermal.txt). No heater power, nanosecond switching, but not for this fabric at this size.
+
+9. Against Palomar
+   insertion loss, both polarisations: 1.45 dB with the computed facet and 0.05 dB/cm (below 2 dB); 1.88 dB with 0.5 dB facets.
+   polarisation: one fabric for both, path PDL <= 0.031 dB (effective-index model for the chip, semi-vectorial facets). The silicon design needed two fabrics and 4.10 dB.
+   crosstalk -61.3 dB (-50.6 dB with unequal coupler guides); return loss term -45.0 to -35.1 dB; heater power 39 to 138 W (Palomar 108 W);
+   settling 76 to 165 us (Palomar: milliseconds).
+   Open: every dimension is assumed, not SkyWater's. The element, the crossing and the transitions are 2D models (effective index): the
+   semi-vectorial solver puts the TM coupling about 5 % above the TE coupling and both about 20 % below this model (modes.txt), which moves the TM
+   coupler to |kappa - 1/2| <= 0.014 unless the lengths are re-centred (wincfit.txt), so the lengths to fabricate need a vector 3D
+   calculation. The facet is a mode overlap without tapers or misalignment. Waveguide loss, heater trenches, the film thickness and the
+   number of nitride layers are process questions. Nothing here is a fabricated or measured device.
+[budget done in 51.3 s]
+
