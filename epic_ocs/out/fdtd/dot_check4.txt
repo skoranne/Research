@@ -1,0 +1,22 @@
+4 x 4 coupler; pairs (1, 4) and (2, 3). worst: smallest root of wI^2 + wQ^2 over the unknown phase of the cell (ideal 0.500); rest: largest share of a^2 or b^2 left in a difference
+nominal  L 193.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.05: weights 0.474 0.494  angle  -91.5  worst 0.472  rest 0.020  light kept 0.969  back 1.1e-06
+fine     L 193.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.04: weights 0.474 0.492  angle  -91.0  worst 0.473  rest 0.020  light kept 0.967  back 9.8e-08
+scan     L 189.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.462 0.443  angle  -90.8  worst 0.442  rest 0.044  light kept 0.906  back 9.2e-05
+scan     L 191.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.476 0.482  angle  -90.4  worst 0.476  rest 0.026  light kept 0.959  back 9.2e-05
+scan     L 195.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.464 0.478  angle  -92.0  worst 0.460  rest 0.019  light kept 0.943  back 9.2e-05
+scan     L 197.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.451 0.450  angle  -92.7  worst 0.439  rest 0.029  light kept 0.901  back 9.2e-05
+size     L 193.0  dw +0.03  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.478 0.496  angle  -91.4  worst 0.476  rest 0.021  light kept 0.974  back 9.5e-05
+size     L 193.0  dw -0.03  dt +0.00  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.462 0.480  angle  -92.3  worst 0.458  rest 0.019  light kept 0.943  back 1.0e-04
+size     L 193.0  dw +0.00  dt +0.02  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.471 0.492  angle  -92.3  worst 0.467  rest 0.022  light kept 0.964  back 9.4e-05
+size     L 193.0  dw +0.00  dt -0.02  dT   +0  1.310 um  edge 0.000  grid 0.08: weights 0.478 0.483  angle  -90.6  worst 0.477  rest 0.013  light kept 0.961  back 9.2e-05
+heat     L 193.0  dw +0.00  dt +0.00  dT  -67  1.310 um  edge 0.000  grid 0.05: weights 0.474 0.494  angle  -91.5  worst 0.472  rest 0.019  light kept 0.969  back 1.1e-06
+heat     L 193.0  dw +0.00  dt +0.00  dT  +98  1.310 um  edge 0.000  grid 0.05: weights 0.474 0.494  angle  -91.6  worst 0.472  rest 0.021  light kept 0.969  back 1.2e-06
+heat     L 193.0  dw +0.00  dt +0.00  dT   +0  1.291 um  edge 0.000  grid 0.05: weights 0.464 0.461  angle  -92.1  worst 0.454  rest 0.037  light kept 0.927  back 2.1e-06
+heat     L 193.0  dw +0.00  dt +0.00  dT   +0  1.331 um  edge 0.000  grid 0.05: weights 0.463 0.466  angle  -92.1  worst 0.455  rest 0.019  light kept 0.929  back 2.2e-06
+ler      L 193.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.002  grid 0.08: weights 0.470 0.490  angle  -91.4  worst 0.469  rest 0.014  light kept 0.961  back 9.5e-05
+ler      L 193.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.002  grid 0.08: weights 0.473 0.490  angle  -91.6  worst 0.471  rest 0.019  light kept 0.964  back 8.7e-05
+ler      L 193.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.002  grid 0.08: weights 0.471 0.488  angle  -91.2  worst 0.469  rest 0.017  light kept 0.960  back 1.1e-04
+ler      L 193.0  dw +0.00  dt +0.00  dT   +0  1.310 um  edge 0.002  grid 0.08: weights 0.471 0.490  angle  -91.4  worst 0.469  rest 0.019  light kept 0.962  back 1.0e-04
+12 signed pairs, both differences, FDTD against the matrix: largest deviation 0.0000 of full scale
+10 products after calibration on two others, no random signs: largest error 0.0293; their sum 2.2139, exact 2.2943
+the same with the a^2 and b^2 rest removed (what the random signs do in a sum): largest error 0.0000; sum 2.2943

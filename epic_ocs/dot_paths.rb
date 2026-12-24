@@ -1,5 +1,5 @@
-# Which bus feeds which cell, read back from the mask alone.  klayout -b -r dot_paths.rb -rd input=out/dot8.gds -rd n=8 [-rd plant=1]      plant=1 removes one tap
-require "json"; ly = RBA::Layout.new; ly.read($input); t = ly.top_cell; n = $n.to_i; reg = lambda { |l, d| RBA::Region.new(t.begin_shapes_rec(ly.layer(l, d))).merged }
+# Which bus feeds which cell, read back from the mask alone.  klayout -b -r dot_paths.rb -rd input=out/dot8.gds -rd n=8 [-rd pd=4] [-rd plant=1]      plant=1 removes one tap
+require "json"; ly = RBA::Layout.new; ly.read($input); t = ly.top_cell; n = $n.to_i; npd = $pd ? $pd.to_i : 2; reg = lambda { |l, d| RBA::Region.new(t.begin_shapes_rec(ly.layer(l, d))).merged }
 lj = {}; ly.layer_infos.each { |i| lj[[i.layer, i.datatype]] = 1 }; k = JSON.parse(File.read("sp90v/tech.json"))["layers"]; g = lambda { |s| reg.call(*k[s]) }
 wg, x, ln, pd, cp = g.call("WG"), g.call("XING"), g.call("LN"), g.call("PD"), g.call("COUPLER"); u = 1000
 taps = RBA::Region.new; cp.each { |p| b = p.bbox; taps.insert(p) if [b.width, b.height].min < 30 * u }
@@ -14,5 +14,5 @@ x.each { |p| b = p.bbox; m = b.center; e = 200; w = 400
   link.call(l[0], r[0]) if l[0] && r[0]; link.call(o[0], d[0]) if o[0] && d[0] }
 taps.each { |p| a = at.call(p.bbox); cs = a.select { |i| cellnet[i] }; bs = a.reject { |i| cellnet[i] }; cs.each { |i| bs.each { |j| src[i] << j } }; cs.combination(2) { |i, j| src[i] << j; src[j] << i } if bs.empty? }
 pairs = cellnet.keys.map { |i| src[i].map { |j| cellnet[j] ? "cell" : f.call(j) }.uniq.sort_by(&:to_s) }; bus = pairs.flatten.uniq; mod = bus.map { |b| ln.interacting(RBA::Region.new(net.each_with_index.select { |_, i| f.call(i) == b }.map(&:first))).count }
-ok = pairs.size == n * n && pairs.uniq.size == n * n && pairs.all? { |p| p.size == 2 } && bus.size == 2 * n && bus.all? { |b| pairs.count { |p| p.include?(b) } == n } && cellnet.values.all? { |v| v == 2 } && mod.all? { |m| m == 1 }
-puts "cells #{pairs.size}, buses #{bus.size}, distinct (row, column) pairs #{pairs.uniq.size}, cells with two diodes #{cellnet.values.count(2)}, buses fed by one modulator #{mod.count(1)}: #{ok ? 'PASS' : 'FAIL'}"
+ok = pairs.size == n * n && pairs.uniq.size == n * n && pairs.all? { |p| p.size == 2 } && bus.size == 2 * n && bus.all? { |b| pairs.count { |p| p.include?(b) } == n } && cellnet.values.all? { |v| v == npd } && mod.all? { |m| m == 1 }
+puts "cells #{pairs.size}, buses #{bus.size}, distinct (row, column) pairs #{pairs.uniq.size}, cells with #{npd} diodes #{cellnet.values.count(npd)}, buses fed by one modulator #{mod.count(1)}: #{ok ? 'PASS' : 'FAIL'}"

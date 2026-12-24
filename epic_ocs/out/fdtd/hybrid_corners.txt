@@ -1,0 +1,16 @@
+nominal                worst 0.475  rest 0.023  light kept 0.973  angle -92.6
+length -4.0            worst 0.416  rest 0.045  light kept 0.879  angle -93.4
+length -2.0            worst 0.460  rest 0.027  light kept 0.946  angle -92.7
+length 2.0             worst 0.469  rest 0.023  light kept 0.964  angle -93.0
+length 4.0             worst 0.447  rest 0.021  light kept 0.924  angle -93.3
+width 0.03             worst 0.471  rest 0.021  light kept 0.967  angle -92.7
+width -0.03            worst 0.473  rest 0.025  light kept 0.970  angle -92.7
+thickness 0.02         worst 0.471  rest 0.020  light kept 0.965  angle -92.4
+thickness -0.02        worst 0.474  rest 0.024  light kept 0.973  angle -92.8
+temperature -67.0 K    worst 0.475  rest 0.023  light kept 0.973  angle -92.6
+temperature 98.0 K     worst 0.475  rest 0.023  light kept 0.972  angle -92.6
+wavelength 1.271       worst 0.351  rest 0.066  light kept 0.780  angle -94.1
+wavelength 1.291       worst 0.440  rest 0.035  light kept 0.916  angle -92.9
+wavelength 1.331       worst 0.456  rest 0.018  light kept 0.941  angle -93.3
+width, thickness, T +  worst 0.459  rest 0.028  light kept 0.945  angle -92.8
+width, thickness, T -  worst 0.467  rest 0.023  light kept 0.960  angle -93.0

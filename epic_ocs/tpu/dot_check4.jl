@@ -1,0 +1,14 @@
+# One-pass cell: FDTD of the 4 x 4 coupler with signed pairs (out/fdtd/dotcell4.txt) against its transfer matrix used in dot_engine.jl, products after calibration, and corners.
+#   julia tpu/dot_check4.jl    -> out/fdtd/dot_check4.txt
+using Printf; const O = joinpath(@__DIR__, "..", "out", "fdtd"); io = open(joinpath(O, "dot_check4.txt"), "w"); pr(x) = (println(x); println(io, x))
+rd(p) = isfile(joinpath(O, "hybrid_$p.txt")) ? [split(l, '\t') for l in readlines(joinpath(O, "hybrid_$p.txt"))[2:end]] : []; mat(f) = (z = parse.(Float64, f[11:26]); reshape(complex.(z[1:2:end], z[2:2:end]), 4, 2)); H = mat(rd("nominal")[1]); md = sin(1.8π / 20)
+pr("4 x 4 coupler; pairs (1, 4) and (2, 3). worst: smallest root of wI^2 + wQ^2 over the unknown phase of the cell (ideal 0.500); rest: largest share of a^2 or b^2 left in a difference")
+for p in ("nominal", "fine", "scan", "size", "heat", "ler"), f in rd(p); h = mat(f); x = h[:, 1] .* conj.(h[:, 2]); k = [x[1] - x[4], x[2] - x[3]]; w = sqrt(max(0, sum(abs2, k) - abs(sum(k .^ 2))) / 2); im_ = maximum(abs(abs2(h[a, i]) - abs2(h[b, i])) for (a, b) in ((1, 4), (2, 3)) for i in 1:2)
+    pr(@sprintf("%-8s L %5.1f  dw %+.2f  dt %+.2f  dT %+4.0f  %.3f um  edge %.3f  grid %.2f: weights %.3f %.3f  angle %6.1f  worst %.3f  rest %.3f  light kept %.3f  back %.1e", f[1], parse.(Float64, f[2:7])..., parse(Float64, f[9]), abs.(k)..., rad2deg(angle(k[1] / k[2])), w, im_, sum(abs2, h) / 2, parse(Float64, f[10]))); end
+c = [parse.(Float64, split(l, '\t')) for l in readlines(joinpath(O, "dotcell4.txt"))[2:end]]; model(r) = abs2.(H * [md * r[1], md * r[2] * cis(0.7)]); unit = sum(sum(r[3:6]) for r in c) / sum(sum(model(r)) for r in c)
+df(v) = [v[1] - v[4], v[2] - v[3]]; D = [df(r[3:6]) ./ unit for r in c]; pr(@sprintf("12 signed pairs, both differences, FDTD against the matrix: largest deviation %.4f of full scale", maximum(maximum(abs, D[i] - df(model(c[i]))) for i in 1:12) / 2md^2))
+pq = [r[1] * r[2] for r in c]; w = [sum(D[i][q] * pq[i] for i in 1:2) / sum(abs2, pq[1:2]) for q in 1:2]; est(q) = [sum(D[i][q] .* w[q]) / sum(abs2, w[q]) for i in 3:12]
+pr(@sprintf("10 products after calibration on two others, no random signs: largest error %.4f; their sum %.4f, exact %.4f", maximum(abs, est(1:2) - pq[3:12]), sum(est(1:2)), sum(pq[3:12])))
+# the random signs remove a^2 and b^2: here with their shares from the matrix, taken off, as K/2 slots of either sign do
+rst(r, i) = md^2 .* (r[1]^2 .* df(abs2.(H[:, 1])) .+ r[2]^2 .* df(abs2.(H[:, 2]))); D .= [D[i] - rst(c[i], i) for i in 1:12]; w .= [sum(D[i][q] * pq[i] for i in 1:2) / sum(abs2, pq[1:2]) for q in 1:2]
+pr(@sprintf("the same with the a^2 and b^2 rest removed (what the random signs do in a sum): largest error %.4f; sum %.4f", maximum(abs, est(1:2) - pq[3:12]), sum(est(1:2)))); close(io)

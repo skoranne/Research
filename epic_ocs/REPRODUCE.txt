@@ -51,10 +51,17 @@ budget           julia $M tpu/tpu_optics.jl            -> out/fdtd/optics_summar
                  julia $M tpu/optical_energy.jl        -> out/fdtd/energy.txt  (light, drive, converters by digit width)
 summing array    cd fdtd; ./gpu.sh dot_fdtd.jl tapscan;  ./gpu.sh dot_fdtd.jl tap 16.12 17.87 20.06 22.83 26.68 32.61 43.63;  ./gpu.sh dot_fdtd.jl cell
                  (without the GPU host: julia -t 8 --project=../../julia/MetaFD dot_fdtd.jl ..., results in fdtd/out)
+one-pass cell    cd fdtd; julia -t 8 --project=../../julia/MetaFD hybrid_modes.jl   -> out/fdtd/hybrid_modes.txt  (scan of 4 x 4 couplers; the one used is M44 in parts.jl)
+                 ./gpu.sh dot_fdtd.jl hybrid PART     PART... = nominal fine scan size heat ler (one file each, finished cases are skipped);  ./gpu.sh dot_fdtd.jl cell4
+                 size, scan and ler were run on the Mac with GRID=0.08 (julia -t 8 --project=../../julia/MetaFD dot_fdtd.jl hybrid size, results in fdtd/out); nominal on 0.04, 0.05 and 0.08 agrees
+                 return code 99 means that the memory guard of the host stopped the run: start that part again
+                 julia -t 8 --project=../../julia/MetaFD hybrid_corners.jl   -> out/fdtd/hybrid_corners.txt  (all corners by mode propagation, seconds)
+                 julia tpu/dot_check4.jl               -> out/fdtd/dot_check4.txt  (transfer, corners, FDTD products against the model)
+                 python3 gen_dot.py 8 iq  (or 32 iq)   -> out/dot8iq.gds;  rule check as below;  klayout -b -r dot_paths.rb -rd input=out/dot8iq.gds -rd n=8 -rd pd=4;  python3 draw_dot.py dot8iq
 integrator       cd eic; ./run_int.sh > pd_int_results.txt;  MODE=range ./run_int.sh > pd_int_range.txt;  MODE=max ./run_int.sh > pd_int_max.txt
                  (ngspice in the iic-osic-tools image on the GPU host, CPU only, 5 to 15 min);  julia int_table.jl  -> pd_int_table.txt, out/fdtd/integrator.txt
                  python3 gen_pd_int.py;  ./check_cell.sh pd_int 's/^MI1 on x /MI1 on xr /'   rules 0, match, mismatch;  python3 draw_pd_int.py
-                 julia -t 8 tpu/dot_engine.jl          -> out/fdtd/dot_engine.txt  (attention accuracy, controls, energy at equal accuracy)
+                 julia -t 8 tpu/dot_engine.jl          -> out/fdtd/dot_engine.txt  (attention accuracy, controls, energy at equal accuracy, one and two passes)
                  julia tpu/dot_check.jl                -> out/fdtd/dot_check.txt   (FDTD cell against the model)
                  python3 gen_dot.py 8   (or 32)        -> out/dot8.gds;  klayout -b -r sp90v/sp90v.drc -rd input=$PWD/out/dot8.gds -rd output=$PWD/out/dot8.lyrdb
                  klayout -b -r dot_paths.rb -rd input=out/dot8.gds -rd n=8   must PASS;  with -rd plant=1 must FAIL;  python3 draw_dot.py

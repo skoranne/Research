@@ -208,19 +208,25 @@ whole electronic tile with its 16 processing elements.
 
 A lower energy needs a different machine (Fig.~\ref{fig:dot}). An array of $N\times N$ cells computes $C=AB$. Row bus $i$ carries
 $a_{ik}$ and column bus $j$ carries $b_{kj}$ in time slot $k$, as signed amplitudes. Each cell takes $1/N$ of both buses and interferes them, and
-a photodiode pair adds up the charge over all $K$ slots before one reading. The sum is run in two passes, with $0$ and $90$ degrees on the $a$ side, so
-the unknown phase of a cell is removed by its two calibrated weights. Random signs on $b$ suppress the terms in $a^2$ and $b^2$. Inputs have $6$ bits
+a photodiode pair adds up the charge over all $K$ slots before one reading. The unknown phase of a cell is
+removed by reading two sums, $90$ degrees apart, with two calibrated weights. The first version ran every sum twice. The second (Fig.~\ref{fig:dotiq}) reads both in one
+pass: a $4\times4$ multimode coupler ($11.75\times193\,\mu$m, inputs on guides $1$ and $2$) feeds the diode pairs $(1,4)$ and $(2,3)$, each with its own integrator. Random signs on $b$ suppress the terms in $a^2$ and $b^2$. Inputs have $6$ bits
 with one exponent per row or column, the reading has $7$ bits.
 
 \begin{figure}[tb]\centering
 \includegraphics[width=0.95\textwidth]{pgocs_fig_dot.png}
-\caption{Summing optical multiplier with $8\times8$ cells, and one cell. Pads and converters are not drawn; the integrator is in Fig.~\ref{fig:integ}.}\label{fig:dot}
+\caption{Two-pass version with $8\times8$ cells, and one cell. Pads and converters are not drawn; the integrator is in Fig.~\ref{fig:integ}.}\label{fig:dot}
+\end{figure}
+\begin{figure}[tb]\centering
+\includegraphics[width=0.95\textwidth]{pgocs_fig_dot_iq.png}
+\caption{One-pass version: a $4\times4$ coupler and two diode pairs in each cell.}\label{fig:dotiq}
 \end{figure}
 
 \textbf{Accuracy.} The test is one attention head: $64$ tokens, $64$ dimensions, six synthetic data sets, no trained model. With the
-integrator below, $3.3$\,V, $1\,\mu$W per input and electrodes of $2.55$\,mm the scores have an rms error of $9.3\%$ and the output $19.3\%$; a five bit
+integrator below, $3.3$\,V, $2\,\mu$W per input and electrodes of $2.55$\,mm the one-pass array has an rms error of $9.1\%$ in the scores and $18.8\%$ in the output (two passes of
+$1\,\mu$W, the same light: $9.3\%$ and $19.5\%$); a five bit
 electronic unit gives $8.3\%$ and $10.1\%$. The largest score is the right one in $99.7\%$ of the rows, as with exact arithmetic. Without the random signs the
-output error is $37\%$; with one quadrature it is $222\%$. The result is \emph{not} BF16 accurate.
+output error is $28\%$; without the second diode pair it is $93\%$. The result is \emph{not} BF16 accurate.
 
 \textbf{The integrator} (Fig.~\ref{fig:integ}) is a SKY130 cell. The diode pair ($0.6$\,pF assumed, $0.68$\,pF with the pad) charges its own capacitance, so nothing runs during
 the sum. Then one clocked differential pair amplifies the voltage for $20$\,ns onto two capacitors. The reference side floats on an equal
@@ -236,25 +242,28 @@ rejected. Wiring capacitances were not extracted. The reference voltage, bias an
 \end{figure}
 
 \textbf{FDTD.} The side couplers take the wanted share of $1/8$ to $1/2$ within $1\%$ of its value, with $-57$\,dB of back reflection. A width error of
-$30$\,nm changes a share by up to $10\%$ and $20$\,nm of wavelength by $15\%$, so an array works at one wavelength and is calibrated. The interference cell was run for $12$ signed pairs at $1.8$\,V and an arbitrary phase of $0.7$\,rad. Calibrated on two pairs, it gives the other ten products within $0.0013$ of full scale, and their sum as $2.291$ against $2.294$. One cell and the couplers were simulated, not the whole array.
+$30$\,nm changes a share by up to $10\%$ and $20$\,nm of wavelength by $15\%$, so an array works at one wavelength and is calibrated. The interference cell was run for $12$ signed pairs at $1.8$\,V and an arbitrary phase of $0.7$\,rad. Calibrated on two pairs, it gives the other ten products within $0.0013$ of full scale, and their sum as $2.291$ against $2.294$. The $4\times4$ coupler keeps $96.9\%$ of the light and its two pairs are $91.5$ degrees apart. Over $\pm30$\,nm
+of width, $\pm20$\,nm of thickness, $-40$ to $125^\circ$C and $\pm20$\,nm of wavelength the weakest response stays at $0.454$ or more (ideal $0.5$). Edges with $2$\,nm of roughness change it by less than $0.01$. For the same $12$ pairs its transfer matrix predicts the
+FDTD powers within $10^{-4}$ of full scale. The parts in $a^2$ and $b^2$, up to $2\%$, move the ten-term sum to $2.214$; with them taken off, as the random signs do, it is $2.294$. One cell and the couplers were simulated, not the whole array.
 
-\textbf{Layout.} Arrays with $8\times8$ cells ($17.4\times4.5$\,mm) and $32\times32$ cells ($28.6\times17.4$\,mm) pass the rules of the invented kit. A trace of the mask finds every
+\textbf{Layout.} Arrays with $8\times8$ cells ($17.4\times4.5$\,mm) and $32\times32$ cells ($28.6\times17.4$\,mm) pass the rules of the invented kit, and so do the one-pass arrays ($15.9\times5.7$ and $30.5\times22.0$\,mm). A trace of the mask finds every
 row and column pair exactly once, and reports a tap that was removed on purpose.
 
-\textbf{Energy at equal accuracy.} Drive voltage, light and electrode length are chosen for the lowest energy at the error of an electronic unit with the same sum.
+\textbf{Energy at equal accuracy.} Drive voltage, light and the bits of the reading ($7$ or $8$) are chosen for the lowest energy at the error of an electronic unit with the same sum.
 \begin{center}\small
-\begin{tabular}{@{}rrlrrrr@{}}\toprule
-$K$ & cells & same error as & electronic (pJ) & laser & drive & optical total (pJ) \\ \midrule
-64 & $8\times8$ & 5 bit & 1.63 & 1.28 & 1.48 & 3.62 \\
-64 & $32\times32$ & 5 bit & 1.63 & 1.28 & 0.37 & 2.02 \\
-64 & $32\times32$ & 4 bit & 1.30 & 0.32 & 0.37 & 1.06 \\
-256 & $32\times32$ & 5 bit & 1.63 & 5.12 & 0.12 & 5.46 \\
-256 & $32\times32$ & 4 bit & 1.30 & 0.32 & 0.11 & 0.65 \\
-1024 & $32\times32$ & 4 bit & 1.30 & 0.32 & 0.11 & 0.61 \\ \bottomrule
+\begin{tabular}{@{}rrlrrr@{}}\toprule
+$K$ & cells & same error as & electronic (pJ) & two passes (pJ) & one pass (pJ) \\ \midrule
+64 & $8\times8$ & 5 bit & 1.63 & 2.47 & 1.70 \\
+64 & $32\times32$ & 5 bit & 1.63 & 1.28 & 1.01 \\
+64 & $32\times32$ & 4 bit & 1.30 & 0.87 & 0.67 \\
+256 & $32\times32$ & 5 bit & 1.63 & 0.91 & 0.65 \\
+256 & $32\times32$ & 4 bit & 1.30 & 0.57 & 0.40 \\
+1024 & $32\times32$ & 4 bit & 1.30 & 0.45 & 0.31 \\ \bottomrule
 \end{tabular}\end{center}
-Light loses at five bits. At four bits and $32\times32$ cells it wins by $1.2$ times for $K=64$ and by about two for $K\ge256$. The second pass costs as much drive energy as the
-first; it is needed because one diode pair cannot keep two sums apart. All columns assume a laser of $10\%$ efficiency, $3$\,dB of path loss and $20$\,fJ per
-converter level; the reading contains the simulated integrator. The exponent logic, clock, bias and calibration control are not counted, and could remove the gain.
+One pass halves the drive and input converter energy and the time. It saves no light: each diode pair gets half of it, so the light per slot is
+doubled for the same noise. The cell grows from $460\times270$ to $600\times340\,\mu$m and needs two integrators. An error as low as a five bit unit is not reached for $K=1024$.
+All columns assume a laser of $10\%$ efficiency, $3$\,dB of path loss and $20$\,fJ per converter level; the reading contains the simulated integrator. The exponent logic, clock,
+bias and calibration control are not counted, and could remove the gain.
 
 \subsection{How to repeat it}\label{sec:epicrepro}
 

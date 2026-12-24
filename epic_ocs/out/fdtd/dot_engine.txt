@@ -4,42 +4,70 @@ electronic, 8 bit block floating point, exact sums         scores   0.98 %   out
 electronic, 6 bit block floating point, exact sums         scores   4.03 %   output   5.75 %   right key 0.997 (exact 0.997)   same choice 1.000
 electronic, 5 bit block floating point, exact sums         scores   8.30 %   output  10.11 %   right key 0.997 (exact 0.997)   same choice 1.000
 electronic, 4 bit block floating point, exact sums         scores  17.71 %   output  18.99 %   right key 0.997 (exact 0.997)   same choice 1.000
-optical, 6 bit in, 7 bit reading, 3.3 V, 1 uW              scores   9.30 %   output  19.32 %   right key 0.997 (exact 0.997)   same choice 1.000
-5 bit in, 6 bit reading                                    scores  15.85 %   output  25.16 %   right key 0.997 (exact 0.997)   same choice 0.997
-8 bit in, 8 bit reading                                    scores   6.75 %   output  17.14 %   right key 0.997 (exact 0.997)   same choice 1.000
-light 0.25 uW                                              scores  23.87 %   output  59.79 %   right key 0.997 (exact 0.997)   same choice 0.997
-light 4 uW                                                 scores   8.21 %   output  15.54 %   right key 0.992 (exact 0.997)   same choice 0.995
-noise off                                                  scores   7.75 %   output  13.01 %   right key 0.997 (exact 0.997)   same choice 1.000
-broadband receiver, 10300 electrons                        scores  67.32 %   output 174.58 %   right key 0.924 (exact 0.997)   same choice 0.924
-control: no sign changes                                   scores  10.34 %   output  36.89 %   right key 0.997 (exact 0.997)   same choice 0.997
-control: one quadrature only                               scores 135.66 %   output 222.30 %   right key 0.682 (exact 0.997)   same choice 0.682
-phase drift 0.1 rad since calibration                      scores   9.38 %   output  19.34 %   right key 0.997 (exact 0.997)   same choice 1.000
-phase drift 0.3 rad                                        scores  12.09 %   output  23.05 %   right key 0.997 (exact 0.997)   same choice 0.997
-no saturation, no offsets                                  scores   8.40 %   output  17.82 %   right key 0.997 (exact 0.997)   same choice 0.997
-saturation at half the charge                              scores   8.84 %   output  19.05 %   right key 0.997 (exact 0.997)   same choice 1.000
-coupler width +30 nm                                       scores   9.17 %   output  18.79 %   right key 0.997 (exact 0.997)   same choice 1.000
-coupler width -30 nm                                       scores   9.54 %   output  20.12 %   right key 0.997 (exact 0.997)   same choice 1.000
-coupler +98 K                                              scores   9.24 %   output  19.04 %   right key 0.997 (exact 0.997)   same choice 1.000
-coupler at 1.271 um                                        scores   8.94 %   output  17.95 %   right key 0.997 (exact 0.997)   same choice 0.997
+ONE PASS, 6 bit in, 7 bit reading, 3.3 V, 2 uW             scores   9.11 %   output  18.82 %   right key 0.997 (exact 0.997)   same choice 1.000
+one pass, 1 uW                                             scores  13.88 %   output  32.98 %   right key 0.997 (exact 0.997)   same choice 1.000
+one pass, noise off                                        scores   7.48 %   output  11.91 %   right key 0.997 (exact 0.997)   same choice 1.000
+one pass, control: no sign changes                         scores  10.49 %   output  28.30 %   right key 0.997 (exact 0.997)   same choice 0.997
+one pass, control: second diode pair not used              scores  41.09 %   output  93.28 %   right key 0.938 (exact 0.997)   same choice 0.940
+one pass, phase drift 0.3 rad                              scores  12.03 %   output  23.33 %   right key 0.997 (exact 0.997)   same choice 1.000
+one pass, hybrid width +30 nm                              scores   9.05 %   output  18.83 %   right key 0.997 (exact 0.997)   same choice 1.000
+one pass, hybrid width -30 nm                              scores   9.43 %   output  19.83 %   right key 0.997 (exact 0.997)   same choice 1.000
+one pass, hybrid +98 K                                     scores   9.11 %   output  18.83 %   right key 0.997 (exact 0.997)   same choice 1.000
+one pass, hybrid at 1.291 um                               scores  10.07 %   output  22.20 %   right key 0.997 (exact 0.997)   same choice 0.997
+two passes, 6 bit in, 7 bit reading, 3.3 V, 1 uW           scores   9.32 %   output  19.46 %   right key 0.997 (exact 0.997)   same choice 1.000
+5 bit in, 6 bit reading                                    scores  15.87 %   output  25.24 %   right key 0.997 (exact 0.997)   same choice 0.997
+8 bit in, 8 bit reading                                    scores   6.73 %   output  17.48 %   right key 0.997 (exact 0.997)   same choice 1.000
+light 0.25 uW                                              scores  23.74 %   output  61.49 %   right key 0.997 (exact 0.997)   same choice 0.997
+light 4 uW                                                 scores   8.19 %   output  15.49 %   right key 0.992 (exact 0.997)   same choice 0.995
+noise off                                                  scores   7.75 %   output  13.02 %   right key 0.997 (exact 0.997)   same choice 1.000
+broadband receiver, 10300 electrons                        scores  67.47 %   output 176.37 %   right key 0.927 (exact 0.997)   same choice 0.927
+control: no sign changes                                   scores  10.50 %   output  37.08 %   right key 0.997 (exact 0.997)   same choice 0.997
+control: one quadrature only                               scores 122.28 %   output 230.07 %   right key 0.701 (exact 0.997)   same choice 0.701
+phase drift 0.1 rad since calibration                      scores   9.37 %   output  19.59 %   right key 0.997 (exact 0.997)   same choice 1.000
+phase drift 0.3 rad                                        scores  12.04 %   output  23.86 %   right key 0.997 (exact 0.997)   same choice 0.997
+no saturation, no offsets                                  scores   8.35 %   output  18.13 %   right key 0.997 (exact 0.997)   same choice 1.000
+saturation at half the charge                              scores   8.87 %   output  19.40 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler width +30 nm                                       scores   9.17 %   output  18.95 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler width -30 nm                                       scores   9.55 %   output  20.40 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler +98 K                                              scores   9.26 %   output  19.23 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler at 1.271 um                                        scores   9.01 %   output  17.97 %   right key 0.997 (exact 0.997)   same choice 0.997
 
 lowest energy per product (pJ) at the error of an electronic unit with the same sum; electronic: Horowitz 2014 scaled to 130 nm, multiplier and 20 bit adder
-sum   cells     same error as  error   electronic | optical: laser  drive  converters  reading  arithmetic  total |  drive V  electrode mm  light uW
-  64   8 x  8   5 bit          8.3 %    1.63     |          1.280  1.484  0.640       0.129    0.083       3.62  |  1.8      10.2        0.80
-  64  32 x 32   5 bit          8.3 %    1.63     |          1.280  0.371  0.160       0.129    0.083       2.02  |  1.8      10.2        0.80
-  64  64 x 64   5 bit          8.3 %    1.63     |          0.640  0.623  0.080       0.129    0.083       1.56  |  3.3      10.2        0.40
-  64   8 x  8   4 bit         17.3 %    1.30     |          0.640  0.458  0.640       0.129    0.083       1.95  |  1.0      10.2        0.40
-  64  32 x 32   4 bit         17.3 %    1.30     |          0.320  0.371  0.160       0.129    0.083       1.06  |  1.8      10.2        0.20
-  64  64 x 64   4 bit         17.3 %    1.30     |          0.320  0.185  0.080       0.129    0.083       0.80  |  1.8      10.2        0.20
- 256   8 x  8   5 bit          7.5 %    1.63     |          5.120  0.492  0.640       0.032    0.021       6.31  |  1.8       2.5        3.20
- 256  32 x 32   5 bit          7.5 %    1.63     |          5.120  0.123  0.160       0.032    0.021       5.46  |  1.8       2.5        3.20
- 256  64 x 64   5 bit          7.5 %    1.63     |          5.120  0.062  0.080       0.032    0.021       5.31  |  1.8       2.5        3.20
- 256   8 x  8   4 bit         16.1 %    1.30     |          0.320  0.458  0.640       0.032    0.021       1.47  |  1.0      10.2        0.20
- 256  32 x 32   4 bit         16.1 %    1.30     |          0.320  0.114  0.160       0.032    0.021       0.65  |  1.0      10.2        0.20
- 256  64 x 64   4 bit         16.1 %    1.30     |          0.160  0.185  0.080       0.032    0.021       0.48  |  1.8      10.2        0.10
-1024   8 x  8   5 bit          5.6 %    1.63     | not reached
-1024  32 x 32   5 bit          5.6 %    1.63     | not reached
-1024  64 x 64   5 bit          5.6 %    1.63     | not reached
-1024   8 x  8   4 bit         12.3 %    1.30     |          0.320  0.458  0.640       0.008    0.005       1.43  |  1.0      10.2        0.20
-1024  32 x 32   4 bit         12.3 %    1.30     |          0.320  0.114  0.160       0.008    0.005       0.61  |  1.0      10.2        0.20
-1024  64 x 64   4 bit         12.3 %    1.30     |          0.160  0.185  0.080       0.008    0.005       0.44  |  1.8      10.2        0.10
+passes  sum   cells     same error as  error   electronic | optical: laser  drive  converters  reading  arithmetic  total |  drive V  electrode mm  light uW  reading bits
+  2     64   8 x  8   5 bit          8.3 %    1.63     |          1.076  0.458  0.640       0.209    0.083       2.47  |  1.0      10.2        0.67      8
+  1     64   8 x  8   5 bit          8.3 %    1.63     |          0.640  0.449  0.320       0.209    0.083       1.70  |  1.4      10.2        0.80      8
+  2     64  32 x 32   5 bit          8.3 %    1.63     |          0.453  0.371  0.160       0.209    0.083       1.28  |  1.8      10.2        0.28      8
+  1     64  32 x 32   5 bit          8.3 %    1.63     |          0.453  0.185  0.080       0.209    0.083       1.01  |  1.8      10.2        0.57      8
+  2     64  64 x 64   5 bit          8.3 %    1.63     |          0.453  0.185  0.080       0.209    0.083       1.01  |  1.8      10.2        0.28      8
+  1     64  64 x 64   5 bit          8.3 %    1.63     |          0.453  0.093  0.040       0.209    0.083       0.88  |  1.8      10.2        0.57      8
+  2     64   8 x  8   4 bit         17.7 %    1.30     |          0.453  0.458  0.640       0.129    0.083       1.76  |  1.0      10.2        0.28      7
+  1     64   8 x  8   4 bit         17.7 %    1.30     |          0.453  0.229  0.320       0.129    0.083       1.21  |  1.0      10.2        0.57      7
+  2     64  32 x 32   4 bit         17.7 %    1.30     |          0.269  0.224  0.160       0.129    0.083       0.87  |  1.4      10.2        0.17      7
+  1     64  32 x 32   4 bit         17.7 %    1.30     |          0.190  0.185  0.080       0.129    0.083       0.67  |  1.8      10.2        0.24      7
+  2     64  64 x 64   4 bit         17.7 %    1.30     |          0.190  0.185  0.080       0.129    0.083       0.67  |  1.8      10.2        0.12      7
+  1     64  64 x 64   4 bit         17.7 %    1.30     |          0.190  0.093  0.040       0.129    0.083       0.53  |  1.8      10.2        0.24      7
+  2    256   8 x  8   5 bit          7.5 %    1.63     |          0.761  0.458  0.640       0.052    0.021       1.93  |  1.0      10.2        0.48      8
+  1    256   8 x  8   5 bit          7.5 %    1.63     |          0.381  0.449  0.320       0.052    0.021       1.22  |  1.4      10.2        0.48      8
+  2    256  32 x 32   5 bit          7.5 %    1.63     |          0.453  0.224  0.160       0.052    0.021       0.91  |  1.4      10.2        0.28      8
+  1    256  32 x 32   5 bit          7.5 %    1.63     |          0.381  0.112  0.080       0.052    0.021       0.65  |  1.4      10.2        0.48      8
+  2    256  64 x 64   5 bit          7.5 %    1.63     |          0.320  0.185  0.080       0.052    0.021       0.66  |  1.8      10.2        0.20      8
+  1    256  64 x 64   5 bit          7.5 %    1.63     |          0.226  0.179  0.040       0.052    0.021       0.52  |  2.5      10.2        0.28      8
+  2    256   8 x  8   4 bit         16.1 %    1.30     |          0.226  0.458  0.640       0.052    0.021       1.40  |  1.0      10.2        0.14      8
+  1    256   8 x  8   4 bit         16.1 %    1.30     |          0.226  0.229  0.320       0.052    0.021       0.85  |  1.0      10.2        0.28      8
+  2    256  32 x 32   4 bit         16.1 %    1.30     |          0.226  0.114  0.160       0.052    0.021       0.57  |  1.0      10.2        0.14      8
+  1    256  32 x 32   4 bit         16.1 %    1.30     |          0.135  0.112  0.080       0.052    0.021       0.40  |  1.4      10.2        0.17      8
+  2    256  64 x 64   4 bit         16.1 %    1.30     |          0.135  0.112  0.080       0.052    0.021       0.40  |  1.4      10.2        0.08      8
+  1    256  64 x 64   4 bit         16.1 %    1.30     |          0.095  0.093  0.040       0.052    0.021       0.30  |  1.8      10.2        0.12      8
+  2   1024   8 x  8   5 bit          5.7 %    1.63     | not reached
+  1   1024   8 x  8   5 bit          5.7 %    1.63     | not reached
+  2   1024  32 x 32   5 bit          5.7 %    1.63     | not reached
+  1   1024  32 x 32   5 bit          5.7 %    1.63     | not reached
+  2   1024  64 x 64   5 bit          5.7 %    1.63     | not reached
+  1   1024  64 x 64   5 bit          5.7 %    1.63     | not reached
+  2   1024   8 x  8   4 bit         12.4 %    1.30     |          0.160  0.458  0.640       0.013    0.005       1.28  |  1.0      10.2        0.10      8
+  1   1024   8 x  8   4 bit         12.4 %    1.30     |          0.160  0.229  0.320       0.013    0.005       0.73  |  1.0      10.2        0.20      8
+  2   1024  32 x 32   4 bit         12.4 %    1.30     |          0.160  0.114  0.160       0.013    0.005       0.45  |  1.0      10.2        0.10      8
+  1   1024  32 x 32   4 bit         12.4 %    1.30     |          0.095  0.112  0.080       0.013    0.005       0.31  |  1.4      10.2        0.12      8
+  2   1024  64 x 64   4 bit         12.4 %    1.30     |          0.095  0.112  0.080       0.013    0.005       0.31  |  1.4      10.2        0.06      8
+  1   1024  64 x 64   4 bit         12.4 %    1.30     |          0.095  0.056  0.040       0.013    0.005       0.21  |  1.4      10.2        0.12      8
 not counted: exponent alignment, clock, memory, bias and laser control, in the optical case also the dark slots for reset and reading (6 % of the time at K = 64)
