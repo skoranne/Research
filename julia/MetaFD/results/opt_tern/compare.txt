@@ -1,0 +1,52 @@
+# compare
+Held-out text through the engine's fixed-point model, row sums by each unit. Digital: 32-lane row, SKY130 netlist at 1.8 V, a lower bound (no glitches, no clock tree).
+model base (trained with 8 bit activations): exact 2.627 bits per character
+  unit                     error of row sums   bits per character lost (spread over 3 dies)   pJ per product
+  digital 6 bit            0.019               +0.008  (0.000)                                   1.159
+  digital 5 bit            0.037               +0.028  (0.000)                                   1.065
+  digital 4 bit            0.075               +0.112  (0.000)                                   0.885
+  digital 3 bit            0.154               +0.423  (0.000)                                   0.712
+  fold B=1, 6 %            0.041               +0.021  (0.011)                                   2.427
+  fold B=1, 7 %            0.051               +0.035  (0.015)                                   1.436
+  fold B=1, 8 %            0.058               +0.052  (0.020)                                   0.992
+  fold B=1, 10 %           0.075               +0.081  (0.023)                                   0.714
+  fold B=1, 12 %           0.083               +0.115  (0.030)                                   0.632
+  fold B=1, 15 %           0.102               +0.185  (0.022)                                   0.599
+  fold B=1, 20 %           0.129               +0.300  (0.033)                                   0.548
+  pair B=8, 7 %            0.049               +0.034  (0.010)                                   0.661
+  pair B=8, 8 %            0.056               +0.046  (0.009)                                   0.548
+  pair B=8, 10 %           0.069               +0.076  (0.006)                                   0.450
+  pair B=8, 12 %           0.083               +0.117  (0.012)                                   0.374
+  pair B=8, 15 %           0.101               +0.173  (0.018)                                   0.330
+  pair B=8, 20 %           0.158               +0.509  (0.057)                                   0.253
+model aware (trained with 5 bits and 15 % noise): exact 2.835 bits per character
+  unit                     error of row sums   bits per character lost (spread over 3 dies)   pJ per product
+  digital 6 bit            0.017               +0.005  (0.000)                                   1.159
+  digital 5 bit            0.033               +0.014  (0.000)                                   1.065
+  digital 4 bit            0.066               +0.063  (0.000)                                   0.885
+  digital 3 bit            0.138               +0.251  (0.000)                                   0.712
+  fold B=1, 6 %            0.037               +0.025  (0.008)                                   2.427
+  fold B=1, 7 %            0.045               +0.038  (0.009)                                   1.436
+  fold B=1, 8 %            0.052               +0.051  (0.016)                                   0.992
+  fold B=1, 10 %           0.068               +0.071  (0.019)                                   0.714
+  fold B=1, 12 %           0.074               +0.089  (0.011)                                   0.632
+  fold B=1, 15 %           0.090               +0.136  (0.017)                                   0.599
+  fold B=1, 20 %           0.114               +0.205  (0.012)                                   0.548
+  pair B=8, 7 %            0.044               +0.029  (0.009)                                   0.661
+  pair B=8, 8 %            0.050               +0.037  (0.008)                                   0.548
+  pair B=8, 10 %           0.062               +0.061  (0.005)                                   0.450
+  pair B=8, 12 %           0.074               +0.085  (0.008)                                   0.374
+  pair B=8, 15 %           0.090               +0.129  (0.005)                                   0.330
+  pair B=8, 20 %           0.142               +0.358  (0.037)                                   0.253
+Cheapest unit for the first model that loses at most:
+  0.03 bits:  digital 1.06 pJ (digital 5 bit);  optical, 1 session 2.43 pJ (fold B=1, 6 %);  optical, 8 sessions none
+  0.05 bits:  digital 1.06 pJ (digital 5 bit);  optical, 1 session 1.44 pJ (fold B=1, 7 %);  optical, 8 sessions 0.55 pJ (pair B=8, 8 %)
+  0.10 bits:  digital 1.06 pJ (digital 5 bit);  optical, 1 session 0.71 pJ (fold B=1, 10 %);  optical, 8 sessions 0.45 pJ (pair B=8, 10 %)
+Training with noise did not pay: that model is 0.21 bits worse to begin with and hardly more tolerant; on the optical unit it ends at best 0.24 bits behind the first model.
+Parts of the energy (pJ per product), at most 0.05 bits lost:
+  fold B=1, 7 %: 7 bit in, 8 bit reading, +-1.2 V on 5.0 mm, 12589 electrons:  laser 0.155, weight 1.016, latch 0.131, activation 0.014, reading 0.104, digital 0.016, total 1.436
+  pair B=8, 8 %: 8 bit in, 8 bit reading, +-1.2 V on 5.0 mm, 10000 electrons:  laser 0.245, weight 0.127, latch 0.016, activation 0.039, reading 0.104, digital 0.016, total 0.548
+The digital row elsewhere (scaled estimates, the optical figures keep their SKY130 electronics):
+  SKY130 at 1.28 V (the row needs under 10 of its 100 ns; energy as V^2)      0.538 pJ
+  45 nm                                                                       0.092 pJ
+  7 nm                                                                        0.021 pJ

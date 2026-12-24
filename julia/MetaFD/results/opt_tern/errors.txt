@@ -1,0 +1,15 @@
+# errors
+Relative rms error of a row sum (896 columns, windows of 64 slots of 1 ns) of the unit pair, B = 8, 5 bit activations, 7 bit reading, 10000 electrons, +-0.9 V on 5.0 mm:
+  quant 0.058, shot 0.033, receiver 0.061, reading 0.049, bias 0.041, offset 0.000, gain 0.010, mismatch 0.010, settling 0.041, crosstalk 0.004, total 0.119
+  Monte Carlo of the unit: 0.126
+  one figure worse at a time:                    formula   Monte Carlo
+    bias error 0.05 rad                        0.151     0.167
+    bias error 0.10 rad                        0.232     0.266
+    slots of 0.25 ns                           0.217     0.232
+    demultiplexer -15 dB                       0.127     0.136
+    5 bit reading                              0.232     0.246
+    a third of the light                       0.222     0.236
+    windows not inverted                       6.824     7.687
+    sign in the weight (:fold)                 0.114     0.115
+      the same, bias error 0.10 rad            0.166     0.171
+  A bias error of 0.02 rad is 0.029 K between the two arms (0.0729 K for 0.1 rad on 1 cm, branch studio): every cell needs a bias loop.

@@ -1,0 +1,12 @@
+# cell
+Three-level cell: two 3 dB couplers and a phase, top-view FDTD (nitride 1.0 x 0.4 um, 1543 ... 1557 nm, h = 50 nm, residual field 7e-04).
+  drive phase rad   difference of the outputs over their sum: mean, spread over the 8 wavelengths   ideal cell   light lost dB   reflected dB
+    -1.571           +0.9996    0.9988 ... 1.0000                                             +1.0000      0.009          -56
+    -0.631           +0.5543    0.5471 ... 0.5606                                             +0.5900      0.016          -51
+    +0.000           -0.0685    -0.0795 ... -0.0580                                             -0.0000      0.025          -52
+    +0.631           -0.6629    -0.6730 ... -0.6529                                             -0.5900      0.032          -54
+    +1.571           -0.9915    -0.9936 ... -0.9892                                             -1.0000      0.039          -52
+  signal at 0.631 rad: 0.6086, ideal 0.5900; it varies by 0.5 % over the wavelengths (a fixed gain per channel). Zero level: mean -0.0685 (taken out by the bias),
+  0.0071 rms between the wavelengths, which no bias removes: it counts as a bias error of that many rad (budget: 0.02). Loss at most 0.039 dB, extinction at full drive 23 dB.
+  One factor on the phase (1.044: the path makes a little more phase than its nominal index gives) brings all five levels onto the ideal cell within 0.0020.
+  Two-dimensional effective-index model; the electro-optic phase is imitated by path; nitride to lithium niobate transitions (0.002 dB, branch studio) not included.

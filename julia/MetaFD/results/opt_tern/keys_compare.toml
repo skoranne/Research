@@ -1,0 +1,47 @@
+aware_best_pair = 0.23652999999999968
+aware_penalty = 0.20741999999999994
+digital = 1.0646
+digital_10 = 1.0646
+digital_10_unit = "digital 5 bit"
+digital_128 = 0.5383458765432099
+digital_3 = 1.0646
+digital_3_unit = "digital 5 bit"
+digital_45 = 0.09177586206896553
+digital_5 = 1.0646
+digital_5_unit = "digital 5 bit"
+digital_7 = 0.021414367816091958
+exact_bits = 2.62726
+fold_10 = 0.7138369606531794
+fold_10_unit = "fold B=1, 10 %"
+fold_3 = 2.42665400596518
+fold_3_unit = "fold B=1, 6 %"
+fold_5 = 1.43639220852518
+fold_5_unit = "fold B=1, 7 %"
+fold_floor = 1.1709436512204923
+fold_len = 0.5
+fold_n0 = 12589.254117941662
+pair_10 = 0.44957509400559786
+pair_10_unit = "pair B=8, 10 %"
+pair_5 = 0.5475074341554055
+pair_5_unit = "pair B=8, 8 %"
+pair_floor = 0.3725165695460304
+pair_len = 0.5
+pair_n0 = 10000.0
+
+[fold_parts]
+activation = 0.0143423073046875
+digital = 0.015625
+laser = 0.15450935234049204
+latch = 0.1312
+reading = 0.10428125
+total = 1.43639220852518
+weight = 1.0164342988800001
+
+[pair_parts]
+activation = 0.038684614609375
+digital = 0.015625
+laser = 0.24546228218603036
+latch = 0.0164
+reading = 0.10428125
+total = 0.5475074341554055
+weight = 0.12705428736000002

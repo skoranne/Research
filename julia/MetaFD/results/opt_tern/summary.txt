@@ -1,0 +1,14 @@
+# Optical matrix unit for ternary weights: summary (scripts/95_opt_tern.jl)
+Unit: one balanced switch per matrix row, driven to three levels; 64 slots of 1 ns fit one 100 ns clock of the ternary engine; no interference between inputs.
+Cell by 2D FDTD: all five drive levels within 0.002 of the ideal curve after one phase factor, loss below 0.04 dB, zero level equal to 0.007 rms over 14 nm.
+Error of a row sum, reference unit: 0.119 by formula, 0.126 by Monte Carlo.
+
+pJ per product, cheapest unit that loses at most     0.03    0.05    0.10 bits per character (small trained model, 2.63 bits with exact sums)
+  digital row, SKY130, 1.8 V                         1.06    1.06    1.06
+  optical, one session per cell                      2.43    1.44    0.71
+  optical, eight sessions on one weight drive        none    0.55    0.45
+Digital row, same accuracy, elsewhere (scaled): SKY130 at 1.28 V 0.54, 45 nm 0.092, 7 nm 0.021.
+Laser and weight drive alone: 1.17 (one session), 0.37 (eight): advanced electronics do not remove them.
+Per token and session with the weight memory (4 pJ/bit assumed): one session 5.37 mJ digital, 5.56 optical; eight sessions on one weight stream
+  1.13 digital, 0.87 digital at 1.28 V, 0.88 optical. Weight cells 262 mm^2 against 31 mm^2 of digital rows.
+Modelled, not built: converter (20 fJ per level), losses, laser efficiency (10 %), wires and pitch are assumptions; bias and temperature control are not counted.

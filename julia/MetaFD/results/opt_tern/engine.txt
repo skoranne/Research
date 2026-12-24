@@ -1,0 +1,11 @@
+# engine
+Engine: 768 rows of 64 lanes at 100 ns. One cell per row: 64 slots of 1 ns, 36 ns to reset and read. Tokens per second stay 507.9; the reading arrives one clock later.
+  weight cells: fold 262 mm^2, pair 262 mm^2 (electrode + 0.25 mm, pitch 65 um, assumed) against 31 mm^2 of digital rows at 8 bits, 21 at 4.
+  weight stream 151.5 MB per token; reading it at 4 pJ/bit (assumed) 4.85 mJ. mJ per token and session:
+    row sums by          sessions on one stream   weight memory   row sums   both
+    digital, 1.8 V              1                 4.85          0.526     5.37
+    optical, fold               1                 4.85          0.710     5.56
+    digital, 1.8 V              8                 0.61          0.526     1.13
+    digital, 1.28 V             8                 0.61          0.266     0.87
+    optical, pair               8                 0.61          0.270     0.88
+  768 cells need 768 weight drivers, 768 bias loops and, with 8 sessions, 6,144 receivers and converters and 12288 demultiplexer channels.

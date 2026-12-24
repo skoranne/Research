@@ -1,0 +1,16 @@
+# Digital row of 32 lanes on SKY130: energy per product (pJ) and area per lane, from ~/GITHUB/bsc_julia/examples/llm/ternary_optical/lane_power.jl, 2026-12-24.
+# Lower bound: zero-delay activity (no glitches), 2.5 fF of wire per fanout, no clock tree.
+ternary_8_pJ = 1.2855
+ternary_8_um2 = 630.14
+ternary_6_pJ = 1.1587
+ternary_6_um2 = 570.39
+ternary_5_pJ = 1.0646
+ternary_5_um2 = 502.67
+ternary_4_pJ = 0.88525
+ternary_4_um2 = 424.94
+ternary_3_pJ = 0.71205
+ternary_3_um2 = 363.32
+int8_8_pJ = 9.9849
+int8_8_um2 = 4772.5
+regs_2_pJ = 0.13115
+regs_2_um2 = 40.038

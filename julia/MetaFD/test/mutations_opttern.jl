@@ -1,0 +1,11 @@
+# Mutations of src/opt_tern.jl (optical matrix unit for ternary weights), killed by test/t_opttern.jl.
+push!(MUTATIONS, ("opttern: couplers taken as 3 dB", "src/opt_tern.jl", "k1, k2 = kappa; th", "k1, k2 = 0.5, 0.5; th", ["opttern"]))
+push!(MUTATIONS, ("opttern: odd number of windows", "src/opt_tern.jl", "chop ? 2cld(N, 2K) : cld(N, K)", "cld(N, K)", ["opttern"]))
+push!(MUTATIONS, ("opttern: windows not inverted", "src/opt_tern.jl", "sg = u.chop && iseven(k) ? -1.0 : 1.0", "sg = 1.0", ["opttern"]))
+push!(MUTATIONS, ("opttern: shot noise of the difference instead of the sum", "src/opt_tern.jl", "sqrt(u.n0 * sum(a) + u.rx^2)", "sqrt(u.n0 * abs(sum(xc)) + u.rx^2)", ["opttern"]))
+push!(MUTATIONS, ("opttern: settling ignored", "src/opt_tern.jl", ".+ r .* (Wp * xc))", ")", ["opttern"]))
+push!(MUTATIONS, ("opttern: light of :fold signed", "src/opt_tern.jl", "(z .+ h .* OT_PNZ) .* sum(a) .+ sg", "(z .+ h .* OT_PNZ) .* sum(xc) .+ sg", ["opttern"]))
+push!(MUTATIONS, ("opttern: weight drive not shared", "src/opt_tern.jl", "OT_PNZ * u.V0^2 / B", "OT_PNZ * u.V0^2", ["opttern"]))
+push!(MUTATIONS, ("opttern: one laser for two wavelengths", "src/opt_tern.jl", "laser = nl * u.n0", "laser = u.n0", ["opttern"]))
+push!(MUTATIONS, ("opttern: quantiser step of the wrong bit", "src/opt_tern.jl", "s = 1 << (8 - bits)", "s = 1 << (7 - bits)", ["opttern"]))
+push!(MUTATIONS, ("opttern: design search ignores the error", "src/opt_tern.jl", ".total <= target || continue", ".total <= 2target || continue", ["opttern"]))
