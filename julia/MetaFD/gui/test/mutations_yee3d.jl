@@ -13,6 +13,7 @@ append!(MUTATIONS, [
     ("yee: GPU threshold check off", "gui/server/yee3d_api.jl", "cells < node[\"gpu_threshold_elements\"]", "cells < 0", ["yee3d"]),
     ("yee: invalid rows used for the rate estimate", "gui/server/yee3d_api.jl", "c = filter(r -> r[\"valid\"] && startswith(r[\"runtime\"], pre)",
      "c = filter(r -> startswith(r[\"runtime\"], pre)", ["yee3d"]),
+    ("yee: noisy rows counted as measurements", "gui/server/yee3d_api.jl", "\"valid\" => p[15] == \"ok\" && quiet,", "\"valid\" => p[15] == \"ok\",", ["yee3d"]),
     ("gallery: quarter-wave phase halved", "gui/server/studies_api.jl", "δ = 2π * n * (λ0 / 4n) / λ", "δ = π * n * (λ0 / 4n) / λ", ["studies"]),
     ("gallery: R error halved", "gui/server/studies_api.jl", "\"max_dR\" => maximum(abs.(R .- Re))", "\"max_dR\" => maximum(abs.(R .- Re)) / 2", ["studies"]),
     ("gallery: invalid rate rows counted", "gui/server/studies_api.jl", "v = filter(r -> r[\"valid\"], rows)", "v = rows", ["studies"]),

@@ -73,10 +73,14 @@ function yee_bench_rows(dir = joinpath(NESL_ROOT, "results"))
             p = split(l, ",")
             length(p) >= 15 || continue
             rate = tryparse(Float64, p[13]); rate === nothing && continue
+            tm = length(p) >= 16 ? tryparse(Float64, p[16]) : nothing
+            # shared GPU: a row whose wall-clock rate is more than a quarter away from the program's timer is noise
+            quiet = tm === nothing || 0.75 <= rate / tm <= 1 / 0.75
             push!(rows, Dict{String,Any}("runtime" => String(p[1]), "label" => yee_label(p[1]), "prec" => String(p[2]), "variant" => String(p[3]),
                 "medium" => String(p[4]), "nx" => parse(Int, p[5]), "ny" => parse(Int, p[6]), "nz" => parse(Int, p[7]),
                 "steps" => parse(Int, p[8]), "cells" => parse(Int, p[9]), "rate_gcs" => rate / 1e3,
-                "state_rel_err" => tryparse(Float64, p[14]), "valid" => p[15] == "ok", "file" => f))
+                "state_rel_err" => tryparse(Float64, p[14]), "valid" => p[15] == "ok" && quiet, "noisy" => p[15] == "ok" && !quiet,
+                "timer_gcs" => tm === nothing ? nothing : tm / 1e3, "file" => f))
         end
     end
     rows
@@ -91,7 +95,7 @@ function yee_rate(rows, backend, prec, variant, medium, cells, facts)
 end
 
 # ---------------------------------------------------------------- configuration
-const YEE_DEFAULT = Dict{String,Any}("mode" => "run", "build" => "r2", "node" => "spark", "backend" => "gpu", "nx" => 128, "ny" => 128,
+const YEE_DEFAULT = Dict{String,Any}("mode" => "run", "build" => "r4", "node" => "spark", "backend" => "gpu", "nx" => 128, "ny" => 128,
     "nz" => 128, "steps" => 2048, "S" => 0.5, "prec" => "fp64", "variant" => 0, "medium" => "vacuum", "lambda_um" => 1.55,
     "h_nm" => 50.0, "n_max" => 1.0, "periods" => 4, "eps" => 2.25, "validate" => true, "mem_avail_gb" => nothing, "gpu_lock" => "")
 function yee_cfg(b)

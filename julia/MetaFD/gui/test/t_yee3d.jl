@@ -116,8 +116,9 @@ end
     # builds
     @test levels(pre(build = "main-19dec"))["build"] == "error"
     @test levels(pre(build = "nope"))["build"] == "error"
-    @test levels(pre(build = "r3"))["build"] == "warn"
-    @test levels(pre(build = "r3", mode = "verify"))["build"] == "info"
+    unv = merge(yee_facts(), Dict("builds" => Any[Dict("id" => "x9", "label" => "new", "nesl_home" => "/x", "status" => "unverified", "evidence" => "none yet")]))
+    @test levels(yee_preflight(ycfg(build = "x9"); rows = rows, facts = unv))["build"] == "warn"
+    @test levels(yee_preflight(ycfg(build = "x9", mode = "verify"); rows = rows, facts = unv))["build"] == "info"
     # resolution of the planned grid
     @test levels(pre(h_nm = 200.0))["resolution"] == "warn"                 # 7.75 points per wavelength
     @test levels(pre(h_nm = 50.0, n_max = 3.5))["resolution"] == "warn"     # 8.9 points in silicon
@@ -191,7 +192,7 @@ end
     if isdir(NESL_ROOT)
         @test all(s -> s["present"], D["sources"])
         p = yee_job_params(ycfg(), yee_facts())
-        @test p["nesl_home"] == "/scratch1/skoranne/fdtdopt_builds/r2"
+        @test p["nesl_home"] == "/scratch1/skoranne/fdtdopt_builds/r4"
         @test Set(keys(p["sources"])) == Set(YEE_SOURCES) && occursin("yee_run", p["sources"]["src/yee3d.nesl"])
         @test p["mode"] == "run" && p["validate"] == true
     end
@@ -217,6 +218,15 @@ end
     @test yee_rate(rows, "gpu", "fp64", 0, "vacuum", 300^3, f)[1] == 0.64
     @test yee_rate(rows, "cpu", "fp64", 0, "vacuum", 64^3, f)[1] == f["rates_fallback_gcs"]["cpu"]
     @test yee_label("cpp_gpu_r2") == "NESL/VCODE (GPU)" && yee_label("khronos_gpu") == "Khronos.jl (GPU)" && yee_label("zzz") == "zzz"
+    # a row counts only when its wall-clock rate agrees with the program timer (another job on the GPU stretches a run)
+    dir = mktempdir()
+    write(joinpath(dir, "yee3d_bench_t.csv"), "h\ncpp_gpu_t,fp64,0,vacuum,8,8,8,64,512,0,0,1,1000,1e-15,ok,980\n" *
+          "cpp_gpu_t,fp64,0,eps,8,8,8,64,512,0,0,1,1206,1e-15,ok,720\ncpp_gpu_t,fp64,1,eps,8,8,8,64,512,0,0,1,500,1e-15,ok,700\n" *
+          "cpp_gpu_t,fp32,0,eps,8,8,8,64,512,0,0,1,900,0.5,WRONG,900\nkhronos_gpu,fp32,-,eps,8,8,8,64,512,0,0,1,2000,0,ok,-\n")
+    rr = yee_bench_rows(dir)
+    @test [r["valid"] for r in rr] == [true, false, false, false, true]
+    @test [r["noisy"] for r in rr] == [false, true, true, false, false]
+    @test rr[1]["timer_gcs"] ≈ 0.98 && rr[5]["timer_gcs"] === nothing
     b = GET("/api/yee3d/bench")
     @test b["parity_gcs"][1] ≈ 61.6 / 7.7 * 0.273 && b["parity_gcs"][2] ≈ 29.4 / 3.35 * 0.273
     if isdir(joinpath(NESL_ROOT, "results"))

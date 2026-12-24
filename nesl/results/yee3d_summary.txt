@@ -1,10 +1,12 @@
 3D Yee FDTD, periodic box: NESL/VCODE (src/yee3d.nesl) vs hand-written KernelAbstractions, G cell-steps/s
 Best valid row of each runtime, precision and grid (fastest variant and medium). '!' = failed validation.
   128x128x128   fp32  cpp_gpu_r2          0.606   (variant 0, vacuum)
+  128x128x128   fp32  cpp_gpu_r4          0.728   (variant 1, vacuum)
   128x128x128   fp32  ka_gpu_fused        2.634   (variant -, eps)
   128x128x128   fp32  ka_gpu_metafd       1.179   (variant -, vacuum)
   128x128x128   fp32  khronos_gpu         2.215   (variant -, vacuum)
   128x128x128   fp64  cpp_gpu_r2          0.675   (variant 0, eps)
+  128x128x128   fp64  cpp_gpu_r4          0.874   (variant 1, vacuum)
   128x128x128   fp64  ka_gpu_fused        1.314   (variant -, eps)
   128x128x128   fp64  ka_gpu_metafd       0.522   (variant -, vacuum)
   128x128x128   fp64  khronos_gpu         1.182   (variant -, vacuum)
@@ -20,12 +22,25 @@ Best valid row of each runtime, precision and grid (fastest variant and medium).
   128x128x64    fp64  ka_gpu_fused        1.313   (variant -, vacuum)
   128x128x64    fp64  ka_gpu_metafd       0.600   (variant -, vacuum)
   128x128x64    fp64  khronos_gpu         1.210   (variant -, vacuum)
+  256x256x256   fp32  cpp_gpu_r2_big      0.578   (variant 1, vacuum)
+  256x256x256   fp32  cpp_gpu_r4          0.741   (variant 0, eps)
+  256x256x256   fp32  ka_gpu_fused        2.682   (variant -, vacuum)
+  256x256x256   fp32  ka_gpu_metafd       0.944   (variant -, vacuum)
   256x256x256   fp32  khronos_gpu         2.235   (variant -, vacuum)
   256x256x256   fp64  cpp_gpu_r2_big      0.890   (variant 0, vacuum)
+  256x256x256   fp64  cpp_gpu_r4          0.893   (variant 1, eps)
+  256x256x256   fp64  ka_gpu_fused        1.326   (variant -, eps)
+  256x256x256   fp64  ka_gpu_metafd       0.467   (variant -, vacuum)
   256x256x256   fp64  khronos_gpu         1.306   (variant -, vacuum)
   256x256x256   fp64  meep_cpu_t1         0.106   (variant -, vacuum)
   256x256x256   fp64  meep_cpu_t8         0.110   (variant -, vacuum)
+  384x384x384   fp32  cpp_gpu_r2_big      0.549   (variant 0, vacuum)
+  384x384x384   fp32  ka_gpu_fused        2.688   (variant -, eps)
+  384x384x384   fp32  ka_gpu_metafd       1.024   (variant -, vacuum)
   384x384x384   fp32  khronos_gpu         2.528   (variant -, vacuum)
+  384x384x384   fp64  cpp_gpu_r2_big      0.441   (variant 0, eps)
+  384x384x384   fp64  ka_gpu_fused        1.308   (variant -, eps)
+  384x384x384   fp64  ka_gpu_metafd       0.511   (variant -, vacuum)
   384x384x384   fp64  khronos_gpu         1.347   (variant -, vacuum)
   64x64x64      fp32  cpp_cpu_r2          0.015   (variant 0, eps)
   64x64x64      fp32  cpp_gpu_r2          1.212   (variant 0, vacuum)
@@ -39,6 +54,8 @@ Best valid row of each runtime, precision and grid (fastest variant and medium).
   64x64x64      fp64  khronos_gpu         1.942   (variant -, vacuum)
   64x64x64      fp64  meep_cpu_t1         0.097   (variant -, vacuum)
   64x64x64      fp64  meep_cpu_t8         0.146   (variant -, vacuum)
+  ! 2 rows failed validation and are left out
+  ! 8 rows are left out as noisy: wall-clock rate and program timer differ by more than a quarter (shared GPU)
 
 Against the published Kronos rates (general kernel, one card, single precision):
   card             TB/s   metalens 850M cells   homogeneous cube   per TB/s (metalens)
@@ -48,25 +65,36 @@ Against the published Kronos rates (general kernel, one card, single precision):
   the same per-TB/s rate on a GB10 (0.273 TB/s) is 2.18 to 2.40 G cell-steps/s
   Rates per grid from 128^3 up (smaller grids sit in the GPU cache and are not comparable); best valid row of each code:
   128x128x128 fp32
-    NESL/VCODE gpu    0.606 G cell-steps/s =   2.1% of the H100 metalens rate,  2.22 per TB/s
+    NESL/VCODE gpu    0.728 G cell-steps/s =   2.5% of the H100 metalens rate,  2.67 per TB/s
     KA fused          2.634 G cell-steps/s =   9.0% of the H100 metalens rate,  9.65 per TB/s
     MetaFD yee2       1.179 G cell-steps/s =   4.0% of the H100 metalens rate,  4.32 per TB/s
     Khronos.jl        2.215 G cell-steps/s =   7.5% of the H100 metalens rate,  8.11 per TB/s
   128x128x128 fp64
-    NESL/VCODE gpu    0.675 G cell-steps/s =   2.3% of the H100 metalens rate,  2.47 per TB/s
+    NESL/VCODE gpu    0.874 G cell-steps/s =   3.0% of the H100 metalens rate,  3.20 per TB/s
     KA fused          1.314 G cell-steps/s =   4.5% of the H100 metalens rate,  4.81 per TB/s
     MetaFD yee2       0.522 G cell-steps/s =   1.8% of the H100 metalens rate,  1.91 per TB/s
     Khronos.jl        1.182 G cell-steps/s =   4.0% of the H100 metalens rate,  4.33 per TB/s
     MEEP cpu          0.120 G cell-steps/s =   0.4% of the H100 metalens rate,  0.44 per TB/s
   256x256x256 fp32
+    NESL/VCODE gpu    0.741 G cell-steps/s =   2.5% of the H100 metalens rate,  2.71 per TB/s
+    KA fused          2.682 G cell-steps/s =   9.1% of the H100 metalens rate,  9.82 per TB/s
+    MetaFD yee2       0.944 G cell-steps/s =   3.2% of the H100 metalens rate,  3.46 per TB/s
     Khronos.jl        2.235 G cell-steps/s =   7.6% of the H100 metalens rate,  8.19 per TB/s
   256x256x256 fp64
-    NESL/VCODE gpu    0.890 G cell-steps/s =   3.0% of the H100 metalens rate,  3.26 per TB/s
+    NESL/VCODE gpu    0.893 G cell-steps/s =   3.0% of the H100 metalens rate,  3.27 per TB/s
+    KA fused          1.326 G cell-steps/s =   4.5% of the H100 metalens rate,  4.86 per TB/s
+    MetaFD yee2       0.467 G cell-steps/s =   1.6% of the H100 metalens rate,  1.71 per TB/s
     Khronos.jl        1.306 G cell-steps/s =   4.4% of the H100 metalens rate,  4.78 per TB/s
     MEEP cpu          0.110 G cell-steps/s =   0.4% of the H100 metalens rate,  0.40 per TB/s
   384x384x384 fp32
+    NESL/VCODE gpu    0.549 G cell-steps/s =   1.9% of the H100 metalens rate,  2.01 per TB/s
+    KA fused          2.688 G cell-steps/s =   9.1% of the H100 metalens rate,  9.85 per TB/s
+    MetaFD yee2       1.024 G cell-steps/s =   3.5% of the H100 metalens rate,  3.75 per TB/s
     Khronos.jl        2.528 G cell-steps/s =   8.6% of the H100 metalens rate,  9.26 per TB/s
   384x384x384 fp64
+    NESL/VCODE gpu    0.441 G cell-steps/s =   1.5% of the H100 metalens rate,  1.61 per TB/s
+    KA fused          1.308 G cell-steps/s =   4.4% of the H100 metalens rate,  4.79 per TB/s
+    MetaFD yee2       0.511 G cell-steps/s =   1.7% of the H100 metalens rate,  1.87 per TB/s
     Khronos.jl        1.347 G cell-steps/s =   4.6% of the H100 metalens rate,  4.93 per TB/s
 khronos_gpu rows: Khronos.jl f8371f1 (Julia 1.10, CUDA.jl 5) on the same grids and inputs, periodic, no PML, run
 separately with /scratch1/skoranne/khronos/kr_bench.jl on spark and converted from its bench_box.csv and bench_big.csv.

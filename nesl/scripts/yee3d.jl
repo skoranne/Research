@@ -36,7 +36,7 @@ function compile(name, prec)
     out = joinpath(mkpath(joinpath(VCDIR, name)), "prog_$(prec).vc")
     src = joinpath(NB, "drivers", name * ".nesl")
     isfile(out) && mtime(out) > max(mtime(src), mtime(joinpath(NB, "src", "yee3d.nesl"))) && return out
-    cmd = `julia --project=$(joinpath(NESL_HOME, "nesljl")) $(joinpath(NESL_HOME, "tools", "nesljl.jl")) $src --quiet -o $out`
+    cmd = `$(joinpath(Sys.BINDIR, Base.julia_exename())) --project=$(joinpath(NESL_HOME, "nesljl")) $(joinpath(NESL_HOME, "tools", "nesljl.jl")) $src --quiet -o $out`
     prec == "fp32" && (cmd = `$cmd --precision=fp32`)
     NB == CANON || (cmd = `$cmd --subst $(CANON)=$(NB)`)
     run(Cmd(cmd; dir = joinpath(NESL_HOME, "cmu-nesl")))
@@ -313,8 +313,12 @@ function summary()
     for f in filter(x -> startswith(x, "yee3d_bench_") && endswith(x, ".csv"), readdir(RES))
         for l in readlines(joinpath(RES, f))[2:end]
             p = split(l, ",")
+            rate = parse(Float64, p[13]); tm = length(p) >= 16 ? tryparse(Float64, p[16]) : nothing
+            # on a shared GPU another job can stretch one of the two runs: a row whose wall-clock rate is more than
+            # a quarter away from the program's own timer is noise, not a measurement
+            quiet = tm === nothing || 0.75 <= rate / tm <= 1 / 0.75
             push!(rows, (rt = p[1], prec = p[2], var = p[3], eps = p[4], dims = "$(p[5])x$(p[6])x$(p[7])", cells = parse(Int, p[9]),
-                         rate = parse(Float64, p[13]), ok = p[15] == "ok"))
+                         rate = rate, ok = p[15] == "ok" && quiet, noisy = p[15] == "ok" && !quiet))
         end
     end
     isempty(rows) && error("no results/yee3d_bench_*.csv")
@@ -331,7 +335,8 @@ function summary()
         r = best[k]
         out(@sprintf("  %-13s %-5s %-16s %8.3f   (variant %s, %s)", r.dims, r.prec, r.rt, r.rate / 1e3, r.var, r.eps))
     end
-    bad = count(r -> !r.ok, rows); bad > 0 && out("  ! $bad rows failed validation and are left out")
+    bad = count(r -> !r.ok && !r.noisy, rows); bad > 0 && out("  ! $bad rows failed validation and are left out")
+    nz = count(r -> r.noisy, rows); nz > 0 && out("  ! $nz rows are left out as noisy: wall-clock rate and program timer differ by more than a quarter (shared GPU)")
     out()
     out("Against the published Kronos rates (general kernel, one card, single precision):")
     out("  card             TB/s   metalens 850M cells   homogeneous cube   per TB/s (metalens)")

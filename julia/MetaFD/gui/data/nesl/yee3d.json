@@ -2,29 +2,83 @@
   "schema": "metafd-nesl-yee3d/1",
   "note": "Facts the NESL FDTD page checks a run against. Edit this file when a build is validated or a rate is re-measured; every entry names its evidence.",
   "builds": [
-    {"id": "r2", "label": "fdtd-opt r2 (validated)", "nesl_home": "/scratch1/skoranne/fdtdopt_builds/r2", "status": "validated",
-     "evidence": "nesl/results/yee3d_check_r2.txt: 53 of 53 rows ok (three grids, CPU and GPU, fp64 and fp32, both variants, vacuum and eps); memory dip 1.5 GB at 64^3 x 400 steps; timer within 5% of wall clock."},
-    {"id": "r3", "label": "fdtd-opt r3 (not yet verified here)", "nesl_home": "/scratch1/skoranne/fdtdopt_builds/r3", "status": "unverified",
-     "evidence": "Built 21 Dec 2026 from ~/nesl-fdtd-opt ff0d207 (--loop-src). No yee3d check has been recorded for it: run Verify first."},
-    {"id": "main-19dec", "label": "~/GITHUB/nesl main, binary of 19 Dec (defective)", "nesl_home": "/home/skoranne/GITHUB/nesl", "status": "bad",
-     "evidence": "nesl/results/invalid/: wrong fields from 64^3 up (13 of 21 rows, state errors 0.1 to 1e11); on --backend=gpu host memory drained at about 20 GB/s (102.6 GB to 28 GB in 3.7 s); time() did not cover the GPU work (27 G cell-steps/s reported for a 1.3 G kernel)."}
+    {
+      "id": "r4",
+      "label": "fdtd-opt r4 = nesl main 4b72bd8 (validated)",
+      "nesl_home": "/scratch1/skoranne/fdtdopt_builds/r4",
+      "status": "validated",
+      "evidence": "nesl/results/yee3d_check_r4.txt: 53 of 53 rows ok (three grids, CPU and GPU, fp64 and fp32, both variants, vacuum and eps). Folds the neighbour reads into the update kernels (--loop-src): 6 programs per step instead of 9."
+    },
+    {
+      "id": "r2",
+      "label": "fdtd-opt r2 (validated)",
+      "nesl_home": "/scratch1/skoranne/fdtdopt_builds/r2",
+      "status": "validated",
+      "evidence": "nesl/results/yee3d_check_r2.txt: 53 of 53 rows ok (three grids, CPU and GPU, fp64 and fp32, both variants, vacuum and eps); memory dip 1.5 GB at 64^3 x 400 steps; timer within 5% of wall clock."
+    },
+    {
+      "id": "main",
+      "label": "~/GITHUB/nesl main (rebuilt 22 Dec, not yet verified here)",
+      "nesl_home": "/home/skoranne/GITHUB/nesl",
+      "status": "unverified",
+      "evidence": "Reported rebuilt on 22 Dec 2026 from origin/main 4b72bd8, the sources of r4. No yee3d check has been recorded for this binary: run Verify first."
+    },
+    {
+      "id": "main-19dec",
+      "label": "vx-cpp binary of 19 Dec (defective, kept only as a backup)",
+      "nesl_home": "/scratch1/skoranne/vx-cpp.19dec.bak",
+      "status": "bad",
+      "evidence": "Was ~/GITHUB/nesl until 22 Dec 2026. nesl/results/invalid/: wrong fields from 64^3 up (13 of 21 rows, state errors 0.1 to 1e11); on --backend=gpu host memory drained at about 20 GB/s (102.6 GB to 28 GB in 3.7 s); time() did not cover the GPU work (27 G cell-steps/s reported for a 1.3 G kernel)."
+    }
   ],
-  "default_build": "r2",
-  "node": {"name": "spark", "gpu": "NVIDIA GB10 (DGX Spark)", "memory_bandwidth_tbs": 0.273, "guard_gb": 25,
-           "gpu_threshold_elements": 4096, "repo_default_max_cells": 1048576},
+  "default_build": "r4",
+  "node": {
+    "name": "spark",
+    "gpu": "NVIDIA GB10 (DGX Spark)",
+    "memory_bandwidth_tbs": 0.273,
+    "guard_gb": 25,
+    "gpu_threshold_elements": 4096,
+    "repo_default_max_cells": 1048576
+  },
   "kronos": {
     "source": "kronosai.co blog, The race to the fastest FDTD solver on the planet, 15 Dec 2026: general one-step kernel, one card, single precision",
     "cards": [
-      {"card": "A100 80 GB SXM", "tbs": 2.0, "metalens": 17.5, "cube": 20.1},
-      {"card": "H100 80 GB SXM", "tbs": 3.35, "metalens": 29.4, "cube": 34.4},
-      {"card": "B200", "tbs": 7.7, "metalens": 61.6, "cube": 74.2}
+      {
+        "card": "A100 80 GB SXM",
+        "tbs": 2.0,
+        "metalens": 17.5,
+        "cube": 20.1
+      },
+      {
+        "card": "H100 80 GB SXM",
+        "tbs": 3.35,
+        "metalens": 29.4,
+        "cube": 34.4
+      },
+      {
+        "card": "B200",
+        "tbs": 7.7,
+        "metalens": 61.6,
+        "cube": 74.2
+      }
     ]
   },
   "memory_model": {
     "note": "bytes per cell = w (6 fields + 3 coefficients + 6 new fields made by a step) + 8 per index vector (6 for variant 0, 1 for variant 1), plus a fixed runtime share; calibrate with the mem_drop_gb a run reports",
-    "fixed_gb": 1.5, "step_copies": 6, "index_bytes": 8, "safety": 1.25
+    "fixed_gb": 1.5,
+    "step_copies": 6,
+    "index_bytes": 8,
+    "safety": 1.25
   },
-  "rates_fallback_gcs": {"gpu": 0.6, "cpu": 0.025, "reference_cpu": 0.15},
-  "fp32": {"err_per_sqrt_step": 1e-7, "evidence": "20 steps: 4.5e-7 (yee3d_check_r2.txt)", "tol": 1e-4},
+  "rates_fallback_gcs": {
+    "gpu": 0.6,
+    "cpu": 0.025,
+    "reference_cpu": 0.15
+  },
+  "fp32": {
+    "err_per_sqrt_step": 1e-07,
+    "evidence": "20 steps: 4.5e-7 (yee3d_check_r2.txt)",
+    "tol": 0.0001
+  },
   "runner_timeout_s": 1800
 }

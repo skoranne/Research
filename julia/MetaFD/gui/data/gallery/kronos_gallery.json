@@ -75,7 +75,7 @@
     "palace": "partial"
    },
    "notes": {
-    "metafd": "2D effective-index FDTD with slab-mode source and modal monitors (src/pic2d.jl); no 3D mode source",
+    "metafd": "src/pic_cad.jl, run in the chip plane with the slab effective index: arm loss 3.097 dB and excess loss 0.087 dB at 1550 nm (published 3D: 3.14 / 3.164 dB and 0.141 dB); out-of-plane scattering is not in the model",
     "meep": "EigenModeSource, mode decomposition, GDS import; not run here",
     "khronos": "ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here",
     "palace": "wave ports give S-parameters, but there is no PML (absorbing boundary only) and a 3D SOI device at 1.55 µm is a very large FEM problem; not run"
@@ -98,7 +98,7 @@
     "palace": "partial"
    },
    "notes": {
-    "metafd": "2D effective-index FDTD (src/pic2d.jl); not run for this geometry",
+    "metafd": "src/pic_cad.jl, run in the chip plane: best sampled length 7.9 um with 0.69 dB excess loss (published 3D: 7.3 um, 0.633 dB); the planar model shows end-wall fringes of 0.3 dB between neighbouring lengths",
     "meep": "not run here",
     "khronos": "ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here",
     "palace": "as the Y junction"
@@ -121,7 +121,7 @@
     "palace": "partial"
    },
    "notes": {
-    "metafd": "pic_crossing in src/pic2d.jl is a 2D crossing model with the same ports; the gallery taper is not set up",
+    "metafd": "src/pic_cad.jl, run in the chip plane with the cosine taper: through loss 0.443 dB at 1310 nm, side arms -40 dB (published 3D: 0.630 dB, stated as not grid-converged)",
     "meep": "not run here",
     "khronos": "ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here",
     "palace": "as the Y junction"
@@ -207,14 +207,14 @@
    "needs": "ring-resonator FDTD plus a heat solve that shifts the index",
    "status": {
     "kronos": "ran",
-    "metafd": "partial",
+    "metafd": "ran",
     "nesl": "no",
     "meep": "partial",
     "khronos": "partial",
     "palace": "no"
    },
    "notes": {
-    "metafd": "optical half only (2D FDTD of a ring with src/pic2d.jl ports); no thermal solver",
+    "metafd": "src/pic_cad.jl, planar as in the gallery, FDTD plus steady heat conduction: shift 7.21 nm for a 94.0 K mean ring rise, 0.0767 nm/K (published 7.614 nm, 89.6 K, 0.0850 nm/K); the heater disc radius is assumed",
     "meep": "optical half only",
     "khronos": "optical half only; no thermal solver",
     "palace": "no thermal solver"
@@ -238,7 +238,7 @@
     "palace": "no"
    },
    "notes": {
-    "metafd": "optical half only; no thermal solver",
+    "metafd": "the ring FDTD and the heat solver of src/pic_cad.jl exist; absorption in the ring and the feedback loop are not set up",
     "meep": "optical half only",
     "khronos": "optical half only; no thermal solver",
     "palace": "no thermal solver"
@@ -849,7 +849,7 @@
      ],
      "metafd": [
       "partial",
-      "2D slab-mode source (src/pic2d.jl); none in 3D"
+      "2D slab-mode source (src/pic2d.jl, components in src/pic_cad.jl); none in 3D"
      ],
      "nesl": [
       "no",
@@ -1114,6 +1114,38 @@
      "palace": [
       "yes",
       "conforming mesh: interfaces are exact"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Multiphysics",
+   "rows": [
+    {
+     "feature": "Heat conduction coupled to the optics",
+     "kronos": [
+      "yes",
+      "thermal FEM in the two ring studies"
+     ],
+     "metafd": [
+      "partial",
+      "2D steady conduction (finite volumes) feeding the index of the 2D FDTD, src/pic_cad.jl"
+     ],
+     "nesl": [
+      "no",
+      ""
+     ],
+     "meep": [
+      "no",
+      ""
+     ],
+     "khronos": [
+      "no",
+      "not found in source"
+     ],
+     "palace": [
+      "no",
+      ""
      ]
     }
    ]
