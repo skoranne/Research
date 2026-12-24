@@ -13,3 +13,5 @@ push!(MUTATIONS, ("ocsrouter: a pattern overwrites busy outputs", "src/ocs_route
     "(b != 0 && a in ins && b in outs && perm[a] == 0 && !busy[b]) && connect!(a, b)", "(b != 0 && a in ins && b in outs && perm[a] == 0) && (perm[a] = b; busy[b] = true)", ["ocsrouter"]))
 push!(MUTATIONS, ("ocsrouter: multiplier test without the translation", "src/ocs_router.jl",
     "sort(mod.(b .+ c, n)) == sort(tb) && (push!(out, (t, c)); break)", "sort(mod.(b, n)) == sort(tb) && (push!(out, (t, c)); break)", ["ocsrouter"]))
+push!(MUTATIONS, ("ocsrouter: protection ignores the failed hubs of its own plane", "src/ocs_router.jl",
+    "r = route(F, a, b; avoid = [h for (p, h) in failed if p == pl])", "r = route(F, a, b)", ["ocsrouter"]))

@@ -130,3 +130,26 @@ end
     ex = RT.example_protocol(F); te = RT.compile_protocol(F, OCSCAD.json_parse(OCSCAD.json_string(ex)))
     @test OCSCAD.dget(OCSCAD.dget(te, "summary"), "verified") && OCSCAD.dget(OCSCAD.dget(te, "summary"), "frames") == 6
 end
+
+@testset "ocsrouter: protection plane" begin
+    for (q, g) in ((2, 1), (3, 2), (5, 5))
+        PF = RT.ProtectedFabric(q; g = g); F = PF.work; n = F.P.n; N = F.N
+        @test !(PF.t2 in first.(RT.multipliers(n, F.P.D))) && gcd(PF.t2, n) == 1
+        @test isempty(intersect(Set(Set(PGOCS.points_on_line(F.P, k)) for k in 0:n-1), Set(Set(PGOCS.points_on_line(PF.prot.P, k)) for k in 0:n-1)))   # no common line
+        ok = true; moved = 0
+        for a in 1:min(N, 40), b in 1:N
+            PGOCS.point_of(F, a) == PGOCS.point_of(F, b) && continue
+            r1 = RT.protected_route(PF, a, b); @assert r1[1] == 1
+            r2 = RT.protected_route(PF, a, b; failed = [(1, r1[2])])                # the working hub fails
+            ok &= r2 !== nothing && r2[1] == 2 && PGOCS.point_of(F, a) in PGOCS.points_on_line(PF.prot.P, r2[2]) && PGOCS.point_of(F, b) in PGOCS.points_on_line(PF.prot.P, r2[2])
+            ok &= RT.protected_route(PF, a, b; failed = [(1, r1[2]), (2, r2[2])]) === nothing    # both hubs of the pair: lost
+            ok &= RT.protected_route(PF, a, b; failed = [(1, k) for k in 0:n-1])[1] == 2          # the whole working plane down
+            moved += 1
+        end
+        @test ok && moved > 0
+        r = RT.protection_report(PF)
+        @test r.stages_protected == r.stages_single + 2 * (PGOCS.clog2(2q + 2) - PGOCS.clog2(q + 1)) && r.hubs_protected == 2n && r.lost_single_failure == 0
+        @test r.lost_worst_double_failure <= 2 * g^2                                  # a line of each plane share at most two points? at most one pair
+    end
+    @test_throws ArgumentError RT.ProtectedFabric(2; t2 = 2)                       # 2 is a multiplier of the Fano set
+end

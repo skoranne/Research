@@ -32,6 +32,7 @@ using ..OCSCAD: json_parse, json_string, dget
 export Config, cyclic_config, plane_config, is_configuration, config_params, config_route, config_diameter, levi_girth,
        character_spectrum, expansion_bounds, levi_drawing_crossings, multipliers, group_round, round_robin, hub_load,
        stage_lower_bound, linear_space_stage_minimum, compile_protocol, example_protocol, symmetry_report,
+       ProtectedFabric, protected_route, protection_report,
        PROTOCOL_FORMAT, TIMELINE_FORMAT
 
 const PROTOCOL_FORMAT = "ocs-protocol/1"
@@ -403,6 +404,65 @@ function example_protocol(F::Fabric; ports_in = 1:F.N, ports_out = 1:F.N, slot_u
         fr(3, op("release_all"), op("pattern"; kind = "round_robin", round = F.g + 1)),
         fr(4, op("release_all"), op("pattern"; kind = "translation", d = 1, e = 0)),
         fr(5, op("release_all"), op("pattern"; kind = "multiplier", t = t, d = d))])
+end
+
+# ------------------------------------------------------------------ protection
+"""
+    ProtectedFabric(q; g=1, hub=:sas, t2=nothing)
+
+Two fabrics on the same ports: the working plane with the lines k + D and a protection plane with the lines
+k + t2 D, where t2 is a unit that is not a multiplier of D (so no line of one plane is a line of the other). Two
+ports on different points then have two paths, through two different hubs and over different links: the failure
+of any one hub, or of any set of hubs of one plane, blocks no connection. A port has one 1 x 2(q+1) selector
+(one more stage per side than the single plane); `t2 = nothing` takes the smallest admissible unit.
+"""
+struct ProtectedFabric
+    work::Fabric
+    prot::Fabric
+    t2::Int
+end
+function ProtectedFabric(q::Integer; g::Integer = 1, hub::Symbol = :sas, t2 = nothing)
+    W = Fabric(q; g = g, hub = hub); n = W.P.n; mult = Set(first.(multipliers(n, W.P.D)))
+    cand = [t for t in 2:n-1 if gcd(t, n) == 1 && !(t in mult)]
+    isempty(cand) && throw(ArgumentError("PG(2,$q): every unit is a multiplier, no second plane"))
+    t = t2 === nothing ? first(cand) : Int(t2)
+    t in cand || throw(ArgumentError("t2 = $t is a multiplier of D or not a unit: the second plane would be the first"))
+    ProtectedFabric(W, Fabric(q; g = g, hub = hub, t = t), t)
+end
+
+"""
+    protected_route(PF, a, b; failed=()) -> (plane, hub, r_in, r_out, t_in, t_out) or nothing
+
+Route a -> b on the working plane (plane 1) unless its hub is in `failed`, a collection of (plane, hub) pairs;
+then on the protection plane (plane 2). `nothing` when both hubs have failed.
+"""
+function protected_route(PF::ProtectedFabric, a::Integer, b::Integer; failed = ())
+    for (pl, F) in ((1, PF.work), (2, PF.prot))
+        r = route(F, a, b; avoid = [h for (p, h) in failed if p == pl])
+        r === nothing || return (pl, r...)
+    end
+    nothing
+end
+
+"""
+    protection_report(PF) -> NamedTuple
+
+Stages on a path, hubs and elements against the single plane, and what failures the pair of planes survives:
+connections lost for the worst single hub failure and for the worst pair of hub failures (one in each plane).
+"""
+function protection_report(PF::ProtectedFabric)
+    F = PF.work; n = F.P.n; q = F.P.q; ds1 = clog2(q + 1); ds2 = clog2(2 * (q + 1)); dh = F.hub == :sas ? clog2(F.H) : 0
+    el(d, leaves) = leaves - 1                                         # 1 x 2 elements of a tree
+    sel1 = 2 * F.N * el(ds1, q + 1); sel2 = 2 * F.N * el(ds2, 2 * (q + 1)); hub1 = n * 2 * F.H * (F.H - 1)
+    # worst pair of failures: hub h1 of plane 1 and hub h2 of plane 2 share at most one point pair? count the pairs of points on both
+    worst2 = 0
+    for h2 in 0:n-1
+        c = length(intersect(points_on_line(PF.work.P, 0), points_on_line(PF.prot.P, h2)))
+        worst2 = max(worst2, c * (c - 1) * F.g^2 + (c >= 1 ? 0 : 0))
+    end
+    (stages_single = 2ds1 + 2dh, stages_protected = 2ds2 + 2dh, hubs_single = n, hubs_protected = 2n, elements_single = sel1 + hub1,
+     elements_protected = sel2 + 2hub1, lost_single_failure = 0, lost_worst_double_failure = worst2,
+     connections = F.N * (F.N - 1))
 end
 
 end # module
