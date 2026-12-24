@@ -1,0 +1,33 @@
+# Mutations of src/{images,pgcode,nanobeam,tlsqpu}.jl (erbium-ion processor), killed by test/t_{images,pgcode,tlsqpu}.jl.
+for (file, test, name, old, new) in (
+    ("images", "images", "thermal m-sum without its power", "p^2 * T^4 / 4 * (2h", "p^3 * T^4 / 4 * (2h"),
+    ("images", "images", "inversion symmetry: wrong power", "16xi^4 * g, -(64xi^3", "8xi^4 * g, -(64xi^3"),
+    ("images", "images", "entropy left out of the energy density", "Stress((f + T * a * s) * h", "Stress(f * h"),
+    ("images", "images", "mirror images with the wrong sign", "(E2 = rho + S, B2 = rho - S)\n    end", "(E2 = rho - S, B2 = rho + S)\n    end"),
+    ("images", "images", "zero-point pressure with the sign of the in-plane stress", "Stress(-c, c, -3c)", "Stress(-c, c, 3c)"),
+    ("images", "images", "image of an in-plane dipole not inverted", "sg = par ? -1.0 : 1.0", "sg = 1.0"),
+    ("images", "images", "round trip counted once", "(1 - a * b))", "(1 - a))"),
+    ("pgcode", "pgcode", "common coordinate missing in one check", "| UInt32(1) << 21 for k in 0:20]", "| UInt32(k > 0) << 21 for k in 0:20]"),
+    ("pgcode", "pgcode", "CNOT carries Z the wrong way", "f.z ⊻= bit(f.z, o.b) << o.a", "f.z ⊻= bit(f.z, o.a) << o.b"),
+    ("pgcode", "pgcode", "last detectors not compared with the final readout", "s | (p ⊻ last) << (R * r)", "s | last << (R * r)"),
+    ("pgcode", "pgcode", "decoder takes the less likely class", "UInt8(argmax(w) - 1), maximum(w)", "UInt8(argmin(w) - 1), maximum(w)"),
+    ("pgcode", "pgcode", "faults drawn at half the rate", "L = log1p(-p)", "L = log1p(-p / 2)"),
+    ("pgcode", "pgcode", "pairs of faults that agree counted as failures", "sum(w) - maximum(w) for w", "sum(w) for w"),
+    ("pgcode", "pgcode", "control of the CNOT ignored", "spread(spread(lin(i, Val(16)), lo), hi) | (Int64(1) << c)", "spread(spread(lin(i, Val(16)), lo), hi)"),
+    ("pgcode", "pgcode", "state not normalised after a measurement", "(1 / sqrt(p)); ndrange", "(1); ndrange"),
+    ("pgcode", "pgcode", "correction without the logical part", "!= (l >> (j - 1) & 1 == 1) && (w ⊻= K[j])", "!= (l >> (j - 1) & 1 == 1) && (w ⊻= UInt32(0))"),
+    ("pgcode", "pgcode", "Pauli Y without its phase", "real(complex(r, i) * im^y)", "real(complex(r, i))"),
+    ("nanobeam", "tlsqpu", "permittivity left out of the source volume", "abs2(Jt) / (2 * e0 * U0)", "abs2(Jt) / (2 * U0)"),
+    ("nanobeam", "tlsqpu", "energy from one instant only", "e2 + Float64(Array(p0)[1])^2)", "Float64(Array(p0)[1])^2)"),
+    ("nanobeam", "tlsqpu", "taper linear", "/ max(ntaper - 1, 1))^2 : f1", "/ max(ntaper - 1, 1)) : f1"),
+    ("tlsqpu", "tlsqpu", "coupling rate g off by two", "sqrt(P * g0 * kap) / 2", "sqrt(P * g0 * kap)"),
+    ("tlsqpu", "tlsqpu", "frequency spread of one ion instead of two", "2.3548200450309493 * sqrt(2); kept", "2.3548200450309493; kept"),
+    ("tlsqpu", "tlsqpu", "dephasing of one ion only", "a = gamma + 2dephasing", "a = gamma + dephasing"),
+    ("tlsqpu", "tlsqpu", "one photon enough", "p = eta^2 / 2 * kept", "p = eta / 2 * kept"),
+    ("tlsqpu", "tlsqpu", "layer waits for the mean link, not the slowest", "lk.time * sum(1 / j for j in 1:links)", "lk.time"),
+    ("tlsqpu", "tlsqpu", "coupling to the guide not optimised", "for d in ([s, 0.0], [-s, 0.0], [0.0, s], [0.0, -s])", "for d in ([0.0, s], [0.0, -s])"),
+    ("tlsqpu", "tlsqpu", "crossbar: far nodes to far columns", "by = x -> -max(x...)", "by = x -> max(x...)"),
+    ("tlsqpu", "tlsqpu", "efficiency above the branching ratio allowed", "max(x0, 0.22)", "x0 * 1e6"),
+    ("tlsqpu", "tlsqpu", "an override passes for a measured value", "\$(em[k].v))\", true)", "\$(em[k].v))\", false)"))
+    push!(MUTATIONS, ("tls $file: $name", "src/$file.jl", old, new, [test]))
+end

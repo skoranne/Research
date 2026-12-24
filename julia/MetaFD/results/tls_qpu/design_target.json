@@ -1,0 +1,310 @@
+{
+  "kind": "tls_qpu",
+  "code": {
+    "n": 22,
+    "k": 2,
+    "distance": 6,
+    "ancillas": 10,
+    "qubits": 32,
+    "circuit_distance": 4,
+    "checks": [
+      [3, 6, 7, 12, 14, 21],
+      [4, 7, 8, 13, 15, 21],
+      [5, 8, 9, 14, 16, 21],
+      [6, 9, 10, 15, 17, 21],
+      [7, 10, 11, 16, 18, 21],
+      [8, 11, 12, 17, 19, 21],
+      [9, 12, 13, 18, 20, 21],
+      [0, 10, 13, 14, 19, 21],
+      [1, 11, 14, 15, 20, 21],
+      [0, 2, 12, 15, 16, 21]
+    ],
+    "layers": [
+      [
+        [1, 21],
+        [4, 15],
+        [6, 12],
+        [2, 7],
+        [3, 9],
+        [5, 16],
+        [8, 13],
+        [9, 20]
+      ],
+      [
+        [3, 21],
+        [8, 14],
+        [10, 15],
+        [2, 8],
+        [5, 10],
+        [7, 9],
+        [1, 7],
+        [9, 1]
+      ],
+      [
+        [6, 21],
+        [1, 12],
+        [3, 14],
+        [9, 11],
+        [7, 13],
+        [5, 18],
+        [8, 0],
+        [4, 9],
+        [2, 4]
+      ],
+      [
+        [10, 21],
+        [4, 6],
+        [6, 17],
+        [3, 8],
+        [5, 11],
+        [8, 19],
+        [9, 14],
+        [7, 20],
+        [1, 3],
+        [2, 13]
+      ],
+      [
+        [2, 21],
+        [10, 16],
+        [4, 17],
+        [6, 19],
+        [7, 18],
+        [1, 14],
+        [3, 5],
+        [5, 7]
+      ],
+      [
+        [8, 21],
+        [4, 10],
+        [7, 12],
+        [2, 15],
+        [10, 2],
+        [6, 11],
+        [1, 6],
+        [3, 16]
+      ],
+      [
+        [9, 21],
+        [10, 0],
+        [6, 8],
+        [8, 10]
+      ],
+      [
+        [4, 21],
+        [9, 15],
+        [10, 12]
+      ],
+      [
+        [5, 21]
+      ],
+      [
+        [7, 21]
+      ]
+    ]
+  },
+  "emitter": {
+    "emission_efficiency": {
+      "value": 0.2,
+      "unit": "",
+      "assumed": true,
+      "source": "set in the specification, not a measured value (measured or default: 0.0385)"
+    },
+    "homogeneous_linewidth": {
+      "value": 50.0,
+      "unit": "Hz",
+      "assumed": true,
+      "source": "set in the specification, not a measured value (measured or default: 1800.0)"
+    },
+    "index": {
+      "value": 2.211,
+      "unit": "",
+      "assumed": false,
+      "source": "ordinary index of LiNbO3 at 1.53 um"
+    },
+    "lifetime": {
+      "value": 0.0025,
+      "unit": "s",
+      "assumed": false,
+      "source": "Yang et al. 2023, arXiv:2211.12449: decay in the waveguide"
+    },
+    "local_gate_error": {
+      "value": 0.0001,
+      "unit": "",
+      "assumed": true,
+      "source": "set in the specification, not a measured value (measured or default: 0.0002)"
+    },
+    "memory_coherence": {
+      "value": 60.0,
+      "unit": "s",
+      "assumed": true,
+      "source": "set in the specification, not a measured value (measured or default: 1.3)"
+    },
+    "pulse_fidelity": {
+      "value": 0.99,
+      "unit": "",
+      "assumed": true,
+      "source": "optical excitation probability; no source for this crystal"
+    },
+    "readout_error": {
+      "value": 0.0002,
+      "unit": "",
+      "assumed": true,
+      "source": "set in the specification, not a measured value (measured or default: 0.001)"
+    },
+    "reset_time": {
+      "value": 1.0e-5,
+      "unit": "s",
+      "assumed": true,
+      "source": "spin preparation before each try; no source for this crystal"
+    },
+    "spectral_diffusion": {
+      "value": 3000.0,
+      "unit": "Hz",
+      "assumed": true,
+      "source": "set in the specification, not a measured value (measured or default: 122000.0)"
+    },
+    "wavelength": {
+      "value": 1.532,
+      "unit": "um",
+      "assumed": false,
+      "source": "Yang et al. 2023, arXiv:2211.12449"
+    }
+  },
+  "cavity": {
+    "Q_radiation": 776050.6,
+    "Q_fabrication": 158000.0,
+    "V_um3": 0.4113517,
+    "Q_loaded": 57750.0,
+    "guide_over_other_loss": 1.273,
+    "purcell": 709.8,
+    "purcell_ideal_dipole": 3549.0,
+    "g_MHz": 6.187,
+    "kappa_GHz": 3.389,
+    "gamma_Hz": 45250.0,
+    "cooperativity": 709.8,
+    "beta": 0.9986,
+    "escape": 0.5601,
+    "output_mirror_holes": 1,
+    "source": "3D FDTD, results/tls_qpu/cavity.txt"
+  },
+  "switch": {
+    "layout": "crossbar 32 x 20",
+    "ports": 32,
+    "cells": 640,
+    "compared": [
+      {
+        "layout": "crossbar 32 x 20",
+        "worst_loss_dB": 5.444,
+        "cells": 640
+      },
+      {
+        "layout": "plane of order 2, 5 ports per point, xbar hubs",
+        "worst_loss_dB": 9.632,
+        "cells": 1715
+      },
+      {
+        "layout": "plane of order 2, 5 ports per point, benes hubs",
+        "worst_loss_dB": 10.3,
+        "cells": 532
+      },
+      {
+        "layout": "plane of order 3, 3 ports per point, xbar hubs",
+        "worst_loss_dB": 15.7,
+        "cells": 2106
+      },
+      {
+        "layout": "plane of order 3, 3 ports per point, benes hubs",
+        "worst_loss_dB": 16.27,
+        "cells": 962
+      },
+      {
+        "layout": "plane of order 2, 5 ports per point, sas hubs",
+        "worst_loss_dB": 19.58,
+        "cells": 3080
+      },
+      {
+        "layout": "plane of order 3, 3 ports per point, sas hubs",
+        "worst_loss_dB": 20.08,
+        "cells": 3666
+      },
+      {
+        "layout": "plane of order 4, 2 ports per point, xbar hubs",
+        "worst_loss_dB": 21.0,
+        "cells": 2436
+      },
+      {
+        "layout": "plane of order 4, 2 ports per point, benes hubs",
+        "worst_loss_dB": 21.83,
+        "cells": 1512
+      },
+      {
+        "layout": "plane of order 4, 2 ports per point, sas hubs",
+        "worst_loss_dB": 23.59,
+        "cells": 4116
+      }
+    ],
+    "beam_splitters": 10,
+    "settings_per_round": 20,
+    "settings_verified": true,
+    "worst_loss_dB": 5.444,
+    "source": "2D FDTD at 1.532 um (results/tls_qpu/switch_1532.txt): couplers with their length times 0.855, two per cell; crossing optimised again (the 1.31 um crossing would lose 0.098 dB); guide loss and 1 dB per coupling assumed"
+  },
+  "link": {
+    "photon_detected": 0.1397,
+    "window_ns": 3314.0,
+    "kept": 0.6103,
+    "visibility": 0.9994,
+    "bell_fidelity": 0.9994,
+    "success_per_try": 0.005952,
+    "try_us": 38.14,
+    "mean_time_ms": 6.407,
+    "layer_time_ms": 18.77,
+    "round_time_ms": 375.3
+  },
+  "noise": {
+    "p2": 0.001213,
+    "p1": 0.0001,
+    "pp": 0.0002,
+    "pm": 0.0002,
+    "pi": 0.0001564
+  },
+  "logical": {
+    "rounds": 3,
+    "shots": 1000000,
+    "failures": 1805,
+    "error_per_round": 0.000602,
+    "low": 0.0005749,
+    "high": 0.0006304,
+    "bare_memories_same_time": 0.006235,
+    "second_order_model": 0.0002191,
+    "target": 0.001
+  },
+  "requirements": [
+    {
+      "quantity": "memory_coherence",
+      "unit": "s",
+      "now": 60.0,
+      "needed_if_changed_alone_optimistic": 60.0
+    },
+    {
+      "quantity": "spectral_diffusion",
+      "unit": "Hz",
+      "now": 3000.0,
+      "needed_if_changed_alone_optimistic": 3000.0
+    },
+    {
+      "quantity": "homogeneous_linewidth",
+      "unit": "Hz",
+      "now": 50.0,
+      "needed_if_changed_alone_optimistic": 50.0
+    },
+    {
+      "quantity": "emission_efficiency",
+      "unit": "",
+      "now": 0.2,
+      "needed_if_changed_alone_optimistic": 0.2
+    }
+  ],
+  "verdict": "meets the target; the code beats bare memories of the same duration"
+}
+

@@ -1,0 +1,50 @@
+{
+  "beam_um": {
+    "a": 0.52,
+    "w": 1.2,
+    "t": 0.4,
+    "f0": 0.2,
+    "f1": 0.1,
+    "ntaper": 22,
+    "nmirror": 8
+  },
+  "runs": [
+    {
+      "h_um": 0.045,
+      "output_mirror_holes": 8,
+      "lambda_um": 1.64419,
+      "Q": 776050.6,
+      "V_um3_at_1532": 0.3749746,
+      "V_source_um3_at_1532": 0.3756851,
+      "scale": 0.9317656
+    },
+    {
+      "h_um": 0.0375,
+      "output_mirror_holes": 8,
+      "lambda_um": 1.633533,
+      "Q": 8.554643e6,
+      "V_um3_at_1532": 0.4113517,
+      "V_source_um3_at_1532": 0.4002934,
+      "scale": 0.9378446
+    },
+    {
+      "h_um": 0.045,
+      "output_mirror_holes": 2,
+      "lambda_um": 1.644191,
+      "Q": 140063.1,
+      "V_um3_at_1532": 0.3750904,
+      "V_source_um3_at_1532": 0.3755688,
+      "scale": 0.931765
+    },
+    {
+      "h_um": 0.045,
+      "output_mirror_holes": 0,
+      "lambda_um": 1.644194,
+      "Q": 58608.75,
+      "V_um3_at_1532": 0.3751194,
+      "V_source_um3_at_1532": 0.3751028,
+      "scale": 0.9317637
+    }
+  ]
+}
+

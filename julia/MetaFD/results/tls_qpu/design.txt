@@ -1,0 +1,44 @@
+== today: sourced numbers, assumptions where none was found
+cavity: Q_fabrication 158000.0, Q_loaded 63090.0, Q_radiation 776050.6, V_um3 0.4113517, beta 0.9933, cooperativity 149.3, escape 0.5194, g_MHz 2.715, gamma_Hz 9567.0, guide_over_other_loss 1.081, kappa_GHz 3.101, output_mirror_holes 1, purcell 149.3, purcell_ideal_dipole 3877.0, source 3D FDTD, results/tls_qpu/cavity.txt
+switch: beam_splitters 10, cells 640, layout crossbar 32 x 20, ports 32, settings_per_round 20, settings_verified true, source 2D FDTD at 1.532 um (results/tls_qpu/switch_1532.txt): couplers with their length times 0.855, two per cell; crossing optimised again (the 1.31 um crossing would lose 0.098 dB); guide loss and 1 dB per coupling assumed, worst_loss_dB 5.444
+link: bell_fidelity 0.7804, kept 0.2429, layer_time_ms 207.9, mean_time_ms 70.98, photon_detected 0.1288, round_time_ms 4158.0, success_per_try 0.002016, try_us 143.1, visibility 0.5826, window_ns 4629.0
+noise: p1 0.0002, p2 0.222, pi 0.07389, pm 0.001, pp 0.001
+logical: bare_memories_same_time 0.9536, error_per_round 1.0, failures 2000, high 1.0, low 0.8758, rounds 3, second_order_model 17.22, shots 2000, target 0.001
+  switch: crossbar 32 x 20, 5.444 dB, 640 cells
+  switch: plane of order 2, 5 ports per point, xbar hubs, 9.632 dB, 1715 cells
+  switch: plane of order 2, 5 ports per point, benes hubs, 10.3 dB, 532 cells
+  switch: plane of order 3, 3 ports per point, xbar hubs, 15.7 dB, 2106 cells
+  switch: plane of order 3, 3 ports per point, benes hubs, 16.27 dB, 962 cells
+  switch: plane of order 2, 5 ports per point, sas hubs, 19.58 dB, 3080 cells
+  switch: plane of order 3, 3 ports per point, sas hubs, 20.08 dB, 3666 cells
+  switch: plane of order 4, 2 ports per point, xbar hubs, 21.0 dB, 2436 cells
+  switch: plane of order 4, 2 ports per point, benes hubs, 21.83 dB, 1512 cells
+  switch: plane of order 4, 2 ports per point, sas hubs, 23.59 dB, 4116 cells
+alone needed (second-order model, optimistic): memory_coherence 1.3 -> no value is enough s
+alone needed (second-order model, optimistic): spectral_diffusion 122000.0 -> no value is enough Hz
+alone needed (second-order model, optimistic): homogeneous_linewidth 1800.0 -> no value is enough Hz
+alone needed (second-order model, optimistic): emission_efficiency 0.0385 -> no value is enough 
+verdict: fails: the errors of links and waiting are above what the code can correct
+
+== target: emitter numbers that would be needed, not measured
+cavity: Q_fabrication 158000.0, Q_loaded 57750.0, Q_radiation 776050.6, V_um3 0.4113517, beta 0.9986, cooperativity 709.8, escape 0.5601, g_MHz 6.187, gamma_Hz 45250.0, guide_over_other_loss 1.273, kappa_GHz 3.389, output_mirror_holes 1, purcell 709.8, purcell_ideal_dipole 3549.0, source 3D FDTD, results/tls_qpu/cavity.txt
+switch: beam_splitters 10, cells 640, layout crossbar 32 x 20, ports 32, settings_per_round 20, settings_verified true, source 2D FDTD at 1.532 um (results/tls_qpu/switch_1532.txt): couplers with their length times 0.855, two per cell; crossing optimised again (the 1.31 um crossing would lose 0.098 dB); guide loss and 1 dB per coupling assumed, worst_loss_dB 5.444
+link: bell_fidelity 0.9994, kept 0.6103, layer_time_ms 18.77, mean_time_ms 6.407, photon_detected 0.1397, round_time_ms 375.3, success_per_try 0.005952, try_us 38.14, visibility 0.9994, window_ns 3314.0
+noise: p1 0.0001, p2 0.001213, pi 0.0001564, pm 0.0002, pp 0.0002
+logical: bare_memories_same_time 0.006235, error_per_round 0.000602, failures 1805, high 0.0006304, low 0.0005749, rounds 3, second_order_model 0.0002191, shots 1000000, target 0.001
+  switch: crossbar 32 x 20, 5.444 dB, 640 cells
+  switch: plane of order 2, 5 ports per point, xbar hubs, 9.632 dB, 1715 cells
+  switch: plane of order 2, 5 ports per point, benes hubs, 10.3 dB, 532 cells
+  switch: plane of order 3, 3 ports per point, xbar hubs, 15.7 dB, 2106 cells
+  switch: plane of order 3, 3 ports per point, benes hubs, 16.27 dB, 962 cells
+  switch: plane of order 2, 5 ports per point, sas hubs, 19.58 dB, 3080 cells
+  switch: plane of order 3, 3 ports per point, sas hubs, 20.08 dB, 3666 cells
+  switch: plane of order 4, 2 ports per point, xbar hubs, 21.0 dB, 2436 cells
+  switch: plane of order 4, 2 ports per point, benes hubs, 21.83 dB, 1512 cells
+  switch: plane of order 4, 2 ports per point, sas hubs, 23.59 dB, 4116 cells
+alone needed (second-order model, optimistic): memory_coherence 60.0 -> 60.0 s
+alone needed (second-order model, optimistic): spectral_diffusion 3000.0 -> 3000.0 Hz
+alone needed (second-order model, optimistic): homogeneous_linewidth 50.0 -> 50.0 Hz
+alone needed (second-order model, optimistic): emission_efficiency 0.2 -> 0.2 
+verdict: meets the target; the code beats bare memories of the same duration
+

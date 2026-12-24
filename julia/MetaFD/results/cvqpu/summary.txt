@@ -1,0 +1,77 @@
+Continuous-variable processor on a projective plane (scripts/95_cvqpu.jl, src/cvqpu.jl). Models only, no hardware.
+Squeezing in dB below the vacuum, positive is better.
+
+1. VACUUM IN THE CAVITY (Brown-Maclay image sum; Helfer-Lang half-space from one integral over imaginary frequency)
+  image sum: rho a^4 = -0.013707784 (-pi^2/720 = -0.013707784); <E^2>, <B^2> at z = 0.3 a: 2.421233, -2.448649; Green's-function engine: 2.421233, -2.448649
+  half-space, eps = 1.1 ... 1e4: largest relative difference integral - closed forms 4.4e-15, integral - engine 5.4e-07
+  energy density largest at chi = 13.71: 0.00342 hbar c/z^4 (paper: 0.0034 at 13.65)
+  Size for the device (LiNbO3 taken non-dispersive, chi = 3.6; Kerr index n2 = 1.8e-19 m2/W; order of magnitude):
+     z or gap um   rms vacuum E outside LiNbO3 (V/m)   Kerr index shift   resonance shift (Hz)   pressure in a LiNbO3 gap (Pa)
+     0.1           5.81e+05                           6.9e-10            7.4e+04                -2.0e+00
+     0.5           2.32e+04                           1.1e-12            1.2e+02                -3.2e-03
+     1.0           5.81e+03                           6.9e-14            7.4e+00                -2.0e-04
+  Against a cavity linewidth of 3.0e+09 Hz the vacuum shift is negligible; it is not used in the design. What the design takes from the cavity Green's function is the pair rate below.
+
+2. SOURCE CHECKS
+  low-gain pair spectrum of the cavity, input-output model against the overlap of cavity fields (spdc.jl), mirrors 13 to 91 %, on and off resonance: largest difference 2.2e-04
+  coupling against 3D FDTD (suspended poled film, epic_ocs/out/fdtd/shg.txt), pump 0.1 V/nm: power ratio 0.01074, from the normalised efficiency 0.01075 with depletion (+0.1 %)
+  coupling against 3D FDTD (suspended poled film, epic_ocs/out/fdtd/shg.txt), pump 0.2 V/nm: power ratio 0.04204, from the normalised efficiency 0.04207 with depletion (+0.1 %)
+  same guide and pump without mirrors: 3.9 / 4.0 dB squeezing / antisqueezing (closed form with distributed loss)
+  thickness: 17.3 rad/cm of mismatch per nm (results/shg_act), so 1 rad over 0.49 cm is 0.118 nm; the mean can be tuned by temperature (1.08 rad/cm/K), a gradient cannot
+
+3. BEST DESIGN: plane of order 2, 7 points + 7 lines = 14 modes, 14 squeezers, 21 mesh cells in 7 layers
+  source: guide 0.49 cm, mirrors 0.995 / 0.265, pump 7.1 mW each (100 mW in all, threshold 15.9 mW each), finesse 4.55, escape 0.99
+  squeezing / antisqueezing leaving the source: 13.0 / 14.3 dB; pump within 0.1 dB of the best result: 65 mW in all; best without output mirror: 2.36 dB against 4.56 dB
+  loss: coupling 0.50, 50:50 cell 0.06, crossings 0.07, mesh 0.39 (lines only), detector 0.74 dB; points 1.37 dB, lines 1.75 dB
+  classical light through the switch: 18.0 mW at 1311 nm per doubler, 1 mW per oscillator, laser 0.77 W before the worst path (light at 655 nm cannot pass a silicon switch, so the pump is doubled behind it)
+  guide length (cm), best nullifier with / without output mirror (dB), output mirror:
+     0.10   2.89   0.55   0.54
+     0.15   3.50   0.81   0.49
+     0.20   3.87   1.06   0.45
+     0.30   4.28   1.53   0.38
+     0.40   4.49   1.97   0.31
+     0.50   4.56   2.36   0.27
+     0.60   4.59   2.71   0.21
+     0.80   4.60   3.31   0.12
+     1.00   4.61   3.77   0.07
+
+4. ALL ORDERS (nullifier = worst of 2n; 'errors' = worst of 8 draws of cell-angle errors)
+  q  modes  nullifier dB  with errors  margin dB (> 0: fully inseparable)  ebits any pair (worst)  common line in p only  direct pair of the same source
+  2   14     4.56          4.45        +1.85                                0.262                   0.179                  1.68
+  3   26     3.88          3.78        +0.58                                0.000                   0.000                  1.55
+  4   42     3.21          3.12        -0.55                                0.000                   0.000                  1.42
+
+5. TWO USES OF THE SWITCH (nullifier dB / margin dB)
+  q = 2: (b) classical light only 4.56 / +1.94;  (a) squeezed light through it, lines half only: 3.0 dB path 1.75 / -0.87 (loss alone caps squeezing at 3.02 dB); 4.6 dB path 1.14 / -1.49 (loss alone caps squeezing at 1.85 dB)
+  q = 3: (b) classical light only 3.88 / +0.67;  (a) squeezed light through it, lines half only: 3.0 dB path 1.56 / -1.66 (loss alone caps squeezing at 3.02 dB); 4.6 dB path 1.02 / -2.20 (loss alone caps squeezing at 1.85 dB)
+  q = 4: (b) classical light only 3.21 / -0.47;  (a) squeezed light through it, lines half only: 3.0 dB path 1.34 / -2.34 (loss alone caps squeezing at 3.02 dB); 4.6 dB path 0.89 / -2.79 (loss alone caps squeezing at 1.85 dB)
+
+6. WHAT LIMITS THE BEST DESIGN (nullifier dB after re-optimising the source)
+  as specified                                              4.56
+  detector ideal                                            6.42
+  chip coupling lossless                                    5.68
+  mesh cells lossless                                       5.20
+  guides lossless                                           4.69
+  no phase noise                                            4.61
+  cells at their worst wavelength                           3.01
+  detector 99 %, coupling 0.05 dB, cell 0.01 dB, 5 mrad    10.73
+
+7. VERDICT
+  nullifier squeezing 4.45 dB, target 10.0 dB: NO
+  entanglement margin +1.85 dB (van Loock-Furusawa): fully inseparable: yes
+  fault tolerant: NO. Reference values: below 10 dB with analog GKP error correction (arXiv:1712.00294), 12.7 dB for a complete architecture (arXiv:2101.03014).
+  Gaussian states with homodyne detection are classically simulable; no non-Gaussian resource (GKP, photon counting) is designed. No quantum advantage is claimed.
+  Not modelled: chip layout, pump rejection, two-photon absorption of the pump laser in the switch, photorefraction, crosstalk between modes, sidewall and thickness variation, feed-forward electronics.
+
+Assumed numbers of the specification:
+  source.back_mirror = 0.995   (ASSUMED)
+  source.group_index = 2.25   (ASSUMED; sets the bandwidth only)
+  source.loss_pump_dB_cm = 0.3   (ASSUMED)
+  source.loss_signal_dB_cm = 0.1   (ASSUMED (0.2 reported in arXiv:2508.08599))
+  source.max_length_cm = 0.5   (ASSUMED limit of film thickness and poling uniformity: 0.1 nm of thickness over it is 0.9 rad)
+  source.max_total_pump_W = 0.1   (ASSUMED limit at 655 nm for the whole chip)
+  optics.angle_error_rad = 0.01   (ASSUMED rms error of a cell angle)
+  optics.chip_coupling_dB = 0.5   (ASSUMED: source chip to interferometer chip)
+  detection.electronic_noise = 0.01   (ASSUMED: dark noise over shot noise, counted as loss)
+  detection.local_oscillator_W = 0.001   (ASSUMED per detector)
+  detection.phase_noise_rad = 0.02   (ASSUMED rms, each homodyne detector)

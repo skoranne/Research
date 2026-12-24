@@ -1,0 +1,323 @@
+{
+  "format": "cv-qpu-design/1",
+  "name": "pg-cv-qpu",
+  "conventions": "quadratures (x, p), vacuum variance 1; points and lines 0-based; angles in rad",
+  "plane": {
+    "q": 2,
+    "points": 7,
+    "difference_set": [1, 2, 4],
+    "weight_incident": 0.5469182,
+    "weight_other": -0.1601886
+  },
+  "source": {
+    "count": 14,
+    "guide_um": [0.8, 0.6],
+    "length_cm": 0.4893066,
+    "back_mirror": 0.995,
+    "output_mirror": 0.2654167,
+    "pump_W": 0.007139951,
+    "total_pump_W": 0.09995931,
+    "threshold_W": 0.01588683,
+    "single_pass_gain_r": 0.4538556,
+    "finesse": 4.553012,
+    "linewidth_Hz": 2.990393e9,
+    "escape_efficiency": 0.9902785,
+    "squeezing_dB": 12.96274,
+    "antisqueezing_dB": 14.29387,
+    "nullifier_dB_best": 4.56408,
+    "nullifier_dB_best_no_output_mirror": 2.360369,
+    "total_pump_W_within_0.1_dB": 0.06546631
+  },
+  "mesh": {
+    "modes": 7,
+    "depth": 7,
+    "cells": [
+      {
+        "layer": 1,
+        "mode": 1,
+        "theta": 0.7853982,
+        "cross_power": 0.5
+      },
+      {
+        "layer": 1,
+        "mode": 3,
+        "theta": 2.526113,
+        "cross_power": 0.3333333
+      },
+      {
+        "layer": 2,
+        "mode": 2,
+        "theta": 1.805534,
+        "cross_power": 0.9459029
+      },
+      {
+        "layer": 3,
+        "mode": 1,
+        "theta": 1.059154,
+        "cross_power": 0.7602823
+      },
+      {
+        "layer": 1,
+        "mode": 5,
+        "theta": 0.7853982,
+        "cross_power": 0.5
+      },
+      {
+        "layer": 2,
+        "mode": 4,
+        "theta": 2.094395,
+        "cross_power": 0.75
+      },
+      {
+        "layer": 3,
+        "mode": 3,
+        "theta": 1.244039,
+        "cross_power": 0.8969762
+      },
+      {
+        "layer": 4,
+        "mode": 2,
+        "theta": 1.05747,
+        "cross_power": 0.7588431
+      },
+      {
+        "layer": 5,
+        "mode": 1,
+        "theta": 1.426897,
+        "cross_power": 0.9794355
+      },
+      {
+        "layer": 2,
+        "mode": 6,
+        "theta": 0.5299028,
+        "cross_power": 0.2554792
+      },
+      {
+        "layer": 3,
+        "mode": 5,
+        "theta": 1.978099,
+        "cross_power": 0.8430778
+      },
+      {
+        "layer": 4,
+        "mode": 4,
+        "theta": 1.238193,
+        "cross_power": 0.8933946
+      },
+      {
+        "layer": 5,
+        "mode": 3,
+        "theta": 1.838349,
+        "cross_power": 0.9301077
+      },
+      {
+        "layer": 6,
+        "mode": 2,
+        "theta": 2.576511,
+        "cross_power": 0.2867435
+      },
+      {
+        "layer": 7,
+        "mode": 1,
+        "theta": -0.7853982,
+        "cross_power": 0.5
+      },
+      {
+        "layer": 4,
+        "mode": 6,
+        "theta": 0.7598391,
+        "cross_power": 0.4744521
+      },
+      {
+        "layer": 5,
+        "mode": 5,
+        "theta": 1.687083,
+        "cross_power": 0.9865382
+      },
+      {
+        "layer": 6,
+        "mode": 4,
+        "theta": 1.835065,
+        "cross_power": 0.9317725
+      },
+      {
+        "layer": 7,
+        "mode": 3,
+        "theta": 1.963495,
+        "cross_power": 0.8535534
+      },
+      {
+        "layer": 6,
+        "mode": 6,
+        "theta": 2.034444,
+        "cross_power": 0.8
+      },
+      {
+        "layer": 7,
+        "mode": 5,
+        "theta": 2.356194,
+        "cross_power": 0.5
+      }
+    ],
+    "output_phase": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "balanced_by_dummy_cells": true
+  },
+  "homodyne_program": {
+    "rule": "to entangle points i and j read every other mode at the angle of its class (quadrature x cos + p sin); feed the outcomes forward as displacements",
+    "class_angles": {
+      "line_through_both": -1.570796,
+      "lines_through_one": 0.0,
+      "other_lines": -1.570796,
+      "other_points_on_common_line": 0.0,
+      "other_points": 0.0
+    },
+    "example": {
+      "points": [0, 1],
+      "line": 6,
+      "angle_points": [null, null, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "angle_lines": [0.0, -1.570796, -1.570796, 0.0, 0.0, 0.0, -1.570796],
+      "ebits": 0.2810972,
+      "ebits_common_line_in_p_rest_in_x": 0.1786532,
+      "ebits_direct_pair_same_source": 1.684973
+    },
+    "line_of_pair": [
+      [-1, 6, 5, 6, 3, 3, 5],
+      [6, -1, 0, 6, 0, 4, 4],
+      [5, 0, -1, 1, 0, 1, 5],
+      [6, 6, 1, -1, 2, 1, 2],
+      [3, 0, 0, 2, -1, 3, 2],
+      [3, 4, 1, 1, 3, -1, 4],
+      [5, 4, 5, 2, 2, 4, -1]
+    ]
+  },
+  "loss_budget_dB": {
+    "chip_coupling": 0.5,
+    "splitter": 0.05522238,
+    "crossings": 0.0696,
+    "mesh": 0.3865567,
+    "detector": 0.7431522,
+    "padding_point_half": -0.0,
+    "point_half": 1.367975,
+    "line_half": 1.754531
+  },
+  "classical_light": {
+    "doubler_input_W_per_source": 0.01796975,
+    "local_oscillator_W_per_detector": 0.001,
+    "switch_dB": 4.6,
+    "laser_W_1311nm": 0.765931
+  },
+  "limits_nullifier_dB": [
+    {
+      "change": "as specified",
+      "nullifier_dB": 4.56408
+    },
+    {
+      "change": "detector ideal",
+      "nullifier_dB": 6.416165
+    },
+    {
+      "change": "chip coupling lossless",
+      "nullifier_dB": 5.682218
+    },
+    {
+      "change": "mesh cells lossless",
+      "nullifier_dB": 5.197171
+    },
+    {
+      "change": "guides lossless",
+      "nullifier_dB": 4.687193
+    },
+    {
+      "change": "no phase noise",
+      "nullifier_dB": 4.610845
+    },
+    {
+      "change": "cells at their worst wavelength",
+      "nullifier_dB": 3.011232
+    },
+    {
+      "change": "detector 99 %, coupling 0.05 dB, cell 0.01 dB, 5 mrad",
+      "nullifier_dB": 10.72883
+    }
+  ],
+  "candidates": [
+    {
+      "q": 2,
+      "modes": 14,
+      "sources": 14,
+      "mesh_cells": 21,
+      "nullifier_dB": 4.56408,
+      "nullifier_dB_angle_errors": 4.450995,
+      "entanglement_margin_dB": 1.853156,
+      "pair_ebits_worst": 0.2616762,
+      "squeezed_light_through_switch": [
+        {
+          "switch_dB": 3.0,
+          "nullifier_dB": 1.75178,
+          "entanglement_margin_dB": -0.8689965
+        },
+        {
+          "switch_dB": 4.6,
+          "nullifier_dB": 1.135708,
+          "entanglement_margin_dB": -1.485068
+        }
+      ]
+    },
+    {
+      "q": 3,
+      "modes": 26,
+      "sources": 26,
+      "mesh_cells": 78,
+      "nullifier_dB": 3.884535,
+      "nullifier_dB_angle_errors": 3.78402,
+      "entanglement_margin_dB": 0.5759393,
+      "pair_ebits_worst": 0.0,
+      "squeezed_light_through_switch": [
+        {
+          "switch_dB": 3.0,
+          "nullifier_dB": 1.560419,
+          "entanglement_margin_dB": -1.657793
+        },
+        {
+          "switch_dB": 4.6,
+          "nullifier_dB": 1.020478,
+          "entanglement_margin_dB": -2.197735
+        }
+      ]
+    },
+    {
+      "q": 4,
+      "modes": 42,
+      "sources": 42,
+      "mesh_cells": 210,
+      "nullifier_dB": 3.205297,
+      "nullifier_dB_angle_errors": 3.116586,
+      "entanglement_margin_dB": -0.5539572,
+      "pair_ebits_worst": 0.0,
+      "squeezed_light_through_switch": [
+        {
+          "switch_dB": 3.0,
+          "nullifier_dB": 1.344308,
+          "entanglement_margin_dB": -2.33546
+        },
+        {
+          "switch_dB": 4.6,
+          "nullifier_dB": 0.8873914,
+          "entanglement_margin_dB": -2.792376
+        }
+      ]
+    }
+  ],
+  "verdict": {
+    "nullifier_dB": 4.450995,
+    "target_nullifier_dB": 10.0,
+    "meets_nullifier": false,
+    "entanglement_margin_dB": 1.853156,
+    "fully_inseparable": true,
+    "meets_entanglement": true,
+    "meets_all": false,
+    "fault_tolerant": false,
+    "classically_simulable": true,
+    "note": "Gaussian states with homodyne detection only: classically simulable, no non-Gaussian resource is designed. The 10 dB reference is the relaxed GKP threshold of arXiv:1712.00294; arXiv:2101.03014 needs 12.7 dB."
+  }
+}

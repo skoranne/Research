@@ -119,6 +119,8 @@ take a section argument; the header comment of each script lists its sections.
 | `82_ln_phonon`, `82b_ln_thermo_rcwa` | LN phonons, κ, G4CMP, thermo-optic limits | `julia --project=. scripts/82_ln_phonon.jl summary` |
 | `85_kronos_gallery` | studies of the Kronos gallery (kronosai.co/gallery) with their independent checks; so far the Bragg mirror | `julia --project=. scripts/85_kronos_gallery.jl bragg` |
 | `88_pic_cad` | PIC component CAD on the gallery's photonic studies (Y junction, MMI, crossing, heated ring), 2D effective-index FDTD plus heat conduction; writes `results/pic_cad/` | `julia -t auto --project=. scripts/88_pic_cad.jl yjunction` |
+| `95_cvqpu` | squeezed-light (continuous-variable) processor on a projective plane: source, mesh, homodyne program, verdict | `julia -O1 -t auto --project=. scripts/95_cvqpu.jl` |
+| `96_tls_qpu` | erbium-ion processor linked by photons, [[22,2,6]] code on 32 qubits: design tool, error rates, 32-qubit state vector (GPU host) | `julia -t auto --project=. scripts/96_tls_qpu.jl design` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
 Heavy runs belong on spark (`/scratch1/skoranne/RESEARCH_MM/Research`), wrapped the same way every time:

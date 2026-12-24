@@ -1,0 +1,32 @@
+{
+  "cavity": {
+    "Q_rad": 776050.6,
+    "V_um3": 0.4113517,
+    "guide_Q": [
+      [0, 63396.57],
+      [2, 170909.1]
+    ],
+    "source": "3D FDTD, results/tls_qpu/cavity.txt"
+  },
+  "detector": {
+    "dark_per_s": 1.0
+  },
+  "emitter": {
+    "emission_efficiency": 0.2,
+    "homogeneous_linewidth": 50.0,
+    "local_gate_error": 0.0001,
+    "memory_coherence": 60.0,
+    "readout_error": 0.0002,
+    "spectral_diffusion": 3000.0
+  },
+  "shots": 1000000,
+  "switch": {
+    "cell_dB": 0.08,
+    "coupling_dB": 1.0,
+    "crossing_dB": 0.059,
+    "guide_dB_per_cm": 0.1,
+    "layout": "auto",
+    "source": "2D FDTD at 1.532 um (results/tls_qpu/switch_1532.txt): couplers with their length times 0.855, two per cell; crossing optimised again (the 1.31 um crossing would lose 0.098 dB); guide loss and 1 dB per coupling assumed"
+  }
+}
+

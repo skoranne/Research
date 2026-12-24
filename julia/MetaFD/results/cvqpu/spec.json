@@ -1,0 +1,95 @@
+{
+  "format": "cv-qpu-spec/1",
+  "name": "pg-cv-qpu",
+  "q": [2, 3, 4],
+  "targets": {
+    "nullifier_dB": 10.0,
+    "entanglement_margin_dB": 0.0
+  },
+  "source": {
+    "wavelength_um": {
+      "value": 1.311,
+      "source": "as the switch"
+    },
+    "eta_per_W_cm2": {
+      "value": 122.5483,
+      "source": "computed: shga_guide(0.8, 0.6), results/shg_act/keys_guide.toml"
+    },
+    "group_index": {
+      "value": 2.25,
+      "source": "ASSUMED; sets the bandwidth only"
+    },
+    "loss_signal_dB_cm": {
+      "value": 0.1,
+      "source": "ASSUMED (0.2 reported in arXiv:2508.08599)"
+    },
+    "loss_pump_dB_cm": {
+      "value": 0.3,
+      "source": "ASSUMED"
+    },
+    "back_mirror": {
+      "value": 0.995,
+      "source": "ASSUMED"
+    },
+    "max_length_cm": {
+      "value": 0.5,
+      "source": "ASSUMED limit of film thickness and poling uniformity: 0.1 nm of thickness over it is 0.9 rad"
+    },
+    "max_total_pump_W": {
+      "value": 0.1,
+      "source": "ASSUMED limit at 655 nm for the whole chip"
+    },
+    "max_threshold_fraction": {
+      "value": 0.8,
+      "source": "design rule: round-trip gain of the antisqueezed quadrature"
+    },
+    "sideband_Hz": {
+      "value": 100000000.0,
+      "source": "chosen: highest measurement frequency"
+    }
+  },
+  "optics": {
+    "chip_coupling_dB": {
+      "value": 0.5,
+      "source": "ASSUMED: source chip to interferometer chip"
+    },
+    "cell_dB": {
+      "value": 0.05522238,
+      "source": "simulated: epic_ocs/out/fdtd/optics.json"
+    },
+    "cell_worst_dB": {
+      "value": 0.2047504,
+      "source": "simulated: epic_ocs/out/fdtd/optics.json"
+    },
+    "crossing_dB": {
+      "value": 0.0116,
+      "source": "2D FDTD: epic_ocs/out/fdtd/optics.json"
+    },
+    "angle_error_rad": {
+      "value": 0.01,
+      "source": "ASSUMED rms error of a cell angle"
+    },
+    "switch_path_dB": {
+      "value": [3.0, 4.6],
+      "source": "computed: epic_ocs/out/light_checks.txt (best, worst path)"
+    }
+  },
+  "detection": {
+    "responsivity_A_W": {
+      "value": 0.9,
+      "source": "photodiode model of the chip at 1.31 um"
+    },
+    "electronic_noise": {
+      "value": 0.01,
+      "source": "ASSUMED: dark noise over shot noise, counted as loss"
+    },
+    "phase_noise_rad": {
+      "value": 0.02,
+      "source": "ASSUMED rms, each homodyne detector"
+    },
+    "local_oscillator_W": {
+      "value": 0.001,
+      "source": "ASSUMED per detector"
+    }
+  }
+}
