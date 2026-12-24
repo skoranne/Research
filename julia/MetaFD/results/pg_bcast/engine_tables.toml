@@ -1,0 +1,9 @@
+# Look-up tables of the ternary engine inside its weight image, from TernSide.shard_plan of ~/GITHUB/bsc_julia/examples/llm/ocs_pool/engine_figures.jl
+# (P = 64, K = 12, Tp = 4, Qwen2.5-0.5B shapes), 2026-12-23. The embedding table is read by token, the RoPE table by position.
+image_bytes = 4288106496
+emb_bytes = 3733979136
+rope_bytes = 402653184
+vocabulary = 151936
+positions = 131072
+# bytes of tables inside each shard of the 7-shard plan of results/pg_llm/engines.json
+tables_in_shards_7 = [4136632320, 402653184, 402653184, 402653184, 402653184, 402653184, 0]

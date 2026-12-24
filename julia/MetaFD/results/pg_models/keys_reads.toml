@@ -1,0 +1,16 @@
+bound_Zipf_demand = 15
+bound_equal_demand = 14
+bound_one_model_for_all = 13
+bound_two_models = 14
+group_Zipf_demand = 16
+group_equal_demand = 19
+group_one_model_for_all = 13
+group_two_models = 14
+plane_Zipf_demand = 23
+plane_equal_demand = 22
+plane_one_model_for_all = 13
+plane_two_models = 19
+random_Zipf_demand = 53.09
+random_equal_demand = 61.475
+random_one_model_for_all = 13.0
+random_two_models = 25.8375

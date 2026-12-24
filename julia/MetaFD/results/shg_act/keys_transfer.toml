@@ -1,0 +1,5 @@
+relu_X = 2.0
+relu_bias = 0.55
+relu_err = 0.11837302994649068
+relu_gain = 0.86
+silu_identity_err = 1.7763568394002505e-15

@@ -1,0 +1,20 @@
+# optics
+Transceivers, per lane, 100G Lambda MSA: 400G-FR4 allows 4.0 dB of channel loss; 400G-ER4-30 9.0 to 15.0 dB.
+
+Selector of an engine, 7 inputs, every laser on: light of the six others 28.4 dB below the signal, which beats with it by up to 7.6 % of its power;
+  with a gate element at every input 63.4 dB and 0.13 %. The levels of PAM4 are 33 % apart: the gates are kept (13 elements per fibre instead of 6).
+
+Weight path: module, 1 x 8 passive splitter (7 used, 1 dB excess assumed), selector chip, receiver; 3 connections of 0.5 dB (assumed). dB:
+  selector chip   split   excess   connections   selector   total   margin to 15 dB   state path (two selector chips, FR4, 4 dB)
+  silicon         9.03    1.00        1.50         3.04     14.57       +0.43            7.59 (NOT met)
+  nitride         9.03    1.00        1.50         0.62     12.15       +2.85            2.73 (met)
+  silicon: one polarisation per fabric, two fabrics (polarisation diversity) included. nitride: one element for both polarisations.
+
+Why the splitter is passive: a tree of switches set to split 7 ways loses 8.45 dB, but a wrong setting sends all of up to 5.6 dBm to one receiver,
+  about 3.6 dBm after 2 dB of other loss, against a damage threshold of -2.4 dBm. A passive 1 x 8 splitter can never deliver more than -3.4 dBm.
+
+Time lost to switching (slot 281.0 us, 7 slots and one preload per token):
+  silicon  settles in  19.7 us: 93.4 % of the private-memory token rate
+  nitride  settles in  76.4 us: 78.6 % of the private-memory token rate
+  two selectors and receivers per engine, one settling while the other receives: 99.9 %
+  Not counted: a receiver must lock to the clock of the new module after every slot. A standard 400G module is not built for that; a burst-mode one is needed.

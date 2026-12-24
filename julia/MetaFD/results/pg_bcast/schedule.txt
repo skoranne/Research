@@ -1,0 +1,14 @@
+# schedule
+All engines run the same step program and want the same weight words at the same time. Slot t: engine k listens to module k + d((t - k) mod a).
+   q    n   shards a   modules that speak in a slot   listeners of each   checked   engines without a second source when a module dies
+   4   21       3                  7                          3           true      2 of 3
+   7   57       3                 19                          3           true      1 of 3
+   9   91       7                 13                          7           true      6 of 7
+  16  273      13                 21                         13           true      12 of 13
+
+PG(2,9): shifts d = [0, 57, 58, 80, 67, 19, 83]. Module 0 is heard by engines [0, 8, 11, 24, 33, 34, 72], in every slot the same seven: its splitter is fixed.
+In slot 0 the 13 modules [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84] (a Baer subplane) feed all 91 engines.
+
+What cannot be broadcast: the row of the embedding table (chosen by the token) and of the RoPE table (chosen by the position). The module of
+class 0 sends its seven listeners their own rows, 27648 bytes each, one after another before slot 0: 2.5 us per token.
+Its listeners must tell it their token and position over some other path: a few bytes per token.

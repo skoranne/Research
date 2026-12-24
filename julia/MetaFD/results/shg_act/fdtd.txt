@@ -1,0 +1,24 @@
+# fdtd   CPU 9 threads
+chi2 FDTD (1D, compact 4th order, LiNbO3 with its dispersion, 8 poling periods = 0.1 mm, fields up to 0.6 V/nm so that a short crystal does the
+work of a long one) against the closed form. The poling period follows the indices of the grid. No fitted number.
+
+ SiLU, unbiased:  field V/nm     y      harmonic v (FDTD)   u tanh u    pump left (FDTD)   sech u    SiLU(y) (FDTD)   exact    error
+                    0.05       0.366       0.0331            0.0331          0.9836          0.9835        0.2160         0.2160   -0.0000
+                    0.10       0.732       0.1281            0.1281          0.9367          0.9366        0.4938         0.4939   -0.0001
+                    0.20       1.463       0.4559            0.4565          0.7819          0.7814        1.1875         1.1881   -0.0006
+                    0.30       2.195       0.8756            0.8774          0.6021          0.6006        1.9730         1.9747   -0.0018
+                    0.40       2.926       1.3108            1.3143          0.4432          0.4395        2.7740         2.7774   -0.0035
+                    0.50       3.658       1.7302            1.7370          0.3229          0.3131        3.5591         3.5659   -0.0068
+                    0.55       4.024       1.9309            1.9411          0.2797          0.2628        3.9428         3.9529   -0.0102
+
+ ReLU, bias 0.55:   x      v (FDTD)   closed form
+                  -1.5     -0.2213    -0.2078
+                  -1.0     -0.2481    -0.2449
+                  -0.5     -0.0544    -0.0537
+                  +0.5     +0.6802    +0.6803
+                  +1.0     +1.1261    +1.1260
+                  +1.5     +1.5937    +1.5935
+
+ largest difference: SiLU 0.0102 for y up to 4.0, ReLU arrangement 0.0134; failed constitutive solves: 0
+ The deficit at high field is the action of the harmonic on the pump inside each domain, which the average 2/pi leaves out. Coupled modes with every
+ domain resolved give -0.0165 for the last SiLU row (FDTD -0.0102), falling as 1/periods^2: -8e-08 in a 1 cm guide of 3496 periods.

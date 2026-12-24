@@ -1,0 +1,16 @@
+# transfer   CPU 9 threads
+What a lossless, phase-matched guide computes (closed form). Unit of power P0 = 1/(eta L^2).
+SiLU(y) = y/2 + (y/2) tanh(y/2): input at 1311 nm plus its second harmonic. Largest difference over |y| <= 12: 1.8e-15 (rounding).
+
+ReLU, signal at 655 nm, constant bias at 1311 nm; best bias and gain for a signal range -X ... X (fields in sqrt(P0)):
+    X    bias   gain   largest error / X
+  0.50   0.45   0.62    23.5 %
+  1.00   0.54   0.72    19.2 %
+  1.50   0.55   0.81    14.9 %
+  1.75   0.55   0.83    13.1 %
+  2.00   0.55   0.86    11.8 %
+  2.25   0.52   0.85    12.9 %
+  2.50   0.47   0.83    15.9 %
+  3.00   0.38   0.79    20.4 %
+  4.00   0.21   0.73    27.6 %
+  A rounded ReLU at best: 12 % of full scale. An 8-bit number needs 0.4 %.

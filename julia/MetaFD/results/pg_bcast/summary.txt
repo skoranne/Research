@@ -1,0 +1,10 @@
+# Broadcast of weights on PG(2,9): summary (scripts/93_pg_broadcast.jl)
+schedule     91 engines, 13 modules speak per slot, 7 fixed listeners each; checked for q = 4, 7, 9, 16
+memory       weight reads 7030 -> 1004 GB/s (7 times less; 5.6 times with the state), capacity 7.00 times less than private copies (55.8 GB)
+loss         silicon selector 14.6 dB (margin 0.4), nitride 12.1 dB (margin 2.9), limit 15 dB (400G-ER4-30); 1 dB splitter excess and 0.5 dB connections assumed
+state path   silicon 7.6 dB, nitride 2.7 dB, limit 4 dB (400G-FR4)
+crosstalk    -28.4 dB without, -63.4 dB with a gate at every selector input
+token rate   93 % (silicon), 79 % (nitride), 99.9 % with two receivers per engine
+baseline     13 fixed stars without a switch need the same memory and the same reads; 5 stars of up to 19 engines fit the 15 dB
+use          seven models, any engine on any model: 390 GB against 2732 GB; there the switch is needed and moves rarely
+weak points  a dead module stops 6 of its 7 engines; receivers must relock every slot (burst mode); lockstep of all engines

@@ -1,0 +1,16 @@
+# SHG as an activation function: summary (scripts/92_shg_activation.jl)
+function                          SHG result                                                              replaces                          verdict
+SiLU (Llama, Qwen class)          exact identity; chi2 FDTD within 0.010 for y up to 4.0                    multiply + add                    the one real match
+ReLU^2 (ternary engine)           square; distortion 0.2 %, shot noise 1.2 % of full scale               two multiplies in relu(g)^2 u     a photodiode squares for free
+ReLU (GDN engine, ternary sign)   12 % of full scale at best                                               a multiplexer                     no
+sigmoid gate (GDN engine)         no direct form found (tanh appears only as a ratio of two fields)       piecewise-linear table            no
+
+SiLU guide, 1 cm, 0.8 x 0.6 um strip: P0 = 8.2 mW, poling period 2.86 um.
+Energy per activation from the wall (y rms 1): 0.54 pJ at 25 Gbaud, 0.12 pJ with 9 ps pulses;
+  electronic 0.23 pJ at 45 nm, about 2.6 pJ at 130 nm.
+Tolerances for 8 bits on -4 ... 4: +-0.89 K, +-0.19 nm of wavelength, 0.43 nm change of film thickness along the 1 cm.
+
+Verdict: SHG computes one activation of interest, SiLU, and computes it exactly. It pays only where y already exists as light of about 2 mW per
+output, that is after a low-loss interferometer mesh, and with pulses. After a detector (every optical multiplier designed here so far) or a memory
+the electronic circuit is better: the converter to light could carry the function itself. For the two engines of bsc_julia (ReLU^2, ReLU, a
+piecewise-linear gate) SHG brings nothing.

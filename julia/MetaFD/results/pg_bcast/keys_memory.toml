@@ -1,0 +1,12 @@
+models_GB = 390.217691136
+models_active = 0.660083322910886
+models_private_GB = 2731.523837952
+pooled_GB = 55.761518592
+read_factor = 7.0
+reads_GBs = 1004.2929283283383
+reads_unicast_GBs = 7030.050498298368
+saving = 6.9979746066668955
+star_GB = 55.745384448
+star_fanout = 19
+star_modules = 5
+total_factor = 5.6435437253776

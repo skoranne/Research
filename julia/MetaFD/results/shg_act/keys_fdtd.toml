@@ -1,0 +1,6 @@
+domain_gap_8 = -0.01653947906514297
+newton_fails = 0
+relu_fdtd_err = 0.013441690575685006
+silu_fdtd_err = 0.010164890479436473
+silu_fdtd_ymax = 4.023641496663512
+smallest_ratio = 0.9996168333603953

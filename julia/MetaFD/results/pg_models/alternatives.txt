@@ -1,0 +1,17 @@
+# alternatives
+Any engine on any of seven models, Zipf demand:
+                                               memory GB   weight reads GB/s   400G receivers   switch elements   change of model (us)
+  private copies of all 7 models                  2732              7030                0                 0                   0
+  private copy of 1, reloaded whole                420              7030              182                 0               42881
+  private stream of 1, tables shared                44              7030              182                 0                1515
+  7 receivers per engine, no optical switch        390              1236             1274                 0                1971
+  optical selector, plane                          390              1777              182              2366                1971
+  optical selector, groups of 7                    390              1236              182              2366                1971
+  the same, tables once per model                   43              1236              182              2366                1971
+  Reads of the shared memories hold for engines chosen well; sessions that come and go at random move them towards 4101 GB/s.
+
+What the optical selector buys:
+  against 7 receivers per engine: 1092 receivers of 400G; that is its clear gain.
+  against private streams that are reloaded (row 3): not memory, not time; only DRAM reads, 82 % fewer. It saves energy only if the light (laser share, modulator,
+  receiver) costs less per bit than 0.82 of a DRAM read: 3.3 pJ/bit if DRAM takes 4 pJ/bit (assumed). A 400G module of 10 W (assumed) takes 25.
+  A selector holds at most 4 heaters: 54 mW per fibre (silicon, 2D heat conduction).

@@ -1,0 +1,10 @@
+# reads
+A module reads its memory (77.3 GB/s) only while it has a listener. Active modules of 91:
+  demand                 engines per model                lower bound   plane, engines chosen well   groups, chosen well   any wiring, engines at random
+  one model for all      91 0 0 0 0 0 0                       13                 13                        13                        13.0
+  equal demand           13 13 13 13 13 13 13                 14                 22                        19                        61.5
+  Zipf demand            35 17 12 9 7 6 5                     15                 23                        16                        53.1
+  two models             46 45 0 0 0 0 0                      14                 19                        14                        25.8
+
+The plane is the worse wiring here: engines of a full star of one model are spread over seven stars of every other model.
+Zipf demand: 1777 GB/s of weight reads on the plane, 1236 with groups, 7030 with private memories.

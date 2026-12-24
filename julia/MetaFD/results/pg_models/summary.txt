@@ -1,0 +1,7 @@
+# Seven models on 91 engines: summary (scripts/94_pg_models.jl)
+wiring       13 modules per model, 7 fixed listeners each; any choice of all engines works at once; on the plane and with 13 separate groups of 7
+memory       390 GB against 2732 GB for private copies of all seven; 43 GB with the look-up tables once per model
+token rate   99.9 % of private memory (no slots); a change of model costs 1971 us (one token)
+sessions     75.6 at 1 % refused; 13 engines fixed per model: 46.3 at equal demand, 20.1 at Zipf demand; best fixed division 48.3
+reads        Zipf demand, active modules of 91: plane 23, groups 16, lower bound 15, engines at random 53.1
+baseline     private 151 MB streams reloaded over the same fibres: 44 GB, 1515 us per change; the optical selector wins only on DRAM reads

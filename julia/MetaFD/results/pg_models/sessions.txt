@@ -1,0 +1,7 @@
+# sessions
+One engine serves one session; a session that finds no engine is refused (Erlang's loss formula). Sessions at a time with 1 % refused:
+  any engine, any model                                      75.6
+  equal demand  13 engines fixed per model               46.3   (the pool serves 1.64 times more)
+  equal demand  best fixed division 13 13 13 13 13 13 13 46.3   (1.64 times)
+  Zipf demand   13 engines fixed per model               20.1   (the pool serves 3.76 times more)
+  Zipf demand   best fixed division 29 17 12 10 9 7 7   48.3   (1.57 times)

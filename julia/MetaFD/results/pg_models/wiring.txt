@@ -1,0 +1,4 @@
+# wiring
+91 engines, 91 modules, 7 models, 13 modules per model; an engine hears one module of every model, a module has 7 listeners.
+  wiring on the plane PG(2,9): true; 13 separate groups of 7 engines and 7 modules: true. Same parts, same loss, any choice possible.
+  modules two engines have in common, at most: plane 1, groups 7.

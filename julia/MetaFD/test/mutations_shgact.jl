@@ -1,0 +1,13 @@
+# Mutations of src/shg_act.jl (second harmonic as an activation function), killed by test/t_shgact.jl.
+push!(MUTATIONS, ("shgact: launched harmonic ignored in the closed form", "src/shg_act.jl", "U * tanh(U + atanh(v0 / U))", "U * tanh(U)", ["shgact"]))
+push!(MUTATIONS, ("shgact: pump not depleted", "src/shg_act.jl", "(-v * conj(u) * conj(e) - l1 / 2 * u, u^2 * e - l2 / 2 * v))", "(-l1 / 2 * u, u^2 * e - l2 / 2 * v))", ["shgact"]))
+push!(MUTATIONS, ("shgact: thickness gradient with a mean mismatch left in", "src/shg_act.jl", "bow * (s^2 - s) / 2", "bow * s^2 / 2", ["shgact"]))
+push!(MUTATIONS, ("shgact: all domains of one sign", "src/shg_act.jl", "g = iseven(k ÷ n) ? π / 2 : -π / 2", "g = π / 2", ["shgact"]))
+push!(MUTATIONS, ("shgact: first-order poling factor lost", "src/shg_act.jl", "8π^2 * (qpm * d33 * 1e-12)^2", "8π^2 * (d33 * 1e-12)^2", ["shgact"]))
+push!(MUTATIONS, ("shgact: shot noise independent of the light", "src/shg_act.jl", "g * 0.5 / sqrt(N0) / fs", "g * 0.5 / fs", ["shgact"]))
+push!(MUTATIONS, ("shgact: harmonic field not squared in the overlap", "src/shg_act.jl", "ov = sum(m1.E[i, j]^2 * m2.E[i, j]", "ov = sum(m1.E[i, j] * m2.E[i, j]", ["shgact"]))
+push!(MUTATIONS, ("shgact: thermo-optic term dropped", "src/shg_act.jl", "f = (T - 24.5) * (T + 570.82)", "f = 0.0", ["shgact"]))
+push!(MUTATIONS, ("shgact: grid index without the time step", "src/shg_act.jl", "W = 2 / dt * sin(w * dt / 2) * sqrt(eps)", "W = w * sqrt(eps)", ["shgact"]))
+push!(MUTATIONS, ("shgact: poling period of the whole beat, not of the harmonic's wavelength", "src/shg_act.jl", "per = lam / 2 / (shga_grid_index", "per = lam / (shga_grid_index", ["shgact"]))
+push!(MUTATIONS, ("shgact: oscillator phase not set", "src/shg_act.jl", "shga_lo(; kw...) = angle(shga_cmt(1e-3; kw...)[2])", "shga_lo(; kw...) = 0.0", ["shgact"]))
+push!(MUTATIONS, ("shgact: energy without the factor of y/2", "src/shg_act.jl", "yrms^2 / 4 * P0 * tau", "yrms^2 * P0 * tau", ["shgact"]))

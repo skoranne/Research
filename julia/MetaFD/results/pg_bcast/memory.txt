@@ -1,0 +1,18 @@
+# memory
+Engine: tern_qwen05b (ternary, P=64 K=12 Tp=4), 77.3 GB/s of weights, 3.2 GB/s of state, 91 engines, 46223 tokens/s in all before switching losses.
+Shards with the tables only in class 0 (MB): [4156.2, 19.7, 19.7, 19.7, 19.7, 19.7, 34.5]
+
+  server                          modules   weight memory GB   weight reads GB/s   weights + state GB/s   module busy   7:1 selectors
+  private copies                    91          390.2               7030                 7323             100 %         0
+  pool, one engine per module       91           81.9               7030                 7323             100 %         182 (10:1, both ends)
+  broadcast on the plane            91           55.8               1004                 1298              14 %         91
+  fixed stars, no switch            13           55.7               1004                 1298             100 %         0
+  fixed stars of up to 19            5           21.4                386                  680             100 %         0
+
+The broadcast reads the weights 7 times less (5.6 times less traffic with the state) and holds 7.00 times less than private copies.
+The fixed stars do the same with 13 modules or fewer, no selector, no slot, no relocking. For ONE model shared by all engines the switch earns nothing.
+
+Where the same wiring needs its switch: seven models, one per class. An engine chooses its model with its own selector; every module has the same seven
+possible listeners, so any choice of all engines is possible at once, and a selector moves only when demand moves (no slots).
+  weight memory 390 GB; private memories able to run any of the seven: 2732 GB. Modules with a listener when engines choose at random: 66 %, so
+  4640 GB/s of weight reads instead of 7030; when all choose one model, 1004.

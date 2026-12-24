@@ -1,0 +1,24 @@
+# energy   CPU 6 threads
+1 cm guide: P0 = 8.2 mW; one symbol of 40 ps at P0 = 0.33 pJ = 1.1e+06 photons at 655 nm. Wall plug to guide 15 % (assumed).
+
+SiLU, energy per activation (light in the guide / from the wall), y with rms value:
+  symbol 40 ps                        y rms 1:  0.082 / 0.54 pJ
+  symbol 40 ps                        y rms 2:  0.326 / 2.18 pJ
+  flat pulse of 4 walk-offs, 9 ps     y rms 1:  0.019 / 0.12 pJ
+  flat pulse of 4 walk-offs, 9 ps     y rms 2:  0.074 / 0.50 pJ
+  electronic: piecewise linear, one 8-bit multiply and one add: 0.23 pJ at 45 nm (Horowitz), about 2.6 pJ at 130 nm (scaled).
+  shot noise of the reading: 1.5e-02 of an 8-bit step on -4 ... 4: not a limit.
+
+ReLU^2 of the ternary engine: harmonic of a weak signal. Full scale u_max; distortion and shot noise as parts of full scale:
+  u_max 0.05: peak light 0.0008 pJ, distortion 0.0143 %, noise 19.2844 %
+  u_max 0.10: peak light 0.0033 pJ, distortion 0.0570 %, noise 4.8311 %
+  u_max 0.20: peak light 0.0131 pJ, distortion 0.2261 %, noise 1.2177 %
+  u_max 0.40: peak light 0.0522 pJ, distortion 0.8745 %, noise 0.3142 %
+  It works, but a photodiode already returns the square of the field, without a crystal, a pump level or a 655 nm oscillator.
+
+Where the light for y comes from (N = 64 inputs, M = 64 outputs, ternary weights with mean square 2/3, inputs with mean square 1/3, y rms 1):
+  field-summing crossbar (1/M split, 1/N combiner): 0.59 W of laser light per output, 2.45 pJ per product from the wall;
+  an 8-bit electronic multiply is 0.20 pJ at 45 nm and a ternary one much less. A lossless interferometer mesh avoids the splitting: 2.0 mW per output.
+  If y is a number in a register, its converter to light can carry the table of SiLU at no cost, and the guide has nothing left to do.
+  Not counted for the guide: the 655 nm oscillator, its phase lock, the detector, the temperature control.
+  A detector that sums photocurrents (the optical multiplier of LaTeX/pgocs_epic.tex) leaves no light to activate: y is already a voltage.

@@ -1,0 +1,16 @@
+# tolerance   CPU 6 threads
+SiLU by a real guide. Error allowed: one step of an 8-bit number on -4 ... 4 (0.03125); one read-out gain and one oscillator phase are set, nothing else.
+  range |y| <=   mismatch allowed (rad)   end-to-end change of the mismatch allowed, mean tuned away (rad)
+     2                 3.051                    >24.00
+     4                 0.959                     7.51
+     8                 0.179                     0.66
+  (the error may grow with the range: always 1/128 of it)
+
+  L cm   P0 mW   loss error, 8-bit steps   uniform thickness error nm   temperature +- K   wavelength +- nm   thickness change along the guide nm
+  0.1     816.0          0.00                     0.554                     8.89              1.918                 4.34
+  0.2     204.0          0.00                     0.277                     4.44              0.959                 2.17
+  0.5      32.6          0.01                     0.111                     1.78              0.384                 0.87
+  1.0       8.2          0.02                     0.055                     0.89              0.192                 0.43
+  2.0       2.0          0.03                     0.028                     0.44              0.096                 0.22
+  A uniform error can be tuned away by temperature: 1 nm of thickness needs 16 K. A change along the guide cannot.
+  The four CWDM4 wavelengths, 20 nm apart, need four guides with their own poling.

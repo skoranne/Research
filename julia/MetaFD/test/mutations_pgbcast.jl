@@ -1,0 +1,11 @@
+# Mutations of src/pg_bcast.jl (weights broadcast on the plane), killed by test/t_pgbcast.jl.
+push!(MUTATIONS, ("pgbcast: slot index with the wrong sign", "src/pg_bcast.jl", "shifts[mod(c - k, length(shifts))+1]", "shifts[mod(c + k, length(shifts))+1]", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: listeners on the wrong side of the difference set", "src/pg_bcast.jl", "sort!([mod(p - d, P.n) for d in shifts])", "sort!([mod(p + d, P.n) for d in shifts])", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: check ignores the fibres", "src/pg_bcast.jl", "== c && mod(att[k+1] - k, n) in P.D for k", "== c for k", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: spare source counted on any class", "src/pg_bcast.jl", "if count(d -> mod(k + d, length(shifts)) == mod(p, length(shifts)), P.D) == 1]", "if false]", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: split loss of the listeners, not of the ports", "src/pg_bcast.jl", "split = 10log10(ports)", "split = 10log10(fanout)", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: one facet per selector", "src/pg_bcast.jl", "2sel.facet_dB", "sel.facet_dB", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: gate never closed", "src/pg_bcast.jl", "(l == s ? E.t[2] : E.leak[1])", "E.t[2]", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: tables left in every shard", "src/pg_bcast.jl", "Int.(shard_bytes) .- Int.(tables_in)", "Int.(shard_bytes) .- 0 .* Int.(tables_in)", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: broadcast reads counted per engine", "src/pg_bcast.jl", "weight_read = m * weight_GBs, total = m * weight_GBs + st, duty = 1 / a", "weight_read = n * weight_GBs, total = n * weight_GBs + st, duty = 1 / a", ["pgbcast"]))
+push!(MUTATIONS, ("pgbcast: state traffic forgotten", "src/pg_bcast.jl", "st = n * state_GBs", "st = 0.0", ["pgbcast"]))

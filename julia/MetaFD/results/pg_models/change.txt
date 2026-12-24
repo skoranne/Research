@@ -1,0 +1,9 @@
+# change
+No time slots: a module sends its whole model once per token (1971 us, 2.5 us of it for table rows), so the engines run at 99.87 % of the private rate.
+Change of model (all modules start their frames together):
+                                            time (us)   share of the engine's time if every session of 200 tokens changes the model
+  optical selector, silicon                         1971     0.50 %
+  optical selector, nitride                         1971     0.50 %
+  reload private memory, whole image 4.29 GB       42881     9.82 %
+  reload private memory, stream only 0.15 GB        1515     0.38 %
+  Reload over the same two 400G fibres (100 GB/s, no overhead counted). Stream only: tiles, scales and gains; the engine fetches the table rows of a token (27 kB) as it needs them.
