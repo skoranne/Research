@@ -1,0 +1,35 @@
+switch cell from the FDTD couplers (loss of the lit output, extinction of the dark one)
+  dw -30 nm dt -20 nm dT -67 K lambda 1.310 um: loss 0.096 dB extinction 33.4 dB
+  dw -30 nm dt -20 nm dT +98 K lambda 1.310 um: loss 0.090 dB extinction 33.3 dB
+  dw -30 nm dt +0 nm dT +0 K lambda 1.310 um: loss 0.092 dB extinction 32.8 dB
+  dw -30 nm dt +20 nm dT +98 K lambda 1.310 um: loss 0.098 dB extinction 33.3 dB
+  dw +0 nm dt -20 nm dT +0 K lambda 1.310 um: loss 0.049 dB extinction 34.1 dB
+  dw +0 nm dt +0 nm dT -67 K lambda 1.310 um: loss 0.055 dB extinction 34.2 dB
+  dw +0 nm dt +0 nm dT +0 K lambda 1.271 um: loss 0.205 dB extinction 38.9 dB
+  dw +0 nm dt +0 nm dT +0 K lambda 1.291 um: loss 0.092 dB extinction 42.8 dB
+  dw +0 nm dt +0 nm dT +0 K lambda 1.310 um: loss 0.055 dB extinction 34.3 dB
+  dw +0 nm dt +0 nm dT +0 K lambda 1.331 um: loss 0.109 dB extinction 31.9 dB
+  dw +0 nm dt +0 nm dT +58 K lambda 1.310 um: loss 0.056 dB extinction 34.4 dB
+  dw +0 nm dt +0 nm dT +98 K lambda 1.310 um: loss 0.056 dB extinction 34.4 dB
+  dw +0 nm dt +20 nm dT +0 K lambda 1.310 um: loss 0.072 dB extinction 35.1 dB
+  dw +30 nm dt +0 nm dT +0 K lambda 1.310 um: loss 0.061 dB extinction 35.5 dB
+  dw +30 nm dt +20 nm dT -67 K lambda 1.310 um: loss 0.079 dB extinction 36.2 dB
+  dw +30 nm dt +20 nm dT +98 K lambda 1.310 um: loss 0.088 dB extinction 36.5 dB
+edge roughness 1 nm rms, 50 nm long: couplers worst loss 0.056 dB, worst extinction 34.0 dB (64 pairs); arms of 2.55 mm: phase error 0.078 rad rms, extinction then above 21.0 dB in 95 % of cells without bias trim; guide loss 0.02 dB/cm
+edge roughness 2 nm rms, 50 nm long: couplers worst loss 0.059 dB, worst extinction 33.2 dB (64 pairs); arms of 2.55 mm: phase error 0.156 rad rms, extinction then above 15.6 dB in 95 % of cells without bias trim; guide loss 0.09 dB/cm
+edge roughness 4 nm rms, 50 nm long: couplers worst loss 0.064 dB, worst extinction 32.3 dB (64 pairs); arms of 2.55 mm: phase error 0.312 rad rms, extinction then above 9.7 dB in 95 % of cells without bias trim; guide loss 0.37 dB/cm
+nominal cell loss 0.055 dB, worst corner 0.205 dB; crossing 0.012 dB (plain crossing 0.416 dB)
+wavelength filters (one 1 x 4 tree, group index 2.082, arm differences 20.84 and 10.42 um): loss of the four lines 0.40 0.24 0.13 0.30 dB, largest light of another line -19.7 dB; a width error of 30 nm shifts the arms by 0.33 rad, taken out by the tuning strip
+optical 4 x 4 bit product: largest deviation 0.155 of one unit (limit 0.5; 10 bit modulator codes), noise 0.0522 units rms at 200 uW and 9 ns (shot 8e-08 A, receiver 2.1e-08 A), wrong reading 3.9e-11
+   +98 K: deviation 0.158 with the gain set at nominal, 0.155 after setting the gain again
+   -67 K: deviation 0.153 with the gain set at nominal, 0.155 after setting the gain again
+   width +30 nm: deviation 0.663 with the gain set at nominal, 0.155 after setting the gain again
+   width -30 nm: deviation 1.303 with the gain set at nominal, 0.155 after setting the gain again
+   phase between the two inputs may drift by 0.035 rad before a product rounds wrongly (kept by a bias loop)
+   light per BF16 multiplication at the couplers: 14.4 pJ (4 cells x 200 uW x 18 ns); plus 16 modulator codes and 4 readings of 8 bits, whose converters are not designed here
+   light needed per multiplication (4 cells, two half clocks), by the error that is allowed:
+      exact product, 6 sigma        169.396 uW per cell   12.1965 pJ
+      1 unit of 225 rms               2.982 uW per cell    0.2147 pJ
+      4 units rms (about 6 bits)      0.689 uW per cell    0.0496 pJ
+      16 units rms (about 4 bits)     0.169 uW per cell    0.0122 pJ
+   for comparison an 8 x 8 bit CMOS multiplier: 0.2 pJ at 45 nm and 0.9 V (Horowitz, ISSCC 2014), about 2.3 pJ scaled to 130 nm and 1.8 V (capacitance x 2.9, voltage squared x 4): estimate, not measured

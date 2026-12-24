@@ -1,0 +1,2663 @@
+{
+ "bit_1_means": "light to the upper branch (higher y in the layout)",
+ "cells": [
+  {
+   "index": 0,
+   "kind": "input selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 1,
+   "kind": "input selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 2,
+   "kind": "input selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 3,
+   "kind": "input selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 4,
+   "kind": "input selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 5,
+   "kind": "output selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 6,
+   "kind": "output selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 7,
+   "kind": "output selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 8,
+   "kind": "output selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 9,
+   "kind": "output selector",
+   "port": 0,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 10,
+   "kind": "input selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 11,
+   "kind": "input selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 12,
+   "kind": "input selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 13,
+   "kind": "input selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 14,
+   "kind": "input selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 15,
+   "kind": "output selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 16,
+   "kind": "output selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 17,
+   "kind": "output selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 18,
+   "kind": "output selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 19,
+   "kind": "output selector",
+   "port": 1,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 20,
+   "kind": "input selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 21,
+   "kind": "input selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 22,
+   "kind": "input selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 23,
+   "kind": "input selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 24,
+   "kind": "input selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 25,
+   "kind": "output selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 26,
+   "kind": "output selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 27,
+   "kind": "output selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 28,
+   "kind": "output selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 29,
+   "kind": "output selector",
+   "port": 2,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 30,
+   "kind": "input selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 31,
+   "kind": "input selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 32,
+   "kind": "input selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 33,
+   "kind": "input selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 34,
+   "kind": "input selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 35,
+   "kind": "output selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 36,
+   "kind": "output selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 37,
+   "kind": "output selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 38,
+   "kind": "output selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 39,
+   "kind": "output selector",
+   "port": 3,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 40,
+   "kind": "input selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 41,
+   "kind": "input selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 42,
+   "kind": "input selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 43,
+   "kind": "input selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 44,
+   "kind": "input selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 45,
+   "kind": "output selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 46,
+   "kind": "output selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 47,
+   "kind": "output selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 48,
+   "kind": "output selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 49,
+   "kind": "output selector",
+   "port": 4,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 50,
+   "kind": "input selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 51,
+   "kind": "input selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 52,
+   "kind": "input selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 53,
+   "kind": "input selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 54,
+   "kind": "input selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 55,
+   "kind": "output selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 56,
+   "kind": "output selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 57,
+   "kind": "output selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 58,
+   "kind": "output selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 59,
+   "kind": "output selector",
+   "port": 5,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 60,
+   "kind": "input selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 61,
+   "kind": "input selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 62,
+   "kind": "input selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 63,
+   "kind": "input selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 64,
+   "kind": "input selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 65,
+   "kind": "output selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "index": 66,
+   "kind": "output selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    5
+   ]
+  },
+  {
+   "index": 67,
+   "kind": "output selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    4
+   ]
+  },
+  {
+   "index": 68,
+   "kind": "output selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 69,
+   "kind": "output selector",
+   "port": 6,
+   "plane": -1,
+   "hub": -1,
+   "terminal": -1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 70,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 71,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 72,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 73,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 74,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 75,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 76,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 77,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 78,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 79,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 80,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 81,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 82,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 83,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 84,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 85,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 86,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 87,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 88,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 89,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 90,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 91,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 92,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 93,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 94,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 95,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 96,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 97,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 98,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 99,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 100,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 101,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 102,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 103,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 104,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 105,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 106,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 107,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 108,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 109,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 110,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 111,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 112,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 113,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 114,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 115,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 116,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 117,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 118,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 119,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 120,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 121,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 122,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 123,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 124,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 125,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 126,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 127,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 128,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 129,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 130,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 131,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 132,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 133,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 134,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 135,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 136,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 137,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 138,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 139,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 140,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 141,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 142,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 143,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 144,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 145,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 146,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 147,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 148,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 149,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 150,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 151,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 152,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 153,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 0,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 154,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 155,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 156,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 157,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 158,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 159,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 160,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 161,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 162,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 163,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 164,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 165,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 0,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 166,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 167,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 168,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 169,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 170,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 171,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 172,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 173,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 174,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 175,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 176,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 177,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 1,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 178,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 179,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 180,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 181,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 182,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 183,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 184,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 185,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 186,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 187,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 188,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 189,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 2,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 190,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 191,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 192,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 193,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 194,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 195,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 196,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 197,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 198,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 199,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 200,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 201,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 3,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 202,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 203,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 204,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 205,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 206,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 207,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 208,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 209,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 210,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 211,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 212,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 213,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 4,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 214,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 215,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 216,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 217,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 218,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 219,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 220,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 221,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 222,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 223,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 224,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 225,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 5,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 226,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 227,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 228,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 229,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 0,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 230,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 231,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 232,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 233,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 1,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 234,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 235,
+   "kind": "hub demux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  },
+  {
+   "index": 236,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    2
+   ]
+  },
+  {
+   "index": 237,
+   "kind": "hub mux",
+   "port": -1,
+   "plane": 1,
+   "hub": 6,
+   "terminal": 2,
+   "upper_leaves": [
+    1
+   ]
+  }
+ ],
+ "planes": [
+  [
+   0,
+   1,
+   3
+  ],
+  [
+   0,
+   2,
+   3
+  ]
+ ]
+}

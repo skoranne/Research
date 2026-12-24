@@ -1,0 +1,7 @@
+epic_tile_kaporin as laid out: (gates = 76490, flipflops = 10941, nets = 76493)
+control 1, one gate inverted: FAIL (ok = false, bad = 4, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 152.6)
+control 2, one gate inverted: FAIL (ok = false, bad = 4, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 171.1)
+control 3, one gate inverted: PASS (ok = true, bad = 0, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 162.4)
+control 4, one gate inverted: FAIL (ok = false, bad = 3, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 148.9)
+control 5, one gate inverted: FAIL (ok = false, bad = 4, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 167.5)
+controls caught: 4 of 5

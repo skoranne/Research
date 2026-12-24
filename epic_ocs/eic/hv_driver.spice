@@ -1,0 +1,41 @@
+* 10 V electrode driver for one lithium niobate switch cell, SKY130 (sky130_fd_pr), one channel.
+* 1.8 V logic in -> level shifter between VMID (5 V) and VHV (10 V) -> output stage 0 .. 10 V.
+* Every gate stays within 5 V of its source: the cross-coupled pair is cascoded with gates at VMID.
+.param corner_dummy=0
+.lib "PDKLIB" CORNER
+.subckt hv_driver in out vdd vmid vhv vss
+* input inverter (1.8 V)
+XP0 inb in vdd vdd sky130_fd_pr__pfet_01v8 L=0.15 W=1.0
+XN0 inb in vss vss sky130_fd_pr__nfet_01v8 L=0.15 W=0.5
+* level shifter: pull-down devices (16 V drain), cascodes, cross-coupled pair
+XN1 al in  vss vss sky130_fd_pr__nfet_g5v0d16v0 L=0.7 W=5.0 m=MLS
+XN2 bl inb vss vss sky130_fd_pr__nfet_g5v0d16v0 L=0.7 W=5.0 m=MLS
+XPC1 al vmid a vhv sky130_fd_pr__pfet_g5v0d16v0 L=0.66 W=5.0
+XPC2 bl vmid b vhv sky130_fd_pr__pfet_g5v0d16v0 L=0.66 W=5.0
+XP1 a b vhv vhv sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=1.0
+XP2 b a vhv vhv sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=1.0
+* output stage: in = 1 -> a low -> out high
+XPO out a  vhv vhv sky130_fd_pr__pfet_g5v0d16v0 L=0.66 W=5.0 m=MPO
+XNO out inb vss vss sky130_fd_pr__nfet_g5v0d16v0 L=0.7 W=5.0 m=MNO
+.ends
+.param MLS=2 MPO=2 MNO=2
+Vdd vdd 0 1.8
+Vmid vmid 0 5
+Vhv vhv 0 10
+Vin in 0 pulse(0 1.8 20n 1n 1n 200n 400n)
+X1 in out vdd vmid vhv 0 hv_driver
+Cl out 0 CLOAD
+.tran 0.1n 800n
+.control
+run
+meas tran tr trig v(in) val=0.9 rise=1 targ v(out) val=9 rise=1
+meas tran tf trig v(in) val=0.9 fall=1 targ v(out) val=1 fall=1
+meas tran vout_hi find v(out) at=200n
+meas tran vout_lo find v(out) at=400n
+meas tran va_min min v(x1.a)
+meas tran vb_min min v(x1.b)
+meas tran ihv_hi find i(Vhv) at=210n
+meas tran ihv_lo find i(Vhv) at=410n
+meas tran q integ i(Vhv) from=20n to=220n
+.endc
+.end

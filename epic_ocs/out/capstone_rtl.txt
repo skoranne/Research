@@ -1,0 +1,26 @@
+optical (file = "/Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu/tpu_tile_optical.v", register_bits = 3572)
+electronic (file = "/Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu/tpu_tile.v", register_bits = 3348)
+tile electronic seed 1: PASS (ok = true, frames = 60, answers = 45, expected = 45, wrong = 0, first_bad = 0)
+tile electronic seed 2: PASS (ok = true, frames = 60, answers = 44, expected = 44, wrong = 0, first_bad = 0)
+tile optical seed 1: PASS (ok = true, frames = 60, answers = 45, expected = 45, wrong = 0, first_bad = 0)
+tile optical seed 2: PASS (ok = true, frames = 60, answers = 44, expected = 44, wrong = 0, first_bad = 0)
+caught   mul product exponent
+caught   alignment uses the wrong shift
+caught   ties not to even
+caught   softmax constant
+caught   correction flips nothing
+caught   quotient rounding
+==== stage rtl
+
+$ native -J/Users/skoranne/.julia/juliaup/julia-1.13.5+0.x64.apple.darwin14/Julia-1.13.app/Contents/Resources/julia/lib/julia/sys.dylib -g1 tpu/gen_tables.jl
+
+$ --project=/Users/skoranne/GITHUB/bsc_julia tpu/tpu_rtl.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu electronic
+
+$ --project=/Users/skoranne/GITHUB/bsc_julia tpu/tpu_rtl.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu optical
+
+$ -g1 tpu/tile_test.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu electronic
+
+$ -g1 tpu/tile_test.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu optical
+
+$ -J/Users/skoranne/.julia/juliaup/julia-1.13.5+0.x64.apple.darwin14/Julia-1.13.app/Contents/Resources/julia/lib/julia/sys.dylib -g1 tpu/mutations_tpu.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu
+==== stage rtl done in 251 s

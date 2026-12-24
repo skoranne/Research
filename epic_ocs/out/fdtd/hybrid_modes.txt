@@ -1,0 +1,12 @@
+W 13.00 guide 2.4 pitch 3.380 L 235.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4777 (ideal 0.5) imbalance 0.0094 light kept 0.9627 angle -90.8
+W 12.75 guide 2.4 pitch 3.315 L 226.5 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4779 (ideal 0.5) imbalance 0.0130 light kept 0.9658 angle -91.2
+W 12.50 guide 2.4 pitch 3.250 L 218.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4771 (ideal 0.5) imbalance 0.0161 light kept 0.9680 angle -91.6
+W 11.50 guide 2.0 pitch 2.990 L 184.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4689 (ideal 0.5) imbalance 0.0078 light kept 0.9451 angle -90.8
+W 11.75 guide 2.0 pitch 3.055 L 192.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4687 (ideal 0.5) imbalance 0.0062 light kept 0.9414 angle -90.3
+W 12.25 guide 2.4 pitch 3.185 L 209.5 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4760 (ideal 0.5) imbalance 0.0193 light kept 0.9697 angle -92.0
+W 12.00 guide 2.0 pitch 3.120 L 200.5 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4686 (ideal 0.5) imbalance 0.0070 light kept 0.9383 angle -89.9
+W 12.00 guide 2.4 pitch 3.120 L 201.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4754 (ideal 0.5) imbalance 0.0206 light kept 0.9701 angle -92.2
+W 11.25 guide 2.0 pitch 2.925 L 176.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4677 (ideal 0.5) imbalance 0.0114 light kept 0.9463 angle -91.2
+W 11.75 guide 2.4 pitch 3.055 L 193.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4749 (ideal 0.5) imbalance 0.0231 light kept 0.9728 angle -92.6
+W 11.00 guide 2.0 pitch 2.860 L 168.5 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4681 (ideal 0.5) imbalance 0.0148 light kept 0.9508 angle -91.7
+W 13.00 guide 2.4 pitch 3.250 L 235.0 inputs 1,2 pairs ((1, 4), (2, 3)): worst weight 0.4746 (ideal 0.5) imbalance 0.0172 light kept 0.9621 angle -91.5

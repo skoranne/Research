@@ -1,0 +1,24 @@
+* Noise density at the input of pd_int while it amplifies, outputs held at 1.45 V by large inductors.
+.lib "PDKLIB" CORNER
+.option temp=TEMPC
+.include pd_int.inc
+Vdd vdd 0 VDDV
+Vref vref 0 {VDDV/2}
+Vx x 0 dc {VDDV/2} ac 1
+Vrst rst 0 0
+Vamp amp 0 VDDV
+Iref vdd vb IREF
+XB1 vb vb tb 0 sky130_fd_pr__nfet_01v8 W=5 L=0.5 m=4
+XB2 tb vdd 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.15 m=2
+Vh h 0 {VDDV-0.35}
+L1 op h 1e9
+L2 on h 1e9
+Lr x1.xr vref 1e-3
+X1 x vref rst amp vb op on vdd 0 pd_int
+.noise v(op,on) Vx dec 10 1 10g
+.control
+run
+setplot noise1
+wrdata OUTF inoise_spectrum
+.endc
+.end

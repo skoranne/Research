@@ -1,0 +1,16 @@
+* Extracted by KLayout with SKY130 LVS runset on : 23/12/2026 11:34
+
+.SUBCKT pd_rx rx iref pdin vdd vss
+M$1 vdd \$5 rx vdd sky130_fd_pr__pfet_01v8 L=0.15 W=8 AS=3.6 AD=3.6 PS=13.8
++ PD=13.8
+M$3 vdd pdin \$5 vdd sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 AS=9 AD=9 PS=31.8
++ PD=31.8
+M$5 vss \$5 rx vss sky130_fd_pr__nfet_01v8 L=0.15 W=4 AS=1.8 AD=1.8 PS=7.8
++ PD=7.8
+M$7 vss pdin \$5 vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=10 AS=4.5 AD=4.5
++ PS=16.8 PD=16.8
+M$9 vss iref pdin vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=10 AS=4.5 AD=4.5
++ PS=16.8 PD=16.8
+M$11 vss iref iref vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=10 AS=4.5 AD=4.5
++ PS=16.8 PD=16.8
+.ENDS pd_rx

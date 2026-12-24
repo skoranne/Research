@@ -1,0 +1,29 @@
+* Transient of pd_int. The second reset at 1101 ns refills the capacitors: the charge iq is that of one whole cycle. QE = signal in electrons over 640 ns. vb is made by a mirror from IREF (one per array). run_int.sh substitutes the capitals.
+.lib "PDKLIB" CORNER
+.option temp=TEMPC reltol=1e-5 abstol=1e-15 vntol=1e-8 method=gear
+.include pd_int.inc
+.option seed=SEED
+Vdd vdd 0 VDDV
+Vref vref 0 {VDDV/2}
+Vrst rst 0 pulse(0 VDDV 1n 0.2n 0.2n 20n 1100n)
+Vamp amp 0 pulse(0 VDDV 680n 0.2n 0.2n 20n 10u)
+Iref vdd vb IREF
+XB1 vb vb tb 0 sky130_fd_pr__nfet_01v8 W=5 L=0.5 m=4
+XB2 tb vdd 0 0 sky130_fd_pr__nfet_01v8 W=4 L=0.15 m=2
+Is 0 x pwl(0 0 30n 0 30.1n {QE*1.602e-19/640n} 670n {QE*1.602e-19/640n} 670.1n 0)
+Cpd x 0 0.68p
+Vd vdd vdx 0
+X1 x vref rst amp vb op on vdx 0 pd_int
+.tran 0.2n 1180n
+.control
+run
+let d = v(op)-v(on)
+meas tran x0 find v(x) at=28n
+meas tran xi find v(x) at=30n
+meas tran xe find v(x) at=675n
+meas tran d1 find d at=720n
+meas tran d2 find d at=1050n
+meas tran cm find v(op) at=720n
+meas tran iq integ i(vd) from=100n to=1180n
+.endc
+.end

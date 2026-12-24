@@ -1,0 +1,4 @@
+sp90v (virtual) DRC violations: 0
+trace, planted none: {"probes":1108,"nets":273,"probe_without_metal":[],"open":[],"opens":0,"shorted":[],"nets_with_one_probe":[]} 
+trace, planted short: {"probes":1108,"nets":273,"probe_without_metal":[],"open":[],"opens":0,"shorted":[["drv[39]","drv[36]"]],"nets_with_one_probe":[]} 
+trace, planted open: removed 1 via(s) {"probes":1108,"nets":273,"probe_without_metal":[],"open":[["drv[17]",2]],"opens":1,"shorted":[],"nets_with_one_probe":[]} 

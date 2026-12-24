@@ -1,0 +1,190 @@
+electronic system: PASS (as expected) (ok = true, answers = 13, received = 13, wrong = 0, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 29, clocks = 4860)
+   clocks from first symbol sent to last received, by tag: [1 => 454, 2 => 453, 10 => 575, 11 => 575, 12 => 575, 13 => 575, 14 => 575, 15 => 575, 16 => 575, 17 => 575, 30 => 576, 40 => 226, 41 => 242]
+electronic control: hub failure not reported: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 26, clocks = 4760)
+electronic control: two wrong bits in one word: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = true, corrected = 0, clocks = 4860)
+electronic control: wrong circuit: FAIL (as expected) (ok = false, answers = 13, received = 0, wrong = -1, lost_as_planned = [30], refused = 3, tile_error = true, corrected = 0, clocks = 4860)
+optical system: PASS (as expected) (ok = true, answers = 13, received = 13, wrong = 0, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 29, clocks = 4860)
+   clocks from first symbol sent to last received, by tag: [1 => 454, 2 => 453, 10 => 581, 11 => 581, 12 => 581, 13 => 581, 14 => 581, 15 => 581, 16 => 581, 17 => 581, 30 => 582, 40 => 226, 41 => 245]
+optical control: hub failure not reported: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 26, clocks = 4760)
+optical control: two wrong bits in one word: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = true, corrected = 0, clocks = 4860)
+optical control: wrong circuit: FAIL (as expected) (ok = false, answers = 13, received = 0, wrong = -1, lost_as_planned = [30], refused = 3, tile_error = true, corrected = 0, clocks = 4860)
+Trace of packet tag 10, electronic tiles, from the RTL simulation (system_tpu.jl). One clock = one symbol = 20.0 ns, one bit on each of the four wavelengths 1.271, 1.291, 1.311, 1.331 um.
+Loss: cell 0.055 dB, crossing 0.012 dB from 2D FDTD; waveguide and facet loss are not included, photodiode efficiency 0.9 is assumed; laser 10.0 mW per wavelength at the modulator.
+
+== hop 1: port 0 -> port 1, operation there: mul
+   1 numbers to send (BF16, hexadecimal and value)
+      bd49 (-0.04907)  c012 (-2.281)  3fa4 (+1.281)  bf9e (-1.234)
+      3f47 (+0.7773)  bf98 (-1.188)  3f8e (+1.109)  bdfa (-0.1221)
+      400e (+2.219)  3fd0 (+1.625)  be9f (-0.3105)  c006 (-2.094)
+      3f5d (+0.8633)  8000 (-0)  bd51 (-0.05103)  bf4d (-0.8008)
+   2 first data word 0xbd49c0123fa4bf9e + check byte 0x06 (SECDED 72,64); header 0x2028400000000000 | way left: destination 1 in the top three bits
+   3 light: start symbol 1111 at clock 566, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  ##.##....##.####..
+        1.291 um  .##.#....#.#.#.#.#
+        1.311 um  #......####.##.#.#
+        1.331 um  ##.#..#.##..###...
+   4 switch: light entering port 0, 10 switch cells (and 1 modulator, 4 wavelength filter cells), 47 crossings, 59.9 mm of waveguide -> leaves at port 1
+     loss 1.4 dB: 10.00 mW sent, 7.289 mW = 8.65e+08 detected photons per lit bit received
+   5 received at clock 566; symbols that differ from the sent ones: none (planted by the test)
+   6 decoder: words corrected here 0, earlier on the way 0, CRC and correction good, address 1 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 electronic 4 x 4 array: product with the stored matrix
+
+== hop 2: port 1 -> port 2, operation there: softmax
+   1 numbers to send (BF16, hexadecimal and value)
+      4093 (+4.594)  4045 (+3.078)  c0ab (-5.344)  c01d (-2.453)
+      402e (+2.719)  4026 (+2.594)  c044 (-3.062)  bfe1 (-1.758)
+      40d1 (+6.531)  40f3 (+7.594)  3fe4 (+1.781)  40e0 (+7)
+      404c (+3.188)  405e (+3.469)  3f00 (+0.5)  3fe9 (+1.82)
+   2 first data word 0x40934045c0abc01d + check byte 0x69 (SECDED 72,64); header 0x4428800000000000 | way left: destination 2 in the top three bits
+   3 light: start symbol 1111 at clock 697, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  ..#.....#.###..#.#
+        1.291 um  #...#.###...#..##.
+        1.311 um  ...#......##....#.
+        1.331 um  ..##...#...#..##.#
+   4 switch: light entering port 1, 10 switch cells (and 1 modulator, 4 wavelength filter cells), 61 crossings, 58.1 mm of waveguide -> leaves at port 2
+     loss 1.5 dB: 10.00 mW sent, 7.021 mW = 8.33e+08 detected photons per lit bit received
+   5 received at clock 697; symbols that differ from the sent ones: symbol 98, wavelength 1.291 um (word 5) (planted by the test)
+   6 decoder: words corrected here 1, earlier on the way 0, CRC and correction good, address 2 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 softmax of every row of x / 2
+
+== hop 3: port 2 -> port 3, operation there: mul
+   1 numbers to send (BF16, hexadecimal and value)
+      3f2a (+0.6641)  3e9f (+0.3105)  3b97 (+0.004608)  3ca0 (+0.01953)
+      3ef4 (+0.4766)  3ee5 (+0.4473)  3cd9 (+0.02649)  3d50 (+0.05078)
+      3e7c (+0.2461)  3ed7 (+0.4199)  3cbc (+0.02295)  3ea0 (+0.3125)
+      3eb0 (+0.3438)  3eca (+0.3945)  3db7 (+0.08936)  3e31 (+0.1729)
+   2 first data word 0x3f2a3e9f3b973ca0 + check byte 0xbb (SECDED 72,64); header 0x6828400000000000 | way left: destination 3 in the top three bits
+   3 light: start symbol 1111 at clock 899, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  .#.#.###.##..##.##
+        1.291 um  .#...#.#...#.#....
+        1.311 um  ######.###.##.#.##
+        1.331 um  ##..#.#######...##
+   4 switch: light entering port 2, 10 switch cells (and 1 modulator, 4 wavelength filter cells), 71 crossings, 56.3 mm of waveguide -> leaves at port 3
+     loss 1.7 dB: 10.00 mW sent, 6.836 mW = 8.11e+08 detected photons per lit bit received
+   5 received at clock 899; symbols that differ from the sent ones: symbol 72, wavelength 1.331 um (word 3) (planted by the test)
+   6 decoder: words corrected here 1, earlier on the way 1, CRC and correction good, address 3 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 electronic 4 x 4 array: product with the stored matrix
+
+== hop 4: port 3 -> port 0, operation there: answer
+   1 numbers to send (BF16, hexadecimal and value)
+      bf38 (-0.7188)  4006 (+2.094)  bf85 (-1.039)  3f7f (+0.9961)
+      be64 (-0.2227)  3fd1 (+1.633)  bf2f (-0.6836)  3f59 (+0.8477)
+      3f39 (+0.7227)  3f37 (+0.7148)  3ea1 (+0.3145)  3ecd (+0.4004)
+      3eae (+0.3398)  3f8c (+1.094)  3d23 (+0.03979)  3f03 (+0.5117)
+   2 first data word 0xbf384006bf853f7f + check byte 0x2b (SECDED 72,64); header 0x0c28c00000000000 | way left: destination 0 in the top three bits
+   3 light: start symbol 1111 at clock 1030, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  ##.#....###..#.#.#
+        1.291 um  .#..#..#.#.#.###..
+        1.311 um  ###....###..######
+        1.331 um  ###.....##.#####.#
+   4 switch: light entering port 3, 8 switch cells (and 1 modulator, 4 wavelength filter cells), 63 crossings, 82.8 mm of waveguide -> leaves at port 0
+     loss 1.4 dB: 10.00 mW sent, 7.164 mW = 8.50e+08 detected photons per lit bit received
+   5 received at clock 1030; symbols that differ from the sent ones: none (planted by the test)
+   6 decoder: words corrected here 0, earlier on the way 2, CRC and correction good, address 0 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 host: result
+      bf38 (-0.7188)  4006 (+2.094)  bf85 (-1.039)  3f7f (+0.9961)
+      be64 (-0.2227)  3fd1 (+1.633)  bf2f (-0.6836)  3f59 (+0.8477)
+      3f39 (+0.7227)  3f37 (+0.7148)  3ea1 (+0.3145)  3ecd (+0.4004)
+      3eae (+0.3398)  3f8c (+1.094)  3d23 (+0.03979)  3f03 (+0.5117)
+
+check against Float64: softmax(Q K' / 2) V, largest difference 0.0055
+
+Trace of packet tag 10, optical tiles, from the RTL simulation (system_tpu.jl). One clock = one symbol = 20.0 ns, one bit on each of the four wavelengths 1.271, 1.291, 1.311, 1.331 um.
+Loss: cell 0.055 dB, crossing 0.012 dB from 2D FDTD; waveguide and facet loss are not included, photodiode efficiency 0.9 is assumed; laser 10.0 mW per wavelength at the modulator.
+
+== hop 1: port 0 -> port 1, operation there: mul
+   1 numbers to send (BF16, hexadecimal and value)
+      bd49 (-0.04907)  c012 (-2.281)  3fa4 (+1.281)  bf9e (-1.234)
+      3f47 (+0.7773)  bf98 (-1.188)  3f8e (+1.109)  bdfa (-0.1221)
+      400e (+2.219)  3fd0 (+1.625)  be9f (-0.3105)  c006 (-2.094)
+      3f5d (+0.8633)  8000 (-0)  bd51 (-0.05103)  bf4d (-0.8008)
+   2 first data word 0xbd49c0123fa4bf9e + check byte 0x06 (SECDED 72,64); header 0x2028400000000000 | way left: destination 1 in the top three bits
+   3 light: start symbol 1111 at clock 566, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  ##.##....##.####..
+        1.291 um  .##.#....#.#.#.#.#
+        1.311 um  #......####.##.#.#
+        1.331 um  ##.#..#.##..###...
+   4 switch: light entering port 0, 10 switch cells (and 1 modulator, 4 wavelength filter cells), 47 crossings, 59.9 mm of waveguide -> leaves at port 1
+     loss 1.4 dB: 10.00 mW sent, 7.289 mW = 8.65e+08 detected photons per lit bit received
+   5 received at clock 566; symbols that differ from the sent ones: none (planted by the test)
+   6 decoder: words corrected here 0, earlier on the way 0, CRC and correction good, address 1 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 optical 4 x 4 array: product with the stored matrix
+
+== hop 2: port 1 -> port 2, operation there: softmax
+   1 numbers to send (BF16, hexadecimal and value)
+      4093 (+4.594)  4045 (+3.078)  c0ab (-5.344)  c01d (-2.453)
+      402e (+2.719)  4026 (+2.594)  c044 (-3.062)  bfe1 (-1.758)
+      40d1 (+6.531)  40f3 (+7.594)  3fe4 (+1.781)  40e0 (+7)
+      404c (+3.188)  405e (+3.469)  3f00 (+0.5)  3fe9 (+1.82)
+   2 first data word 0x40934045c0abc01d + check byte 0x69 (SECDED 72,64); header 0x4428800000000000 | way left: destination 2 in the top three bits
+   3 light: start symbol 1111 at clock 700, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  ..#.....#.###..#.#
+        1.291 um  #...#.###...#..##.
+        1.311 um  ...#......##....#.
+        1.331 um  ..##...#...#..##.#
+   4 switch: light entering port 1, 10 switch cells (and 1 modulator, 4 wavelength filter cells), 61 crossings, 58.1 mm of waveguide -> leaves at port 2
+     loss 1.5 dB: 10.00 mW sent, 7.021 mW = 8.33e+08 detected photons per lit bit received
+   5 received at clock 700; symbols that differ from the sent ones: symbol 98, wavelength 1.291 um (word 5) (planted by the test)
+   6 decoder: words corrected here 1, earlier on the way 0, CRC and correction good, address 2 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 softmax of every row of x / 2
+
+== hop 3: port 2 -> port 3, operation there: mul
+   1 numbers to send (BF16, hexadecimal and value)
+      3f2a (+0.6641)  3e9f (+0.3105)  3b97 (+0.004608)  3ca0 (+0.01953)
+      3ef4 (+0.4766)  3ee5 (+0.4473)  3cd9 (+0.02649)  3d50 (+0.05078)
+      3e7c (+0.2461)  3ed7 (+0.4199)  3cbc (+0.02295)  3ea0 (+0.3125)
+      3eb0 (+0.3438)  3eca (+0.3945)  3db7 (+0.08936)  3e31 (+0.1729)
+   2 first data word 0x3f2a3e9f3b973ca0 + check byte 0xbb (SECDED 72,64); header 0x6828400000000000 | way left: destination 3 in the top three bits
+   3 light: start symbol 1111 at clock 902, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  .#.#.###.##..##.##
+        1.291 um  .#...#.#...#.#....
+        1.311 um  ######.###.##.#.##
+        1.331 um  ##..#.#######...##
+   4 switch: light entering port 2, 10 switch cells (and 1 modulator, 4 wavelength filter cells), 71 crossings, 56.3 mm of waveguide -> leaves at port 3
+     loss 1.7 dB: 10.00 mW sent, 6.836 mW = 8.11e+08 detected photons per lit bit received
+   5 received at clock 902; symbols that differ from the sent ones: symbol 72, wavelength 1.331 um (word 3) (planted by the test)
+   6 decoder: words corrected here 1, earlier on the way 1, CRC and correction good, address 3 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 optical 4 x 4 array: product with the stored matrix
+
+== hop 4: port 3 -> port 0, operation there: answer
+   1 numbers to send (BF16, hexadecimal and value)
+      bf38 (-0.7188)  4006 (+2.094)  bf85 (-1.039)  3f7f (+0.9961)
+      be64 (-0.2227)  3fd1 (+1.633)  bf2f (-0.6836)  3f59 (+0.8477)
+      3f39 (+0.7227)  3f37 (+0.7148)  3ea1 (+0.3145)  3ecd (+0.4004)
+      3eae (+0.3398)  3f8c (+1.094)  3d23 (+0.03979)  3f03 (+0.5117)
+   2 first data word 0xbf384006bf853f7f + check byte 0x2b (SECDED 72,64); header 0x0c28c00000000000 | way left: destination 0 in the top three bits
+   3 light: start symbol 1111 at clock 1036, then 108 symbols; the first data word as light (row = wavelength, # = lit)
+        1.271 um  ##.#....###..#.#.#
+        1.291 um  .#..#..#.#.#.###..
+        1.311 um  ###....###..######
+        1.331 um  ###.....##.#####.#
+   4 switch: light entering port 3, 8 switch cells (and 1 modulator, 4 wavelength filter cells), 63 crossings, 82.8 mm of waveguide -> leaves at port 0
+     loss 1.4 dB: 10.00 mW sent, 7.164 mW = 8.50e+08 detected photons per lit bit received
+   5 received at clock 1036; symbols that differ from the sent ones: none (planted by the test)
+   6 decoder: words corrected here 0, earlier on the way 2, CRC and correction good, address 0 is this port
+   7 numbers after correction equal the sent ones bit for bit
+   8 host: result
+      bf38 (-0.7188)  4006 (+2.094)  bf85 (-1.039)  3f7f (+0.9961)
+      be64 (-0.2227)  3fd1 (+1.633)  bf2f (-0.6836)  3f59 (+0.8477)
+      3f39 (+0.7227)  3f37 (+0.7148)  3ea1 (+0.3145)  3ecd (+0.4004)
+      3eae (+0.3398)  3f8c (+1.094)  3d23 (+0.03979)  3f03 (+0.5117)
+
+check against Float64: softmax(Q K' / 2) V, largest difference 0.0055
+
+==== stage system
+
+$ --project=/Users/skoranne/GITHUB/bsc_julia tpu/system_tpu.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu electronic
+
+$ --project=/Users/skoranne/GITHUB/bsc_julia tpu/system_tpu.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu optical
+
+$ --project=/Users/skoranne/GITHUB/bsc_julia tpu/trace_tpu.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu electronic
+
+$ --project=/Users/skoranne/GITHUB/bsc_julia tpu/trace_tpu.jl /Users/skoranne/OSS_DOWNLOADS/juliaxls_experiments/epic_chip/tpu optical
+==== stage system done in 127 s

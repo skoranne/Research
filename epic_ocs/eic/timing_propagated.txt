@@ -1,0 +1,2 @@
+propagated clock: setup worst slack 10614.7 ps (clean true); hold worst slack 434.9 ps, 0 of 416 endpoints violating (clean true); worst hold endpoint __sh[0]
+ideal clock: setup worst slack 10037.6 ps (clean true); hold worst slack -133.5 ps, 169 of 416 endpoints violating (clean false); worst hold endpoint PO:drv[88]

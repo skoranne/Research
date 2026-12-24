@@ -1,0 +1,7 @@
+tpu_tile as laid out: (gates = 46202, flipflops = 3175, nets = 46211)
+control 1, one gate inverted: FAIL (ok = false, frames = 120, answers = 86, expected = 86, wrong = 40, first_bad = 2)
+control 2, one gate inverted: FAIL (ok = false, frames = 120, answers = 83, expected = 83, wrong = 16, first_bad = 6)
+control 3, one gate inverted: FAIL (ok = false, frames = 120, answers = 81, expected = 81, wrong = 2, first_bad = 20)
+control 4, one gate inverted: PASS (ok = true, frames = 120, answers = 83, expected = 83, wrong = 0, first_bad = 0)
+control 5, one gate inverted: FAIL (ok = false, frames = 120, answers = 81, expected = 81, wrong = 3, first_bad = 31)
+controls caught: 4 of 5

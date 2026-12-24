@@ -1,0 +1,130 @@
+HOW TO REPRODUCE THE OPTICALLY SWITCHED CHIPS (epic and tpu4)
+=============================================================
+
+One command (stages can also be named one by one: rtl system fdtd place dies chip):
+
+    julia epic_ocs/run_capstone.jl
+
+It starts from one file, tpu/ocs_tpu.json, and ends with out/tpu4_assembled.oas, the FDTD pictures in out/fdtd/ and the traces out/trace_*.txt.
+
+
+1. WHAT IS NEEDED
+-----------------
+Julia 1.13 with the bsc_julia checkout (JuliaXLS) in ~/GITHUB/bsc_julia, XLS_BIN_DIR set to the folder of the XLS tools
+(epic_ocs/tools/xlsbin holds wrappers that run them on the GPU host: export XLS_BIN_DIR=$PWD/epic_ocs/tools/xlsbin)
+Icarus Verilog, python3 with gdstk and numpy, KLayout (KLAYOUT=path if not in /Applications/KLayout)
+the open sky130A kit in ~/.volare/sky130A
+julia/MetaFD of this repository (the FDTD solver); a CUDA GPU for the fdtd stage (fdtd/gpu.sh names the host and the folder used here).
+On another machine run  EPIC_GPU=1 julia --project=../../julia/MetaFD epic_fdtd.jl all  in epic_ocs/fdtd.
+The photonic kit sp90v/ is INVENTED (virtual rules and materials). It is not SkyWater's SP90 kit and nothing here can be sent to a foundry as it is.
+
+
+2. THE JSON FILE
+----------------
+system/ocs_epic.json   driver + host + 2 KAPORIN + 2 GDN_HLS, one wavelength per port
+tpu/ocs_tpu.json       driver + host + 4 TPU tiles, four wavelengths per port
+  ports      name and die of each of the 7 ports of the protected PG(2,2) switch; port k is point k of the plane {0,1,3} mod 7
+  link       wavelengths, laser power, bits per symbol, clock
+  program    the packets: which port, which stored matrix, which chain of operations (load, mul, softmax, answer, echo)
+The header of a packet carries its whole way: word 0 = dst(3) src(3) tag(8) op(4) then up to three 7 bit hops dst(3) op(4).
+A path from port a to port b exists through the hub (line) that holds both points; the second plane protects it.
+
+
+3. FORMAT OF A PACKET (tpu4)
+----------------------------
+start symbol 1111, then 6 words of 72 bits, 4 bits per clock, one bit per wavelength: 109 clocks
+word 0 header; words 1 to 4: a 4 x 4 matrix of BF16, row by row, big end first; word 5: CRC-16 (polynomial 0x1021) and count of corrections
+each word: 64 data bits + 8 check bits (Hsiao SECDED): one wrong bit per word corrected, two detected and the packet dropped
+BF16: subnormals are zero, no NaN or infinity, overflow saturates
+tile: 4 x 4 output-stationary systolic array, exact 35 bit accumulators, rounding to nearest even at the end; softmax(x / 2) from tables
+optical clone: the 8 x 8 bit mantissa product comes from four 4 x 4 bit interference products, 4 clocks later; everything else is the same
+
+
+4. STAGE BY STAGE (from epic_ocs/, B = --project=$HOME/GITHUB/bsc_julia, M = --project=../julia/MetaFD, D = RTL folder)
+------------------------------------------------------------------------------------------------------------------
+RTL              julia tpu/gen_tables.jl;  julia $B tpu/tpu_rtl.jl D electronic;  julia $B tpu/tpu_rtl.jl D optical
+tile check       julia tpu/tile_test.jl D;  julia tpu/mutations_tpu.jl D  (planted faults)
+whole chip       julia $B tpu/system_tpu.jl D electronic   (and optical)        controls must FAIL, the first line must PASS
+trace            julia $B tpu/trace_tpu.jl D electronic 10  (kind, packet tag)   -> out/trace_electronic.txt
+FDTD             cd fdtd; ./gpu.sh epic_fdtd.jl all;  ./gpu.sh epic_cross2.jl;  cp ../out/fdtd/crossing.json .
+budget           julia $M tpu/tpu_optics.jl            -> out/fdtd/optics_summary.txt, optical_table.txt (read by the optical multiplier model)
+                 julia $M tpu/optical_energy.jl        -> out/fdtd/energy.txt  (light, drive, converters by digit width)
+summing array    cd fdtd; ./gpu.sh dot_fdtd.jl tapscan;  ./gpu.sh dot_fdtd.jl tap 16.12 17.87 20.06 22.83 26.68 32.61 43.63;  ./gpu.sh dot_fdtd.jl cell
+                 (without the GPU host: julia -t 8 --project=../../julia/MetaFD dot_fdtd.jl ..., results in fdtd/out)
+integrator       cd eic; ./run_int.sh > pd_int_results.txt;  MODE=range ./run_int.sh > pd_int_range.txt;  MODE=max ./run_int.sh > pd_int_max.txt
+                 (ngspice in the iic-osic-tools image on the GPU host, CPU only, 5 to 15 min);  julia int_table.jl  -> pd_int_table.txt, out/fdtd/integrator.txt
+                 python3 gen_pd_int.py;  ./check_cell.sh pd_int 's/^MI1 on x /MI1 on xr /'   rules 0, match, mismatch;  python3 draw_pd_int.py
+                 julia -t 8 tpu/dot_engine.jl          -> out/fdtd/dot_engine.txt  (attention accuracy, controls, energy at equal accuracy)
+                 julia tpu/dot_check.jl                -> out/fdtd/dot_check.txt   (FDTD cell against the model)
+                 python3 gen_dot.py 8   (or 32)        -> out/dot8.gds;  klayout -b -r sp90v/sp90v.drc -rd input=$PWD/out/dot8.gds -rd output=$PWD/out/dot8.lyrdb
+                 klayout -b -r dot_paths.rb -rd input=out/dot8.gds -rd n=8   must PASS;  with -rd plant=1 must FAIL;  python3 draw_dot.py
+                 julia tpu/optical_noise.jl D          optical tile at less and less light
+pictures         julia $M fdtd/pictures.jl             -> out/fdtd/fig_*.png
+place and route  julia -t 8 $B system/run_tiles.jl flow tpu;  copy layout, sdc, final and filled def to final_tpu;  ... sta tpu
+layout check     julia -t 5 $B system/gate_check.jl tpu  (netlist of the layout, simulated);  ... tpu controls
+dies             python3 eic/gen_tile_die.py - phy4 out/die_phy4.gds;  python3 eic/gen_tile_die.py final_tpu tpu_tile out/die_tpu.gds;  eic/check_tile_die.sh tpu
+photonic chip    python3 gen_epic.py tpu/ocs_tpu.json;  ./check_pic.sh tpu4;   python3 gen_optmul.py (multiplier array)
+assembly         klayout -b -r epic_assembly.rb -rd chip=out/tpu4_chip.json  (-rd plant=unmirrored or shift: must fail);  python3 write_oasis.py tpu4
+The epic chip is built in the same way, see README_EPIC.md; gen_epic.py without argument reads system/ocs_epic.json.
+
+Languages: Julia, except where the tool gives no choice: Python for gdstk (layout), Ruby for KLayout, shell for the GPU host.
+
+
+5. THE NONLINEAR FDTD SOLVER: EXACT SCRIPTS FOR MORE ACCURACY OR SPEED
+----------------------------------------------------------------------
+The solver            julia/MetaFD/src/fdtd3d.jl (3D, chi2 + chi3, dispersion, CPU and GPU), nlmaxwell1d.jl (1D), compact.jl (4th order derivatives)
+The harmonic run here epic_ocs/fdtd/shg.jl (geometry, source, theory), used by  epic_fdtd.jl shg  and by nonlinear.jl
+The linear parts      epic_ocs/fdtd/engine.jl on julia/MetaFD/src/fdtd2d_te.jl and pic2d.jl
+
+a) Tune accuracy and speed (epic_ocs/fdtd, each run appends to out/nonlinear.txt, on the GPU host to out/fdtd/nonlinear.txt):
+   ./gpu.sh nonlinear.jl h=0.05,0.04,0.03,0.025,0.02          grid step: error against theory, cell updates per second
+   ./gpu.sh nonlinear.jl h=0.03 tol=1e-4,1e-5,1e-6,1e-7       how exactly the nonlinear equation is solved in every cell and step
+   ./gpu.sh nonlinear.jl h=0.04 prec=32,64                    single against double precision
+   ./gpu.sh nonlinear.jl h=0.03 scheme=yee2                   2nd order; also exp4 (4th, explicit) and compact6 (6th order); default compact4
+   ./gpu.sh nonlinear.jl E=0.05,0.1,0.2                       field: the harmonic must grow as the square until the pump is used up
+   ./gpu.sh nonlinear.jl poled=false                          control: no phase matching, the harmonic must stay small
+   the same without a GPU: julia -t 8 --project=../../julia/MetaFD nonlinear.jl h=0.05 L=9     (about a minute)
+   gpu.sh sends julia/MetaFD/src along, so a change of the solver is what runs.
+b) Pictures of the harmonic:  ./gpu.sh epic_fdtd.jl shg   then   julia --project=../../julia/MetaFD pictures.jl
+c) Order of accuracy, energy, stability and raw speed of the solver itself (julia/MetaFD):
+   flock /tmp/metafd_gpu.lock scripts/guard.sh 25 julia --project=. scripts/40_fdtd3d.jl conv      also: kerr energy cfl shg1d shg3d perf cpuperf summary
+   julia --project=. scripts/07_nonlinear_1d.jl               1D: harmonic generation, LiNbO3 1064 -> 532 nm, energy
+   scripts/guard.sh 25 julia --project=. scripts/20_nlse.jl cpu   envelope solver against FDTD
+d) NESL versions of the nonlinear kernels (nesl/): scripts/check.jl, scripts/bench_nesl.jl, scripts/bench_ka.jl gpu, scripts/gpu_jobs.sh JOB
+e) After any change of julia/MetaFD/src:  tools/test_all.sh   and for this solver alone
+   cd julia/MetaFD;  julia -t auto --project=. test/runtests.jl fdtd3d nl1d;   julia --project=. test/mutations_fdtd3d.jl
+   Golden files change only on purpose (test/TESTING.md).
+Measured on the GB10 GPU (1.31 -> 0.655 um, 18 um of film, peak field 0.2 V/nm, single precision; the deviation includes about 0.5 % of pump loss
+that the theory leaves out; the 0.05 rows and compact6 include compiling, and other jobs shared the GPU, so speeds are a lower bound):
+   scheme     h (um)   deviation from theory   million cells/s   seconds
+   compact4   0.05          -4.6 %                 21              9
+   compact4   0.04          -1.5 %                 49              8
+   compact4   0.03          -0.8 %                 61             15
+   compact4   0.025         -0.7 %                 66             23
+   compact6   0.03          -0.5 %                 43             22
+   yee2       0.05         -92 %                   32              5
+   yee2       0.03         -56 %                  259              3
+   compact4, 0.03, 64 bit, tol 1e-6 or 1e-10: -0.8 % both, at half the speed. So single precision and tol = 1e-6 are enough; the grid decides.
+The 2nd order scheme is about 4 times as fast per cell and useless here: its dispersion error breaks the phase matching. Use compact4 at 0.04 or 0.03,
+compact6 for a check. The runs are small (0.2 million cells or less), so the speeds are far below what the GPU does on a large grid (40_fdtd3d.jl perf).
+What costs time: cells go as 1/h^3 per um of a cube, steps as 1/h; the measured table is in out/fdtd/nonlinear.txt; every nonlinear step
+needs about 4 iterations at tol = 1e-6.
+
+
+6. WHAT YOU SHOULD GET
+----------------------
+Files of the runs described in LaTeX/pg_ocs.tex, section "Two chips built around the switch":
+
+out/tpu_mutations.txt              6 of 6 planted faults caught; tile_test.jl: PASS, 2 seeds, electronic and optical, 0 wrong
+out/system_tpu_electronic.txt      13 of 13 answers, 0 wrong, 29 wrong bits corrected, 575 clocks per attention block; three controls FAIL
+out/system_tpu_optical.txt         the same with the FDTD table, 581 clocks
+out/trace_electronic.txt, out/trace_optical.txt      packet 10: BF16 -> code word -> light -> switch -> correction -> BF16; largest error against Float64 0.0055
+out/fdtd/optics_summary.txt        cell 0.055 dB, corners up to 0.205 dB; crossing 0.012 dB, corners up to 0.035 dB; multiplier 0.155 units, noise 0.052
+out/fdtd/shg.txt                   poled film: 0.01087 V/nm (theory 0.01091) at 0.1 V/nm pump; one domain: 0.013 % converted against 4.2 %
+out/optical_noise.txt              0 wrong at 0.05 and 0.1 units of noise, 8 of 39 wrong at 0.2, 22 of 39 at 1.0
+timing (sta tpu)                   setup slack 2.65 ns at 20 ns, hold clean
+out/gate_checks_tpu.txt            PASS, 60 answers; out/gate_controls_tpu.txt: 4 of 5 inverted gates caught with 120 packets (3 of 5 with 40)
+out/tile_checks_tpu.txt            TPU die: trace clean, planted bridge found, 0 rule violations
+out/tpu4_pic_checks.txt            photonic chip: 0 violations of the invented kit, 340 nets clean, planted short and open found
+out/tpu4_assembly.txt              6 dies, 406 of 406 bumps, 610 nets, no opens, no shorts; two controls (tpu4_asm_*.txt) break it
+out/epic_assembly_checks.txt       the other chip: 330 of 330 bumps, 519 nets, clean

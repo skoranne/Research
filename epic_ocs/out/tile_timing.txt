@@ -1,0 +1,2 @@
+epic_tile_kaporin, propagated clock, 50 ns: setup worst slack 31094.8 ps (clean true); hold worst slack 363.6 ps, 0 of 10943 endpoints violating
+epic_tile_gdn, propagated clock, 50 ns: setup worst slack 21864.1 ps (clean true); hold worst slack 376.5 ps, 0 of 18818 endpoints violating

@@ -1,0 +1,34 @@
+{
+ "kit": "sp90v",
+ "kit_status": "VIRTUAL design kit. Every number below is invented for this study. SkyWater has not published SP90 design rules, film thicknesses, layer counts or metal stacks (its public page gives none); a real design needs the foundry PDK.",
+ "plane_q": 2,
+ "ports": 7,
+ "planes": [
+  [
+   0,
+   1,
+   3
+  ],
+  [
+   0,
+   2,
+   3
+  ]
+ ],
+ "hubs": 14,
+ "mzi_cells": 238,
+ "heater_pads": 476,
+ "waveguide_crossings": 1294,
+ "worst_crossings_on_a_path": {
+  "working": 80,
+  "protection": 80
+ },
+ "stages_on_a_path": 10,
+ "die_um": [
+  9140.0,
+  11740.0
+ ],
+ "die_mm2": 107.304,
+ "waveguide_length_mm": 782.82,
+ "bend_radius_um": 20.0
+}

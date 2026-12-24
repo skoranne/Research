@@ -1,0 +1,90 @@
+== corner tt load 1p
+tr                  =  1.18338e-08 targ=
+tf                  =  1.68150e-08 targ=
+vout_hi             =  1.00000e+01
+vout_lo             =  6.83410e-08
+va_min              =  6.57227e+00 at=  
+vb_min              =  6.17381e+00 at=  
+ihv_hi              =  1.21393e-07
+ihv_lo              =  6.88783e-10
+q                   =  -1.03715e-11 from
+== corner tt load 2p
+tr                  =  2.21088e-08 targ=
+tf                  =  3.21670e-08 targ=
+vout_hi             =  1.00000e+01
+vout_lo             =  7.02095e-08
+va_min              =  6.57713e+00 at=  
+vb_min              =  6.17381e+00 at=  
+ihv_hi              =  1.14002e-07
+ihv_lo              =  6.88756e-10
+q                   =  -2.03715e-11 from
+== corner tt load 5p
+tr                  =  5.23125e-08 targ=
+tf                  =  7.84731e-08 targ=
+vout_hi             =  9.99993e+00
+vout_lo             =  5.65405e-05
+va_min              =  6.58836e+00 at=  
+vb_min              =  6.17381e+00 at=  
+ihv_hi              =  9.46443e-08
+ihv_lo              =  5.16475e-10
+q                   =  -5.03712e-11 from
+== corner ss load 1p
+tr                  =  2.01156e-08 targ=
+tf                  =  3.50811e-08 targ=
+vout_hi             =  1.00000e+01
+vout_lo             =  8.33821e-08
+va_min              =  6.69348e+00 at=  
+vb_min              =  6.29987e+00 at=  
+ihv_hi              =  -6.79621e-09
+ihv_lo              =  -4.66352e-10
+q                   =  -1.04989e-11 from
+== corner ss load 2p
+tr                  =  3.71769e-08 targ=
+tf                  =  6.70986e-08 targ=
+vout_hi             =  9.99999e+00
+vout_lo             =  8.05184e-07
+va_min              =  6.70208e+00 at=  
+vb_min              =  6.29985e+00 at=  
+ihv_hi              =  -8.27893e-09
+ihv_lo              =  -3.80937e-10
+q                   =  -2.04986e-11 from
+== corner ss load 5p
+tr                  =  8.71925e-08 targ=
+tf                  =  1.63545e-07 targ=
+vout_hi             =  9.98063e+00
+vout_lo             =  5.12593e-01
+va_min              =  6.72665e+00 at=  
+vb_min              =  6.29984e+00 at=  
+ihv_hi              =  -2.73816e-06
+ihv_lo              =  -5.99609e-08
+q                   =  -5.04568e-11 from
+== corner ff load 1p
+tr                  =  7.55213e-09 targ=
+tf                  =  8.91987e-09 targ=
+vout_hi             =  1.00000e+01
+vout_lo             =  2.96830e-08
+va_min              =  6.45807e+00 at=  
+vb_min              =  6.05518e+00 at=  
+ihv_hi              =  -1.11634e-08
+ihv_lo              =  -2.84669e-06
+q                   =  -1.02579e-11 from
+== corner ff load 2p
+tr                  =  1.43016e-08 targ=
+tf                  =  1.71366e-08 targ=
+vout_hi             =  1.00000e+01
+vout_lo             =  3.07974e-08
+va_min              =  6.46112e+00 at=  
+vb_min              =  6.05517e+00 at=  
+ihv_hi              =  -9.29587e-09
+ihv_lo              =  -2.55983e-06
+q                   =  -2.02578e-11 from
+== corner ff load 5p
+tr                  =  3.41964e-08 targ=
+tf                  =  4.19192e-08 targ=
+vout_hi             =  1.00000e+01
+vout_lo             =  3.25268e-08
+va_min              =  6.46745e+00 at=  
+vb_min              =  6.05517e+00 at=  
+ihv_hi              =  -8.98104e-09
+ihv_lo              =  -3.14609e-06
+q                   =  -5.02569e-11 from

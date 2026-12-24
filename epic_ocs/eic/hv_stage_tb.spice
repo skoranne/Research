@@ -1,0 +1,65 @@
+* Testbench of the stacked 10 V output stage (hv_stage, the netlist that the layout matches in LVS).
+* run_stage.sh substitutes PDKLIB, CORNER, CLOAD. Measures rise/fall delay, levels, and the worst voltage across each device.
+.lib "PDKLIB" CORNER
+.subckt hv_stage in out vdd vmid vhv vss
+XLVN inb in vss vss sky130_fd_pr__nfet_01v8 W=0.5 L=0.15
+XLVP inb in vdd vdd sky130_fd_pr__pfet_01v8 W=1.0 L=0.15
+XN1 x1 in vss vss sky130_fd_pr__nfet_g5v0d10v5 W=10 L=0.5 m=2
+XNC1 al vmid x1 vss sky130_fd_pr__nfet_g5v0d10v5 W=10 L=0.5 m=2
+XNC2 bl vmid x2 vss sky130_fd_pr__nfet_g5v0d10v5 W=10 L=0.5 m=2
+XN2 x2 inb vss vss sky130_fd_pr__nfet_g5v0d10v5 W=10 L=0.5 m=2
+XNO y2 inb vss vss sky130_fd_pr__nfet_g5v0d10v5 W=10 L=0.5 m=2
+XNOC out vmid y2 vss sky130_fd_pr__nfet_g5v0d10v5 W=10 L=0.5 m=2
+XPC1 al vmid a vhv sky130_fd_pr__pfet_g5v0d10v5 W=5 L=0.5 m=2
+XP1 a b vhv vhv sky130_fd_pr__pfet_g5v0d10v5 W=1.0 L=1.0
+XP2 b a vhv vhv sky130_fd_pr__pfet_g5v0d10v5 W=1.0 L=1.0
+XPC2 bl vmid b vhv sky130_fd_pr__pfet_g5v0d10v5 W=5 L=0.5 m=2
+XPO y1 a vhv vhv sky130_fd_pr__pfet_g5v0d10v5 W=10 L=0.5 m=2
+XPOC out vmid y1 vhv sky130_fd_pr__pfet_g5v0d10v5 W=10 L=0.5 m=2
+.ends
+Vdd vdd 0 1.8
+Vmid vmid 0 5
+Vhv vhv 0 10
+Vin in 0 pulse(0 1.8 20n 1n 1n 400n 800n)
+X1 in out vdd vmid vhv 0 hv_stage
+Cl out 0 CLOAD
+.option temp=TEMPC
+.tran 0.1n 1600n
+.control
+run
+meas tran tr trig v(in) val=0.9 rise=1 targ v(out) val=9 rise=1
+meas tran tf trig v(in) val=0.9 fall=1 targ v(out) val=1 fall=1
+meas tran vout_hi find v(out) at=400n
+meas tran vout_lo find v(out) at=800n
+meas tran va_min min v(x1.a)
+meas tran vb_min min v(x1.b)
+meas tran vx1_max max v(x1.x1)
+meas tran vy2_max max v(x1.y2)
+meas tran vy1_min min v(x1.y1)
+let d_nc1 = v(x1.al)-v(x1.x1)
+let d_nc2 = v(x1.bl)-v(x1.x2)
+let d_pc1 = v(x1.a)-v(x1.al)
+let d_pc2 = v(x1.b)-v(x1.bl)
+let d_noc = v(out)-v(x1.y2)
+let d_poc = v(x1.y1)-v(out)
+let g_nc1 = v(x1.al)-v(vmid)
+let g_pc1 = v(vmid)-v(x1.al)
+let g_pa = v(vhv)-v(x1.a)
+let g_pb = v(vhv)-v(x1.b)
+let g_n1 = v(vmid)-v(x1.x1)
+meas tran vds_nc1_max max d_nc1
+meas tran vds_nc2_max max d_nc2
+meas tran vsd_pc1_max max d_pc1
+meas tran vsd_pc2_max max d_pc2
+meas tran vds_noc_max max d_noc
+meas tran vsd_poc_max max d_poc
+meas tran vgd_nc_max max g_nc1
+meas tran vgd_pc_max max g_pc1
+meas tran vsg_pa_max max g_pa
+meas tran vsg_pb_max max g_pb
+meas tran vgs_nc_max max g_n1
+meas tran ihv_hi avg i(Vhv) from=300n to=400n
+meas tran ihv_lo avg i(Vhv) from=700n to=800n
+meas tran ihv_cyc avg i(Vhv) from=20n to=820n
+.endc
+.end

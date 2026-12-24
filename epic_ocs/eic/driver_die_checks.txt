@@ -1,0 +1,9 @@
+{"bbox_um": [-29.5, 1.0, 28.5, 150.0], "rectangles": 2150, "p_row_x": -9.0, "active_bbox_um": [-17.1, 6.0, 18.8, 47.8]}
+stage: SKY130 KLayout DRC deck violations: 0
+stage: LVS netlists match
+stage: LVS control (one gate miswired in the netlist) caught
+die: KLayout metal width/spacing violations, met2-met5, whole die: 0
+die: SKY130 KLayout DRC deck (all layers, core and stages included) violations: 0
+die: own checker {'width': 0, 'spacing_or_short': 0, 'open': 0, 'via_enclosure': 0} pin exits {'straight': 191, 'met4 from own wire': 53}
+die: connectivity trace {"stages":238,"nets_expected":486,"nets_found":486,"failures":{}}
+die: trace control (planted bridge) {"stages":238,"nets_expected":486,"nets_found":485,"failures":{"nets merged":1}}

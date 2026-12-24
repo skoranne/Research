@@ -1,0 +1,3681 @@
+{
+ "die_um": [
+  5900.0,
+  5900.0
+ ],
+ "die_mm2": 34.81,
+ "pads": 260,
+ "pad_pitch_um": 80.0,
+ "signal_pads": {
+  "cell outputs": 238,
+  "control": 6
+ },
+ "supply_pads": {
+  "VSS": 4,
+  "VDD": 2,
+  "VMID": 4,
+  "VHV": 6
+ },
+ "slot_um": [
+  70,
+  150.0
+ ],
+ "slots_status": "238 output slots hold the transistor-level stage hv_stage; the 6 control slots are reserved area; pad protection not drawn",
+ "core_um": [
+  216.72,
+  217.6
+ ],
+ "routed_nets": 244,
+ "core_pin_escapes": {
+  "straight": 191,
+  "met4 from own wire": 53
+ },
+ "wire_um": {
+  "total": 952798,
+  "longest": 5184,
+  "shortest": 2656
+ },
+ "rectangles_checked": 6060,
+ "violations": {
+  "width": 0,
+  "spacing_or_short": 0,
+  "open": 0,
+  "via_enclosure": 0
+ },
+ "rules": {
+  "min_width_um": {
+   "met2": 0.14,
+   "met3": 0.3,
+   "met4": 0.3,
+   "met5": 1.6
+  },
+  "min_spacing_um": {
+   "met2": 0.14,
+   "met3": 0.3,
+   "met4": 0.3,
+   "met5": 1.6
+  },
+  "via_enclosure_um": {
+   "via2": [
+    0.04,
+    0.065
+   ],
+   "via3": [
+    0.06,
+    0.065
+   ],
+   "via4": [
+    0.19,
+    0.31
+   ]
+  }
+ },
+ "pad_map": [
+  {
+   "pad": 1,
+   "side": "T",
+   "x_um": -2560.0,
+   "y_um": 2870.0,
+   "signal": "drv[178]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 5075.2
+  },
+  {
+   "pad": 2,
+   "side": "T",
+   "x_um": -2480.0,
+   "y_um": 2870.0,
+   "signal": "drv[117]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4997.0
+  },
+  {
+   "pad": 3,
+   "side": "T",
+   "x_um": -2400.0,
+   "y_um": 2870.0,
+   "signal": "drv[214]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4918.9
+  },
+  {
+   "pad": 4,
+   "side": "T",
+   "x_um": -2320.0,
+   "y_um": 2870.0,
+   "signal": "drv[215]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4839.8
+  },
+  {
+   "pad": 5,
+   "side": "T",
+   "x_um": -2240.0,
+   "y_um": 2870.0,
+   "signal": "drv[230]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4764.8
+  },
+  {
+   "pad": 6,
+   "side": "T",
+   "x_um": -2160.0,
+   "y_um": 2870.0,
+   "signal": "drv[237]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4681.6
+  },
+  {
+   "pad": 7,
+   "side": "T",
+   "x_um": -2080.0,
+   "y_um": 2870.0,
+   "signal": "drv[86]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4604.4
+  },
+  {
+   "pad": 8,
+   "side": "T",
+   "x_um": -2000.0,
+   "y_um": 2870.0,
+   "signal": "drv[74]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4525.8
+  },
+  {
+   "pad": 9,
+   "side": "T",
+   "x_um": -1920.0,
+   "y_um": 2870.0,
+   "signal": "drv[100]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4446.2
+  },
+  {
+   "pad": 10,
+   "side": "T",
+   "x_um": -1840.0,
+   "y_um": 2870.0,
+   "signal": "drv[146]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4371.8
+  },
+  {
+   "pad": 11,
+   "side": "T",
+   "x_um": -1760.0,
+   "y_um": 2870.0,
+   "signal": "drv[84]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4292.2
+  },
+  {
+   "pad": 12,
+   "side": "T",
+   "x_um": -1680.0,
+   "y_um": 2870.0,
+   "signal": "drv[105]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4214.1
+  },
+  {
+   "pad": 13,
+   "side": "T",
+   "x_um": -1600.0,
+   "y_um": 2870.0,
+   "signal": "drv[98]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4135.5
+  },
+  {
+   "pad": 14,
+   "side": "T",
+   "x_um": -1520.0,
+   "y_um": 2870.0,
+   "signal": "drv[85]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4056.4
+  },
+  {
+   "pad": 15,
+   "side": "T",
+   "x_um": -1440.0,
+   "y_um": 2870.0,
+   "signal": "drv[95]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3977.3
+  },
+  {
+   "pad": 16,
+   "side": "T",
+   "x_um": -1360.0,
+   "y_um": 2870.0,
+   "signal": "drv[94]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3900.0
+  },
+  {
+   "pad": 17,
+   "side": "T",
+   "x_um": -1280.0,
+   "y_um": 2870.0,
+   "signal": "drv[141]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3823.7
+  },
+  {
+   "pad": 18,
+   "side": "T",
+   "x_um": -1200.0,
+   "y_um": 2870.0,
+   "signal": "drv[136]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3746.5
+  },
+  {
+   "pad": 19,
+   "side": "T",
+   "x_um": -1120.0,
+   "y_um": 2870.0,
+   "signal": "clk",
+   "slot": "1.8 V buffer"
+  },
+  {
+   "pad": 20,
+   "side": "T",
+   "x_um": -1040.0,
+   "y_um": 2870.0,
+   "signal": "rst_n",
+   "slot": "1.8 V buffer"
+  },
+  {
+   "pad": 21,
+   "side": "T",
+   "x_um": -960.0,
+   "y_um": 2870.0,
+   "signal": "drv[106]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3511.1
+  },
+  {
+   "pad": 22,
+   "side": "T",
+   "x_um": -880.0,
+   "y_um": 2870.0,
+   "signal": "drv[134]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3432.0
+  },
+  {
+   "pad": 23,
+   "side": "T",
+   "x_um": -800.0,
+   "y_um": 2870.0,
+   "signal": "drv[172]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3352.9
+  },
+  {
+   "pad": 24,
+   "side": "T",
+   "x_um": -720.0,
+   "y_um": 2870.0,
+   "signal": "drv[107]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3273.9
+  },
+  {
+   "pad": 25,
+   "side": "T",
+   "x_um": -640.0,
+   "y_um": 2870.0,
+   "signal": "drv[170]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3194.8
+  },
+  {
+   "pad": 26,
+   "side": "T",
+   "x_um": -560.0,
+   "y_um": 2870.0,
+   "signal": "drv[165]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3115.7
+  },
+  {
+   "pad": 27,
+   "side": "T",
+   "x_um": -480.0,
+   "y_um": 2870.0,
+   "signal": "drv[145]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3036.6
+  },
+  {
+   "pad": 28,
+   "side": "T",
+   "x_um": -400.0,
+   "y_um": 2870.0,
+   "signal": "drv[144]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2957.5
+  },
+  {
+   "pad": 29,
+   "side": "T",
+   "x_um": -320.0,
+   "y_um": 2870.0,
+   "signal": "drv[131]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2879.4
+  },
+  {
+   "pad": 30,
+   "side": "T",
+   "x_um": -240.0,
+   "y_um": 2870.0,
+   "signal": "drv[130]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2801.2
+  },
+  {
+   "pad": 31,
+   "side": "T",
+   "x_um": -160.0,
+   "y_um": 2870.0,
+   "signal": "VHV",
+   "slot": "supply"
+  },
+  {
+   "pad": 32,
+   "side": "T",
+   "x_um": -80.0,
+   "y_um": 2870.0,
+   "signal": "VHV",
+   "slot": "supply"
+  },
+  {
+   "pad": 33,
+   "side": "T",
+   "x_um": 0.0,
+   "y_um": 2870.0,
+   "signal": "VSS",
+   "slot": "supply"
+  },
+  {
+   "pad": 34,
+   "side": "T",
+   "x_um": 80.0,
+   "y_um": 2870.0,
+   "signal": "VMID",
+   "slot": "supply"
+  },
+  {
+   "pad": 35,
+   "side": "T",
+   "x_um": 160.0,
+   "y_um": 2870.0,
+   "signal": "drv[158]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 2683.9
+  },
+  {
+   "pad": 36,
+   "side": "T",
+   "x_um": 240.0,
+   "y_um": 2870.0,
+   "signal": "drv[187]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2760.3
+  },
+  {
+   "pad": 37,
+   "side": "T",
+   "x_um": 320.0,
+   "y_um": 2870.0,
+   "signal": "drv[182]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 2839.8
+  },
+  {
+   "pad": 38,
+   "side": "T",
+   "x_um": 400.0,
+   "y_um": 2870.0,
+   "signal": "drv[184]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 2918.4
+  },
+  {
+   "pad": 39,
+   "side": "T",
+   "x_um": 480.0,
+   "y_um": 2870.0,
+   "signal": "drv[218]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 2997.5
+  },
+  {
+   "pad": 40,
+   "side": "T",
+   "x_um": 560.0,
+   "y_um": 2870.0,
+   "signal": "drv[160]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3076.6
+  },
+  {
+   "pad": 41,
+   "side": "T",
+   "x_um": 640.0,
+   "y_um": 2870.0,
+   "signal": "drv[220]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3155.7
+  },
+  {
+   "pad": 42,
+   "side": "T",
+   "x_um": 720.0,
+   "y_um": 2870.0,
+   "signal": "drv[225]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3232.9
+  },
+  {
+   "pad": 43,
+   "side": "T",
+   "x_um": 800.0,
+   "y_um": 2870.0,
+   "signal": "drv[110]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3311.1
+  },
+  {
+   "pad": 44,
+   "side": "T",
+   "x_um": 880.0,
+   "y_um": 2870.0,
+   "signal": "drv[112]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3389.2
+  },
+  {
+   "pad": 45,
+   "side": "T",
+   "x_um": 960.0,
+   "y_um": 2870.0,
+   "signal": "drv[208]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3468.3
+  },
+  {
+   "pad": 46,
+   "side": "T",
+   "x_um": 1040.0,
+   "y_um": 2870.0,
+   "signal": "drv[211]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3547.4
+  },
+  {
+   "pad": 47,
+   "side": "T",
+   "x_um": 1120.0,
+   "y_um": 2870.0,
+   "signal": "drv[196]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3623.7
+  },
+  {
+   "pad": 48,
+   "side": "T",
+   "x_um": 1200.0,
+   "y_um": 2870.0,
+   "signal": "drv[129]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3702.8
+  },
+  {
+   "pad": 49,
+   "side": "T",
+   "x_um": 1280.0,
+   "y_um": 2870.0,
+   "signal": "drv[119]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3781.9
+  },
+  {
+   "pad": 50,
+   "side": "T",
+   "x_um": 1360.0,
+   "y_um": 2870.0,
+   "signal": "drv[118]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3860.0
+  },
+  {
+   "pad": 51,
+   "side": "T",
+   "x_um": 1440.0,
+   "y_um": 2870.0,
+   "signal": "drv[71]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3935.4
+  },
+  {
+   "pad": 52,
+   "side": "T",
+   "x_um": 1520.0,
+   "y_um": 2870.0,
+   "signal": "drv[70]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4013.6
+  },
+  {
+   "pad": 53,
+   "side": "T",
+   "x_um": 1600.0,
+   "y_um": 2870.0,
+   "signal": "drv[122]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4092.7
+  },
+  {
+   "pad": 54,
+   "side": "T",
+   "x_um": 1680.0,
+   "y_um": 2870.0,
+   "signal": "drv[124]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4171.8
+  },
+  {
+   "pad": 55,
+   "side": "T",
+   "x_um": 1760.0,
+   "y_um": 2870.0,
+   "signal": "drv[82]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4249.0
+  },
+  {
+   "pad": 56,
+   "side": "T",
+   "x_um": 1840.0,
+   "y_um": 2870.0,
+   "signal": "drv[83]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4325.3
+  },
+  {
+   "pad": 57,
+   "side": "T",
+   "x_um": 1920.0,
+   "y_um": 2870.0,
+   "signal": "drv[93]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4403.5
+  },
+  {
+   "pad": 58,
+   "side": "T",
+   "x_um": 2000.0,
+   "y_um": 2870.0,
+   "signal": "drv[81]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4481.6
+  },
+  {
+   "pad": 59,
+   "side": "T",
+   "x_um": 2080.0,
+   "y_um": 2870.0,
+   "signal": "drv[143]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4559.4
+  },
+  {
+   "pad": 60,
+   "side": "T",
+   "x_um": 2160.0,
+   "y_um": 2870.0,
+   "signal": "drv[153]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4637.0
+  },
+  {
+   "pad": 61,
+   "side": "T",
+   "x_um": 2240.0,
+   "y_um": 2870.0,
+   "signal": "drv[142]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4715.2
+  },
+  {
+   "pad": 62,
+   "side": "T",
+   "x_um": 2320.0,
+   "y_um": 2870.0,
+   "signal": "drv[91]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4787.8
+  },
+  {
+   "pad": 63,
+   "side": "T",
+   "x_um": 2400.0,
+   "y_um": 2870.0,
+   "signal": "drv[88]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4864.1
+  },
+  {
+   "pad": 64,
+   "side": "T",
+   "x_um": 2480.0,
+   "y_um": 2870.0,
+   "signal": "drv[151]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4954.0
+  },
+  {
+   "pad": 65,
+   "side": "T",
+   "x_um": 2560.0,
+   "y_um": 2870.0,
+   "signal": "drv[148]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 5036.7
+  },
+  {
+   "pad": 66,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2560.0,
+   "signal": "drv[38]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 5028.4
+  },
+  {
+   "pad": 67,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2480.0,
+   "signal": "drv[5]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 4951.1
+  },
+  {
+   "pad": 68,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2400.0,
+   "signal": "drv[6]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 4873.8
+  },
+  {
+   "pad": 69,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2320.0,
+   "signal": "drv[7]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 4796.5
+  },
+  {
+   "pad": 70,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2240.0,
+   "signal": "drv[8]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 4719.2
+  },
+  {
+   "pad": 71,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2160.0,
+   "signal": "drv[9]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 4642.0
+  },
+  {
+   "pad": 72,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2080.0,
+   "signal": "drv[48]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 4564.7
+  },
+  {
+   "pad": 73,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -2000.0,
+   "signal": "drv[46]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 4487.4
+  },
+  {
+   "pad": 74,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1920.0,
+   "signal": "drv[49]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 4410.1
+  },
+  {
+   "pad": 75,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1840.0,
+   "signal": "drv[45]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 4332.8
+  },
+  {
+   "pad": 76,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1760.0,
+   "signal": "drv[47]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 4255.6
+  },
+  {
+   "pad": 77,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1680.0,
+   "signal": "drv[16]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 4178.3
+  },
+  {
+   "pad": 78,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1600.0,
+   "signal": "drv[18]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 4101.0
+  },
+  {
+   "pad": 79,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1520.0,
+   "signal": "drv[15]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 4023.7
+  },
+  {
+   "pad": 80,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1440.0,
+   "signal": "drv[17]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 3946.4
+  },
+  {
+   "pad": 81,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1360.0,
+   "signal": "drv[19]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 3869.2
+  },
+  {
+   "pad": 82,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1280.0,
+   "signal": "drv[26]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 3791.9
+  },
+  {
+   "pad": 83,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1200.0,
+   "signal": "drv[27]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 3714.6
+  },
+  {
+   "pad": 84,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1120.0,
+   "signal": "drv[28]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 3637.3
+  },
+  {
+   "pad": 85,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -1040.0,
+   "signal": "drv[29]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 3560.0
+  },
+  {
+   "pad": 86,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -960.0,
+   "signal": "drv[25]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 3482.8
+  },
+  {
+   "pad": 87,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -880.0,
+   "signal": "drv[3]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 3405.5
+  },
+  {
+   "pad": 88,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -800.0,
+   "signal": "drv[4]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 3328.2
+  },
+  {
+   "pad": 89,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -720.0,
+   "signal": "drv[0]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 3250.9
+  },
+  {
+   "pad": 90,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -640.0,
+   "signal": "drv[1]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 3173.6
+  },
+  {
+   "pad": 91,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -560.0,
+   "signal": "drv[2]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 0
+   },
+   "core_to_slot_wire_um": 3096.4
+  },
+  {
+   "pad": 92,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -480.0,
+   "signal": "drv[42]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 3019.1
+  },
+  {
+   "pad": 93,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -400.0,
+   "signal": "drv[44]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 2941.8
+  },
+  {
+   "pad": 94,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -320.0,
+   "signal": "drv[43]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 2864.5
+  },
+  {
+   "pad": 95,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -240.0,
+   "signal": "drv[40]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 2787.2
+  },
+  {
+   "pad": 96,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -160.0,
+   "signal": "drv[41]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 4
+   },
+   "core_to_slot_wire_um": 2710.0
+  },
+  {
+   "pad": 97,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": -80.0,
+   "signal": "VHV",
+   "slot": "supply"
+  },
+  {
+   "pad": 98,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 0.0,
+   "signal": "VDD",
+   "slot": "supply"
+  },
+  {
+   "pad": 99,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 80.0,
+   "signal": "VMID",
+   "slot": "supply"
+  },
+  {
+   "pad": 100,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 160.0,
+   "signal": "VSS",
+   "slot": "supply"
+  },
+  {
+   "pad": 101,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 240.0,
+   "signal": "drv[50]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 2774.3
+  },
+  {
+   "pad": 102,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 320.0,
+   "signal": "drv[51]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 2851.6
+  },
+  {
+   "pad": 103,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 400.0,
+   "signal": "drv[52]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 2928.9
+  },
+  {
+   "pad": 104,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 480.0,
+   "signal": "drv[53]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 3006.2
+  },
+  {
+   "pad": 105,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 560.0,
+   "signal": "drv[54]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 3083.4
+  },
+  {
+   "pad": 106,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 640.0,
+   "signal": "drv[10]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 3160.7
+  },
+  {
+   "pad": 107,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 720.0,
+   "signal": "drv[11]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 3238.0
+  },
+  {
+   "pad": 108,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 800.0,
+   "signal": "drv[13]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 3315.3
+  },
+  {
+   "pad": 109,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 880.0,
+   "signal": "drv[12]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 3392.6
+  },
+  {
+   "pad": 110,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 960.0,
+   "signal": "drv[14]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 1
+   },
+   "core_to_slot_wire_um": 3469.8
+  },
+  {
+   "pad": 111,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1040.0,
+   "signal": "drv[61]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 3547.1
+  },
+  {
+   "pad": 112,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1120.0,
+   "signal": "drv[60]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 3624.4
+  },
+  {
+   "pad": 113,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1200.0,
+   "signal": "drv[62]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 3701.7
+  },
+  {
+   "pad": 114,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1280.0,
+   "signal": "drv[63]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 3779.0
+  },
+  {
+   "pad": 115,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1360.0,
+   "signal": "drv[64]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 3856.2
+  },
+  {
+   "pad": 116,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1440.0,
+   "signal": "drv[20]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 3933.5
+  },
+  {
+   "pad": 117,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1520.0,
+   "signal": "drv[21]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 4010.8
+  },
+  {
+   "pad": 118,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1600.0,
+   "signal": "drv[23]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 4088.1
+  },
+  {
+   "pad": 119,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1680.0,
+   "signal": "drv[30]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4165.4
+  },
+  {
+   "pad": 120,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1760.0,
+   "signal": "drv[22]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 4242.6
+  },
+  {
+   "pad": 121,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1840.0,
+   "signal": "drv[24]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 2
+   },
+   "core_to_slot_wire_um": 4319.9
+  },
+  {
+   "pad": 122,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 1920.0,
+   "signal": "drv[31]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4397.2
+  },
+  {
+   "pad": 123,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2000.0,
+   "signal": "drv[32]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4474.5
+  },
+  {
+   "pad": 124,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2080.0,
+   "signal": "drv[33]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4551.8
+  },
+  {
+   "pad": 125,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2160.0,
+   "signal": "drv[34]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "input selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4629.0
+  },
+  {
+   "pad": 126,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2240.0,
+   "signal": "drv[213]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4706.3
+  },
+  {
+   "pad": 127,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2320.0,
+   "signal": "drv[194]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4783.6
+  },
+  {
+   "pad": 128,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2400.0,
+   "signal": "drv[79]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4860.9
+  },
+  {
+   "pad": 129,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2480.0,
+   "signal": "drv[201]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4938.2
+  },
+  {
+   "pad": 130,
+   "side": "R",
+   "x_um": 2870.0,
+   "y_um": 2560.0,
+   "signal": "drv[76]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 5015.4
+  },
+  {
+   "pad": 131,
+   "side": "B",
+   "x_um": -2560.0,
+   "y_um": -2870.0,
+   "signal": "drv[140]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 5141.9
+  },
+  {
+   "pad": 132,
+   "side": "B",
+   "x_um": -2480.0,
+   "y_um": -2870.0,
+   "signal": "drv[195]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 5069.7
+  },
+  {
+   "pad": 133,
+   "side": "B",
+   "x_um": -2400.0,
+   "y_um": -2870.0,
+   "signal": "drv[221]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4990.6
+  },
+  {
+   "pad": 134,
+   "side": "B",
+   "x_um": -2320.0,
+   "y_um": -2870.0,
+   "signal": "drv[58]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 4911.6
+  },
+  {
+   "pad": 135,
+   "side": "B",
+   "x_um": -2240.0,
+   "y_um": -2870.0,
+   "signal": "drv[56]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 4832.5
+  },
+  {
+   "pad": 136,
+   "side": "B",
+   "x_um": -2160.0,
+   "y_um": -2870.0,
+   "signal": "drv[236]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4753.4
+  },
+  {
+   "pad": 137,
+   "side": "B",
+   "x_um": -2080.0,
+   "y_um": -2870.0,
+   "signal": "drv[87]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4674.3
+  },
+  {
+   "pad": 138,
+   "side": "B",
+   "x_um": -2000.0,
+   "y_um": -2870.0,
+   "signal": "drv[59]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 4595.2
+  },
+  {
+   "pad": 139,
+   "side": "B",
+   "x_um": -1920.0,
+   "y_um": -2870.0,
+   "signal": "drv[224]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4516.2
+  },
+  {
+   "pad": 140,
+   "side": "B",
+   "x_um": -1840.0,
+   "y_um": -2870.0,
+   "signal": "drv[57]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 4437.1
+  },
+  {
+   "pad": 141,
+   "side": "B",
+   "x_um": -1760.0,
+   "y_um": -2870.0,
+   "signal": "drv[55]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 5
+   },
+   "core_to_slot_wire_um": 4358.0
+  },
+  {
+   "pad": 142,
+   "side": "B",
+   "x_um": -1680.0,
+   "y_um": -2870.0,
+   "signal": "drv[104]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4279.4
+  },
+  {
+   "pad": 143,
+   "side": "B",
+   "x_um": -1600.0,
+   "y_um": -2870.0,
+   "signal": "drv[75]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4199.9
+  },
+  {
+   "pad": 144,
+   "side": "B",
+   "x_um": -1520.0,
+   "y_um": -2870.0,
+   "signal": "drv[80]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4120.8
+  },
+  {
+   "pad": 145,
+   "side": "B",
+   "x_um": -1440.0,
+   "y_um": -2870.0,
+   "signal": "drv[159]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4041.7
+  },
+  {
+   "pad": 146,
+   "side": "B",
+   "x_um": -1360.0,
+   "y_um": -2870.0,
+   "signal": "drv[173]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3962.2
+  },
+  {
+   "pad": 147,
+   "side": "B",
+   "x_um": -1280.0,
+   "y_um": -2870.0,
+   "signal": "drv[212]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3883.9
+  },
+  {
+   "pad": 148,
+   "side": "B",
+   "x_um": -1200.0,
+   "y_um": -2870.0,
+   "signal": "drv[113]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3804.9
+  },
+  {
+   "pad": 149,
+   "side": "B",
+   "x_um": -1120.0,
+   "y_um": -2870.0,
+   "signal": "drv[161]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3725.8
+  },
+  {
+   "pad": 150,
+   "side": "B",
+   "x_um": -1040.0,
+   "y_um": -2870.0,
+   "signal": "drv[125]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3646.3
+  },
+  {
+   "pad": 151,
+   "side": "B",
+   "x_um": -960.0,
+   "y_um": -2870.0,
+   "signal": "drv[114]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3567.2
+  },
+  {
+   "pad": 152,
+   "side": "B",
+   "x_um": -880.0,
+   "y_um": -2870.0,
+   "signal": "drv[128]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3488.1
+  },
+  {
+   "pad": 153,
+   "side": "B",
+   "x_um": -800.0,
+   "y_um": -2870.0,
+   "signal": "drv[92]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3408.6
+  },
+  {
+   "pad": 154,
+   "side": "B",
+   "x_um": -720.0,
+   "y_um": -2870.0,
+   "signal": "drv[234]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3330.9
+  },
+  {
+   "pad": 155,
+   "side": "B",
+   "x_um": -640.0,
+   "y_um": -2870.0,
+   "signal": "drv[222]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3250.0
+  },
+  {
+   "pad": 156,
+   "side": "B",
+   "x_um": -560.0,
+   "y_um": -2870.0,
+   "signal": "drv[99]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3171.8
+  },
+  {
+   "pad": 157,
+   "side": "B",
+   "x_um": -480.0,
+   "y_um": -2870.0,
+   "signal": "drv[209]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3093.2
+  },
+  {
+   "pad": 158,
+   "side": "B",
+   "x_um": -400.0,
+   "y_um": -2870.0,
+   "signal": "drv[126]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3012.3
+  },
+  {
+   "pad": 159,
+   "side": "B",
+   "x_um": -320.0,
+   "y_um": -2870.0,
+   "signal": "drv[102]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2934.6
+  },
+  {
+   "pad": 160,
+   "side": "B",
+   "x_um": -240.0,
+   "y_um": -2870.0,
+   "signal": "drv[135]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 2855.5
+  },
+  {
+   "pad": 161,
+   "side": "B",
+   "x_um": -160.0,
+   "y_um": -2870.0,
+   "signal": "drv[137]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 2749.2
+  },
+  {
+   "pad": 162,
+   "side": "B",
+   "x_um": -80.0,
+   "y_um": -2870.0,
+   "signal": "VHV",
+   "slot": "supply"
+  },
+  {
+   "pad": 163,
+   "side": "B",
+   "x_um": 0.0,
+   "y_um": -2870.0,
+   "signal": "VSS",
+   "slot": "supply"
+  },
+  {
+   "pad": 164,
+   "side": "B",
+   "x_um": 80.0,
+   "y_um": -2870.0,
+   "signal": "VMID",
+   "slot": "supply"
+  },
+  {
+   "pad": 165,
+   "side": "B",
+   "x_um": 160.0,
+   "y_um": -2870.0,
+   "signal": "VHV",
+   "slot": "supply"
+  },
+  {
+   "pad": 166,
+   "side": "B",
+   "x_um": 240.0,
+   "y_um": -2870.0,
+   "signal": "drv[188]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2709.7
+  },
+  {
+   "pad": 167,
+   "side": "B",
+   "x_um": 320.0,
+   "y_um": -2870.0,
+   "signal": "drv[138]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2788.8
+  },
+  {
+   "pad": 168,
+   "side": "B",
+   "x_um": 400.0,
+   "y_um": -2870.0,
+   "signal": "drv[162]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2867.8
+  },
+  {
+   "pad": 169,
+   "side": "B",
+   "x_um": 480.0,
+   "y_um": -2870.0,
+   "signal": "drv[150]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2946.9
+  },
+  {
+   "pad": 170,
+   "side": "B",
+   "x_um": 560.0,
+   "y_um": -2870.0,
+   "signal": "drv[197]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3026.0
+  },
+  {
+   "pad": 171,
+   "side": "B",
+   "x_um": 640.0,
+   "y_um": -2870.0,
+   "signal": "drv[111]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3105.1
+  },
+  {
+   "pad": 172,
+   "side": "B",
+   "x_um": 720.0,
+   "y_um": -2870.0,
+   "signal": "drv[231]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3184.1
+  },
+  {
+   "pad": 173,
+   "side": "B",
+   "x_um": 800.0,
+   "y_um": -2870.0,
+   "signal": "drv[164]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3263.2
+  },
+  {
+   "pad": 174,
+   "side": "B",
+   "x_um": 880.0,
+   "y_um": -2870.0,
+   "signal": "drv[207]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3342.3
+  },
+  {
+   "pad": 175,
+   "side": "B",
+   "x_um": 960.0,
+   "y_um": -2870.0,
+   "signal": "drv[186]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3421.4
+  },
+  {
+   "pad": 176,
+   "side": "B",
+   "x_um": 1040.0,
+   "y_um": -2870.0,
+   "signal": "drv[183]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3500.5
+  },
+  {
+   "pad": 177,
+   "side": "B",
+   "x_um": 1120.0,
+   "y_um": -2870.0,
+   "signal": "drv[185]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3579.6
+  },
+  {
+   "pad": 178,
+   "side": "B",
+   "x_um": 1200.0,
+   "y_um": -2870.0,
+   "signal": "drv[174]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3658.6
+  },
+  {
+   "pad": 179,
+   "side": "B",
+   "x_um": 1280.0,
+   "y_um": -2870.0,
+   "signal": "drv[78]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3737.7
+  },
+  {
+   "pad": 180,
+   "side": "B",
+   "x_um": 1360.0,
+   "y_um": -2870.0,
+   "signal": "drv[147]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3816.8
+  },
+  {
+   "pad": 181,
+   "side": "B",
+   "x_um": 1440.0,
+   "y_um": -2870.0,
+   "signal": "drv[210]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3895.9
+  },
+  {
+   "pad": 182,
+   "side": "B",
+   "x_um": 1520.0,
+   "y_um": -2870.0,
+   "signal": "drv[101]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3975.0
+  },
+  {
+   "pad": 183,
+   "side": "B",
+   "x_um": 1600.0,
+   "y_um": -2870.0,
+   "signal": "drv[171]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4054.0
+  },
+  {
+   "pad": 184,
+   "side": "B",
+   "x_um": 1680.0,
+   "y_um": -2870.0,
+   "signal": "drv[90]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4133.1
+  },
+  {
+   "pad": 185,
+   "side": "B",
+   "x_um": 1760.0,
+   "y_um": -2870.0,
+   "signal": "drv[77]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4212.2
+  },
+  {
+   "pad": 186,
+   "side": "B",
+   "x_um": 1840.0,
+   "y_um": -2870.0,
+   "signal": "drv[149]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4291.3
+  },
+  {
+   "pad": 187,
+   "side": "B",
+   "x_um": 1920.0,
+   "y_um": -2870.0,
+   "signal": "drv[233]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4370.4
+  },
+  {
+   "pad": 188,
+   "side": "B",
+   "x_um": 2000.0,
+   "y_um": -2870.0,
+   "signal": "drv[123]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4448.0
+  },
+  {
+   "pad": 189,
+   "side": "B",
+   "x_um": 2080.0,
+   "y_um": -2870.0,
+   "signal": "drv[116]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4573.3
+  },
+  {
+   "pad": 190,
+   "side": "B",
+   "x_um": 2160.0,
+   "y_um": -2870.0,
+   "signal": "drv[198]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4656.0
+  },
+  {
+   "pad": 191,
+   "side": "B",
+   "x_um": 2240.0,
+   "y_um": -2870.0,
+   "signal": "drv[219]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4738.8
+  },
+  {
+   "pad": 192,
+   "side": "B",
+   "x_um": 2320.0,
+   "y_um": -2870.0,
+   "signal": "drv[35]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4821.5
+  },
+  {
+   "pad": 193,
+   "side": "B",
+   "x_um": 2400.0,
+   "y_um": -2870.0,
+   "signal": "drv[37]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4904.2
+  },
+  {
+   "pad": 194,
+   "side": "B",
+   "x_um": 2480.0,
+   "y_um": -2870.0,
+   "signal": "drv[39]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 4986.9
+  },
+  {
+   "pad": 195,
+   "side": "B",
+   "x_um": 2560.0,
+   "y_um": -2870.0,
+   "signal": "drv[36]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 3
+   },
+   "core_to_slot_wire_um": 5069.6
+  },
+  {
+   "pad": 196,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2560.0,
+   "signal": "drv[200]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 5184.3
+  },
+  {
+   "pad": 197,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2480.0,
+   "signal": "drv[176]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 5103.0
+  },
+  {
+   "pad": 198,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2400.0,
+   "signal": "drv[152]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 5022.0
+  },
+  {
+   "pad": 199,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2320.0,
+   "signal": "drv[89]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 1,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 4941.1
+  },
+  {
+   "pad": 200,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2240.0,
+   "signal": "drv[69]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 4827.1
+  },
+  {
+   "pad": 201,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2160.0,
+   "signal": "drv[67]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 4746.2
+  },
+  {
+   "pad": 202,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2080.0,
+   "signal": "busy",
+   "slot": "1.8 V buffer"
+  },
+  {
+   "pad": 203,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -2000.0,
+   "signal": "drv[68]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 4582.5
+  },
+  {
+   "pad": 204,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1920.0,
+   "signal": "drv[65]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 4500.6
+  },
+  {
+   "pad": 205,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1840.0,
+   "signal": "drv[66]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "output selector",
+    "port": 6
+   },
+   "core_to_slot_wire_um": 4419.7
+  },
+  {
+   "pad": 206,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1760.0,
+   "signal": "sen",
+   "slot": "1.8 V buffer"
+  },
+  {
+   "pad": 207,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1680.0,
+   "signal": "sdi",
+   "slot": "1.8 V buffer"
+  },
+  {
+   "pad": 208,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1600.0,
+   "signal": "sdo",
+   "slot": "1.8 V buffer"
+  },
+  {
+   "pad": 209,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1520.0,
+   "signal": "drv[156]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4064.5
+  },
+  {
+   "pad": 210,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1440.0,
+   "signal": "drv[157]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3987.2
+  },
+  {
+   "pad": 211,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1360.0,
+   "signal": "drv[192]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3910.0
+  },
+  {
+   "pad": 212,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1280.0,
+   "signal": "drv[193]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3832.7
+  },
+  {
+   "pad": 213,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1200.0,
+   "signal": "drv[204]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3755.4
+  },
+  {
+   "pad": 214,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1120.0,
+   "signal": "drv[205]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3678.1
+  },
+  {
+   "pad": 215,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -1040.0,
+   "signal": "drv[73]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3600.8
+  },
+  {
+   "pad": 216,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -960.0,
+   "signal": "drv[206]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 3523.6
+  },
+  {
+   "pad": 217,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -880.0,
+   "signal": "drv[72]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3446.3
+  },
+  {
+   "pad": 218,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -800.0,
+   "signal": "drv[216]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3369.0
+  },
+  {
+   "pad": 219,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -720.0,
+   "signal": "drv[217]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3291.7
+  },
+  {
+   "pad": 220,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -640.0,
+   "signal": "drv[223]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3214.4
+  },
+  {
+   "pad": 221,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -560.0,
+   "signal": "drv[132]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3137.2
+  },
+  {
+   "pad": 222,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -480.0,
+   "signal": "drv[133]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3059.9
+  },
+  {
+   "pad": 223,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -400.0,
+   "signal": "drv[168]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2982.6
+  },
+  {
+   "pad": 224,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -320.0,
+   "signal": "drv[169]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2905.3
+  },
+  {
+   "pad": 225,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -240.0,
+   "signal": "drv[199]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2828.0
+  },
+  {
+   "pad": 226,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -160.0,
+   "signal": "VSS",
+   "slot": "supply"
+  },
+  {
+   "pad": 227,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": -80.0,
+   "signal": "VHV",
+   "slot": "supply"
+  },
+  {
+   "pad": 228,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 0.0,
+   "signal": "VDD",
+   "slot": "supply"
+  },
+  {
+   "pad": 229,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 80.0,
+   "signal": "VMID",
+   "slot": "supply"
+  },
+  {
+   "pad": 230,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 160.0,
+   "signal": "drv[180]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2656.2
+  },
+  {
+   "pad": 231,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 240.0,
+   "signal": "drv[181]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2733.5
+  },
+  {
+   "pad": 232,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 320.0,
+   "signal": "drv[139]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 5,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 2810.8
+  },
+  {
+   "pad": 233,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 400.0,
+   "signal": "drv[228]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2888.1
+  },
+  {
+   "pad": 234,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 480.0,
+   "signal": "drv[96]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 2965.4
+  },
+  {
+   "pad": 235,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 560.0,
+   "signal": "drv[97]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3042.6
+  },
+  {
+   "pad": 236,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 640.0,
+   "signal": "drv[229]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3119.9
+  },
+  {
+   "pad": 237,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 720.0,
+   "signal": "drv[120]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3197.2
+  },
+  {
+   "pad": 238,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 800.0,
+   "signal": "drv[121]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3274.5
+  },
+  {
+   "pad": 239,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 880.0,
+   "signal": "drv[155]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3380.3
+  },
+  {
+   "pad": 240,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 960.0,
+   "signal": "drv[154]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3462.1
+  },
+  {
+   "pad": 241,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1040.0,
+   "signal": "drv[202]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3552.2
+  },
+  {
+   "pad": 242,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1120.0,
+   "signal": "drv[203]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 4,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3634.1
+  },
+  {
+   "pad": 243,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1200.0,
+   "signal": "drv[167]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3713.4
+  },
+  {
+   "pad": 244,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1280.0,
+   "signal": "drv[166]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 3797.8
+  },
+  {
+   "pad": 245,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1360.0,
+   "signal": "drv[127]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 4,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3878.7
+  },
+  {
+   "pad": 246,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1440.0,
+   "signal": "drv[103]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 3961.5
+  },
+  {
+   "pad": 247,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1520.0,
+   "signal": "drv[227]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4043.3
+  },
+  {
+   "pad": 248,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1600.0,
+   "signal": "drv[109]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4125.1
+  },
+  {
+   "pad": 249,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1680.0,
+   "signal": "drv[226]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4206.0
+  },
+  {
+   "pad": 250,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1760.0,
+   "signal": "drv[175]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4287.0
+  },
+  {
+   "pad": 251,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1840.0,
+   "signal": "drv[115]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4367.9
+  },
+  {
+   "pad": 252,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 1920.0,
+   "signal": "drv[108]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 0,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4448.8
+  },
+  {
+   "pad": 253,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2000.0,
+   "signal": "drv[177]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 1,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4530.7
+  },
+  {
+   "pad": 254,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2080.0,
+   "signal": "drv[189]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4618.0
+  },
+  {
+   "pad": 255,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2160.0,
+   "signal": "drv[191]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4699.8
+  },
+  {
+   "pad": 256,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2240.0,
+   "signal": "drv[190]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 3,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4780.8
+  },
+  {
+   "pad": 257,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2320.0,
+   "signal": "drv[163]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 0,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 4863.5
+  },
+  {
+   "pad": 258,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2400.0,
+   "signal": "drv[179]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 2,
+    "terminal": 0
+   },
+   "core_to_slot_wire_um": 4944.5
+  },
+  {
+   "pad": 259,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2480.0,
+   "signal": "drv[232]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub mux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 1
+   },
+   "core_to_slot_wire_um": 5025.4
+  },
+  {
+   "pad": 260,
+   "side": "L",
+   "x_um": -2870.0,
+   "y_um": 2560.0,
+   "signal": "drv[235]",
+   "slot": "10 V output stage",
+   "cell": {
+    "kind": "hub demux",
+    "plane": 1,
+    "hub": 6,
+    "terminal": 2
+   },
+   "core_to_slot_wire_um": 5106.3
+  }
+ ]
+}

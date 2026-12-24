@@ -1,0 +1,22 @@
+# Writes the life of one packet as text: BF16 -> code word -> symbols -> photons -> switch (address, hub, cells, loss) -> photodiode -> code word -> correction -> BF16 -> arithmetic.
+#   julia --project=$HOME/GITHUB/bsc_julia trace_tpu.jl RTLDIR [electronic|optical] [TAG]      -> out/trace_<kind>.txt
+include("system_tpu.jl")
+f4(M) = join(("      " * join((@sprintf("%04x (%+.4g)", M[i, j], real16(M[i, j])) for j in 1:4), "  ") for i in 1:4), "\n")
+function trace_text(r, J, tag, kind)
+    io = IOBuffer(); O = JSON.parsefile(joinpath(EO, "out", "fdtd", "optics.json")); lam = J["link"]["wavelengths_um"]; P0 = J["link"]["laser_mW_per_wavelength"]; T = r.T; me = 0; p(a...) = println(io, a...)
+    p("Trace of packet tag $tag, $kind tiles, from the RTL simulation (system_tpu.jl). One clock = one symbol = $T ns, one bit on each of the four wavelengths $(join(lam, ", ")) um."); p("Loss: cell $(round(O["cell_loss_dB"], digits=3)) dB, crossing $(round(O["crossing_dB"], digits=3)) dB from 2D FDTD; waveguide and facet loss are not included, photodiode efficiency 0.9 is assumed; laser $P0 mW per wavelength at the modulator.")
+    for (n, (d, o, X, nf)) in enumerate(r.P.hop[tag])
+        tx = [(i, f) for (i, f) in frames(r.TX[me+1]) if f.tag == tag && f.dst == d]; rx = [(i, f) for (i, f) in r.FR[d+1] if f.tag == tag]; (i0, F) = last(tx); (i1, R) = last(rx); s = r.TX[me+1][i0:i0+108]; q = r.RX[d+1][i1:i1+108]
+        bits = last(b for (t, b) in r.bits if t <= i0); w = light_way(bits, d); cells = w.cells; loss = (cells + 5) * O["cell_loss_dB"] + w.crossings * O["crossing_dB"]; Pr = P0 * 10^(-loss / 10); ph = Pr * 1e-3 * 0.9 * T * 1e-9 / O["photon_J"]
+        p("\n== hop $n: port $me -> port $d, operation there: $o"); p("   1 numbers to send (BF16, hexadecimal and value)\n", f4(F.M)); d1 = row64(F.M, 1); p("   2 first data word 0x", string(d1, base = 16, pad = 16), " + check byte 0x", string(ecc(d1), base = 16, pad = 2), " (SECDED 72,64); header 0x", string(header(me, tag, [(d, Symbol(o))]), base = 16, pad = 16), " | way left: destination $d in the top three bits")
+        p("   3 light: start symbol 1111 at clock $(i0 - 1), then 108 symbols; the first data word as light (row = wavelength, # = lit)"); for l in 3:-1:0; p("        ", lam[4-l], " um  ", join(((s[1+18+k] >> l) & 1 == 1 ? '#' : '.' for k in 1:18))); end
+        p("   4 switch: light entering port $(w.port), $(cells) switch cells (and 1 modulator, 4 wavelength filter cells), $(w.crossings) crossings, $(round(w.len_um / 1000, digits = 1)) mm of waveguide -> leaves at port $d", w.port == me ? "" : "  WRONG INPUT"); p(@sprintf("     loss %.1f dB: %.2f mW sent, %.3f mW = %.2e detected photons per lit bit received", loss, P0, Pr, ph)); wrong = [(k, s[k] ⊻ q[k]) for k in 1:109 if s[k] != q[k]]
+        p("   5 received at clock $(i1 - 1); symbols that differ from the sent ones: ", isempty(wrong) ? "none" : join(("symbol $(k-1), wavelength $(lam[4-trailing_zeros(x)]) um (word $((k - 2) ÷ 18))" for (k, x) in wrong), "; "), " (planted by the test)"); p("   6 decoder: words corrected here $(R.fixed_here), earlier on the way $(R.fixed_before), CRC and correction ", R.ok ? "good" : "BAD", ", address $(R.dst) ", R.dst == d ? "is this port" : "WRONG")
+        p("   7 numbers after correction ", R.M == F.M ? "equal the sent ones bit for bit" : "DIFFER"); o == "mul" && p("   8 $kind 4 x 4 array: product with the stored matrix"); o == "softmax" && p("   8 softmax of every row of x / 2"); o == "answer" && p("   8 host: result\n", f4(R.M)); me = d
+    end
+    A = r.P.M; if haskey(A, "Q$(tag - 10)"); Q, K, V = real16.(A["Q$(tag-10)"]), real16.(permutedims(A["K^T"])), real16.(A["V"]); S = exp.(Q * K' ./ 2); S ./= sum(S, dims = 2); W = S * V; g = last(x for x in r.P.want if x[1] == tag)[2]; p("\ncheck against Float64: softmax(Q K' / 2) V, largest difference ", @sprintf("%.4f", maximum(abs.(W .- real16.(g))))); end; String(take!(io))
+end
+if abspath(PROGRAM_FILE) == @__FILE__
+    kind = length(ARGS) > 1 ? ARGS[2] : "electronic"; tag = length(ARGS) > 2 ? parse(Int, ARGS[3]) : 10; J = JSON.parsefile(joinpath(@__DIR__, "ocs_tpu.json")); tf = joinpath(EO, "out", "fdtd", "optical_table.txt")
+    r = system(ARGS[1], kind, J, joinpath(ARGS[1], "trace_$kind"); table = kind == "optical" && isfile(tf) ? read(tf, String) : exact_table()); r.ok || error("simulation failed"); t = trace_text(r, J, tag, kind); write(joinpath(EO, "out", "trace_$kind.txt"), t); println(t)
+end

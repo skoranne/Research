@@ -1,0 +1,15 @@
+{
+ "multiplier_um": [
+  4032.0,
+  1060.0
+ ],
+ "multiplier_mm2": 4.274,
+ "array_mm2": 70.84,
+ "per_multiplier": {
+  "modulators": 4,
+  "splitters": 7,
+  "couplers_2x2": 4,
+  "photodiodes": 8,
+  "crossings": 17
+ }
+}

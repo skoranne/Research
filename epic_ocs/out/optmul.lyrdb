@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<report-database>
+ <description>sp90v virtual DRC</description>
+ <original-file/>
+ <generator>drc: script='sp90v/sp90v.drc'</generator>
+ <top-cell>optical_mul8_array</top-cell>
+ <tags>
+ </tags>
+ <categories>
+  <category>
+   <name>WG.W.1</name>
+   <description>waveguide narrower than 0.8 um outside TIP / COUPLER markers</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>WG.S.1</name>
+   <description>waveguides closer than 3.0 um outside TIP / COUPLER markers</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>HTR.W.1</name>
+   <description>heater narrower than 2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>HTR.S.1</name>
+   <description>heaters closer than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M1.W.1</name>
+   <description>metal narrower than 5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M1.S.1</name>
+   <description>metal closer than 5 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>PAD.W.1</name>
+   <description>pad opening smaller than 60 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>PAD.S.1</name>
+   <description>pad openings closer than 20 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>PAD.EN.1</name>
+   <description>metal encloses a pad opening by less than 2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>PAD.EN.2</name>
+   <description>pad opening without metal</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>EDGE.1</name>
+   <description>waveguide within 50 um of the die edge outside a TIP marker</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>EDGE.2</name>
+   <description>heater within 50 um of the die edge</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>EO.S.1</name>
+   <description>electrode closer than 3 um to a waveguide in a lithium niobate region</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>EO.S.2</name>
+   <description>electrode over a waveguide in a lithium niobate region</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M2.W.1</name>
+   <description>metal 2 narrower than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M2.S.1</name>
+   <description>metal 2 closer than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M3.W.1</name>
+   <description>metal 3 narrower than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>M3.S.1</name>
+   <description>metal 3 closer than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA1.W.1</name>
+   <description>cut smaller than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA1.S.1</name>
+   <description>cuts closer than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA1.EN.1</name>
+   <description>lower metal encloses a cut by less than 2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA1.EN.2</name>
+   <description>upper metal encloses a cut by less than 2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA2.W.1</name>
+   <description>cut smaller than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA2.S.1</name>
+   <description>cuts closer than 4 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA2.EN.1</name>
+   <description>lower metal encloses a cut by less than 2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>VIA2.EN.2</name>
+   <description>upper metal encloses a cut by less than 2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TOPPAD.1</name>
+   <description>bump or bond opening smaller than 50 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>TOPPAD.2</name>
+   <description>metal 3 encloses an opening by less than 2 um</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>PD.1</name>
+   <description>photodiode without a waveguide</description>
+   <categories>
+   </categories>
+  </category>
+  <category>
+   <name>EDGE.3</name>
+   <description>wiring within 50 um of the die edge</description>
+   <categories>
+   </categories>
+  </category>
+ </categories>
+ <cells>
+  <cell>
+   <name>optical_mul8_array</name>
+   <variant/>
+   <references>
+   </references>
+  </cell>
+ </cells>
+ <items>
+ </items>
+</report-database>

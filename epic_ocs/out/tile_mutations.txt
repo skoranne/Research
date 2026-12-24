@@ -1,0 +1,5 @@
+gdn: wrong CRC accepted: killed (1 place(s); wrong answers [1, 1])
+kaporin: wrong CRC accepted: killed (1 place(s); wrong answers [1, 1])
+gdn: repeated tag computed again: killed (1 place(s); wrong answers [1, 1])
+kaporin: bit sampled two clocks off: killed (1 place(s); wrong answers [6, 6])
+gdn: bit sampled two clocks off: killed (1 place(s); wrong answers [8, 8])

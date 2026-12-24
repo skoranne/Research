@@ -1,0 +1,5 @@
+noise of a 4 x 4 bit product in units (full scale 225) -> packets wrong or lost, of those that need an answer
+  0.052  answers 39 of 39, wrong 0
+  0.1  answers 39 of 39, wrong 0
+  0.2  answers 39 of 39, wrong 8
+  1.0  answers 39 of 39, wrong 22

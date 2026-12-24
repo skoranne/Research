@@ -1,0 +1,13 @@
+h_um	prec	tol	scheme	E1	L_um	cells	steps	E2_end	E2_theory	deviation_percent	Mcells_per_s	iterations	failed	seconds
+0.05	32	1.0e-6	compact4	0.2	18	46560	4080	0.019554	0.020504	-4.64	20.8	3.87	0	9.1
+0.04	32	1.0e-6	compact4	0.2	18	73872	5100	0.02017	0.020484	-1.54	48.9	3.87	0	7.7
+0.03	32	1.0e-6	compact4	0.2	18	129600	6799	0.020204	0.020371	-0.82	60.9	3.87	0	14.5
+0.025	32	1.0e-6	compact4	0.2	18	186720	8159	0.020199	0.020342	-0.7	66.4	3.87	0	22.9
+h_um	prec	tol	scheme	E1	L_um	cells	steps	E2_end	E2_theory	deviation_percent	Mcells_per_s	iterations	failed	seconds
+0.05	32	1.0e-6	yee2	0.2	18	46560	3400	0.0017811	0.021695	-91.79	32.0	3.87	0	4.9
+0.03	32	1.0e-6	yee2	0.2	18	129600	5666	0.0090853	0.020789	-56.3	258.8	3.87	0	2.8
+h_um	prec	tol	scheme	E1	L_um	cells	steps	E2_end	E2_theory	deviation_percent	Mcells_per_s	iterations	failed	seconds
+0.03	32	1.0e-6	compact6	0.2	18	129600	7383	0.020269	0.020368	-0.49	42.8	3.87	0	22.4
+h_um	prec	tol	scheme	E1	L_um	cells	steps	E2_end	E2_theory	deviation_percent	Mcells_per_s	iterations	failed	seconds
+0.03	64	1.0e-6	compact4	0.2	18	129600	6799	0.020205	0.020372	-0.82	31.8	3.87	0	27.7
+0.03	64	1.0e-10	compact4	0.2	18	129600	6799	0.020205	0.020372	-0.82	34.5	5.77	0	25.5

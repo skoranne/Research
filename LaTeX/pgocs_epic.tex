@@ -1,0 +1,271 @@
+% Section of pg_ocs.tex: the switch inside two chips, from the JSON file to the layout. Numbers: epic_ocs/out/ (checks, traces, fdtd/).
+\section{Two chips built around the switch}\label{sec:epic}
+
+The switch is used here as the network inside a package. One JSON file describes the ports, the link and the traffic;
+from it come the logic, the layouts and the simulations. Two chips were made this way. The first joins two KAPORIN
+tiles (sparse bilinear kernel) and two GDN tiles (gated recurrent layer) of~\cite{bscjulia}. The second, \code{tpu4}, joins four matrix
+tiles that compute attention in BF16. Both use the protected switch: two copies of $\PG(2,2)$ from the difference set
+$\{0,1,3\}$ modulo $7$, seven ports, so any single hub can fail and every pair of ports still has a way.
+
+\textbf{What is real and what is assumed.} The electronic dies use the open SKY130 kit and pass its KLayout rule deck.
+The photonic kit \code{sp90v} is \emph{invented}: rules, lithium niobate shifters, photodiodes and metals are assumed.
+It is not SkyWater's SP90 kit. Nothing was manufactured.
+
+\subsection{From JSON to layout}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+step & tool & result \\ \midrule
+ports, link, traffic & \code{tpu/ocs\_tpu.json} & the only input \\
+tile logic & JuliaXLS from Julia kernels & Verilog, $41\,492$ cells \\
+place and route & JuliaXLS flow, SKY130 & $944\times944\um$ core, $50$\,MHz \\
+dies & output stages, receivers, pads & six dies, face down \\
+photonic chip & \code{gen\_epic.py} & switch, modulators, filters, wiring \\
+assembly & \code{write\_oasis.py} & one OASIS file per chip \\
+light & MetaFD FDTD & Sec.~\ref{sec:epicfdtd} \\ \bottomrule
+\end{tabular}\end{center}
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+ & KAPORIN/GDN chip & \code{tpu4} \\ \midrule
+photonic chip & $32.2\times16.5$\,mm & $32.2\times17.3$\,mm \\
+wavelengths per port & 1 & 4 \\
+interferometer switches and modulators & 245 & 266 \\
+wavelength filters & 0 & 63 \\
+waveguide crossings & 1336 & 1343 \\
+bumps found / expected in the trace & 330 / 330 & 406 / 406 \\
+nets traced, opens, shorts & 519, 0, 0 & 610, 0, 0 \\
+rule violations, photonic kit (invented) & 0 & 0 \\
+rule violations, SKY130 dies & 0 & 0 \\ \bottomrule
+\end{tabular}\end{center}
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\textwidth]{pgocs_fig_tpu4.png}
+\caption{The TPU chip as drawn. Top: the dies of the host and of four tiles, below them the four modulators and four
+photodiodes of each port with their wavelength filters. Bottom: the two protected planes, with the driver die over them.}\label{fig:tpu4}
+\end{figure}
+
+The trace runs through all six dies, the bumps and the photonic chip in one netlist. Turning the driver die over, or
+moving one tile by one pad, breaks it, as it should.
+
+\subsection{A packet of BF16 numbers as light}
+
+A port sends four bits per clock, one on each of four wavelengths (1271, 1291, 1311, 1331\,nm). A packet is a start
+symbol and six words of 72 bits: a header, a $4\times4$ BF16 matrix and a check word, $109$ clocks. Every word has
+eight check bits (one wrong bit corrected, two detected), the packet a CRC-16. The header carries the whole way: the
+destination and operation of each hop. An attention block is one packet with four hops,
+\[ Q \;\xrightarrow{\text{tile 1: } \cdot K^{T}}\; QK^T \;\xrightarrow{\text{tile 2: softmax}}\; S
+   \;\xrightarrow{\text{tile 3: } \cdot V}\; SV \;\longrightarrow\; \text{host}, \]
+so the tiles form a pipeline and the switch does not move while a batch runs. The simulation of the whole chip (Verilog of the four tiles,
+the host, the driver's controller and the switch cells as drawn) gives $13$ of $13$ expected answers bit for bit, with $29$ planted
+wrong bits corrected, one packet lost to a planted hub failure and routed over the second plane after the
+report. Three controls (failure not reported, two wrong bits in a word, wrong circuit) fail as they should. One block takes
+$575$ clocks from first symbol to last, and a new block starts every $113$ clocks. Against exact arithmetic the largest
+error of an attention result is $0.0055$, from BF16 and the softmax tables.
+
+The file \code{trace\_electronic.txt} follows one packet. Its second hop, shortened:
+\begin{lstlisting}
+hop 2: port 1 -> port 2, operation there: softmax
+  numbers    4093 (+4.594)  4045 (+3.078)  c0ab (-5.344)  c01d (-2.453) ...
+  code word  0x40934045c0abc01d + check byte 0x69; header 0x4428800000000000
+  1.271 um   ..#.....#.###..#.#        one clock per column, # = light
+  1.291 um   #...#.###...#..##.
+  1.311 um   ...#......##....#.
+  1.331 um   ..##...#...#..##.#
+  switch     10 cells, 61 crossings, 58.1 mm -> leaves at port 2
+  received   symbol 98 wrong at 1.291 um (planted), corrected; CRC good
+\end{lstlisting}
+
+\textbf{Throughput.} The logic moves $200$\,Mbit/s per port, forty times the first chip. The $10$\,V output stage and
+the receiver drawn here are slower: they support about $5$\,Mbaud, so $20$\,Mbit/s per port. A fast modulator driver and
+receiver are the missing part. With four lanes of $25$\,Gbit/s, as in commercial 100G CWDM4 modules, the same packet would take
+$4.3$\,ns; the switch itself does not depend on the bit rate.
+
+\subsection{FDTD of the photonic parts}\label{sec:epicfdtd}
+
+All parts were simulated in 2D (effective index for the $0.4\um$ SiN layer) at $1.31\um$. The first simulation found an error in the
+layout: the couplers drawn from the textbook length passed only $33\%$ (splitter) and $46\%$ ($2\times2$). They were
+designed again and redrawn, and pass $99.6\%$ and $99.2\%$ (Fig.~\ref{fig:epiccoup}).
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\textwidth]{pgocs_fig_couplers.png}
+\caption{Amplitude and phase of the $1.31\um$ laser light, 2D FDTD, lengths in $\um$. Top: the splitter as first drawn.
+Below: the splitter and the $2\times2$ coupler after the design by FDTD.}\label{fig:epiccoup}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & nominal & worst corner & \\ \midrule
+switch cell, loss & 0.05\,dB & 0.21\,dB & width $\pm30$\,nm, height $\pm20$\,nm, $-40$ to $125^\circ$C \\
+switch cell, extinction & 34\,dB & 32\,dB & and $1271$ to $1331$\,nm \\
+crossing, loss & 0.012\,dB & 0.035\,dB & plain crossing $0.416\dB$ \\ \bottomrule
+\end{tabular}\end{center}
+
+\textbf{Temperature} alone hardly matters for the couplers: SiN and oxide change little, and both arms of a cell change together.
+\textbf{Line edge roughness} (correlation length $50$\,nm) matters through the arms, not the couplers:
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+roughness & coupler loss & coupler extinction & phase error of the arms & cell extinction, 95\,\% of cells \\ \midrule
+1\,nm & 0.056\,dB & 34.0\,dB & 0.078\,rad & 21.0\,dB \\
+2\,nm & 0.059\,dB & 33.2\,dB & 0.156\,rad & 15.6\,dB \\
+4\,nm & 0.064\,dB & 32.3\,dB & 0.312\,rad & 9.7\,dB \\ \bottomrule
+\end{tabular}\end{center}
+
+So each cell needs a bias trim, which is not in the layout yet. The crossing was designed by a random search over its width
+profile (216 shapes): both guides widen from $1.0$ to $3.6\um$ over $10\um$ (Fig.~\ref{fig:epicx}). Roughness of $4$\,nm
+adds less than $0.001\dB$. On finer grids its loss is $0.009$ and $0.014\dB$, so the figure is good to about $\pm0.003\dB$ in 2D.
+
+The crossings used to rule the budget. A path of the first chip has $43$ to $93$ of them. With plain crossings it would lose $21$ to
+$42\dB$; with the designed ones it loses $3.0$ to $4.6\dB$, including $1\dB$ for a facet and $0.2\dB$/cm of waveguide
+loss, both assumed. That is still above Palomar's $2\dB$. In the trace, $10$\,mW of laser light per wavelength reach the photodiode as $6.8$ to $7.3$\,mW,
+or $8\cdot10^{8}$ photons per lit bit (guide and facet loss not counted there).
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\textwidth]{pgocs_fig_crossing.png}
+\caption{Crossing of two $1\um$ guides, 2D FDTD, lengths in $\um$. Top: plain, $0.416\dB$. Bottom: designed, $0.012\dB$.}\label{fig:epicx}
+\end{figure}
+
+A whole switch cell in one FDTD run, with the phase of the $1.3$\,mm arms put into $40\um$, sends $98.8\%$ of the light to the
+chosen output and $0.17\%$ to the other: loss $0.052\dB$, extinction $27.6\dB$ (Fig.~\ref{fig:epicmzi}).
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\textwidth]{pgocs_fig_mzi.png}
+\caption{Switch cell (arms shortened for the simulation) for the two drive states: amplitude, phase and wave. The light
+leaves through the upper or the lower guide.}\label{fig:epicmzi}
+\end{figure}
+
+\subsection{Second harmonic in lithium niobate}
+
+The 3D solver of MetaFD with $\chi^{(2)}$ was run on a suspended film of LiNbO$_3$ ($0.6\um$ thick, field along the
+optic axis, $d_{33}=25.2$\,pm/V), $1310\to655$\,nm. Phase matching comes from inverted domains with a period of $4.24\um$. Over about $35\um$ of film,
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+film & pump & harmonic, FDTD & harmonic, theory & power converted \\ \midrule
+poled & 0.10\,V/nm & 0.01087\,V/nm & 0.01091\,V/nm & 1.07\,\% \\
+poled & 0.20\,V/nm & 0.0430\,V/nm & 0.0436\,V/nm & 4.2\,\% \\
+one domain (control) & 0.20\,V/nm & 0.00239\,V/nm & 0.00242\,V/nm & 0.013\,\% \\ \bottomrule
+\end{tabular}\end{center}
+
+Theory is the coupled-mode integral without loss of the pump; the $1.5\%$ gap at the higher field is that loss.
+
+The pump, up to $0.2$\,V/nm, is a peak field for short pulses, far above the laser of the link; in the switch this effect is
+negligible.
+
+\begin{figure}[tb]\centering
+\includegraphics[width=0.92\textwidth]{pgocs_fig_shg.png}
+\caption{Second harmonic in a LiNbO$_3$ film: pump, harmonic in the poled film (amplitude, phase, wave), harmonic in the
+film with one domain, and the harmonic along the film against coupled-mode theory.}\label{fig:epicshg}
+\end{figure}
+
+\subsection{An optical multiplier in place of the electronic one}
+
+In the clone of \code{tpu4} the $8\times8$ bit mantissa product of every processing element is made by light. Each
+number is cut into two halves of four bits; the four products $ab$ come from interference. Fields $a$ and $\pm ib$ enter
+a $2\times2$ coupler and the difference of its two detectors is
+\[ I_1-I_2 = \pm 2ab . \]
+The sign of $b$ changes in the second half of the clock, and the difference of the two readings removes every term but
+the product. A digital adder joins the four parts. Rounding makes the result exact as long as the error stays below half
+a unit of $225$.
+
+With the couplers from FDTD the largest systematic error is $0.155$ units (ten-bit modulator codes) and the noise
+$0.052$ units rms at $200\,\mu$W, so a wrong reading has a probability of $4\cdot10^{-11}$. The whole-chip simulation with this
+table and noise again gives $13$ of $13$ answers bit for bit, six clocks later per block. The interference itself was run in FDTD for eight pairs from $0\times9$ to $15\times15$; the products read from
+the four detector values are right to $10^{-5}$ units (Fig.~\ref{fig:epicmul}). With
+noise of $0.2$ units, $8$ of $39$ answers of a tile are wrong. A width error of $30$\,nm needs a new setting of the gain (error $1.3$ units
+before, $0.155$ after), and the phase between $a$ and $b$ must hold to $0.035$\,rad.
+
+\begin{figure}[tb]\centering
+\includegraphics[width=0.92\textwidth]{pgocs_fig_multiplier.png}
+\caption{The coupler as multiplier: amplitude and phase for three products. The two outputs differ by $\pm2ab$.}\label{fig:epicmul}
+\end{figure}
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\textwidth]{pgocs_fig_optmul.png}
+\caption{Layout of one optical multiplier. It passes the rules of the invented kit; its wiring to a die is not drawn.}\label{fig:optmul}
+\end{figure}
+
+\textbf{Energy: this design is worse than the electronic multiplier.} The table counts light, modulator drive and converters for
+one exact $8\times8$ bit product. Drive is the $0.31$\,pF electrode of the invented kit at $10$\,V, $31$\,pJ per full swing. Converters
+are not designed; $20$\,fJ per resolved level is assumed. Columns five and six hold $b$ still, change its sign in one modulator
+for the whole array, and let each $a$ modulator serve $4$ or $64$ cells.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+pJ per product & light & converters & total as drawn & 4 shared & 64 shared \\ \midrule
+4 bit digits, 4 cells (simulated here) & 12.0 & 18.1 & 101 & 33 & 30 \\
+2 bit digits, 16 cells & 0.39 & 3.2 & 146 & 8.7 & 3.9 \\
+1 bit digits, 64 cells & 0.16 & 2.6 & 288 & 12.9 & 3.4 \\ \midrule
+electronic, $130$\,nm (scaled estimate) & \multicolumn{5}{r}{about 2.3} \\ \bottomrule
+\end{tabular}\end{center}
+Four-bit digits were a poor choice: shot noise makes the light grow with the square of the largest product, so two-bit
+digits need thirty times less. The converters then remain, and exact BF16 by light still does not beat the electronic multiplier.
+The photonic part (four modulators, four couplers, eight photodiodes, 17
+crossings) takes $4.3$\,mm$^2$ per multiplier in the invented kit, against $0.3\,$mm$^2$ of cells for the
+whole electronic tile with its 16 processing elements.
+
+\subsection{Summing on the photodiode}\label{sec:epicdot}
+
+A lower energy needs a different machine (Fig.~\ref{fig:dot}). An array of $N\times N$ cells computes $C=AB$. Row bus $i$ carries
+$a_{ik}$ and column bus $j$ carries $b_{kj}$ in time slot $k$, as signed amplitudes. Each cell takes $1/N$ of both buses and interferes them, and
+a photodiode pair adds up the charge over all $K$ slots before one reading. The sum is run in two passes, with $0$ and $90$ degrees on the $a$ side, so
+the unknown phase of a cell is removed by its two calibrated weights. Random signs on $b$ suppress the terms in $a^2$ and $b^2$. Inputs have $6$ bits
+with one exponent per row or column, the reading has $7$ bits.
+
+\begin{figure}[tb]\centering
+\includegraphics[width=0.95\textwidth]{pgocs_fig_dot.png}
+\caption{Summing optical multiplier with $8\times8$ cells, and one cell. Pads and converters are not drawn; the integrator is in Fig.~\ref{fig:integ}.}\label{fig:dot}
+\end{figure}
+
+\textbf{Accuracy.} The test is one attention head: $64$ tokens, $64$ dimensions, six synthetic data sets, no trained model. With the
+integrator below, $3.3$\,V, $1\,\mu$W per input and electrodes of $2.55$\,mm the scores have an rms error of $9.3\%$ and the output $19.3\%$; a five bit
+electronic unit gives $8.3\%$ and $10.1\%$. The largest score is the right one in $99.7\%$ of the rows, as with exact arithmetic. Without the random signs the
+output error is $37\%$; with one quadrature it is $222\%$. The result is \emph{not} BF16 accurate.
+
+\textbf{The integrator} (Fig.~\ref{fig:integ}) is a SKY130 cell. The diode pair ($0.6$\,pF assumed, $0.68$\,pF with the pad) charges its own capacitance, so nothing runs during
+the sum. Then one clocked differential pair amplifies the voltage for $20$\,ns onto two capacitors. The reference side floats on an equal
+capacitor; without it the kick of the pair moved the zero by $148$\,mV, with it by $4$\,mV. SPICE over five corners, $-40$ to $125^\circ$C and $1.62$ to $1.95$\,V gives a gain
+of $7.3$ to $11$, noise of at most $750$ electrons (reset $549$, pair $511$) and at most $1.55$\,pJ per reading. A saturation curve fitted up to $160\,000$ electrons is right to $3.3\%$ at
+$320\,000$, where the model clips. Mismatch moves the zero by $48$\,mV rms and the gain by $13\%$ rms, so each cell needs its own calibration. At $125^\circ$C the held
+output loses up to $13\%$ in $330$\,ns, so it must be converted at once. The layout passes the SKY130 KLayout rules and the netlist comparison, and a miswired netlist is
+rejected. Wiring capacitances were not extracted. The reference voltage, bias and clocks are ideal.
+
+\begin{figure}[tb]\centering
+\includegraphics[width=0.95\textwidth]{pgocs_fig_integrator.png}
+\caption{Layout of the photodiode integrator, turned by $90$ degrees: transistors on the left, three equal capacitors, and the wire to the diode pad.}\label{fig:integ}
+\end{figure}
+
+\textbf{FDTD.} The side couplers take the wanted share of $1/8$ to $1/2$ within $1\%$ of its value, with $-57$\,dB of back reflection. A width error of
+$30$\,nm changes a share by up to $10\%$ and $20$\,nm of wavelength by $15\%$, so an array works at one wavelength and is calibrated. The interference cell was run for $12$ signed pairs at $1.8$\,V and an arbitrary phase of $0.7$\,rad. Calibrated on two pairs, it gives the other ten products within $0.0013$ of full scale, and their sum as $2.291$ against $2.294$. One cell and the couplers were simulated, not the whole array.
+
+\textbf{Layout.} Arrays with $8\times8$ cells ($17.4\times4.5$\,mm) and $32\times32$ cells ($28.6\times17.4$\,mm) pass the rules of the invented kit. A trace of the mask finds every
+row and column pair exactly once, and reports a tap that was removed on purpose.
+
+\textbf{Energy at equal accuracy.} Drive voltage, light and electrode length are chosen for the lowest energy at the error of an electronic unit with the same sum.
+\begin{center}\small
+\begin{tabular}{@{}rrlrrrr@{}}\toprule
+$K$ & cells & same error as & electronic (pJ) & laser & drive & optical total (pJ) \\ \midrule
+64 & $8\times8$ & 5 bit & 1.63 & 1.28 & 1.48 & 3.62 \\
+64 & $32\times32$ & 5 bit & 1.63 & 1.28 & 0.37 & 2.02 \\
+64 & $32\times32$ & 4 bit & 1.30 & 0.32 & 0.37 & 1.06 \\
+256 & $32\times32$ & 5 bit & 1.63 & 5.12 & 0.12 & 5.46 \\
+256 & $32\times32$ & 4 bit & 1.30 & 0.32 & 0.11 & 0.65 \\
+1024 & $32\times32$ & 4 bit & 1.30 & 0.32 & 0.11 & 0.61 \\ \bottomrule
+\end{tabular}\end{center}
+Light loses at five bits. At four bits and $32\times32$ cells it wins by $1.2$ times for $K=64$ and by about two for $K\ge256$. The second pass costs as much drive energy as the
+first; it is needed because one diode pair cannot keep two sums apart. All columns assume a laser of $10\%$ efficiency, $3$\,dB of path loss and $20$\,fJ per
+converter level; the reading contains the simulated integrator. The exponent logic, clock, bias and calibration control are not counted, and could remove the gain.
+
+\subsection{How to repeat it}\label{sec:epicrepro}
+
+\code{julia epic\_ocs/run\_capstone.jl} runs all stages; \code{epic\_ocs/REPRODUCE.txt} lists every command, the file formats and the results to
+expect, and how to run the nonlinear solver at higher accuracy or speed (\code{fdtd/nonlinear.jl}).
+
+\subsection{Open points}
+\begin{itemize}[nosep]
+\item No bias trim for the arms, no tuning loop for the filters, no fast driver and receiver.
+\item Antenna rule: nets over the flow's estimate remain (323 KAPORIN, 2304 GDN, 183 TPU tile). No ESD protection.
+\item The $10$\,V stage puts $5.75$\,V on $5.5$\,V gates when the supply is $10\%$ high.
+\item Parts are 2D models. Whole optical paths are not one FDTD run; they are products of simulated parts.
+\item Layout against logic is checked by simulation and tracing, not by a formal proof.
+\end{itemize}

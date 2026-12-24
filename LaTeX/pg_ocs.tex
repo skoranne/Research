@@ -11,6 +11,7 @@
 \usepackage{enumitem}
 \usepackage{listings}
 \usepackage{pgfplots}
+\usepackage{graphicx}
 \pgfplotsset{compat=1.17}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,decorations.pathreplacing}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
@@ -1445,7 +1446,7 @@ entry; score by the objective. The best candidate is written with its netlist an
 Corollary~\ref{cor:route}, so a controller can route with that table alone; the tests check this by recomputing every
 hub from the JSON text. An unknown technology key is an error, not ignored.
 
-\paragraph{Design and verdict (excerpt, with the flat coupler and polarisation diversity).}
+\paragraph{Design and verdict (excerpt, with the flat coupler and polarisation diversity).}\leavevmode\par
 \begin{lstlisting}
 "plane":  { "q": 5, "points": 31, "lines": 31, "points_per_line": 6,
             "difference_set": [1, 5, 17, 22, 23, 25] },
@@ -1477,7 +1478,7 @@ Theorem~\ref{thm:snb}; the program is traced through the element states before i
 The tree bits steer the $1\times2$ elements from the root: three for the $1\times6$ selector, five for the
 $1\times30$ and $30\times1$ trees of the hub. Compiling a full permutation of $\PG(2,13)$ takes $24\,\mu$s.
 
-\paragraph{Commands.}
+\paragraph{Commands.}\leavevmode\par
 \begin{lstlisting}
 julia --project=. scripts/87_ocs_cad.jl example [OUTDIR]           # spec.json
 julia --project=. scripts/87_ocs_cad.jl design  SPEC.json [OUTDIR] # design.json, report, pictures
@@ -1528,12 +1529,16 @@ protocol. On the design of Sec.~\ref{sec:match} the example protocol compiles wi
 loss of $\NmMax\dB$, and the whole all-to-all schedule, $154$ frames and $18\,360$ circuits among the $136$ used
 ports, stays at or below that loss (\code{results/ocs\_cad/match2}).
 
+\input{pgocs_epic}
+\clearpage
+
 \section{Limits and what would change the verdict}
 
 \begin{itemize}[nosep]
 \item Component numbers are from 2D models (effective index in the top view, a slab bus in the side view). They need
       3D verification; they are lower bounds on loss.
-\item Lengths come from a block floorplan and crossings from a two-column model. There is no mask layout.
+\item Lengths come from a block floorplan and crossings from a two-column model. There is no mask
+      layout of the $136$-port switch; the small switch of Sec.~\ref{sec:epic} is drawn, in an invented kit.
 \item Fibre coupling, propagation and layer-transition losses are assumptions.
 \item Crosstalk is modelled for the switch elements only; the coupling of a crossing into the crossed guide needs a
       3D calculation. Switching dynamics, heater power and calibration of $55\,490$ elements are not modelled.

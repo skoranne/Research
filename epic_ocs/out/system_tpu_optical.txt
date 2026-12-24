@@ -1,0 +1,5 @@
+optical system: PASS (as expected) (ok = true, answers = 13, received = 13, wrong = 0, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 29, clocks = 4860)
+   clocks from first symbol sent to last received, by tag: [1 => 454, 2 => 453, 10 => 581, 11 => 581, 12 => 581, 13 => 581, 14 => 581, 15 => 581, 16 => 581, 17 => 581, 30 => 582, 40 => 226, 41 => 245]
+optical control: hub failure not reported: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 26, clocks = 4760)
+optical control: two wrong bits in one word: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = true, corrected = 0, clocks = 4860)
+optical control: wrong circuit: FAIL (as expected) (ok = false, answers = 13, received = 0, wrong = -1, lost_as_planned = [30], refused = 3, tile_error = true, corrected = 0, clocks = 4860)

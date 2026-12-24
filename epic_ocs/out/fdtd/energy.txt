@@ -1,0 +1,6 @@
+digit  cells  light(pJ)  uW/cell  residual | drive now(pJ)  drive shared 4 / 64 (pJ) | converters(pJ) | total now  shared 4  shared 64
+4 bit     4    12.0257  167.0238   0.155   |    71.4          2.55 / 0.159          |  18.08         |  101.5    32.66    30.27
+2 bit    16     0.3896    1.3528   0.004   |   142.8          5.10 / 0.319          |   3.20         |  146.4     8.69     3.91
+1 bit    64     0.1645    0.1428   0.000   |   285.6         10.20 / 0.638          |   2.56         |  288.3    12.92     3.36
+one full swing of a modulator: C V^2 = 30.6 pJ (0.306 pF, 10 V, without wire); electronic 8 x 8 multiplier at 130 nm: about 2.3 pJ (scaled estimate)
+not exact: 64 products summed on one photodiode, read with 6 bits: 0.020 pJ of converter per product, plus drive 0.08 pJ (4 bit inputs, 1 modulator, 64 shared)

@@ -1,0 +1,3 @@
+trace: {"die":"epic_die_gdn","nets":12,"probes":30,"probe_without_metal":0,"opens":[],"shorts":[]}
+trace, planted bridge: {"die":"epic_die_gdn","nets":12,"probes":30,"probe_without_metal":0,"opens":[],"shorts":[["VSS","VDD"]]}
+SKY130 KLayout DRC deck, whole die: 0 violations

@@ -1,0 +1,18 @@
+* photodiode integrator (written by gen_pd_int.py), total width per transistor
+.subckt pd_int x vref rst amp vb op on vdd vss
+MSN xr rst vref vss sky130_fd_pr__nfet_01v8 W=2u L=0.15u
+MRN x rst vref vss sky130_fd_pr__nfet_01v8 W=2u L=0.15u
+MVN rstb rst vss vss sky130_fd_pr__nfet_01v8 W=4u L=0.15u
+MT2 t amp vss vss sky130_fd_pr__nfet_01v8 W=8u L=0.15u
+MT1 s vb t vss sky130_fd_pr__nfet_01v8 W=20u L=0.5u
+MI1 on x s vss sky130_fd_pr__nfet_01v8 W=20u L=0.5u
+MI2 op xr s vss sky130_fd_pr__nfet_01v8 W=20u L=0.5u
+MSP xr rstb vref vdd sky130_fd_pr__pfet_01v8 W=4u L=0.15u
+MRP x rstb vref vdd sky130_fd_pr__pfet_01v8 W=4u L=0.15u
+MVP rstb rst vdd vdd sky130_fd_pr__pfet_01v8 W=8u L=0.15u
+MP1 on rstb vdd vdd sky130_fd_pr__pfet_01v8 W=8u L=0.15u
+MP2 op rstb vdd vdd sky130_fd_pr__pfet_01v8 W=8u L=0.15u
+C1 vss on sky130_fd_pr__model__cap_mim C=6.48e-13 A=324p P=72u
+C2 vss op sky130_fd_pr__model__cap_mim C=6.48e-13 A=324p P=72u
+C3 vss xr sky130_fd_pr__model__cap_mim C=6.48e-13 A=324p P=72u
+.ends

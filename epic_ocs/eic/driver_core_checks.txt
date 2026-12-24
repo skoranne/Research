@@ -1,0 +1,4 @@
+ocs_driver_core (238 cell outputs, 289 register bits): 3264 commands in 42225 clocks; cell bits and answers equal the model; the light of every standing circuit, followed through the cell bits, reaches its output over a hub that has not failed; no untouched circuit changes path in any clock
+connects accepted 813 (89 on the protection plane), refused 592; circuits moved after a hub failure 84, lost 56 (lost when only one hub had failed: 0); longest busy 7 clocks
+control: a core built with the working difference set in both planes fails the check (81 circuits not at their output in 400 commands)
+generated Verilog in Icarus Verilog: the same 42225 clocks, every output equal to the machine in every clock

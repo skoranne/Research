@@ -1,0 +1,185 @@
+{
+ "name": "sp90v",
+ "status": "VIRTUAL design kit. Every number below is invented for this study. SkyWater has not published SP90 design rules, film thicknesses, layer counts or metal stacks (its public page gives none); a real design needs the foundry PDK.",
+ "public_facts_used": [
+  "200 mm silicon nitride platform (SP-CORE)",
+  "building blocks: bends, splitters, crossings, rings, Mach-Zehnder interferometers, edge couplers, heaters",
+  "multilayer options exist (not used here)"
+ ],
+ "wavelength_um": 1.31,
+ "core": {
+  "material": "SiN",
+  "thickness_um": 0.4,
+  "width_um": 1.0,
+  "cladding": "SiO2"
+ },
+ "layers": {
+  "WG": [
+   1,
+   0
+  ],
+  "TIP": [
+   1,
+   10
+  ],
+  "COUPLER": [
+   1,
+   20
+  ],
+  "XING": [
+   1,
+   30
+  ],
+  "HTR": [
+   10,
+   0
+  ],
+  "M1": [
+   11,
+   0
+  ],
+  "PAD": [
+   12,
+   0
+  ],
+  "DEVREC": [
+   68,
+   0
+  ],
+  "FLOORPLAN": [
+   99,
+   0
+  ],
+  "TEXT": [
+   66,
+   0
+  ],
+  "LN": [
+   20,
+   0
+  ],
+  "M2": [
+   13,
+   0
+  ],
+  "M3": [
+   14,
+   0
+  ],
+  "VIA1": [
+   15,
+   0
+  ],
+  "VIA2": [
+   16,
+   0
+  ],
+  "TOPPAD": [
+   17,
+   0
+  ],
+  "PD": [
+   30,
+   0
+  ]
+ },
+ "rules": {
+  "WG.W.1": {
+   "min_width_um": 0.8,
+   "note": "outside TIP markers"
+  },
+  "WG.S.1": {
+   "min_space_um": 3.0,
+   "note": "outside COUPLER and TIP markers"
+  },
+  "WG.R.1": {
+   "min_bend_radius_um": 20.0,
+   "note": "checked by the generator on every arc"
+  },
+  "WG.X.1": {
+   "note": "waveguides may cross only at 90 degrees, inside an XING marker"
+  },
+  "HTR.W.1": {
+   "min_width_um": 2.0
+  },
+  "HTR.S.1": {
+   "min_space_um": 4.0
+  },
+  "M1.W.1": {
+   "min_width_um": 5.0
+  },
+  "M1.S.1": {
+   "min_space_um": 5.0
+  },
+  "PAD.W.1": {
+   "min_width_um": 60.0
+  },
+  "PAD.S.1": {
+   "min_space_um": 20.0
+  },
+  "PAD.EN.1": {
+   "m1_enclosure_um": 2.0
+  },
+  "EDGE.1": {
+   "min_clearance_to_die_edge_um": 50.0,
+   "note": "except TIP markers at the facets"
+  },
+  "EO.S.1": {
+   "min_metal_to_waveguide_um": 3.0,
+   "note": "inside LN regions: electrodes beside the waveguide, not over it"
+  },
+  "M2.W.1": {
+   "min_width_um": 4.0
+  },
+  "M2.S.1": {
+   "min_space_um": 4.0
+  },
+  "M3.W.1": {
+   "min_width_um": 4.0
+  },
+  "M3.S.1": {
+   "min_space_um": 4.0
+  },
+  "VIA.W.1": {
+   "size_um": 4.0,
+   "min_space_um": 4.0
+  },
+  "VIA.EN.1": {
+   "metal_enclosure_um": 2.0,
+   "note": "both metals of a via"
+  },
+  "TOPPAD.1": {
+   "min_width_um": 50.0,
+   "m3_enclosure_um": 2.0
+  },
+  "PD.1": {
+   "note": "a waveguide ends inside every PD device"
+  },
+  "M23.1": {
+   "note": "M2 and M3 may run over waveguides and electrodes: the oxide between is assumed thick enough"
+  }
+ },
+ "components": {
+  "crossing_loss_dB": null,
+  "note": "no loss is assigned to a kit component; losses in the reports come from the 2D FDTD of the research or are stated as unknown"
+ },
+ "electro_optic": {
+  "status": "ASSUMED. SkyWater states that SP-NLO uses thin-film lithium niobate for electro-optic modulation and gives no figures.",
+  "v_pi_l_push_pull_V_cm": 2.5,
+  "electrode_capacitance_pF_per_cm": 1.2,
+  "drive_V": 10.0,
+  "note": "V_pi L and capacitance are typical published thin-film values taken as placeholders; the drive is the 10 V option of SKY130"
+ },
+ "photodiode": {
+  "status": "ASSUMED device. SkyWater names monitor photodiodes in SP-LAS and gives no figures.",
+  "length_um": 160.0,
+  "length_note": "90 % absorption length of InGaAs on SiN over a 0.2 um spacer, 159.6 um at 1550 nm, computed in the studio branch (results/skywater_tfln); not computed at 1310 nm",
+  "responsivity_A_per_W": 0.9,
+  "capacitance_pF": 0.3
+ },
+ "metal": {
+  "status": "ASSUMED",
+  "sheet_ohm": 0.02,
+  "wire_capacitance_pF_per_mm": 0.15
+ }
+}

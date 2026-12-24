@@ -1,0 +1,32 @@
+* Testbench of the photodiode receiver (pd_rx, the netlist its layout matches in LVS). run_rx.sh substitutes PDKLIB CORNER TEMPC IPD CIN VDDV IREF.
+* The photodiode sits between VDD (cathode) and pdin (anode); light gives IPD, dark 1 % of it (20 dB extinction). Bit 200 ns, pattern 0 1 0 1 1 0.
+.lib "PDKLIB" CORNER
+.option temp=TEMPC
+.subckt pd_rx pdin iref rx vdd vss
+XM1 iref iref vss vss sky130_fd_pr__nfet_g5v0d10v5 W=5 L=1 m=2
+XM2 pdin iref vss vss sky130_fd_pr__nfet_g5v0d10v5 W=5 L=1 m=2
+XN1 n1 pdin vss vss sky130_fd_pr__nfet_g5v0d10v5 W=5 L=0.5 m=2
+XP1 n1 pdin vdd vdd sky130_fd_pr__pfet_g5v0d10v5 W=10 L=0.5 m=2
+XN2 rx n1 vss vss sky130_fd_pr__nfet_01v8 W=2 L=0.15 m=2
+XP2 rx n1 vdd vdd sky130_fd_pr__pfet_01v8 W=4 L=0.15 m=2
+.ends
+Vdd vdd 0 VDDV
+Iref vdd iref IREF
+Bpd vdd pdin I={IPD*(0.01+0.99*v(lt))}
+Vlt lt 0 pwl(0 0 200n 0 202n 1 400n 1 402n 0 600n 0 602n 1 1000n 1 1002n 0)
+.model dpd d(is=1e-14 cjo=0)
+Dpd pdin vdd dpd
+Cin pdin 0 CIN
+X1 pdin iref rx vdd 0 pd_rx
+Cl rx 0 200f
+.tran 0.2n 1300n
+.control
+run
+let half = 0.5*VDDV
+meas tran r1 trig v(lt) val=0.5 rise=1 targ v(rx) val=0.9 rise=1
+meas tran f1 trig v(lt) val=0.5 fall=1 targ v(rx) val=0.9 fall=1
+meas tran r2 trig v(lt) val=0.5 rise=2 targ v(rx) val=0.9 rise=2
+meas tran f2 trig v(lt) val=0.5 fall=2 targ v(rx) val=0.9 fall=2
+meas tran vin_max max v(pdin)
+.endc
+.end

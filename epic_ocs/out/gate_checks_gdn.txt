@@ -1,0 +1,5 @@
+epic_tile_gdn as laid out: (gates = 171744, flipflops = 18816, nets = 171747)
+case 1: PASS (ok = true, bad = 0, asked = 8, steps = 1018, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=10679000", wall = 314.6)
+case 2: PASS (ok = true, bad = 0, asked = 8, steps = 1018, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=10679000", wall = 291.6)
+control, one gate inverted: FAIL (ok = false, bad = 4, asked = 8, steps = 1018, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=10679000", wall = 286.3)
+julia -t 4 --project=$HOME/GITHUB/bsc_julia system/gate_check.jl $b  42.30s user 2.61s system 12% cpu 5:48.39 total

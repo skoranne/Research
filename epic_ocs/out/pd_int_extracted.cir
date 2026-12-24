@@ -1,0 +1,28 @@
+* Extracted by KLayout with SKY130 LVS runset on : 23/12/2026 21:54
+
+.SUBCKT pd_int vref on op rst amp vb x vdd vss
+M$1 vdd \$14 op vdd sky130_fd_pr__pfet_01v8 L=0.15 W=8 AS=3.6 AD=3.6 PS=13.8
++ PD=13.8
+M$3 vdd \$14 on vdd sky130_fd_pr__pfet_01v8 L=0.15 W=8 AS=3.6 AD=3.6 PS=13.8
++ PD=13.8
+M$5 vdd rst \$14 vdd sky130_fd_pr__pfet_01v8 L=0.15 W=8 AS=3.6 AD=3.6 PS=13.8
++ PD=13.8
+M$7 vref \$14 \$19 vdd sky130_fd_pr__pfet_01v8 L=0.15 W=4 AS=2.4 AD=2.4 PS=9.2
++ PD=9.2
+M$8 vref \$14 x vdd sky130_fd_pr__pfet_01v8 L=0.15 W=4 AS=2.4 AD=2.4 PS=9.2
++ PD=9.2
+M$9 \$4 \$19 op vss sky130_fd_pr__nfet_01v8 L=0.5 W=20 AS=7.5 AD=7.5 PS=28 PD=28
+M$13 \$4 x on vss sky130_fd_pr__nfet_01v8 L=0.5 W=20 AS=7.5 AD=7.5 PS=28 PD=28
+M$17 \$3 vb \$4 vss sky130_fd_pr__nfet_01v8 L=0.5 W=20 AS=7.5 AD=7.5 PS=28 PD=28
+M$21 vss rst \$14 vss sky130_fd_pr__nfet_01v8 L=0.15 W=4 AS=1.8 AD=1.8 PS=7.8
++ PD=7.8
+M$23 vss amp \$3 vss sky130_fd_pr__nfet_01v8 L=0.15 W=8 AS=3.6 AD=3.6 PS=13.8
++ PD=13.8
+M$25 vref rst \$19 vss sky130_fd_pr__nfet_01v8 L=0.15 W=2 AS=1.2 AD=1.2 PS=5.2
++ PD=5.2
+M$26 vref rst x vss sky130_fd_pr__nfet_01v8 L=0.15 W=2 AS=1.2 AD=1.2 PS=5.2
++ PD=5.2
+C$27 vss on sky130_fd_pr__model__cap_mim C=6.48e-13 A=324 P=72
+C$28 vss op sky130_fd_pr__model__cap_mim C=6.48e-13 A=324 P=72
+C$29 vss \$19 sky130_fd_pr__model__cap_mim C=6.48e-13 A=324 P=72
+.ENDS pd_int

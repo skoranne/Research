@@ -1,0 +1,1 @@
+{"dies":6,"bumps":406,"bumps_expected":406,"probes":3272,"nets":610,"probe_without_metal":0,"opens":0,"open":[],"shorts":0,"short":[]}

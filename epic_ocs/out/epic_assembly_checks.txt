@@ -1,0 +1,5 @@
+{"dies":6,"bumps":330,"bumps_expected":330,"probes":2849,"nets":519,"probe_without_metal":0,"opens":0,"open":[],"shorts":0,"short":[]}
+control, one die 80 um off:
+{"dies":6,"bumps":325,"bumps_expected":330,"probes":2849,"nets":519,"probe_without_metal":0,"opens":10,"open":["clk","rst_n","VHV","VSS","VMID"],"shorts":8,"short":[["clk","rst_n"],["clk","VMID"]]}
+control, driver face up:
+{"dies":6,"bumps":330,"bumps_expected":330,"probes":2849,"nets":519,"probe_without_metal":0,"opens":234,"open":["drv[178]","drv[117]","drv[214]","drv[215]","drv[230]"],"shorts":236,"short":[["drv[178]","drv[148]"],["drv[178]","drv[148]"]]}

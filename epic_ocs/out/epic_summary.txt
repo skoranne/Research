@@ -1,0 +1,42 @@
+routed 290 of 290 connections, 2034.0 mm
+{
+ "die_um": [
+  32200.0,
+  16506.0
+ ],
+ "die_mm2": 531.493,
+ "ports": [
+  "host",
+  "kaporin0",
+  "kaporin1",
+  "gdn0",
+  "gdn1",
+  "spare5",
+  "spare6"
+ ],
+ "mzi_cells": 245,
+ "waveguide_crossings": 1336,
+ "waveguide_length_mm": 2564.782,
+ "routed_nets": 272,
+ "wire_mm": 2034.348,
+ "longest_drive_wire_mm": 20.484,
+ "largest_drive_wire_pF": 3.073,
+ "photodiode_wire_pF": {
+  "pd0": 0.31,
+  "pd1": 0.31,
+  "pd2": 0.31,
+  "pd3": 0.31,
+  "pd4": 0.31,
+  "pd5": 0.648,
+  "pd6": 0.959
+ },
+ "modulator_wire_pF": {
+  "mod0": 0.05,
+  "mod1": 0.05,
+  "mod2": 0.05,
+  "mod3": 0.05,
+  "mod4": 0.05,
+  "mod5": 0.556,
+  "mod6": 0.679
+ }
+}

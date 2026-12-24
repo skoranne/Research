@@ -1,0 +1,5 @@
+drawn light paths: 84 of 84 connections (42 pairs x 2 planes) arrive at their photodiode; bit inverted: 238 of 238 caught; neighbours swapped: 223 of 237 caught; the other 14 pairs hold equal bits in every connection: true
+worst path: 9 cells, 93 crossings, 8.0 cm; crossings of a path (43, 93), length (2.85, 11.54) cm
+designed crossing, 2D FDTD of this chip                        0.0116 dB: path loss 3.0 .. 4.6 dB; laser for 90 uA of light current (0.9 A/W): -5.4 dBm per port
+plain crossing of 1.0 um guides, 2D FDTD of this chip          0.4155 dB: path loss 21.1 .. 41.7 dB; laser for 90 uA of light current (0.9 A/W): 31.7 dBm per port
+optimised crossing of the published kind, ASSUMED              0.02 dB: path loss 3.5 .. 5.3 dB; laser for 90 uA of light current (0.9 A/W): -4.7 dBm per port

@@ -1,0 +1,110 @@
+routed 362 of 362 connections, 2308.0 mm
+{
+ "die_um": [
+  32200.0,
+  17322.0
+ ],
+ "die_mm2": 557.768,
+ "ports": [
+  "host",
+  "tpu0",
+  "tpu1",
+  "tpu2",
+  "tpu3",
+  "spare5",
+  "spare6"
+ ],
+ "mzi_cells": 266,
+ "waveguide_crossings": 1343,
+ "waveguide_length_mm": 2750.683,
+ "routed_nets": 339,
+ "wire_mm": 2308.056,
+ "longest_drive_wire_mm": 20.496,
+ "largest_drive_wire_pF": 3.074,
+ "photodiode_wire_pF": {
+  "pd0_0": 0.365,
+  "pd0_1": 0.365,
+  "pd0_2": 0.367,
+  "pd0_3": 0.367,
+  "pd1_0": 0.365,
+  "pd1_1": 0.365,
+  "pd1_2": 0.367,
+  "pd1_3": 0.367,
+  "pd2_0": 0.365,
+  "pd2_1": 0.365,
+  "pd2_2": 0.367,
+  "pd2_3": 0.367,
+  "pd3_0": 0.365,
+  "pd3_1": 0.365,
+  "pd3_2": 0.367,
+  "pd3_3": 0.367,
+  "pd4_0": 0.365,
+  "pd4_1": 0.365,
+  "pd4_2": 0.367,
+  "pd4_3": 0.367,
+  "pd5_0": 0.679,
+  "pd5_1": 0.63,
+  "pd5_2": 0.7,
+  "pd5_3": 0.797,
+  "pd6_0": 0.761,
+  "pd6_1": 0.711,
+  "pd6_2": 0.664,
+  "pd6_3": 0.715
+ },
+ "modulator_wire_pF": {
+  "mod0_0": 0.133,
+  "mod0_1": 0.16,
+  "mod0_2": 0.187,
+  "mod0_3": 0.218,
+  "mod1_0": 0.133,
+  "mod1_1": 0.16,
+  "mod1_2": 0.187,
+  "mod1_3": 0.218,
+  "mod2_0": 0.133,
+  "mod2_1": 0.16,
+  "mod2_2": 0.187,
+  "mod2_3": 0.218,
+  "mod3_0": 0.133,
+  "mod3_1": 0.16,
+  "mod3_2": 0.187,
+  "mod3_3": 0.218,
+  "mod4_0": 0.133,
+  "mod4_1": 0.16,
+  "mod4_2": 0.187,
+  "mod4_3": 0.218,
+  "mod5_0": 0.608,
+  "mod5_1": 0.572,
+  "mod5_2": 0.538,
+  "mod5_3": 0.567,
+  "mod6_0": 0.693,
+  "mod6_1": 0.657,
+  "mod6_2": 0.623,
+  "mod6_3": 0.589
+ },
+ "filters": 63
+}
+sp90v (virtual) DRC violations: 0
+trace, planted none: {"probes":1326,"nets":340,"probe_without_metal":[],"open":[],"opens":0,"shorted":[],"nets_with_one_probe":[]} 
+trace, planted short: {"probes":1326,"nets":340,"probe_without_metal":[],"open":[],"opens":0,"shorted":[["drv[39]","drv[36]"]],"nets_with_one_probe":[]} 
+trace, planted open: removed 1 via(s) {"probes":1326,"nets":340,"probe_without_metal":[],"open":[["drv[17]",2]],"opens":1,"shorted":[],"nets_with_one_probe":[]} 
+{"multiplier_um": [4032.0, 1060.0], "multiplier_mm2": 4.274, "array_mm2": 70.84, "per_multiplier": {"modulators": 4, "splitters": 7, "couplers_2x2": 4, "photodiodes": 8, "crossings": 17}}
+tpu4 assembled: {'gds': 119.9, 'oas': 8.5} MB, 6 dies
+{"dies":6,"bumps":406,"bumps_expected":406,"probes":3272,"nets":610,"probe_without_metal":0,"opens":0,"open":[],"shorts":0,"short":[]}
+==== stage chip
+
+$ python3 gen_epic.py tpu/ocs_tpu.json
+
+$ ./check_pic.sh tpu4
+
+$ python3 gen_optmul.py
+
+$ -r epic_assembly.rb -rd chip=out/tpu4_chip.json
+
+$ -rd input=/Users/skoranne/GITHUB/Research/epic_ocs/out/optmul.gds -rd output=/Users/skoranne/GITHUB/Research/epic_ocs/out/optmul.lyrdb
+
+$ python3 write_oasis.py tpu4
+
+$ python3 draw_epic.py tpu4
+
+$ python3 draw_optmul.py
+==== stage chip done in 275 s

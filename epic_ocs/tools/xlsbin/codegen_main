@@ -1,0 +1,6 @@
+#!/bin/bash
+# run XLS codegen_main on spark-bc08 on the files of the current directory
+H=spark-bc08.local; D=/scratch1/skoranne/epic_ocs_sim/xls_$$; in=$1; out=
+for a in "$@"; do case $a in --output_path=*|--output_verilog_path=*) out=${a#*=};; esac; done
+ssh -4 -o BatchMode=yes $H mkdir -p $D && scp -4 -q "$in" $H:$D/ && ssh -4 -o BatchMode=yes $H "cd $D && ~/OSS_DOWNLOADS/xls/bin/codegen_main $*"; rc=$?
+[ $rc = 0 ] && scp -4 -q $H:$D/$out . ; ssh -4 -o BatchMode=yes $H "rm -r $D"; exit $rc

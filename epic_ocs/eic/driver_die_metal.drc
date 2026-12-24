@@ -1,0 +1,5 @@
+source($input, "ocs_driver_die"); report("driver die upper metal", $output)
+{ "met2" => [69, 0.14, 0.14], "met3" => [70, 0.30, 0.30], "met4" => [71, 0.30, 0.30], "met5" => [72, 1.60, 1.60] }.each do |n, (l, w, s)|
+  m = input(l, 20)
+  m.width(w - 0.001).output("#{n}.width"); m.space(s - 0.001).output("#{n}.space")
+end

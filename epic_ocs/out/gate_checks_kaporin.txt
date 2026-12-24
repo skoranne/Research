@@ -1,0 +1,5 @@
+epic_tile_kaporin as laid out: (gates = 76490, flipflops = 10941, nets = 76493)
+case 1: PASS (ok = true, bad = 0, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 169.1)
+case 2: PASS (ok = true, bad = 0, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 194.3)
+control, one gate inverted: PASS (ok = true, bad = 0, asked = 6, steps = 334, err_seen = true, stat = "STAT retries=0 timeouts=0 crcbad=0 time_ns=3711000", wall = 172.2)
+julia -t 4 --project=$HOME/GITHUB/bsc_julia system/gate_check.jl $b  30.19s user 1.90s system 14% cpu 3:37.33 total

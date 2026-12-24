@@ -1,0 +1,9 @@
+* photodiode receiver (written by gen_pd_rx.py), total width per transistor
+.subckt pd_rx pdin iref rx vdd vss
+MN2 rx n1 vss vss sky130_fd_pr__nfet_01v8 W=4u L=0.15u
+MM1 iref iref vss vss sky130_fd_pr__nfet_g5v0d10v5 W=10u L=1.0u
+MM2 pdin iref vss vss sky130_fd_pr__nfet_g5v0d10v5 W=10u L=1.0u
+MN1 n1 pdin vss vss sky130_fd_pr__nfet_g5v0d10v5 W=10u L=0.5u
+MP2 rx n1 vdd vdd sky130_fd_pr__pfet_01v8 W=8u L=0.15u
+MP1 n1 pdin vdd vdd sky130_fd_pr__pfet_g5v0d10v5 W=20u L=0.5u
+.ends

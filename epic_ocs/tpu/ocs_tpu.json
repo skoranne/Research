@@ -1,0 +1,36 @@
+{
+  "schema": "epic-ocs-system/1",
+  "name": "tpu4_ocs",
+  "comment": "Four BF16 matrix tiles and a host joined by the protected projective-plane optical switch. A packet carries its own way through the switch (destination port and operation of every hop). Read by run_capstone.jl.",
+  "switch": { "geometry": "PG(2,2)", "q": 2, "difference_set": [0, 1, 3], "protection_multiplier": 3 },
+  "ports": [
+    { "port": 0, "name": "host", "block": "host", "die": "phy4" },
+    { "port": 1, "name": "tpu0", "block": "tpu_tile", "die": "tpu" },
+    { "port": 2, "name": "tpu1", "block": "tpu_tile", "die": "tpu" },
+    { "port": 3, "name": "tpu2", "block": "tpu_tile", "die": "tpu" },
+    { "port": 4, "name": "tpu3", "block": "tpu_tile", "die": "tpu" },
+    { "port": 5, "name": "spare5", "block": null, "die": null },
+    { "port": 6, "name": "spare6", "block": null, "die": null }
+  ],
+  "link": { "wavelengths_um": [1.271, 1.291, 1.311, 1.331], "symbol_ns": 20.0, "ecc": "SECDED(72,64)", "crc": "CRC-16/1021", "laser_mW_per_wavelength": 10.0, "light_delay_ns": 9.0 },
+  "tile": { "array": [4, 4], "number": "bf16", "multiplier": "electronic" },
+  "seed": 7,
+  "program": [
+    { "connect": [0, 1] }, { "connect": [1, 2] }, { "connect": [2, 3] }, { "connect": [3, 0] },
+    { "send": "K^T", "tag": 1, "route": [[1, "load"], [2, "echo"], [3, "echo"], [0, "answer"]] },
+    { "send": "V", "tag": 2, "route": [[1, "echo"], [2, "echo"], [3, "load"], [0, "answer"]] },
+    { "attention": 8, "tag": 10, "route": [[1, "mul"], [2, "softmax"], [3, "mul"], [0, "answer"]] },
+    { "drain": 700 },
+    { "hub_dies": [1, 2] },
+    { "attention": 1, "tag": 30, "lost": true, "route": [[1, "mul"], [2, "softmax"], [3, "mul"], [0, "answer"]] },
+    { "drain": 700 },
+    { "report_hub": [1, 2] },
+    { "attention": 1, "tag": 30, "route": [[1, "mul"], [2, "softmax"], [3, "mul"], [0, "answer"]] },
+    { "drain": 700 },
+    { "release": 1 }, { "release": 0 }, { "connect": [0, 4] }, { "connect": [4, 0] },
+    { "send": "X", "tag": 40, "route": [[4, "load"], [0, "answer"]] },
+    { "send": "X^T", "tag": 41, "route": [[4, "mul"], [0, "answer"]], "comment": "Gram matrix X^T X, the first step of KAPORIN" },
+    { "drain": 400 }
+  ],
+  "errors": { "single_bits_per_hop": 0.5, "double_error_tag": null }
+}

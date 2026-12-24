@@ -1,0 +1,3 @@
+difference of the two outputs, FDTD against the model of dot_engine.jl: largest deviation 0.0118 of full scale (24 runs, one common factor)
+10 products after calibration on two others: largest error 0.0013; their sum 2.2914, exact 2.2943
+control, sign of b lost: sum -0.1421

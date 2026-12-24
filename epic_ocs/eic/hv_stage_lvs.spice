@@ -1,0 +1,17 @@
+* stacked 10 V output stage (written by gen_hv_stage.py)
+.subckt hv_stage in out vdd vmid vhv vss
+MLVN inb in vss vss sky130_fd_pr__nfet_01v8 W=0.5u L=0.15u
+MN1 x1 in vss vss sky130_fd_pr__nfet_g5v0d10v5 W=20u L=0.5u
+MNC1 al vmid x1 vss sky130_fd_pr__nfet_g5v0d10v5 W=20u L=0.5u
+MNC2 bl vmid x2 vss sky130_fd_pr__nfet_g5v0d10v5 W=20u L=0.5u
+MN2 x2 inb vss vss sky130_fd_pr__nfet_g5v0d10v5 W=20u L=0.5u
+MNO y2 inb vss vss sky130_fd_pr__nfet_g5v0d10v5 W=20u L=0.5u
+MNOC out vmid y2 vss sky130_fd_pr__nfet_g5v0d10v5 W=20u L=0.5u
+MLVP inb in vdd vdd sky130_fd_pr__pfet_01v8 W=1.0u L=0.15u
+MPC1 al vmid a vhv sky130_fd_pr__pfet_g5v0d10v5 W=10u L=0.5u
+MP1 a b vhv vhv sky130_fd_pr__pfet_g5v0d10v5 W=1.0u L=1.0u
+MP2 b a vhv vhv sky130_fd_pr__pfet_g5v0d10v5 W=1.0u L=1.0u
+MPC2 bl vmid b vhv sky130_fd_pr__pfet_g5v0d10v5 W=10u L=0.5u
+MPO y1 a vhv vhv sky130_fd_pr__pfet_g5v0d10v5 W=20u L=0.5u
+MPOC out vmid y1 vhv sky130_fd_pr__pfet_g5v0d10v5 W=20u L=0.5u
+.ends

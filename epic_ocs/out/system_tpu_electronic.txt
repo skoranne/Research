@@ -1,0 +1,5 @@
+electronic system: PASS (as expected) (ok = true, answers = 13, received = 13, wrong = 0, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 29, clocks = 4860)
+   clocks from first symbol sent to last received, by tag: [1 => 454, 2 => 453, 10 => 575, 11 => 575, 12 => 575, 13 => 575, 14 => 575, 15 => 575, 16 => 575, 17 => 575, 30 => 576, 40 => 226, 41 => 242]
+electronic control: hub failure not reported: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = false, corrected = 26, clocks = 4760)
+electronic control: two wrong bits in one word: FAIL (as expected) (ok = false, answers = 13, received = 12, wrong = -1, lost_as_planned = [30], refused = 0, tile_error = true, corrected = 0, clocks = 4860)
+electronic control: wrong circuit: FAIL (as expected) (ok = false, answers = 13, received = 0, wrong = -1, lost_as_planned = [30], refused = 3, tile_error = true, corrected = 0, clocks = 4860)

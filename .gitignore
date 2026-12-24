@@ -13,3 +13,9 @@ nesl/data/
 
 # force-free training data sets (133 MB, 180 MB; > GitHub 100 MB limit; regenerate with scripts/70_forcefree.jl lj_data / nlse)
 julia/MetaFD/results/forcefree/models/*_data.jld2
+
+# epic_ocs generated layouts and FDTD field maps (up to 545 MB per file, 1.4 GB in all; > GitHub 100 MB limit).
+# Regenerate with the steps in epic_ocs/REPRODUCE.txt.
+epic_ocs/out/**/*.gds
+epic_ocs/out/**/*.oas
+epic_ocs/out/**/*.map

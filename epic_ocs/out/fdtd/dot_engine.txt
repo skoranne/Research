@@ -1,0 +1,45 @@
+rms error of the attention scores and of the attention output against Float64; 64 tokens, 64 dimensions, 6 data sets
+BF16 inputs, exact sums                                    scores   0.20 %   output   0.23 %   right key 0.997 (exact 0.997)   same choice 1.000
+electronic, 8 bit block floating point, exact sums         scores   0.98 %   output   1.95 %   right key 0.997 (exact 0.997)   same choice 1.000
+electronic, 6 bit block floating point, exact sums         scores   4.03 %   output   5.75 %   right key 0.997 (exact 0.997)   same choice 1.000
+electronic, 5 bit block floating point, exact sums         scores   8.30 %   output  10.11 %   right key 0.997 (exact 0.997)   same choice 1.000
+electronic, 4 bit block floating point, exact sums         scores  17.71 %   output  18.99 %   right key 0.997 (exact 0.997)   same choice 1.000
+optical, 6 bit in, 7 bit reading, 3.3 V, 1 uW              scores   9.30 %   output  19.32 %   right key 0.997 (exact 0.997)   same choice 1.000
+5 bit in, 6 bit reading                                    scores  15.85 %   output  25.16 %   right key 0.997 (exact 0.997)   same choice 0.997
+8 bit in, 8 bit reading                                    scores   6.75 %   output  17.14 %   right key 0.997 (exact 0.997)   same choice 1.000
+light 0.25 uW                                              scores  23.87 %   output  59.79 %   right key 0.997 (exact 0.997)   same choice 0.997
+light 4 uW                                                 scores   8.21 %   output  15.54 %   right key 0.992 (exact 0.997)   same choice 0.995
+noise off                                                  scores   7.75 %   output  13.01 %   right key 0.997 (exact 0.997)   same choice 1.000
+broadband receiver, 10300 electrons                        scores  67.32 %   output 174.58 %   right key 0.924 (exact 0.997)   same choice 0.924
+control: no sign changes                                   scores  10.34 %   output  36.89 %   right key 0.997 (exact 0.997)   same choice 0.997
+control: one quadrature only                               scores 135.66 %   output 222.30 %   right key 0.682 (exact 0.997)   same choice 0.682
+phase drift 0.1 rad since calibration                      scores   9.38 %   output  19.34 %   right key 0.997 (exact 0.997)   same choice 1.000
+phase drift 0.3 rad                                        scores  12.09 %   output  23.05 %   right key 0.997 (exact 0.997)   same choice 0.997
+no saturation, no offsets                                  scores   8.40 %   output  17.82 %   right key 0.997 (exact 0.997)   same choice 0.997
+saturation at half the charge                              scores   8.84 %   output  19.05 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler width +30 nm                                       scores   9.17 %   output  18.79 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler width -30 nm                                       scores   9.54 %   output  20.12 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler +98 K                                              scores   9.24 %   output  19.04 %   right key 0.997 (exact 0.997)   same choice 1.000
+coupler at 1.271 um                                        scores   8.94 %   output  17.95 %   right key 0.997 (exact 0.997)   same choice 0.997
+
+lowest energy per product (pJ) at the error of an electronic unit with the same sum; electronic: Horowitz 2014 scaled to 130 nm, multiplier and 20 bit adder
+sum   cells     same error as  error   electronic | optical: laser  drive  converters  reading  arithmetic  total |  drive V  electrode mm  light uW
+  64   8 x  8   5 bit          8.3 %    1.63     |          1.280  1.484  0.640       0.129    0.083       3.62  |  1.8      10.2        0.80
+  64  32 x 32   5 bit          8.3 %    1.63     |          1.280  0.371  0.160       0.129    0.083       2.02  |  1.8      10.2        0.80
+  64  64 x 64   5 bit          8.3 %    1.63     |          0.640  0.623  0.080       0.129    0.083       1.56  |  3.3      10.2        0.40
+  64   8 x  8   4 bit         17.3 %    1.30     |          0.640  0.458  0.640       0.129    0.083       1.95  |  1.0      10.2        0.40
+  64  32 x 32   4 bit         17.3 %    1.30     |          0.320  0.371  0.160       0.129    0.083       1.06  |  1.8      10.2        0.20
+  64  64 x 64   4 bit         17.3 %    1.30     |          0.320  0.185  0.080       0.129    0.083       0.80  |  1.8      10.2        0.20
+ 256   8 x  8   5 bit          7.5 %    1.63     |          5.120  0.492  0.640       0.032    0.021       6.31  |  1.8       2.5        3.20
+ 256  32 x 32   5 bit          7.5 %    1.63     |          5.120  0.123  0.160       0.032    0.021       5.46  |  1.8       2.5        3.20
+ 256  64 x 64   5 bit          7.5 %    1.63     |          5.120  0.062  0.080       0.032    0.021       5.31  |  1.8       2.5        3.20
+ 256   8 x  8   4 bit         16.1 %    1.30     |          0.320  0.458  0.640       0.032    0.021       1.47  |  1.0      10.2        0.20
+ 256  32 x 32   4 bit         16.1 %    1.30     |          0.320  0.114  0.160       0.032    0.021       0.65  |  1.0      10.2        0.20
+ 256  64 x 64   4 bit         16.1 %    1.30     |          0.160  0.185  0.080       0.032    0.021       0.48  |  1.8      10.2        0.10
+1024   8 x  8   5 bit          5.6 %    1.63     | not reached
+1024  32 x 32   5 bit          5.6 %    1.63     | not reached
+1024  64 x 64   5 bit          5.6 %    1.63     | not reached
+1024   8 x  8   4 bit         12.3 %    1.30     |          0.320  0.458  0.640       0.008    0.005       1.43  |  1.0      10.2        0.20
+1024  32 x 32   4 bit         12.3 %    1.30     |          0.320  0.114  0.160       0.008    0.005       0.61  |  1.0      10.2        0.20
+1024  64 x 64   4 bit         12.3 %    1.30     |          0.160  0.185  0.080       0.008    0.005       0.44  |  1.8      10.2        0.10
+not counted: exponent alignment, clock, memory, bias and laser control, in the optical case also the dark slots for reset and reading (6 % of the time at K = 64)

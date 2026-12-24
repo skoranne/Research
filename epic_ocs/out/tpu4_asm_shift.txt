@@ -1,0 +1,1 @@
+{"dies":6,"bumps":404,"bumps_expected":406,"probes":3272,"nets":610,"probe_without_metal":0,"opens":19,"open":["clk","rst_n","VHV","VSS","VMID"],"shorts":17,"short":[["clk","rst_n"],["clk","VMID"]]}

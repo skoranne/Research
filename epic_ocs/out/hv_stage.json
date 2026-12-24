@@ -1,0 +1,159 @@
+{
+ "cell": "hv_stage",
+ "bbox_um": [
+  -29.5,
+  1.0,
+  28.5,
+  150.0
+ ],
+ "rectangles": 2150,
+ "p_row_x": -9.0,
+ "tracks_v": {
+  "in": 20.3,
+  "inb": 21.5,
+  "x1": 22.7,
+  "x2": 23.9,
+  "y2": 25.1,
+  "al": 26.3,
+  "bl": 27.5,
+  "vmid": 28.7,
+  "out": 29.9,
+  "y1": 31.1,
+  "a": 32.3,
+  "b": 33.5
+ },
+ "devices": {
+  "LVN": {
+   "model": "sky130_fd_pr__nfet_01v8",
+   "W_um": 0.5,
+   "L_um": 0.15,
+   "fingers": 1,
+   "G": "in",
+   "D": "inb",
+   "S": "vss"
+  },
+  "N1": {
+   "model": "sky130_fd_pr__nfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "in",
+   "D": "x1",
+   "S": "vss"
+  },
+  "NC1": {
+   "model": "sky130_fd_pr__nfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "vmid",
+   "D": "al",
+   "S": "x1"
+  },
+  "NC2": {
+   "model": "sky130_fd_pr__nfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "vmid",
+   "D": "bl",
+   "S": "x2"
+  },
+  "N2": {
+   "model": "sky130_fd_pr__nfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "inb",
+   "D": "x2",
+   "S": "vss"
+  },
+  "NO": {
+   "model": "sky130_fd_pr__nfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "inb",
+   "D": "y2",
+   "S": "vss"
+  },
+  "NOC": {
+   "model": "sky130_fd_pr__nfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "vmid",
+   "D": "out",
+   "S": "y2"
+  },
+  "LVP": {
+   "model": "sky130_fd_pr__pfet_01v8",
+   "W_um": 1.0,
+   "L_um": 0.15,
+   "fingers": 1,
+   "G": "in",
+   "D": "inb",
+   "S": "vdd"
+  },
+  "PC1": {
+   "model": "sky130_fd_pr__pfet_g5v0d10v5",
+   "W_um": 10,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "vmid",
+   "D": "al",
+   "S": "a"
+  },
+  "P1": {
+   "model": "sky130_fd_pr__pfet_g5v0d10v5",
+   "W_um": 1.0,
+   "L_um": 1.0,
+   "fingers": 1,
+   "G": "b",
+   "D": "a",
+   "S": "vhv"
+  },
+  "P2": {
+   "model": "sky130_fd_pr__pfet_g5v0d10v5",
+   "W_um": 1.0,
+   "L_um": 1.0,
+   "fingers": 1,
+   "G": "a",
+   "D": "b",
+   "S": "vhv"
+  },
+  "PC2": {
+   "model": "sky130_fd_pr__pfet_g5v0d10v5",
+   "W_um": 10,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "vmid",
+   "D": "bl",
+   "S": "b"
+  },
+  "PO": {
+   "model": "sky130_fd_pr__pfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "a",
+   "D": "y1",
+   "S": "vhv"
+  },
+  "POC": {
+   "model": "sky130_fd_pr__pfet_g5v0d10v5",
+   "W_um": 20,
+   "L_um": 0.5,
+   "fingers": 2,
+   "G": "vmid",
+   "D": "out",
+   "S": "y1"
+  }
+ },
+ "active_bbox_um": [
+  -17.1,
+  6.0,
+  18.8,
+  47.8
+ ]
+}

@@ -1,0 +1,3 @@
+tpu_tile as laid out: (gates = 46202, flipflops = 3175, nets = 46211)
+case: PASS (ok = true, frames = 40, answers = 28, expected = 28, wrong = 0, first_bad = 0)
+case: PASS (ok = true, frames = 40, answers = 32, expected = 32, wrong = 0, first_bad = 0)

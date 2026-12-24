@@ -1,0 +1,6 @@
+caught   mul product exponent
+caught   alignment uses the wrong shift
+caught   ties not to even
+caught   softmax constant
+caught   correction flips nothing
+caught   quotient rounding
