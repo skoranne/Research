@@ -1,0 +1,22 @@
+Silicon Y Junction Splitter (gallery.kronosai.co/s/silicon-y-junction-splitter-n45w4)
+220 nm Si in SiO2, 13-width spline junction of Zhang et al. 2013 over 2 um, 0.5 um guides, 0.2 um gap, quasi-TE
+top-view effective-index model: core index 2.8498 (TE0 slab mode at 1550 nm), cladding 1.444; arms 2.4 um apart after 8 um S-bends
+published (3D FDTD): arm losses 3.14 and 3.164 dB at 1550 nm, excess loss 0.1413 dB, 3.136-3.201 dB over 1500-1600 nm
+
+h = 40 nm (233 x 481 cells, 88 s): at 1550 nm arm losses 3.0905 / 3.0905 dB, excess 0.0802 dB, imbalance 7.5e-09 dB, reflection 5.2e-04, residual 9e-07
+h = 20 nm (386 x 881 cells, 211 s): at 1550 nm arm losses 3.0970 / 3.0970 dB, excess 0.0867 dB, imbalance 4.6e-09 dB, reflection 5.4e-04, residual 1e-06
+
+finest grid, across the band:
+  lambda (nm)  arm loss (dB)  excess loss (dB)  reflection
+  1500         3.2106         0.2003            6.19e-04
+  1510         3.1836         0.1733            6.16e-04
+  1520         3.1583         0.1480            5.86e-04
+  1530         3.1353         0.1250            5.34e-04
+  1540         3.1147         0.1044            5.09e-04
+  1550         3.0970         0.0867            5.40e-04
+  1560         3.0821         0.0718            5.90e-04
+  1570         3.0701         0.0598            5.96e-04
+  1580         3.0607         0.0504            5.50e-04
+  1590         3.0541         0.0438            5.11e-04
+  1600         3.0501         0.0398            5.27e-04
+  arm loss spans 3.050 to 3.211 dB (published 3.136 to 3.201 dB); lossless limit 3.0103 dB

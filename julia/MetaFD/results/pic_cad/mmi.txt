@@ -1,0 +1,29 @@
+SOI Multimode Interference Splitter (gallery.kronosai.co/s/soi-multimode-interference-splitter-f6zhf)
+220 nm Si in SiO2, box 3.0 um wide, 0.5 um guides, outputs at +-0.75 um, abrupt junctions, 1550 nm, quasi-TE
+top-view effective-index model: core index 2.8498; two-image estimate 3 L_pi / 8 = 8.48 um (published estimate 8.56 um)
+published (3D FDTD): best sampled length 7.3 um, excess loss 0.6333 dB, imbalance 0.017 dB
+
+length sweep at h = 40 nm (15 lengths in one batch, residual 3e-05):
+  L (um)  excess loss (dB)  imbalance (dB)  reflection
+  6.3     5.2266            5.1e-03         1.07e-02
+  6.5     3.7074            3.9e-03         9.69e-03
+  6.7     3.0381            3.0e-03         1.23e-02
+  6.9     1.6237            2.1e-03         4.90e-03
+  7.1     1.0849            1.5e-03         2.38e-03
+  7.3     1.4091            1.7e-03         8.27e-03
+  7.5     0.5443            8.6e-04         2.46e-03
+  7.7     0.8990            1.0e-03         6.25e-03
+  7.9     0.5119            4.4e-04         5.57e-03   <- best
+  8.1     0.7183            1.3e-04         5.02e-03
+  8.3     0.8670            8.1e-04         3.44e-03
+  8.5     1.0487            1.1e-03         1.75e-03
+  8.7     1.1389            1.0e-03         2.87e-03
+  8.9     1.5806            8.2e-04         4.12e-03
+  9.1     2.6728            2.7e-04         1.82e-02
+
+around the best length at h = 20 nm (residual 3e-06):
+  7.7     0.9313            3.9e-04         8.36e-03
+  7.9     0.6897            4.9e-05         8.03e-03   <- best
+  8.1     0.8050            5.5e-05         4.27e-03
+best length 7.9 um with 0.6897 dB excess loss; at the published length 7.3 um: 1.4091 dB (coarse sweep)
+the loss alternates between neighbouring lengths: in this lossless planar model the end walls of the box reflect the light the outputs do not collect, which gives fringes of period lambda / (2 n) = 0.27 um that a 0.2 um step undersamples (the runs are converged in time: see the residuals)

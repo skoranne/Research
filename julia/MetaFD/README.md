@@ -27,10 +27,11 @@ derivations, the energy proofs and all results tables.
 | `phonon/` | LN phonon / thermal add-on (not part of the module). `LNPhonon.jl`: Christoffel with piezo stiffening, group velocities, Debye mode fractions, caustics, effective Cij fit, G4CMP config writer, Hankel multilayer heat conduction. `ph3/`: GB10-side phono3py / phono3py-gpu tools (`ph3tools.py` fc + κ with MACE-MP-0, `harmonic.py`, `make_nac.py`, `g4params.py` G4CMP isotope/decay constants, `collect.py`, run scripts). `g4cmp/`: Geant4/G4CMP LNOI phonon Monte Carlo (`lnoi_phonon.cc`, `CMakeLists.txt`, `run_mc.sh`, `CrystalMaps/{LiNbO3,SiO2_iso}`). |
 | `legacy/*.jl` | Julia-1.x ports of the original scripts. The bugs fixed are listed in each file header. |
 | `xpp/` | Corrected `kink_corrected.ode`; XPPAUT case files and their outputs. |
+| `src/pic_cad.jl` | PIC component CAD (add-on on `pic2d.jl`): parametric layouts with mode source and port monitors, solved in the chip plane with the effective index of the silicon slab. Components: Y junction (13-width spline), 1 x 2 MMI (batch over box length), cosine-taper crossing, all-pass ring cold and heated, plus a steady heat-conduction solver (finite volumes, conjugate gradients) for the heater. These are the photonic studies of the Kronos gallery; `scripts/88_pic_cad.jl` runs them and compares with the published values. |
 | `meep/` | Independent MEEP 1.36 references for the unit cell, the lens, the Au rod and the gallery Bragg mirror (`bragg_meep.py`); `box_meep.py` measures MEEP's time-stepping rate on a periodic box. |
 | `khronos/`, `palace/` | Independent Khronos.jl (FDTD) and PALACE (frequency-domain FEM) runs of the gallery Bragg mirror (script, spectra as CSV, and a feature inventory `FEATURES.md` of each solver as installed). |
 
-`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl`, `subgrid1d.jl`, `vacuumqed.jl`, `spdc.jl`, `vacuumcell.jl` and `gallery.jl` are add-on files. A script
+`nlse.jl`, `gold.jl`, `fdtd2d_te.jl`, `fdtd3d.jl`, `subgrid1d.jl`, `vacuumqed.jl`, `spdc.jl`, `vacuumcell.jl`, `gallery.jl` and `pic_cad.jl` are add-on files. A script
 does `using MetaFD` and then `include`s them, the same way the scripts in `scripts/` do.
 
 ## Running
@@ -53,6 +54,7 @@ Scripts, in order:
 - `30_gold <stage>`
 - `40_fdtd3d <section>`
 - `50_subgrid`
+- `88_pic_cad <section> [h ...]` (PIC component CAD on the gallery's photonic studies: `yjunction`, `mmi`, `crossing`, `ring`, `summary`; writes `results/pic_cad/`)
 - `85_kronos_gallery <section>` (Kronos gallery studies: `bragg`; writes `results/gallery/`; `meep/bragg_meep.py` is the independent MEEP run)
 - `80_vacuum_spdc <section>` (vacuum QED claim tests and SPDC; sections in the script header; writes `results/vacuumqed/`, `results/spdc/`)
 - `82_ln_phonon <section>` (LN phonons, κ, G4CMP parameters, MC post-processing, thermo-optic limits: `elastic ir kappa g4cmp thermal mc export summary`; heavy parts run on the GB10 via `phonon/ph3` and `phonon/g4cmp`; `82b_ln_thermo_rcwa` gives dλr/dn by RCWA; writes `results/ln_phonon/`)

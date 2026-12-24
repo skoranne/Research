@@ -7,13 +7,13 @@ the study or a reduced model; no = outside what the solver does. The Kronos colu
 1. COMPLETENESS  (39 studies, 9 electromagnetic)
 
                                       Kronos      MetaFD      NESL/VCODE  MEEP        Khronos.jl  PALACE      
-  all 39: ran                         39          1           0           1           1           1           
+  all 39: ran                         39          2           0           1           1           1           
   all 39: can                         0           1           0           5           5           1           
-  all 39: partial                     0           6           0           3           3           4           
+  all 39: partial                     0           5           0           3           3           4           
   all 39: no                          0           31          39          30          30          33          
-  the 9 EM: ran                       9           1           0           1           1           1           
+  the 9 EM: ran                       9           2           0           1           1           1           
   the 9 EM: can                       0           1           0           5           5           1           
-  the 9 EM: partial                   0           6           0           3           3           4           
+  the 9 EM: partial                   0           5           0           3           3           4           
   the 9 EM: no                        0           1           9           0           0           3           
 
 electromagnetic study                 Kronos      MetaFD      NESL/VCODE  MEEP        Khronos.jl  PALACE      
@@ -24,7 +24,7 @@ electromagnetic study                 Kronos      MetaFD      NESL/VCODE  MEEP  
   Optical Yagi-Uda Radiation          ran         partial     no          can         can         no          
   Silicon Metasurface Resonance       ran         can         no          can         can         partial     
   Ku Band Dual Polarisation Feed      ran         no          no          partial     partial     can         
-  Heated Silicon Ring Tuning          ran         partial     no          partial     partial     no          
+  Heated Silicon Ring Tuning          ran         ran         no          partial     partial     no          
   Silicon Ring Self Heating           ran         partial     no          partial     partial     no          
 
   The other 30 studies (solid mechanics, heat, fluids, ray optics, CAD, semiconductors, DC conduction)
@@ -35,15 +35,15 @@ electromagnetic study                 Kronos      MetaFD      NESL/VCODE  MEEP  
     Bragg Mirror Reflectance / MEEP (ran): meep/bragg_meep.py at 250, 500, 1000 pixels per µm
     Bragg Mirror Reflectance / Khronos.jl (ran): khronos/bragg_khronos.jl: thin periodic 3D column, CPU backend, 125 to 500 cells per µm; R/R_exact = 1.00000 at 500. Needed a 3 µm PML and four workarounds; on the GPU with default settings R + T is off by 2 to 10 %
     Bragg Mirror Reflectance / PALACE (ran): palace/bragg_palace.py: TEM cell with PMC/PEC walls and matched lumped ports, driven solve at 71 wavelengths, order 2. max |R − R_exact| = 5.3e-4, 1.8e-4 and 2.7e-5 at mesh sizes 40, 17.2 and 8.6 nm (7,636 to 30,042 unknowns, 13 to 50 s on 4 MPI ranks)
-    Silicon Y Junction Splitter / MetaFD (partial): 2D effective-index FDTD with slab-mode source and modal monitors (src/pic2d.jl); no 3D mode source
+    Silicon Y Junction Splitter / MetaFD (partial): src/pic_cad.jl, run in the chip plane with the slab effective index: arm loss 3.097 dB and excess loss 0.087 dB at 1550 nm (published 3D: 3.14 / 3.164 dB and 0.141 dB); out-of-plane scattering is not in the model
     Silicon Y Junction Splitter / MEEP (can): EigenModeSource, mode decomposition, GDS import; not run here
     Silicon Y Junction Splitter / Khronos.jl (can): ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here
     Silicon Y Junction Splitter / PALACE (partial): wave ports give S-parameters, but there is no PML (absorbing boundary only) and a 3D SOI device at 1.55 µm is a very large FEM problem; not run
-    SOI Multimode Interference Splitter / MetaFD (partial): 2D effective-index FDTD (src/pic2d.jl); not run for this geometry
+    SOI Multimode Interference Splitter / MetaFD (partial): src/pic_cad.jl, run in the chip plane: best sampled length 7.9 um with 0.69 dB excess loss (published 3D: 7.3 um, 0.633 dB); the planar model shows end-wall fringes of 0.3 dB between neighbouring lengths
     SOI Multimode Interference Splitter / MEEP (can): not run here
     SOI Multimode Interference Splitter / Khronos.jl (can): ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here
     SOI Multimode Interference Splitter / PALACE (partial): as the Y junction
-    O-Band Cosine Waveguide Crossing / MetaFD (partial): pic_crossing in src/pic2d.jl is a 2D crossing model with the same ports; the gallery taper is not set up
+    O-Band Cosine Waveguide Crossing / MetaFD (partial): src/pic_cad.jl, run in the chip plane with the cosine taper: through loss 0.443 dB at 1310 nm, side arms -40 dB (published 3D: 0.630 dB, stated as not grid-converged)
     O-Band Cosine Waveguide Crossing / MEEP (can): not run here
     O-Band Cosine Waveguide Crossing / Khronos.jl (can): ModeSource (VectorModesolver.jl), ModeMonitor, PML and GDS import are in the source; not run here
     O-Band Cosine Waveguide Crossing / PALACE (partial): as the Y junction
@@ -57,10 +57,10 @@ electromagnetic study                 Kronos      MetaFD      NESL/VCODE  MEEP  
     Ku Band Dual Polarisation Feed / MEEP (partial): perfect-metal geometry in 3D is available, metallic waveguide port modes are not built in; not run
     Ku Band Dual Polarisation Feed / Khronos.jl (partial): PEC and PMC boundary types are declared but not implemented; a metal body would have to be a high-conductivity material, and the mode source is a dielectric mode solver; not run
     Ku Band Dual Polarisation Feed / PALACE (can): driven solve with PEC, wave ports and S-parameters is what PALACE is for (far field is accepted by the installed schema); not run
-    Heated Silicon Ring Tuning / MetaFD (partial): optical half only (2D FDTD of a ring with src/pic2d.jl ports); no thermal solver
+    Heated Silicon Ring Tuning / MetaFD (ran): src/pic_cad.jl, planar as in the gallery, FDTD plus steady heat conduction: shift 7.21 nm for a 94.0 K mean ring rise, 0.0767 nm/K (published 7.614 nm, 89.6 K, 0.0850 nm/K); the heater disc radius is assumed
     Heated Silicon Ring Tuning / MEEP (partial): optical half only
     Heated Silicon Ring Tuning / Khronos.jl (partial): optical half only; no thermal solver
-    Silicon Ring Self Heating / MetaFD (partial): optical half only; no thermal solver
+    Silicon Ring Self Heating / MetaFD (partial): the ring FDTD and the heat solver of src/pic_cad.jl exist; absorption in the ring and the feedback loop are not set up
     Silicon Ring Self Heating / MEEP (partial): optical half only
     Silicon Ring Self Heating / Khronos.jl (partial): optical half only; no thermal solver
 
@@ -91,6 +91,9 @@ Materials                             Kronos      MetaFD      NESL/VCODE  MEEP  
   Anisotropic                         ?           partial     partial     yes         partial     yes         
   Nonlinear χ2 / χ3                   ?           yes         partial     yes         partial     no          
   Sub-cell permittivity averaging     ?           partial     no          yes         yes         yes         
+
+Multiphysics                          Kronos      MetaFD      NESL/VCODE  MEEP        Khronos.jl  PALACE      
+  Heat conduction coupled to the opti yes         partial     no          no          no          no          
 
 Computing                             Kronos      MetaFD      NESL/VCODE  MEEP        Khronos.jl  PALACE      
   GPU                                 yes         yes         yes         no          yes         no          
@@ -123,13 +126,13 @@ Computing                             Kronos      MetaFD      NESL/VCODE  MEEP  
 
 4. PERFORMANCE  (periodic box, G cell-steps/s, all measured on spark: NVIDIA GB10, 0.273 TB/s)
 
-  code                                   largest grid   fp32      fp64     fp32 / fp64 at 2097152 cells
-  Khronos.jl (GPU)                         56623104    2.528    1.347      2.215 /   1.182
-  MEEP (CPU, one process)                  16777216     -       0.110       -    /   0.120
-  MetaFD FDTD3D yee2 (GPU)                  2097152    1.179    0.522      1.179 /   0.522
+  code                                   largest grid   fp32      fp64     fp32 / fp64 at 16777216 cells
+  Khronos.jl (GPU)                         56623104    2.528    1.347      2.235 /   1.306
+  MEEP (CPU, one process)                  16777216     -       0.110       -    /   0.110
+  MetaFD FDTD3D yee2 (GPU)                 56623104    1.024    0.511      0.944 /   0.467
   NESL/VCODE (CPU)                          1048576    0.025    0.039       -    /    -   
-  NESL/VCODE (GPU)                         16777216     -       0.890      0.606 /   0.675
-  hand-fused KernelAbstractions (GPU)       2097152    2.634    1.314      2.634 /   1.314
+  NESL/VCODE (GPU)                         56623104    0.549    0.441      0.741 /   0.893
+  hand-fused KernelAbstractions (GPU)      56623104    2.688    1.308      2.682 /   1.326
 
   Kronos, as published (general kernel, one card, single precision; Kronos cannot be run here):
     A100 80 GB SXM   2.00 TB/s   metalens  17.5   cube  20.1   8.75 per TB/s

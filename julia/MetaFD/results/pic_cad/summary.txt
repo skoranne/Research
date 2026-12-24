@@ -1,0 +1,90 @@
+Silicon Y Junction Splitter (gallery.kronosai.co/s/silicon-y-junction-splitter-n45w4)
+220 nm Si in SiO2, 13-width spline junction of Zhang et al. 2013 over 2 um, 0.5 um guides, 0.2 um gap, quasi-TE
+top-view effective-index model: core index 2.8498 (TE0 slab mode at 1550 nm), cladding 1.444; arms 2.4 um apart after 8 um S-bends
+published (3D FDTD): arm losses 3.14 and 3.164 dB at 1550 nm, excess loss 0.1413 dB, 3.136-3.201 dB over 1500-1600 nm
+
+h = 40 nm (233 x 481 cells, 88 s): at 1550 nm arm losses 3.0905 / 3.0905 dB, excess 0.0802 dB, imbalance 7.5e-09 dB, reflection 5.2e-04, residual 9e-07
+h = 20 nm (386 x 881 cells, 211 s): at 1550 nm arm losses 3.0970 / 3.0970 dB, excess 0.0867 dB, imbalance 4.6e-09 dB, reflection 5.4e-04, residual 1e-06
+
+finest grid, across the band:
+  lambda (nm)  arm loss (dB)  excess loss (dB)  reflection
+  1500         3.2106         0.2003            6.19e-04
+  1510         3.1836         0.1733            6.16e-04
+  1520         3.1583         0.1480            5.86e-04
+  1530         3.1353         0.1250            5.34e-04
+  1540         3.1147         0.1044            5.09e-04
+  1550         3.0970         0.0867            5.40e-04
+  1560         3.0821         0.0718            5.90e-04
+  1570         3.0701         0.0598            5.96e-04
+  1580         3.0607         0.0504            5.50e-04
+  1590         3.0541         0.0438            5.11e-04
+  1600         3.0501         0.0398            5.27e-04
+  arm loss spans 3.050 to 3.211 dB (published 3.136 to 3.201 dB); lossless limit 3.0103 dB
+
+SOI Multimode Interference Splitter (gallery.kronosai.co/s/soi-multimode-interference-splitter-f6zhf)
+220 nm Si in SiO2, box 3.0 um wide, 0.5 um guides, outputs at +-0.75 um, abrupt junctions, 1550 nm, quasi-TE
+top-view effective-index model: core index 2.8498; two-image estimate 3 L_pi / 8 = 8.48 um (published estimate 8.56 um)
+published (3D FDTD): best sampled length 7.3 um, excess loss 0.6333 dB, imbalance 0.017 dB
+
+length sweep at h = 40 nm (15 lengths in one batch, residual 3e-05):
+  L (um)  excess loss (dB)  imbalance (dB)  reflection
+  6.3     5.2266            5.1e-03         1.07e-02
+  6.5     3.7074            3.9e-03         9.69e-03
+  6.7     3.0381            3.0e-03         1.23e-02
+  6.9     1.6237            2.1e-03         4.90e-03
+  7.1     1.0849            1.5e-03         2.38e-03
+  7.3     1.4091            1.7e-03         8.27e-03
+  7.5     0.5443            8.6e-04         2.46e-03
+  7.7     0.8990            1.0e-03         6.25e-03
+  7.9     0.5119            4.4e-04         5.57e-03   <- best
+  8.1     0.7183            1.3e-04         5.02e-03
+  8.3     0.8670            8.1e-04         3.44e-03
+  8.5     1.0487            1.1e-03         1.75e-03
+  8.7     1.1389            1.0e-03         2.87e-03
+  8.9     1.5806            8.2e-04         4.12e-03
+  9.1     2.6728            2.7e-04         1.82e-02
+
+around the best length at h = 20 nm (residual 3e-06):
+  7.7     0.9313            3.9e-04         8.36e-03
+  7.9     0.6897            4.9e-05         8.03e-03   <- best
+  8.1     0.8050            5.5e-05         4.27e-03
+best length 7.9 um with 0.6897 dB excess loss; at the published length 7.3 um: 1.4091 dB (coarse sweep)
+the loss alternates between neighbouring lengths: in this lossless planar model the end walls of the box reflect the light the outputs do not collect, which gives fringes of period lambda / (2 n) = 0.27 um that a 0.2 um step undersamples (the runs are converged in time: see the residuals)
+
+O-Band Cosine Waveguide Crossing (gallery.kronosai.co/s/o-band-cosine-waveguide-crossing-o52hz)
+161 nm Si in SiO2, arms w(s) = 0.35 + 0.75 (1 - cos(pi s / 5.3)) / 2 um into a 1.1 um centre square, box +-7.8 um, quasi-TE
+published (3D FDTD, stated as not grid-converged): through loss 0.6304 dB at 1310 nm, 0.6304-0.7241 dB over 1260-1360 nm
+
+h = 40 nm (471^2 cells, 57 s, core index 2.7650): at 1310 nm through loss 0.4595 dB, side arm -39.7 dB, reflection 2.5e-04, residual 2e-09
+h = 20 nm (861^2 cells, 452 s, core index 2.7650): at 1310 nm through loss 0.4432 dB, side arm -39.9 dB, reflection 3.2e-04, residual 3e-08
+
+finest grid, across the band:
+  lambda (nm)  through loss (dB)  side arm (dB)  reflection
+  1260         0.3663             -39.6          1.64e-04
+  1270         0.3730             -39.2          1.25e-04
+  1280         0.3847             -39.1          1.14e-04
+  1290         0.4011             -39.3          1.60e-04
+  1300         0.4211             -39.6          2.56e-04
+  1310         0.4432             -39.9          3.16e-04
+  1320         0.4666             -40.1          2.70e-04
+  1330         0.4910             -40.4          2.02e-04
+  1340         0.5156             -41.0          2.02e-04
+  1350         0.5390             -41.9          2.61e-04
+  1360         0.5596             -43.3          3.52e-04
+
+Heated Silicon Ring Tuning (gallery.kronosai.co/s/heated-silicon-ring-tuning-thib3)
+planar ring, centre-line radius 2 um, 450 nm guides, 80 nm bus gap, bulk Si 3.478 in SiO2 1.444, heater 1500 W/m, 300 K held 2 um outside the optical grid
+published (planar FDTD + thermal FEM): resonance 1555 -> 1563 nm, shift 7.614 nm, mean ring rise 89.6 K (0.0850 nm/K); first-order estimate 7.14 nm, ratio 1.066
+assumed here (not given on the gallery page): the heater is a titanium disc of radius 1.0 um at the ring centre; dn/dT 1.8e-4 (Si), 1.0e-5 (SiO2); k 148, 1.38, 21.9 W/(m K)
+
+h = 40 nm (281 x 317 cells, 369 s, field residual 4e-02, heat solve 1753 iterations to 1e-09):
+  cold resonances (nm): 1501.13, 1548.90, 1599.49
+  resonance nearest 1555 nm: cold 1548.898 nm, heated 1556.284 nm, shift 7.386 nm
+  ring temperature rise: mean 96.27 K, largest 102.22 K
+  tuning 0.0767 nm/K (published 0.0850 nm/K); first-order estimate 7.508 nm with n_g = 3.852: solved / estimated = 0.984 (published 1.066)
+h = 30 nm (347 x 396 cells, 631 s, field residual 4e-02, heat solve 2341 iterations to 1e-09):
+  cold resonances (nm): 1502.58, 1550.44
+  resonance nearest 1555 nm: cold 1550.445 nm, heated 1557.655 nm, shift 7.210 nm
+  ring temperature rise: mean 93.99 K, largest 99.82 K
+  tuning 0.0767 nm/K (published 0.0850 nm/K); first-order estimate 7.337 nm with n_g = 3.853: solved / estimated = 0.983 (published 1.066)
+

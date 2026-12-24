@@ -118,6 +118,7 @@ take a section argument; the header comment of each script lists its sections.
 | `81_ln_design` | X-cut LNOI SHG / SPDC design study | `julia --project=. scripts/81_ln_design.jl shg_design` |
 | `82_ln_phonon`, `82b_ln_thermo_rcwa` | LN phonons, κ, G4CMP, thermo-optic limits | `julia --project=. scripts/82_ln_phonon.jl summary` |
 | `85_kronos_gallery` | studies of the Kronos gallery (kronosai.co/gallery) with their independent checks; so far the Bragg mirror | `julia --project=. scripts/85_kronos_gallery.jl bragg` |
+| `88_pic_cad` | PIC component CAD on the gallery's photonic studies (Y junction, MMI, crossing, heated ring), 2D effective-index FDTD plus heat conduction; writes `results/pic_cad/` | `julia -t auto --project=. scripts/88_pic_cad.jl yjunction` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
 Heavy runs belong on spark (`/scratch1/skoranne/RESEARCH_MM/Research`), wrapped the same way every time:

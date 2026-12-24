@@ -1,0 +1,15 @@
+Heated Silicon Ring Tuning (gallery.kronosai.co/s/heated-silicon-ring-tuning-thib3)
+planar ring, centre-line radius 2 um, 450 nm guides, 80 nm bus gap, bulk Si 3.478 in SiO2 1.444, heater 1500 W/m, 300 K held 2 um outside the optical grid
+published (planar FDTD + thermal FEM): resonance 1555 -> 1563 nm, shift 7.614 nm, mean ring rise 89.6 K (0.0850 nm/K); first-order estimate 7.14 nm, ratio 1.066
+assumed here (not given on the gallery page): the heater is a titanium disc of radius 1.0 um at the ring centre; dn/dT 1.8e-4 (Si), 1.0e-5 (SiO2); k 148, 1.38, 21.9 W/(m K)
+
+h = 40 nm (281 x 317 cells, 369 s, field residual 4e-02, heat solve 1753 iterations to 1e-09):
+  cold resonances (nm): 1501.13, 1548.90, 1599.49
+  resonance nearest 1555 nm: cold 1548.898 nm, heated 1556.284 nm, shift 7.386 nm
+  ring temperature rise: mean 96.27 K, largest 102.22 K
+  tuning 0.0767 nm/K (published 0.0850 nm/K); first-order estimate 7.508 nm with n_g = 3.852: solved / estimated = 0.984 (published 1.066)
+h = 30 nm (347 x 396 cells, 631 s, field residual 4e-02, heat solve 2341 iterations to 1e-09):
+  cold resonances (nm): 1502.58, 1550.44
+  resonance nearest 1555 nm: cold 1550.445 nm, heated 1557.655 nm, shift 7.210 nm
+  ring temperature rise: mean 93.99 K, largest 99.82 K
+  tuning 0.0767 nm/K (published 0.0850 nm/K); first-order estimate 7.337 nm with n_g = 3.853: solved / estimated = 0.983 (published 1.066)
