@@ -1,0 +1,12 @@
+step,stage,domain,value,unit,note
+1,bf16_encode,digital,0x3F80 (+1.0),,BF16 operand A
+2,bf16_encode,digital,0xBF00 (-0.5),,BF16 operand B
+3,dac_mod,electrical,0.625,mW/lane,OOK lane power (ON)
+4,e2o_lane,optical,1.2816e-19,J/photon,E=hc/lambda at 1550 nm
+5,e2o_lane,optical,3.6332e+16,photons/s,aggregate lane photon rate
+6,ocs_route,optical,0,addr,bar state
+7,ocs_route,optical,3.296,mW,post-OCS power (IL=-1.5 dB)
+8,o2e_pd_tia,electrical,2.6371e-03,A,photocurrent R=0.8 A/W
+9,adc_quant,digital,127,code,quantized BF16 lane code
+10,ecc_decode,digital,0,syndrome,Hamming(7,4)ext pass
+11,mac_accumulate,digital,-0.250000,BF16,output-stationary MAC result

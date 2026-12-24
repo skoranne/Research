@@ -1,0 +1,43 @@
+# OCS capstone — MetaFD compact-4 FDTD
+date = 2026-12-23  section = all  backend = CPU
+repo = /Users/skoranne/GITHUB/Research-studio/
+
+== design artifacts ==
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention.xls
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention.gds
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention.oas (stub; GDSII canonical)
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/trace_bf16_photon.csv (11 rows)
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention_optical_mul.xls
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention_optical_mul.gds
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention_optical_mul.oas (stub; GDSII canonical)
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/trace_bf16_photon_optical.csv (11 rows)
+JSON specs: /Users/skoranne/GITHUB/Research-studio/ocs/ocs_tpu_attention.json , /Users/skoranne/GITHUB/Research-studio/ocs/ocs_tpu_attention_optical_mul.json
+
+== FDTD 2D OCS amplitude/phase (electrical) ==
+grid 200x200 h=0.080 dt=0.0403 steps=2108 backend=CPU
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/amp_phase.png
+proxy transmission: upper=0.000 lower=0.001 (norm to input window)
+
+== LiNbO3 SHG (1D NL Maxwell, compact4) ==
+1D grid N=2000 h=0.020 dt=0.0150 steps=8000
+|E(f)|=6.6529e-05  |E(2f)|=2.0631e-08  SHG ratio |E2f|/|Ef|=3.1010e-04
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/shg_ln.png
+
+== corner / temperature / LER sensitivity sweep ==
+corner_um  -> Tup: 0.000, 0.000, 0.000, 0.000
+dT_C       -> Tup: 0.000, 0.000, 0.000  phase_rad: 1.282, 1.265, 1.245
+LER_nm_rms -> Tup: 0.000, 0.000, 0.000, 0.000
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/corner_temp_ler.png
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/sensitivity.csv
+
+== FDTD 2D OCS amplitude/phase (optical-mul) ==
+grid 200x200 h=0.080 dt=0.0403 steps=2108 backend=CPU
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/amp_phase_optical_mul.png
+proxy transmission: upper=0.000 lower=0.001 (norm to input window)
+
+== optical interference multiplier check ==
+ideal interference multiplier: a=0.80 b=0.60 max(a*b*cos^2(phi/2))=0.4800 (ref 0.4800)
+bias_dn -> T_upper: dn=0.000:0.000  dn=0.010:0.000  dn=0.020:0.000  dn=0.030:0.000
+wrote /Users/skoranne/GITHUB/Research-studio/julia/MetaFD/scripts/../results/ocs/amp_phase_optical_mul.png
+
+== done ==
