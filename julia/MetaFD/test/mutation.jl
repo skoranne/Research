@@ -20,6 +20,7 @@ function copy_tree(dst)
     for d in ("src", "test", "scripts")
         cp(joinpath(MF, d), joinpath(dst, d); force = true)
     end
+    mkpath(joinpath(dst, "gui", "server")); cp(joinpath(MF, "gui", "server", "qc_qasm.jl"), joinpath(dst, "gui", "server", "qc_qasm.jl"); force = true)   # QASM reader, used by t_oneway.jl
     for f in ("Project.toml", "Manifest.toml")
         isfile(joinpath(MF, f)) && cp(joinpath(MF, f), joinpath(dst, f))
     end

@@ -1,0 +1,12 @@
+333 QASM files; 195 run on the processor model and compared with MINSPM, 0 differ
+  QASM 3: 15
+  agree: 195
+  classical control: 15
+  over 24 qubits: 79
+  refused: 23
+  too long: 6
+  qubits up to 24, links up to 7776; ideal tiles, two records of detector outcomes each: largest amplitude difference 5.7e-11, largest total variation distance of the readout 2.6e-13
+  FDTD tiles (187 programs, 4 records each): lowest state fidelity 0.9282 (hrsmul_m4, 6617 links), log-loss per link 1.30e-05
+  phase settings on a grid of 2 pi/8 (nonzero never rounded to zero): fidelity above 0.99 in 114 of 187 programs, lowest 0.0000
+  phase settings on a grid of 2 pi/64 (nonzero never rounded to zero): fidelity above 0.99 in 155 of 187 programs, lowest 0.0684
+  phase settings on a grid of 2 pi/1024 (nonzero never rounded to zero): fidelity above 0.99 in 187 of 187 programs, lowest 0.9953

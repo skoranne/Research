@@ -1,0 +1,6 @@
+28 lanes, GHZ state, ideal tiles: 2 nonzero amplitudes in MINSPM; fidelity 1.000000, largest difference 1.2e-08, 54 links, 117 tries, 55 reads, 7 s, 2.1 GB
+28 lanes, GHZ state, FDTD tiles: 2 nonzero amplitudes in MINSPM; fidelity 0.999314, largest difference 7.6e-03, 54 links, 126 tries, 55 reads, 3 s, 2.1 GB
+28 lanes, Bernstein-Vazirani, secret 1011 repeated, ideal tiles: 1 nonzero amplitudes in MINSPM; fidelity 1.000000, largest difference 0.0e+00, 56 links, 123 tries, 64 reads, 2 s, 2.1 GB
+28 lanes, Bernstein-Vazirani, secret 1011 repeated, FDTD tiles: 1 nonzero amplitudes in MINSPM; fidelity 0.999487, largest difference 2.6e-04, 56 links, 138 tries, 64 reads, 2 s, 2.1 GB
+28 lanes, Toffoli ladder, ideal tiles: 8 nonzero amplitudes in MINSPM; fidelity 1.000000, largest difference 9.5e-08, 301 links, 591 tries, 238 reads, 7 s, 2.1 GB
+28 lanes, Toffoli ladder, FDTD tiles: 8 nonzero amplitudes in MINSPM; fidelity 0.995819, largest difference 1.8e-02, 301 links, 592 tries, 238 reads, 7 s, 2.1 GB

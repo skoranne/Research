@@ -102,9 +102,9 @@ function qc_eval(s::AbstractString, env::Dict{String,Float64} = Dict{String,Floa
         x === nothing && throw(ApiError(400, "unknown symbol \"$(t)\" in expression \"$(s)\""))
         x
     end
-    v = expr()
+    res = expr()          # not `v`: that name would be shared with the closures above, and a + b would become 2b
     pos[] <= length(toks) && throw(ApiError(400, "trailing tokens in expression \"$(s)\""))
-    v
+    res
 end
 
 "Split at top-level commas (not inside parentheses)."
@@ -216,7 +216,7 @@ end
 """qc_parse(src) -> QcCircuit.  Supported: OPENQASM 2.0; include "qelib1.inc"; qreg/creg; the qelib1 gates in QC_ARITY;
 `gate` definitions (expanded inline, recursively); barrier (ignored); measure (recorded, terminal measurement assumed);
 reset at the start only (no-op on |0…0⟩).  Register-wide arguments broadcast (`h q;`, `cx a, b;` with equal sizes)."""
-function qc_parse(src::AbstractString)
+function qc_parse(src::AbstractString; maxq::Int = QC_MAXQ)
     stmts = qc_statements_lines(qc_strip_comments(src))
     qregs = Tuple{String,Int,Int}[]; cregs = Tuple{String,Int}[]
     defs = Dict{String,QcGateDef}()
@@ -269,7 +269,7 @@ function qc_parse(src::AbstractString)
             m = match(r"^qreg\s+([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]$", st)
             m === nothing && throw(ApiError(400, "bad qreg: $(st)"))
             push!(qregs, (String(m[1]), nq[], parse(Int, m[2]))); nq[] += parse(Int, m[2])
-            nq[] <= QC_MAXQ || throw(ApiError(400, "$(nq[]) qubits: the exact statevector simulator is limited to $(QC_MAXQ)"))
+            nq[] <= maxq || throw(ApiError(400, "$(nq[]) qubits: the exact statevector simulator is limited to $(maxq)"))
         elseif startswith(st, "creg")
             m = match(r"^creg\s+([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]$", st)
             m === nothing && throw(ApiError(400, "bad creg: $(st)"))
@@ -320,9 +320,9 @@ end
 
 "Split `name(params) a, b` into (name, param strings, argument strings)."
 function qc_call(st::AbstractString)
-    m = match(r"^([A-Za-z_]\w*)\s*(?:\((.*?)\))?\s*(.*)$"s, strip(st))
+    m = match(r"^([A-Za-z_]\w*)\s*(\((?:[^()]++|(?2))*\))?\s*(.*)$"s, strip(st))        # balanced: rz(7/(12*pi)) q
     m === nothing && throw(ApiError(400, "cannot parse statement \"$(st)\""))
-    ps = m[2] === nothing ? String[] : qc_splitargs(m[2])
+    ps = m[2] === nothing ? String[] : qc_splitargs(m[2][2:end-1])
     as = String.(strip.(filter(!isempty, split(m[3], ','))))
     String(m[1]), ps, as
 end

@@ -1,0 +1,54 @@
+Everything below: amplitudes between guides from the FDTD run of the whole chip at 1.31 um; photons added exactly (permanents); 'ideal' = lossless couplers of exactly 1/2 and 2/3.
+
+1. one gate on each qubit, all four at once
+  qubit A: H, fidelity 0.99995, photon leaves in its qubit with probability 0.3325 (ideal 0.3333)
+  qubit B: X, fidelity 0.99995, photon leaves in its qubit with probability 0.3319 (ideal 0.3333)
+  qubit D: T, fidelity 1.00000, photon leaves in its qubit with probability 0.3323 (ideal 0.3333)
+  qubit C: Y, fidelity 1.00000, photon leaves in its qubit with probability 0.3324 (ideal 0.3333)
+
+2. CNOT, control A, target B (D in |1>, C in |0>)
+  1.308 um: process fidelity 0.99933, average gate fidelity 0.99946, success probability 0.01279 (ideal 1/81 = 0.01235)
+  1.310 um: process fidelity 0.99990, average gate fidelity 0.99992, success probability 0.01220 (ideal 1/81 = 0.01235)
+  truth table (columns: in 00 01 10 11; rows: out)
+    1.0000  0.0000  0.0000  0.0000
+    0.0000  1.0000  0.0000  0.0000
+    0.0000  0.0000  0.0000  1.0000
+    0.0000  0.0000  0.9999  0.0000
+  control in |0> + |1>, target |0>: overlap with the Bell state 0.99988
+  1.312 um: process fidelity 0.99897, average gate fidelity 0.99917, success probability 0.01164 (ideal 1/81 = 0.01235)
+
+3. four-photon cluster state
+  fidelity 0.99989 (above 0.5: all four qubits entangled together), success probability 0.01226 (ideal 0.01235)
+  photons with two-photon interference visibility 0.99: fidelity 0.9610
+  photons with two-photon interference visibility 0.95: fidelity 0.8251
+  photons with two-photon interference visibility 0.90: fidelity 0.6902
+  photons with two-photon interference visibility 0.00: fidelity 0.1000
+
+4. Grover search over four items with one query, run on the square graph state (one-way: the oracle is the choice of two measurement angles)
+  square A-D, D-B, B-C, C-A; oracle on A and C; answer on D and B. Best classical success with one query: 0.5
+  marked item 00: found with probability 0.99990; four photons in place 0.01226
+  marked item 01: found with probability 0.99985; four photons in place 0.01226
+  marked item 10: found with probability 0.99995; four photons in place 0.01227
+  marked item 11: found with probability 0.99990; four photons in place 0.01226
+  average over the four items with imperfect photons:
+    interference visibility 0.99: 0.9804
+    interference visibility 0.95: 0.9111
+    interference visibility 0.90: 0.8399
+    interference visibility 0.00: 0.4006
+  and with pair sources (mu pairs per pulse in each source, eta = chance that a photon survives and is detected, detectors that do not count, 80 MHz pulses):
+    eta 1.0, mu 0.01: 0.9615, 105 answers per second
+    eta 1.0, mu 0.03: 0.9019, 1.07e+03 answers per second
+    eta 1.0, mu 0.10: 0.7855, 1.56e+04 answers per second
+    eta 0.5, mu 0.01: 0.8993, 7.5 answers per second
+    eta 0.5, mu 0.03: 0.7838, 90.4 answers per second
+    eta 0.5, mu 0.10: 0.6386, 1.72e+03 answers per second
+    eta 0.1, mu 0.01: 0.8394, 0.0137 answers per second
+    eta 0.1, mu 0.03: 0.6987, 0.189 answers per second
+    eta 0.1, mu 0.10: 0.5653, 4.19 answers per second
+
+5. nonlinear optics
+  chi2 source, d = 25 pm/V, guide  1 mm: mu = 0.01 needs a pump field of 1.83e+06 V/m
+  chi2 source, d = 25 pm/V, guide 10 mm: mu = 0.01 needs a pump field of 1.83e+05 V/m
+  chi2 source, d = 25 pm/V, guide  1 mm: mu = 0.03 needs a pump field of 3.17e+06 V/m
+  chi2 source, d = 25 pm/V, guide 10 mm: mu = 0.03 needs a pump field of 3.17e+05 V/m
+  chi3 gate without post-selection: one photon (1 ps, 0.1 um^2, n2 = 4.5e-18 m^2/W assumed for silicon) turns the phase of another by 9.6e-09 rad over the whole chip; a gate needs pi, 3e+08 times more

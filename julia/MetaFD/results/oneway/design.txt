@@ -1,0 +1,18 @@
+Tiles from 2D FDTD at 1.31 um (grid 0.032 um)
+  1.308 um: GHZ tile announces with probability 0.031461 (ideal 1/32 = 0.031250), fidelity 0.99929, one photon in the wrong rail 3.2e-04, photons in wrong guides 3.2e-04
+           link tile: success 0.50079 (ideal 0.5), gate fidelity of a success 0.99979, of a failure (known phases only) 0.99987; rail sums [1.0011, 1.0006, 1.0007, 1.0009]; click pairs that the ideal tile never gives, recognised as errors: 9.0e-05
+  1.310 um: GHZ tile announces with probability 0.031469 (ideal 1/32 = 0.031250), fidelity 0.99999, one photon in the wrong rail 1.7e-06, photons in wrong guides 2.9e-06
+           link tile: success 0.50073 (ideal 0.5), gate fidelity of a success 0.99999, of a failure (known phases only) 1.00000; rail sums [1.0011, 1.0004, 1.0005, 1.0009]; click pairs that the ideal tile never gives, recognised as errors: 2.5e-06
+  1.312 um: GHZ tile announces with probability 0.031469 (ideal 1/32 = 0.031250), fidelity 0.99907, one photon in the wrong rail 4.1e-04, photons in wrong guides 4.1e-04
+           link tile: success 0.50052 (ideal 0.5), gate fidelity of a success 0.99969, of a failure (known phases only) 0.99976; rail sums [1.001, 1.0003, 1.0004, 1.0008]; click pairs that the ideal tile never gives, recognised as errors: 1.5e-04
+  link tile on a 0.02 um grid (lengths kept): success 0.49908, gate fidelity 0.99621
+  read tile, phase +0.0000: measured against coupler x phase: fidelity 1.000000, phase error +0.0000 rad
+  read tile, phase +0.7854: measured against coupler x phase: fidelity 1.000000, phase error -0.0006 rad
+  read tile, phase +1.5708: measured against coupler x phase: fidelity 1.000000, phase error -0.0000 rad
+  read tile, phase +2.3562: measured against coupler x phase: fidelity 0.999999, phase error +0.0018 rad
+  read tile, phase +3.1000: measured against coupler x phase: fidelity 0.999995, phase error +0.0046 rad
+  read tile, phase -2.3562: measured against coupler x phase: fidelity 0.999974, phase error +0.0101 rad
+  read tile, phase -1.5708: measured against coupler x phase: fidelity 0.999993, phase error +0.0053 rad
+  read tile, phase -0.7854: measured against coupler x phase: fidelity 0.999999, phase error +0.0020 rad
+  read tile, phase +0.1000: measured against coupler x phase: fidelity 1.000000, phase error -0.0001 rad
+  read tile, phase +1.0000: measured against coupler x phase: fidelity 1.000000, phase error -0.0006 rad

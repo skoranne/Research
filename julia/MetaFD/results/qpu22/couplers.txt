@@ -1,0 +1,14 @@
+directional coupler, gap 0.16 um, guides 0.4 um, S-bends 6.0 um; power that crosses at 1.29, 1.31, 1.33 um
+h 0.032 um, Lc  1.00 um: crosses [0.0681, 0.0788, 0.0907], sum of both [1.0013, 1.0016, 1.0011], phase between them [0.4999, 0.4999, 0.5] pi, reflected 3.5e-05
+h 0.032 um, Lc  4.00 um: crosses [0.1991, 0.2276, 0.2589], sum of both [1.001, 1.0013, 1.0011], phase between them [0.5, 0.4998, 0.4999] pi, reflected 2.4e-05
+h 0.032 um, Lc  7.00 um: crosses [0.3772, 0.4251, 0.4762], sum of both [1.0006, 1.0015, 1.0013], phase between them [0.5001, 0.4999, 0.5] pi, reflected 2.3e-05
+h 0.032 um, Lc  8.06 um: crosses [0.4467, 0.5004, 0.5564], sum of both [1.0012, 1.0011, 1.0008], phase between them [0.4999, 0.5001, 0.5001] pi, reflected 1.9e-05
+h 0.032 um, Lc 10.46 um: crosses [0.6048, 0.667, 0.7296], sum of both [0.9999, 1.0006, 1.0014], phase between them [0.5004, 0.5002, 0.4999] pi, reflected 1.4e-05
+h 0.020 um, Lc  8.06 um: crosses [0.4639, 0.518, 0.5745], sum of both [0.9999, 0.9999, 0.9999], phase between them [0.5, 0.5, 0.5] pi, reflected 3.1e-05
+h 0.020 um, Lc 10.46 um: crosses [0.626, 0.6881, 0.7498], sum of both [0.9995, 0.9996, 1.0], phase between them [0.5001, 0.5001, 0.4999] pi, reflected 3.3e-05
+coupler, phase section, coupler (Lc = 8.06 um): power that stays, wanted sin^2(p/2)
+  p +0.0 rad (index step +0.0000): 0.0000, wanted 0.0000
+  p +1.0 rad (index step +0.0222): 0.2299, wanted 0.2298
+  p +2.0 rad (index step +0.0443): 0.7092, wanted 0.7081
+  p +3.0 rad (index step +0.0665): 0.9961, wanted 0.9950
+  p -2.0 rad (index step -0.0443): 0.7051, wanted 0.7081

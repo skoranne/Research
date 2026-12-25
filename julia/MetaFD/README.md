@@ -29,6 +29,10 @@ derivations, the energy proofs and all results tables.
 | `src/pgcode.jl` | `PGCode` (add-on on `pgocs.jl`): CSS codes from PG(2,4) ([[22,2,6]]) and PG(2,2) (Steane), check circuits, circuit distance, table decoder, Pauli-frame error rates, and an in-place state vector (32 qubits in 34.4 GB on the GPU host). |
 | `src/nanobeam.jl` | Nanobeam cavity on `fdtd3d.jl`: resonance, Q from the exact discrete energy, mode volume from the field and from the work of the source. |
 | `src/tlsqpu.jl` | `TLSQPU` (add-on on `pgcode.jl`, `pgocs.jl`, `ocs_cad.jl`): erbium ions in LiNbO3 cavities linked by photons through the switch; every emitter number carries its source or is marked assumed. JSON in, JSON out. |
+| `src/qpu22.jl` | `QPU22` (add-on, no solver): four dual-rail photon qubits in a 2 × 2 array on a planar chip with one column of five equal couplers for the three links; compiler from gates, states and measurement bases to phases, exact photon statistics (permanents) with unlike photons, loss and extra pairs, square graph state from the chain. Gates are post-selected. |
+| `src/oneway.jl` | `OneWay` (add-on on `qpu22.jl`): photonic processor of many qubits run by measurements. Three tiles (announced three-photon states, links that may fail and are repeated, single-photon read), compiler from one-qubit gates and CZ, optional phase grid 2π/M that never rounds a nonzero phase to zero, simulation with the tile amplitudes of the FDTD runs (CPU loops, KernelAbstractions kernels on the GPU), photon bookkeeping. No error correction. |
+| `src/chip2d.jl` | 2D effective-index FDTD (on `fdtd2d_te.jl`, `pic2d.jl`) of a chip made of coupler columns and phase sections: complex amplitudes between all guides at several wavelengths from one pulse. `sep` and `margin` must be whole numbers of cells. |
+| `src/chi2pairs.jl` | Pairs per mode from a χ2 guide, measured with a seeded nonlinear 1D FDTD run. |
 | `phonon/` | LN phonon / thermal add-on (not part of the module). `LNPhonon.jl`: Christoffel with piezo stiffening, group velocities, Debye mode fractions, caustics, effective Cij fit, G4CMP config writer, Hankel multilayer heat conduction. `ph3/`: GB10-side phono3py / phono3py-gpu tools (`ph3tools.py` fc + κ with MACE-MP-0, `harmonic.py`, `make_nac.py`, `g4params.py` G4CMP isotope/decay constants, `collect.py`, run scripts). `g4cmp/`: Geant4/G4CMP LNOI phonon Monte Carlo (`lnoi_phonon.cc`, `CMakeLists.txt`, `run_mc.sh`, `CrystalMaps/{LiNbO3,SiO2_iso}`). |
 | `legacy/*.jl` | Julia-1.x ports of the original scripts. The bugs fixed are listed in each file header. |
 | `xpp/` | Corrected `kink_corrected.ode`; XPPAUT case files and their outputs. |
@@ -66,6 +70,8 @@ Scripts, in order:
 - `81_ln_design <section>` (X-cut LNOI SHG/SPDC design: `shg_valid shg_design shg_fdtd spdc_map spdc_pyramid spdc_pillars joint tolerance audit summary`; writes `results/ln_design/`)
 - `95_cvqpu` (squeezed-light processor on the plane; example specification, design, figure and `summary.txt` in `results/cvqpu/`; `95_cvqpu.jl SPEC.json OUTDIR` designs another one)
 - `96_tls_qpu` (erbium-ion processor with error correction: sections `images`, `code`, `stats`, `design`, `figure` on the CPU, `cavity gpu`, `sv gpu` on the GPU host; `96_tls_qpu.jl SPEC.json OUT.json` is the design tool; results in `results/tls_qpu/`)
+- `97_qpu22` (2 × 2 photonic processor; `couplers gpu`, `chip gates|cnot|cluster|grover gpu` on the GPU host, then `pairs`, `photons`, `figure` on any machine; results in `results/qpu22/`)
+- `98_oneway` (programs in OpenQASM 2.0 on the one-way processor, checked against MINSPM's circuit simulator, `MINSPM_QCS` = path of its `qspm.jl`; `tiles gpu`, `design`, `qasm FILE`, `regress`, `fuzz`, `lanes N gpu`, `tex`; results in `results/oneway/`, paper `LaTeX/photonic_qpu.tex`)
 - `90_export_tex` (writes the pgfplots tables into `LaTeX/data/`)
 
 Each script writes its output to `results/<topic>/summary.txt` plus PNGs.

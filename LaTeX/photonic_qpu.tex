@@ -1,0 +1,208 @@
+% Design of a photonic quantum processor: tiles by FDTD, programs in OpenQASM 2.0, checked against MINSPM.
+% Build:  pdflatex photonic_qpu && pdflatex photonic_qpu      (no bibtex: the bibliography is inline)
+% The numbers qpu_numbers.tex and tables qpu_tab_*.tex are written by   julia --project=. scripts/98_oneway.jl tex   (in julia/MetaFD)
+% from results/qpu22 and results/oneway; do not type results into this file by hand.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,graphicx,xcolor,enumitem,listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\um}{\,\mu\mathrm{m}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\CZ}{\mathrm{CZ}}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false,breaklines=true}
+\input{qpu_numbers.tex}
+\title{Design of a photonic quantum processor:\\ \large from Maxwell's equations to OpenQASM programs}
+\author{S.~Koranne\\ \small companion code: \texttt{julia/MetaFD} (\texttt{src/qpu22.jl}, \texttt{src/chip2d.jl}, \texttt{src/oneway.jl})\\ \small results: \texttt{results/qpu22}, \texttt{results/oneway}}
+\date{December 2026 --- working draft}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We design a photonic quantum processor whose couplers and phase sections are computed by the finite-difference time-domain (FDTD) method and whose programs are OpenQASM~2.0. Sources and detectors are assumed ideal.
+A first chip holds four qubits in a $2\times2$ array and is simulated whole, about $19\times146\um$; from its field amplitudes a CNOT has process fidelity \CnotF, a four-photon cluster state has fidelity \ClusterF, and a
+one-query Grover search finds the marked one of four items with probability at least \GroverMin. Its gates are known to have worked only after all photons are detected, so it cannot grow: $N$ qubits succeed
+with probability $3^{-N}$. The second design can. Three small tiles make three-photon states whose creation is announced, link them by measurements that may fail and are repeated, and run a program by a sequence of
+single-photon measurements. A compiler takes OpenQASM~2.0 to that sequence. We compare the processor with MINSPM, an independent quantum circuit simulator, on \RegOk\ program files (up to \RegQ\ qubits) and \FuzzN\ random programs:
+on ideal tiles \RegDiffer\ files and \FuzzDiffer\ random programs differ, and all amplitudes agree to $\RegDev$ or better. On the FDTD tiles the error is $\RegEps$ per link at the design point, and $\LinkErrFine$ when the same lengths are simulated on a finer grid. Photon loss, not optics, limits the machine: nothing here corrects
+it, and we make no claim of fault tolerance or of an advantage over classical computers.
+\end{abstract}
+
+\section{Scope}
+The design question is what a processor needs beyond a list of gates: elements that can be laid out, a rule for composing them, a compiler, and a test that the whole computes what the program says. We take one path through all
+four. The optical schemes are known \cite{klm,ralph,hofmann,brownerudolph,varnava,rb}. This work adds the chain from Maxwell's equations to QASM output, and its check against an independent simulator.
+
+A qubit is one photon in two guides: $\ket0$ in the first, $\ket1$ in the second. One-qubit gates are then interferometers and always work. Two-qubit gates need photons to act on each other. A direct route is a Kerr
+medium, but in a silicon guide one $1\,$ps photon turns the phase of another by only $\KerrPhase$ rad over the length of the chip, where $\pi$ is needed. We therefore use nonlinear optics only to make photons ($\chi^{(2)}$ pair generation,
+Section~\ref{sec:nl}) and let detection supply the interaction.
+
+\section{The solver}
+\label{sec:fdtd}
+Chips are simulated from above in two dimensions, with the vertical direction replaced by the effective index of a $220\,$nm silicon slab in oxide at $1.31\um$. The solver uses a compact fourth-order scheme in space with sub-pixel
+averaging at interfaces~\cite{metafd}. A pulse is sent into one guide per run. Monitors decompose the field into forward and backward modes of every guide, which gives the complex matrix $S$ between guides at all wavelengths of the pulse.
+All chips are columns of directional couplers ($0.4\um$ guides, $0.16\um$ gap, $1.6\um$ pitch) separated by phase sections, in which the core index of one guide is changed over $9\um$. That index change stands for a heater or an
+electro-optic section and is stronger than a real heater of that length would give; a real section is longer.
+
+One numerical rule matters. Guides must sit alike on the grid. With a pitch that is not a whole number of cells, neighbouring guides differ in speed, and the two outputs of a coupler miss the exact quarter turn by $0.05\pi$ at a cell of $0.03\um$; with a
+pitch of whole cells the quarter turn is exact to $2\times10^{-4}\pi$.
+
+Photons are added exactly. If $n$ photons enter guides $c$ and leave in guides $r$, the amplitude is the permanent of the $n\times n$ part $S_{rc}$, divided by $\sqrt{\prod m!}$ for $m$ photons in one guide.
+
+\section{Four qubits on one chip}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{../julia/MetaFD/results/qpu22/qpu22.png}
+\caption{The $2\times2$ chip. Top: field of one run of the CNOT program. Bottom: CNOT truth table, Grover search, and cluster-state amplitudes, all computed from the FDTD amplitudes.}\label{fig:chip}\end{figure}
+
+The qubits $A,B,C,D$ form a square with links $A$--$B$, $B$--$D$, $D$--$C$. In the order \code{vA A0 A1 B1 B0 D0 D1 C1 C0 vC}, where \code{vA} and \code{vC} are empty guides, every link and every one-qubit gate joins neighbouring guides, so the chip has no
+crossing. The entangling step is a single column of five equal couplers that pass $1/3$ of the power straight. Two photons that meet in one coupler leave one in each qubit with amplitude $\tfrac13-\tfrac23=-\tfrac13$; all other pairs
+have $+\tfrac13$. This is the coincidence gate of \cite{ralph,hofmann}, here three gates at once. It has worked when each qubit holds one photon at the end: probability $1/3$ per photon, $1/81$ for four. Two programmable interferometers per qubit, one on each side of that column,
+prepare and measure any state.
+
+Figure~\ref{fig:chip} shows the results. The CNOT has process fidelity \CnotF\ and works with probability \CnotP. The chain of three links gives the cluster state of the square after one local gate per qubit (two qubits trade places),
+and measuring two of its qubits runs a Grover search on the other two.
+
+This does not scale, for two reasons. The success probability is $3^{-N}$, and a gate cannot follow a gate: a photon that went astray in the first can return in the second and look right.
+
+\section{A processor that grows}
+\subsection{Nodes and links}
+The remedy is to announce entanglement before it is used \cite{klm,brownerudolph}. A \emph{node} is a state $\ket{0\dots0}+\ket{1\dots1}$ of $m$ photons. It carries one qubit, and has spare photons. Three tiles suffice (Figure~\ref{fig:tiles}).
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[x=0.62cm,y=0.42cm,>=Latex,font=\footnotesize]
+\newcommand{\bs}[4]{\draw[fill=blue!12,draw=blue!60!black] (#1,#2-0.15) rectangle (#1+0.55,#3+0.15); \node at (#1+0.27,{(#2+#3)/2}) {\tiny #4};}
+\begin{scope}
+\node[anchor=south] at (2.6,12) {GHZ tile};
+\foreach \y in {0,...,11} \draw[gray] (0,\y) -- (5,\y);
+\foreach \y in {1,2,5,6,9,10} \fill (0,\y) circle (2pt);
+\foreach \y in {1,5,9} {\bs{0.6}{\y}{\y+1}{$\frac12$}}
+\foreach \y in {0,2,4,6,8,10} {\bs{1.9}{\y}{\y+1}{$\frac12$}}
+\foreach \y in {3,7} {\bs{3.2}{\y}{\y+1}{$\frac12$}}
+\foreach \y in {0,3,4,7,8,11} \draw[fill=red!20,draw=red!60!black] (5,\y-0.28) arc (-90:90:0.28) -- cycle;
+\foreach \y in {1,2,5,6,9,10} \draw[->] (5,\y) -- (5.6,\y);
+\draw[blue!60!black,dashed] (4.5,0) -- (4.5,-0.9) -- (6.6,-0.9) -- (6.6,11.8) -- (4.5,11.8) -- (4.5,11);
+\node[rotate=90] at (7.0,5.5) {\tiny last coupler: outermost guides, led round the chip};
+\end{scope}
+\begin{scope}[shift={(10,4)}]
+\node[anchor=south] at (2.8,3.6) {link tile};
+\foreach \y/\l in {3/A0,2/A1,1/B0,0/B1} {\draw[gray] (0,\y) -- (5.4,\y); \node[left] at (0,\y) {\tiny\l};}
+\bs{0.4}{0}{1}{$\frac12$}\bs{0.4}{2}{3}{$\frac12$}
+\draw[fill=orange!25] (1.5,-0.25) rectangle (2.3,0.25); \node at (1.9,-0.9) {\tiny $\pi/2$};
+\bs{2.8}{1}{2}{1}\foreach \y in {0,3} \draw[fill=orange!25] (3.5,\y-0.2) rectangle (3.95,\y+0.2);\bs{4.1}{0}{1}{$\frac12$}\bs{4.1}{2}{3}{$\frac12$}
+\foreach \y in {0,...,3} \draw[fill=red!20,draw=red!60!black] (5.4,\y-0.28) arc (-90:90:0.28) -- cycle;
+\end{scope}
+\begin{scope}[shift={(18.5,5)}]
+\node[anchor=south] at (1.6,1.7) {read tile};
+\foreach \y in {0,1} \draw[gray] (0,\y) -- (3.2,\y);
+\draw[fill=orange!25] (0.4,-0.25) rectangle (1.2,0.25); \node at (0.8,-0.9) {\tiny phase};
+\bs{1.9}{0}{1}{$\frac12$}
+\foreach \y in {0,1} \draw[fill=red!20,draw=red!60!black] (3.2,\y-0.28) arc (-90:90:0.28) -- cycle;
+\end{scope}
+\end{tikzpicture}
+\caption{The three tiles. Blue: couplers with the power that crosses; orange: phase sections; red: detectors; dots: single photons. The two small sections of the link tile hold the correction of Section~\ref{sec:tiles}.}\label{fig:tiles}\end{figure}
+
+\paragraph{GHZ tile.} Six single photons enter twelve guides. Two photons that meet on a 50:50 coupler leave together, so each qubit has both photons in one rail. The next couplers offer one of the two to an announcing guide. One click in each of the
+three announcing pairs erases which rail it was, and leaves $\ket{000}+\ket{111}$ in the other three photons with probability $1/32$, as in \cite{varnava}. Longer nodes are merged from these states.
+\paragraph{Link tile.} One photon from each of two nodes. Four of the ten possible click pairs, half of all cases, act as $\CZ$ between the nodes up to known phases that are multiples of a quarter turn. The other half read both photons in the $Y$ basis. That only
+leaves a known quarter turn on each node, because $\langle0|\pm i\langle1|$ on one photon of a node acts as a phase on the rest. A failed link thus costs two photons and no entanglement; it is tried again with the next pair. With phase $0$ instead of $\pi/2$ the
+same tile merges two nodes into one.
+\paragraph{Read tile.} A phase and a 50:50 coupler measure one photon in the basis $\ket0\pm e^{-i\theta}\ket1$.
+
+\subsection{Programs}
+Let $Z(\alpha)=\mathrm{diag}(1,e^{i\alpha})$. Linking the node of a qubit to a fresh node and reading the old one at phase $\alpha$ with outcome $s$ moves the qubit to the fresh node and applies $X^sHZ(\alpha)$ \cite{rb,dk}. These steps and $\CZ$ links are universal. The
+machine keeps for each lane a flip $x$ and a phase $\phi$, so that the physical state is $Z(\phi)X^x$ times the logical one. A step sets the read tile to
+\begin{equation}\theta=(-1)^x\alpha-\phi-\phi_a,\qquad x\leftarrow s,\qquad \phi\leftarrow\pi x+\phi_b, \end{equation}
+where $x$ on the right is the old flip and $\phi_a,\phi_b$ are the phases the link reported for the old and the new node; a $\CZ$ between lanes adds $\pi$ times the flip of the other lane. At the end the lanes are read in the $0/1$ basis, where only the flips matter. The random outcomes of the detectors
+therefore never reach the answer.
+
+The compiler reads OpenQASM~2.0 with its own parser, lowers all gates to one-qubit gates and $\CZ$, and moves phases through $\CZ$. A general one-qubit gate costs two steps. After four $\CZ$ on one node a lane moves on, which bounds the number of spare photons.
+A second mode puts every phase of the program on a grid $2\pi/M$; a nonzero phase is never rounded to zero but to the smallest step, sign kept. Corrections are quarter turns, so all settings are on the grid.
+
+\section{Tiles by FDTD}\label{sec:tiles}
+Table~\ref{tab:tiles} gives the tiles as simulated. Coupler lengths come from one straight-line fit and were not tuned for the tiles.
+
+\paragraph{A phase that the ideal model hides.} In the middle column of the link tile two guides bend together and swap, while the outer two run straight. In the first simulation the straight guides fell $0.9955$ rad behind. Powers were right and half of the attempts were announced as links, as designed,
+but the gate fidelity of an announced link was only \LinkFbare. A test by success rate or by power would have passed this tile. Driving the phase sections of the two outer guides by the same angle removes the error; all numbers here are from a second simulation with that setting. The rule for a layout: every guide of a column needs
+the same optical length, whether it takes part or not. The GHZ tile needs no correction, because there the idle guides are either empty or lead to a common phase.
+\begin{table}[ht]\centering\begin{tabular}{lll}\toprule
+quantity & FDTD & ideal \\ \midrule
+GHZ tile: announced with probability & \GhzP & 0.03125 \\
+GHZ tile: fidelity of the announced state & \GhzF & 1 \\
+GHZ tile: one photon in the wrong rail & $\GhzFlip$ & 0 \\
+link tile: success & \LinkP & 0.5 \\
+link tile: gate fidelity of a success & \LinkF & 1 \\
+\quad the same on a $0.02\um$ grid, lengths kept & \LinkFfine & 1 \\
+link tile: impossible click pairs (recognised, run discarded) & $\LinkOdd$ & 0 \\
+fidelity at $\pm2\,$nm: link, GHZ & \LinkFedge, \GhzFedge & 1 \\ \bottomrule
+\end{tabular}\caption{The tiles at $1.31\um$. Cell $0.032\um$ unless noted.}\label{tab:tiles}\end{table}
+
+The simulation of a program holds one amplitude per bit pattern of the lanes. Each link multiplies it by the measured amplitudes $E(a,b)$ of the click pair that occurred, not by the ideal sign; each read uses the measured coupler. Outcomes are drawn from the ideal probabilities and each run is weighted by its norm. Photons in
+the wrong rail of the GHZ tile enter as random flips. Loss is not in the state: a missing photon is seen by the detectors and ends the run.
+
+\section{Check against MINSPM}
+MINSPM's circuit simulator~\cite{minspm} parses OpenQASM and holds the state as indices into a small dictionary, exact in $\mathbb Z[\zeta_8,1/\sqrt2]$ for Clifford+T programs. It shares no code with the processor model: parser, lowering, and simulation differ. For each program we compare all amplitudes after the best common
+phase, and separately the readout, which uses the flips only.
+
+\paragraph{Program files.} The corpus has \RegAll\ files: QASMBench~\cite{qasmbench}, generated families, and the circuits of earlier MINSPM and studio work; some circuits occur more than once. \RegOk\ were run, each with two different records of detector outcomes. \RegDiffer\ differ: the largest amplitude difference is $\RegDev$, the largest total variation distance of the readout $\RegTvd$. The
+largest program has \RegLinks\ links. Not run: \RegBig\ with more than 24 qubits, \RegLong\ too long for the state vector, \RegCtl\ with classical control, \RegQthree\ in OpenQASM~3, and \RegRef\ that a reader refuses: files that use an undeclared register, and programs with a reset or a measurement in the middle.
+\paragraph{Random programs.} Of 400 random programs over the whole gate set, \FuzzN\ were compared and \FuzzDiffer\ differ (largest amplitude difference $\FuzzDev$). The others stopped inside MINSPM with an integer overflow at a dictionary of 256 entries, a fault this test found.
+\paragraph{Does the test see errors?} With one gate left out on the processor's side, the comparison fails in \FuzzCaught\ of \FuzzPlanted\ programs whose state that gate changes.
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{2.5pt}\begin{tabular}{lrrrrrrr}\toprule
+program & qubits & links & \multicolumn{1}{c}{difference,} & fidelity, & single photons & photons & survival per photon \\
+ & & & \multicolumn{1}{c}{ideal tiles} & FDTD tiles & spent & to detect & for one run in two\\ \midrule
+\input{qpu_tab_programs.tex}\end{tabular}
+\caption{Programs of the corpus. The last three columns are estimates from the photon bookkeeping: ten spare photons per link, a failed merge throws both parts away.}\label{tab:prog}\end{table}
+\paragraph{Many lanes.} Table~\ref{tab:lanes} runs up to 32 lanes in one state vector on a GPU. MINSPM holds these states sparsely, so the comparison covers every nonzero amplitude.
+\begin{table}[ht]\centering\small\begin{tabular}{rllrrrrr}\toprule lanes & program & tiles & links & tries & fidelity & time (s) & memory (GB)\\ \midrule
+\input{qpu_tab_lanes.tex}\end{tabular}\caption{Large registers, single precision.}\label{tab:lanes}\end{table}
+\paragraph{Phase settings.} With all phases on a grid of $2\pi/M$, the fidelity stays above $0.99$ in \GridEight\ of \GridAll\ programs for $M=8$, \GridSixtyfour\ for $M=64$ and \GridThousand\ for $M=1024$; the lowest values are \GridEightMin, \GridSixtyfourMin\ and \GridThousandMin. Ten-bit phase settings are enough for this corpus.
+
+\section{How many qubits?}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{../julia/MetaFD/results/oneway/oneway.png}
+\caption{Left: error of the programs on the FDTD tiles. Right: chance that all photons of a program arrive, for three values of the loss per photon.}\label{fig:scale}\end{figure}
+Three answers, for three meanings.
+\begin{itemize}[nosep]
+\item \emph{Verified:} 32 lanes, the largest state vector that fits the memory of our GPU host.
+\item \emph{Optics:} on the simulated tiles the error is $\RegEps$ per link on average (lowest fidelity \RegFmin\ over \RegF\ programs), which would allow about \RegHalf\ links at a fidelity of one half. That number holds for couplers fitted on the same grid. With the same lengths on the finer grid one link has an error of $\LinkErrFine$, which allows about \HalfFine\ links. The second number is the fairer guide, because the first rests on a fit that a fabricated coupler will not reproduce without tuning. Fabrication spread itself is not simulated.
+\item \emph{Loss:} a run counts only if every photon that is read arrives. The number of photons grows with links, not lanes (Table~\ref{tab:prog}, Figure~\ref{fig:scale}). At $1\,\%$ loss per photon, one run in two survives with 69 photons, which is a program of about 14 links. This is the real limit of
+the design.
+\end{itemize}
+The way past the last limit is known: encode each qubit so that loss is corrected. Fusion-based schemes tolerate $2.7\,\%$ loss per photon in one published construction \cite{fbqc}. They use tiles like these in a three-dimensional pattern, at a far higher cost in photons. That is the next step of this design, not part of it.
+
+\section{Nonlinear optics: the photon source}
+\label{sec:nl}
+Photons come in pairs from a $\chi^{(2)}$ guide. One-dimensional nonlinear FDTD measures the brightness: a weak seed at the signal wavelength makes an idler wave whose photon number relative to the seed equals the mean number of pairs per mode without a seed, $\sinh^2(gL)$. The simulation agrees with this within $1\,\%$ up to $0.008$ pairs per mode, and within
+$4\,\%$ at $0.03$. Pair sources are random; the GHZ tile assumes single photons on demand, which means announced pairs and switches or a different emitter.
+
+\section{Limits}
+\begin{itemize}[nosep]
+\item The optics are two-dimensional with an effective index. Vertical radiation, wall roughness, and fabrication spread are missing.
+\item Sources give identical single photons and detectors count photons. Both are assumptions. A manufactured platform reports $99.5\,\%$ interference visibility and $99.22\,\%$ fusion fidelity without counting loss \cite{psi}, so imperfect photons would dominate the tile errors above.
+\item Delay lines, switches that select successful tiles, and the electronics that set a phase after a click are not designed. The outer coupler of the GHZ tile is a separate simulated coupler; its guides around the chip are taken as lossless.
+\item There is no error correction in this processor.
+\end{itemize}
+
+\section{Reproduction}
+\begin{lstlisting}
+cd julia/MetaFD
+julia -t auto --project=. scripts/98_oneway.jl qasm program.qasm    # one program, against MINSPM
+julia -t auto --project=. scripts/98_oneway.jl regress              # the corpus
+julia -t auto --project=. scripts/98_oneway.jl fuzz                 # random programs
+julia -t auto --project=. test/runtests.jl oneway                   # tests (stored MINSPM amplitudes)
+\end{lstlisting}
+
+\begin{thebibliography}{99}\small
+\bibitem{klm} E.~Knill, R.~Laflamme, G.~J. Milburn, ``A scheme for efficient quantum computation with linear optics,'' \emph{Nature} \textbf{409}, 46 (2001).
+\bibitem{ralph} T.~C. Ralph, N.~K. Langford, T.~B. Bell, A.~G. White, ``Linear optical controlled-NOT gate in the coincidence basis,'' \emph{Phys.\ Rev.\ A} \textbf{65}, 062324 (2002).
+\bibitem{hofmann} H.~F. Hofmann, S.~Takeuchi, ``Quantum phase gate for photonic qubits using only beam splitters and postselection,'' \emph{Phys.\ Rev.\ A} \textbf{66}, 024308 (2002).
+\bibitem{rb} R.~Raussendorf, H.~J. Briegel, ``A one-way quantum computer,'' \emph{Phys.\ Rev.\ Lett.}\ \textbf{86}, 5188 (2001).
+\bibitem{dk} V.~Danos, E.~Kashefi, P.~Panangaden, ``The measurement calculus,'' \emph{J.\ ACM} \textbf{54}, 8 (2007).
+\bibitem{brownerudolph} D.~E. Browne, T.~Rudolph, ``Resource-efficient linear optical quantum computation,'' \emph{Phys.\ Rev.\ Lett.}\ \textbf{95}, 010501 (2005), arXiv:quant-ph/0405157.
+\bibitem{varnava} M.~Varnava, D.~E. Browne, T.~Rudolph, ``How good must single photon sources and detectors be for efficient linear optical quantum computation?'' \emph{Phys.\ Rev.\ Lett.}\ \textbf{100}, 060502 (2008), arXiv:quant-ph/0702044.
+\bibitem{fbqc} S.~Bartolucci \emph{et al.}, ``Fusion-based quantum computation,'' \emph{Nat.\ Commun.}\ \textbf{14}, 912 (2023).
+\bibitem{psi} PsiQuantum team, ``A manufacturable platform for photonic quantum computing,'' \emph{Nature} (2025), doi:10.1038/s41586-025-08820-7.
+\bibitem{qasmbench} A.~Li, S.~Stein, S.~Krishnamoorthy, J.~Ang, ``QASMBench: a low-level quantum benchmark suite for NISQ evaluation and simulation,'' \emph{ACM Trans.\ Quantum Comput.}\ \textbf{4}, 10 (2023).
+\bibitem{minspm} S.~Koranne, MINSPM QCS, module \code{MINSPMQCS} (\code{src/qspm.jl}) of the \code{minspm\_qae} repository, branch \code{exact-arith-fixes}.
+\bibitem{metafd} Companion paper, ``compact fourth-order nonlinear Maxwell solvers,'' \code{LaTeX/compact4\_nonlinear\_maxwell.tex} in this repository.
+\end{thebibliography}
+\end{document}

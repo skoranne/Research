@@ -1,0 +1,4 @@
+400 random programs, 2 to 9 qubits, 5 to 60 gates from the whole gate set, a user-defined gate and two registers: 396 compared, 0 differ
+  largest amplitude difference 7.7e-14, readout 1.0e-13
+  not run by MINSPM: Dict("InexactError: trunc(UInt8, 256)" => 4)
+  one gate left out on the processor side: difference seen in 246 of 246 programs where it changes the state
