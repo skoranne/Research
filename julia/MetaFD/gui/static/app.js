@@ -134,6 +134,7 @@ export const VIEWS = [
   { id: 'spdc', title: 'SPDC & squeezed light', label: 'SPDC & squeezing', tip: 'Pair rates, JSA, Hadamard-state emission, quadrature squeezing in LiNbO3 metasurfaces' },
   { group: 'Quantum computing' },
   { id: 'qc', title: 'Quantum computer design (QASM → photonic)', label: 'Quantum computer', tip: 'Load OpenQASM, compile to dual-rail photonic / fusion / CV hardware, simulate, optimize' },
+  { id: 'qpu', title: 'Photonic QPU: clocked control signals', label: 'QPU timeline', tip: 'Run OpenQASM on the clocked one-way processor; view, save and load its control signals (TSV or binary) and check them by replay' },
   { group: 'Help' },
   { id: 'guide', title: 'User guide: worked designs', label: 'User guide', tip: 'Step-by-step design tutorials: cloak, metalens, EUV mirror, squeezed light / SPDC, nonlinear metasurfaces, transmons' },
   { id: 'home', title: 'Overview', label: 'Overview' },

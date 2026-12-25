@@ -13,7 +13,7 @@
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\CZ}{\mathrm{CZ}}
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false,breaklines=true}
-\input{qpu_numbers.tex}
+\input{qpu_numbers.tex}\input{qpu_clock.tex}
 \title{Design of a photonic quantum processor:\\ \large from Maxwell's equations to OpenQASM programs}
 \author{S.~Koranne\\ \small companion code: \texttt{julia/MetaFD} (\texttt{src/qpu22.jl}, \texttt{src/chip2d.jl}, \texttt{src/oneway.jl})\\ \small results: \texttt{results/qpu22}, \texttt{results/oneway}}
 \date{December 2026 --- working draft}
@@ -144,8 +144,8 @@ MINSPM's circuit simulator~\cite{minspm} parses OpenQASM and holds the state as 
 phase, and separately the readout, which uses the flips only.
 
 \paragraph{Program files.} The corpus has \RegAll\ files: QASMBench~\cite{qasmbench}, generated families, and the circuits of earlier MINSPM and studio work; some circuits occur more than once. \RegOk\ were run, each with two different records of detector outcomes. \RegDiffer\ differ: the largest amplitude difference is $\RegDev$, the largest total variation distance of the readout $\RegTvd$. The
-largest program has \RegLinks\ links. Not run: \RegBig\ with more than 24 qubits, \RegLong\ too long for the state vector, \RegCtl\ with classical control, \RegQthree\ in OpenQASM~3, and \RegRef\ that a reader refuses: files that use an undeclared register, and programs with a reset or a measurement in the middle.
-\paragraph{Random programs.} Of 400 random programs over the whole gate set, \FuzzN\ were compared and \FuzzDiffer\ differ (largest amplitude difference $\FuzzDev$). The others stopped inside MINSPM with an integer overflow at a dictionary of 256 entries, a fault this test found.
+largest program has \RegLinks\ links. Not run in this comparison of whole states: \RegBig\ with more than 24 qubits, \RegLong\ too long for the state vector, \RegCtl\ with classical control, \RegQthree\ in OpenQASM~3, and \RegRef\ that a reader refuses: files that use an undeclared register, and programs with a reset or a measurement in the middle. Section~\ref{sec:clock} runs most of these.
+\paragraph{Random programs.} Of 400 random programs over the whole gate set, \FuzzN\ were compared and \FuzzDiffer\ differ (largest amplitude difference $\FuzzDev$). At first 4 of them stopped inside MINSPM with an integer overflow at a dictionary of 256 entries. That fault, which this test found, is now corrected.
 \paragraph{Does the test see errors?} With one gate left out on the processor's side, the comparison fails in \FuzzCaught\ of \FuzzPlanted\ programs whose state that gate changes.
 \begin{table}[ht]\centering\small\setlength{\tabcolsep}{2.5pt}\begin{tabular}{lrrrrrrr}\toprule
 program & qubits & links & \multicolumn{1}{c}{difference,} & fidelity, & single photons & photons & survival per photon \\
@@ -157,12 +157,29 @@ program & qubits & links & \multicolumn{1}{c}{difference,} & fidelity, & single 
 \input{qpu_tab_lanes.tex}\end{tabular}\caption{Large registers, single precision.}\label{tab:lanes}\end{table}
 \paragraph{Phase settings.} With all phases on a grid of $2\pi/M$, the fidelity stays above $0.99$ in \GridEight\ of \GridAll\ programs for $M=8$, \GridSixtyfour\ for $M=64$ and \GridThousand\ for $M=1024$; the lowest values are \GridEightMin, \GridSixtyfourMin\ and \GridThousandMin. Ten-bit phase settings are enough for this corpus.
 
+\section{Clocked control}\label{sec:clock}
+The processor is a sequence of settings that depend on clicks, so it needs a controller with a clock. We model one. Each action takes a whole number of cycles: one cycle in a tile, 4 from a photon at a detector to a decision, 3 for a phase to settle, 1 for a switch, with 8 link tiles and 8 read tiles at 1~GHz. These numbers
+are assumptions, not a design of electronics. The controller starts a link when both nodes are free, repeats it as soon as it is known to have failed, and sets a phase as soon as all clicks that it depends on are known.
+\paragraph{Control signals.} Every action is an event with its cycle: a node switched to a lane, a link try and its result, a phase with its 16-bit converter word, a read and its click, a logical bit. A run is stored as a table or as a binary file with 40 bytes per event, and a page of our design program shows it as a timeline. Two checks use the file alone.
+The first tests the timing: no setting before the clicks it depends on, no tile used twice at once, no photon read twice. The second repeats the quantum evolution node by node from the settings and clicks and must arrive at the same readout.
+\paragraph{Wide programs.} The controller holds only the lanes that are alive: a lane appears at its first link and leaves when it is read. The simulation keeps the nonzero amplitudes of these lanes, so its size follows the entanglement at one moment and not the number of qubits. Programs with measurements in the middle, resets, and classical conditions run too.
+For each readout we compare the probability that the processor gives to it with the one MINSPM gives. Of the \ClkAll\ files, \ClkOk\ were compared in this way (\ClkReadouts\ readouts) and \ClkDiffer\ differ; the largest relative difference is $\ClkDev$. \ClkWide\ of them have more than 24 qubits, the widest \ClkQ, and \ClkDyn\ measure or reset in the middle.
+For \ClkRepaired\ files we first declared a register that they use without declaring it. For wide or conditional programs MINSPM applies its gates in an order that keeps few qubits entangled, with gates on different qubits exchanged. Not compared: \ClkEnt\ too entangled for one of the two simulators, \ClkLong\ too long, \ClkQthree\ in OpenQASM~3, and \ClkRef\ refused by a reader. On the FDTD tiles,
+over \ClkFdtdN\ programs, a share of \ClkFdtdMean\ of the runs on average (lowest \ClkFdtdMin) gives a readout that MINSPM allows. That is a weak test for programs that allow every readout.
+\paragraph{Algorithms.} Table~\ref{tab:alg} runs algorithms whose answer can be checked, 1000 shots each. Shor's algorithm finds the factors 3 and 5 of 15 in half of the shots, as it should, since two of its four readouts give no factor. Phase estimation gives the same distribution with five counting qubits and with one qubit that is measured, reset, and used five times.
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrrrrr}\toprule
+algorithm & qubits & lanes & links & cycles & \multicolumn{3}{c}{share of right answers} & FDTD\\
+ & & alive & & & processor & MINSPM & chance & tiles\\ \midrule
+\input{qpu_tab_algorithms.tex}\end{tabular}
+\caption{Algorithms on the clocked processor. Chance: probability that two samples of one distribution differ more than the two histograms do. MINSPM's own sampling cannot hold the 101- and 66-qubit programs in the order in which they are written; there the probabilities of 20 readouts were compared.}\label{tab:alg}\end{table}
+\paragraph{Speed.} Waiting for detectors dominates. With one tile of each kind instead of 8 the run time grows by at most two thirds, but a detector delay of 64 cycles instead of 4 makes it about 14 times longer.
+
 \section{How many qubits?}
 \begin{figure}[t]\centering\includegraphics[width=\textwidth]{../julia/MetaFD/results/oneway/oneway.png}
 \caption{Left: error of the programs on the FDTD tiles. Right: chance that all photons of a program arrive, for three values of the loss per photon.}\label{fig:scale}\end{figure}
 Three answers, for three meanings.
 \begin{itemize}[nosep]
-\item \emph{Verified:} 32 lanes, the largest state vector that fits the memory of our GPU host.
+\item \emph{Verified:} 32 lanes in one state vector, the largest that fits the memory of our GPU host, and up to \ClkQ\ qubits for programs that entangle few lanes at a time.
 \item \emph{Optics:} on the simulated tiles the error is $\RegEps$ per link on average (lowest fidelity \RegFmin\ over \RegF\ programs), which would allow about \RegHalf\ links at a fidelity of one half. That number holds for couplers fitted on the same grid. With the same lengths on the finer grid one link has an error of $\LinkErrFine$, which allows about \HalfFine\ links. The second number is the fairer guide, because the first rests on a fit that a fabricated coupler will not reproduce without tuning. Fabrication spread itself is not simulated.
 \item \emph{Loss:} a run counts only if every photon that is read arrives. The number of photons grows with links, not lanes (Table~\ref{tab:prog}, Figure~\ref{fig:scale}). At $1\,\%$ loss per photon, one run in two survives with 69 photons, which is a program of about 14 links. This is the real limit of
 the design.
@@ -178,7 +195,7 @@ $4\,\%$ at $0.03$. Pair sources are random; the GHZ tile assumes single photons 
 \begin{itemize}[nosep]
 \item The optics are two-dimensional with an effective index. Vertical radiation, wall roughness, and fabrication spread are missing.
 \item Sources give identical single photons and detectors count photons. Both are assumptions. A manufactured platform reports $99.5\,\%$ interference visibility and $99.22\,\%$ fusion fidelity without counting loss \cite{psi}, so imperfect photons would dominate the tile errors above.
-\item Delay lines, switches that select successful tiles, and the electronics that set a phase after a click are not designed. The outer coupler of the GHZ tile is a separate simulated coupler; its guides around the chip are taken as lossless.
+\item Delay lines, switches that select successful tiles, and the electronics that set a phase after a click are not designed; Section~\ref{sec:clock} assumes their speed. The outer coupler of the GHZ tile is a separate simulated coupler; its guides around the chip are taken as lossless.
 \item There is no error correction in this processor.
 \end{itemize}
 
@@ -188,6 +205,10 @@ cd julia/MetaFD
 julia -t auto --project=. scripts/98_oneway.jl qasm program.qasm    # one program, against MINSPM
 julia -t auto --project=. scripts/98_oneway.jl regress              # the corpus
 julia -t auto --project=. scripts/98_oneway.jl fuzz                 # random programs
+julia --project=. scripts/99_qpuclock.jl events program.qasm        # control signals: .qpue and .tsv
+julia -t auto --project=. scripts/99_qpuclock.jl algorithms         # algorithms
+julia -t auto --project=. scripts/99_qpuclock.jl regress            # wide and conditional programs
+julia -t auto --project=. test/runtests.jl qpuclock                 # tests of the controller
 julia -t auto --project=. test/runtests.jl oneway                   # tests (stored MINSPM amplitudes)
 \end{lstlisting}
 

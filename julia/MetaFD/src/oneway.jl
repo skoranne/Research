@@ -16,7 +16,8 @@
 # probabilities and the run is weighted by its norm, which keeps the statistics exact for lossless imperfect tiles.
 module OneWay
 using LinearAlgebra, Random
-import KernelAbstractions as KA
+const HAS_KA = Base.find_package("KernelAbstractions") !== nothing        # only for run_oneway with a backend; the studio does without it
+@static if HAS_KA; import KernelAbstractions as KA; end
 import ..QPU22: permanent
 export Tiles, ideal_tiles, tiles_from, ghz_columns, ghz_analysis, link_columns, link_outcomes, Program, compile, compile_grid, run_oneway, logical_vector, resources, grid_round, coupler
 
@@ -142,12 +143,14 @@ function applyd!(psi::Array, q, r, E)
     Threads.@threads for i in eachindex(psi); @inbounds psi[i] *= e[((i-1)>>(q-1))&1+2*(((i-1)>>(r-1))&1)+1]; end
     psi
 end
+@static if HAS_KA
 KA.@kernel function k1!(psi, q, a, b, c, e)
     k = KA.@index(Global, Linear) - 1; d = 1 << (q - 1); i = ((k >> (q - 1)) << q) | (k & (d - 1)); @inbounds x, y = psi[i+1], psi[i+d+1]; @inbounds psi[i+1] = a * x + b * y; @inbounds psi[i+d+1] = c * x + e * y
 end
 KA.@kernel function kd!(psi, q, r, e); i = KA.@index(Global, Linear); @inbounds psi[i] *= e[((i-1)>>(q-1))&1+2*(((i-1)>>(r-1))&1)+1]; end
 function apply1!(psi, q, U); b = KA.get_backend(psi); k1!(b)(psi, q, eltype(psi).((U[1, 1], U[1, 2], U[2, 1], U[2, 2]))...; ndrange = length(psi) ÷ 2); KA.synchronize(b); psi; end
 function applyd!(psi, q, r, E); b = KA.get_backend(psi); kd!(b)(psi, q, r, ntuple(k -> eltype(psi)(E[(k-1)%2+1, (k-1)÷2+1]), 4); ndrange = length(psi)); KA.synchronize(b); psi; end
+end
 """run_oneway(prog, tiles; rng, T, backend) -> (psi, x, phi, weight, stats). The physical state is prod Z(phi) X^x times the logical one. stats: links, tries, reads, nodes."""
 function run_oneway(pr::Program, t::Tiles; rng = Xoshiro(1), T = ComplexF64, backend = nothing)
     n = pr.n; psi = backend === nothing ? Vector{T}(undef, 1 << n) : KA.allocate(backend, T, 1 << n); fill!(psi, T(2.0^(-n / 2))); x = zeros(Int, n); phi = zeros(n); K = [Matrix{ComplexF64}(I, 2, 2) for _ in 1:n]; tries = reads = 0; cum = cumsum(l.p for l in t.links)

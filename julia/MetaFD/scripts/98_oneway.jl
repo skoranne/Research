@@ -22,7 +22,7 @@ using .OneWay
 const GPU = "gpu" in ARGS; GPU && @eval using CUDA
 backend() = GPU ? Base.invokelatest(() -> CUDA.CUDABackend()) : KA.CPU()
 report(body, name) = open(joinpath(RES, name * ".txt"), "w") do io; body((a...) -> (println(a...); println(io, a...); flush(io); flush(stdout))); end
-const QCS = get(ENV, "MINSPM_QCS", joinpath(homedir(), "GITHUB", "minspm_qae-fix", "src", "qspm.jl"))
+const QCS = get(ENV, "MINSPM_QCS", (p = [joinpath(homedir(), "GITHUB", d, "src", "qspm.jl") for d in ("minspm_qae-dict256", "minspm_qae-fix")]; p[something(findfirst(isfile, p), 2)]))
 load_minspm() = (isfile(QCS) || error("MINSPM not found at $QCS (set MINSPM_QCS)"); @eval include(QCS))
 
 # ------------------------------------------------------------------ tiles

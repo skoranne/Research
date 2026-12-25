@@ -213,10 +213,12 @@ function qc_statements_lines(src::AbstractString)
     [(String(strip(a)), l) for (a, l) in out if !isempty(strip(a))]
 end
 
+# `ops`: a vector to collect the program in order, for a machine with classical control: ("gate", k, cond, val), ("measure", q, cbit, cond, val), ("reset", q, 0, cond, val) with k the index in `gates`, q from 0, classical bits numbered
+# from 0 over all cregs, cond = (first bit, length) of the register tested by `if` or nothing. Without it, `if` is an error and `reset` only a warning.
 """qc_parse(src) -> QcCircuit.  Supported: OPENQASM 2.0; include "qelib1.inc"; qreg/creg; the qelib1 gates in QC_ARITY;
 `gate` definitions (expanded inline, recursively); barrier (ignored); measure (recorded, terminal measurement assumed);
 reset at the start only (no-op on |0…0⟩).  Register-wide arguments broadcast (`h q;`, `cx a, b;` with equal sizes)."""
-function qc_parse(src::AbstractString; maxq::Int = QC_MAXQ)
+function qc_parse(src::AbstractString; maxq::Int = QC_MAXQ, ops = nothing)
     stmts = qc_statements_lines(qc_strip_comments(src))
     qregs = Tuple{String,Int,Int}[]; cregs = Tuple{String,Int}[]
     defs = Dict{String,QcGateDef}()
@@ -257,10 +259,13 @@ function qc_parse(src::AbstractString; maxq::Int = QC_MAXQ)
         ar[1] == length(qs) || throw(ApiError(400, "gate $(name) acts on $(ar[1]) qubit(s), got $(length(qs))"))
         ar[2] == length(params) || throw(ApiError(400, "gate $(name) takes $(ar[2]) parameter(s), got $(length(params))"))
         nm = name == "CX" ? "cx" : name == "U" ? "u3" : name == "u" ? "u3" : name
-        push!(gates, QcGate(nm, qs, params))
+        push!(gates, QcGate(nm, qs, params)); ops === nothing || push!(ops, ("gate", length(gates), cond[]...))
     end
+    cond = Ref{Any}((nothing, 0)); creg(name) = (k = findfirst(c -> c[1] == name, cregs); k === nothing && throw(ApiError(400, "unknown creg $(name)")); (sum(Int[c[2] for c in cregs[1:k-1]]), cregs[k][2]))
     for (st, ln) in stmts
       try
+        cond[] = (nothing, 0)
+        if ops !== nothing && (m = match(r"^if\s*\(\s*([A-Za-z_]\w*)\s*==\s*(\d+)\s*\)\s*(.*)$"s, st)) !== nothing; cond[] = (creg(m[1]), parse(BigInt, m[2])); st = m[3]; end
         if startswith(st, "OPENQASM")
             occursin(r"OPENQASM\s+2", st) || push!(warns, "only OpenQASM 2.0 is supported; got \"$(st)\"")
         elseif startswith(st, "include")
@@ -292,8 +297,12 @@ function qc_parse(src::AbstractString; maxq::Int = QC_MAXQ)
             for (k, q) in enumerate(qs)
                 lab = cm === nothing ? strip(m[2]) : cm[2] === nothing ? "$(cm[1])[$(k-1)]" : strip(m[2])
                 push!(measures, (q, lab))
+                if ops !== nothing
+                    cm === nothing && throw(ApiError(400, "bad classical bit in \"$(st)\"")); c0, cl = creg(cm[1]); i = cm[2] === nothing ? k - 1 : parse(Int, cm[2]); i < cl || throw(ApiError(400, "classical bit out of range in \"$(st)\"")); push!(ops, ("measure", q, c0 + i, cond[]...))
+                end
             end
         elseif startswith(st, "reset")
+            if ops !== nothing; for q in resolve(strip(st[6:end])); push!(ops, ("reset", q, 0, cond[]...)); end; continue; end
             isempty(gates) || push!(warns, "reset after gates is not supported (ignored): $(st)")
         elseif startswith(st, "if")
             throw(ApiError(400, "classically controlled operations (if) are not supported: $(st)"))

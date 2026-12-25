@@ -1,0 +1,7 @@
+Run time in cycles, mean of 10 runs (clock numbers are assumptions: 1 cycle = 1 ns, detector 4, phase settling 3, switch 1 cycles unless varied)
+  bv100           tiles of each kind 1:    1293  2:    1042  4:     852  8:     764  32:     712 | 8 tiles, detector delay 1:     268  16:    2745  64:   10670
+  grover5         tiles of each kind 1:    8139  2:    7482  4:    6714  8:    6282  32:    6187 | 8 tiles, detector delay 1:    2132  16:   22893  64:   89339
+  shor15          tiles of each kind 1:    1419  2:    1320  4:    1204  8:    1110  32:    1043 | 8 tiles, detector delay 1:     386  16:    4024  64:   15684
+  qpe5            tiles of each kind 1:     886  2:     851  4:     805  8:     754  32:     650 | 8 tiles, detector delay 1:     260  16:    2740  64:   10684
+  qpe5_iterative  tiles of each kind 1:     326  2:     310  4:     302  8:     302  32:     302 | 8 tiles, detector delay 1:     115  16:    1068  64:    4135
+  adder32         tiles of each kind 1:   12438  2:   11447  4:   10428  8:    9619  32:    8776 | 8 tiles, detector delay 1:    3281  16:   34997  64:  136507

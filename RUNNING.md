@@ -123,6 +123,7 @@ take a section argument; the header comment of each script lists its sections.
 | `96_tls_qpu` | erbium-ion processor linked by photons, [[22,2,6]] code on 32 qubits: design tool, error rates, 32-qubit state vector (GPU host) | `julia -t auto --project=. scripts/96_tls_qpu.jl design` |
 | `97_qpu22` | 2 × 2 photonic processor: whole chip in 2D FDTD (GPU host), then gates, CNOT, cluster state and Grover search from its amplitudes | `julia -t auto --project=. scripts/97_qpu22.jl photons` |
 | `98_oneway` | one-way photonic processor: run an OpenQASM 2.0 file and compare with MINSPM; corpus regression, random programs, paper numbers | `julia -t auto --project=. scripts/98_oneway.jl qasm FILE.qasm` |
+| `99_qpuclock` | clocked one-way processor: control signals of a program as `results/qpuclock/NAME.qpue` and `.tsv` (load them in the studio, page "QPU timeline"); algorithms and corpus against MINSPM (`algorithms`, `regress`) | `julia --project=. scripts/99_qpuclock.jl events FILE.qasm` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
 Heavy runs belong on spark (`/scratch1/skoranne/RESEARCH_MM/Research`), wrapped the same way every time:

@@ -303,3 +303,22 @@ pre.code { margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.
 .gal-scroll { overflow-x: auto; }
 .gal-cards .stat .v { font-size: 15px; }
 .gal-cards { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+/* QPU timeline */
+.qpu-left { width: 330px; }
+.qpu-head { padding: 10px 14px 6px; flex: none; }
+.qpu-tl { position: relative; height: calc(100% - 74px); min-height: 260px; margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.qpu-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.qpu-tip { position: absolute; display: none; width: 310px; padding: 5px 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; font-size: 12px; pointer-events: none; }
+.qpu-info { margin-top: 6px; color: var(--dim); }
+.qpu-bits { white-space: pre-wrap; overflow-wrap: anywhere; }
+.qpu-hist { max-width: 900px; }
+.qpu-bar { display: flex; align-items: center; gap: 6px; width: clamp(110px, 13vw, 240px); }
+.qpu-bar i { height: 11px; border-radius: 0 3px 3px 0; min-width: 1px; }
+.qpu-bar span { font-variant-numeric: tabular-nums; }
+.qpu-left .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.qpu-left .grid3 input { width: 100%; }
+.qpu-head .cards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.qpu-head .card { padding: 7px 10px; }
+.qpu-head .stat .v { font-size: 16px; }
+.qpu-head .card:last-child { grid-column: span 2; }
