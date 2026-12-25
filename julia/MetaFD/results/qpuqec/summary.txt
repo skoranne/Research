@@ -1,0 +1,25 @@
+Chance that a block of 8 rounds of checks loses a logical operator of one kind (upper line: loss per photon), 1000 samples; 7 spare photons per link. d of the lifted Fano planes is an upper bound found by search.
+code                              [[n,k,d]]  photons*    0.002  0.003  0.004  0.005  0.006  0.008   0.01
+surface d=5                      [[25,1,5]]     1894     0.007  0.027  0.073  0.168  0.328  0.671  0.897
+surface d=9                      [[81,1,9]]     6542       0.0    0.0  0.005  0.024  0.129  0.604  0.945
+surface d=13                   [[169,1,13]]    13974       0.0    0.0  0.001  0.007   0.05  0.592   0.98
+bicycle                         [[72,12,6]]      690     0.003  0.018  0.096  0.338  0.741  0.999    1.0
+bicycle                       [[144,12,12]]     1380       0.0    0.0    0.0  0.007  0.115  0.996    1.0
+PG(2,2) even                      [[7,1,3]]     1008     0.162   0.33  0.492  0.651  0.779  0.935  0.984
+PG(2,4)                          [[22,2,6]]     2115     0.034  0.136  0.369  0.636  0.864  0.994    1.0
+PG(2,8)                        [[74,18,10]]     1267     0.243  0.933  0.999    1.0    1.0    1.0    1.0
+PG(2,2) product                 [[98,18,4]]      626     0.157  0.425  0.722   0.93   0.99    1.0    1.0
+Fano x3 (8, 17) (16, 6)        [[42,6,<=6]]      805     0.005  0.026  0.088  0.307  0.685  0.995    1.0
+Fano x4 (25, 19) (15, 10)      [[56,6,<=8]]     1073       0.0  0.004  0.023  0.153    0.5  0.994    1.0
+Fano x6 (15, 31) (4, 40)      [[84,6,<=10]]     1610       0.0    0.0  0.001  0.021  0.209  0.995    1.0
+Fano x7 (23, 34) (37, 6)      [[98,6,<=12]]     1878       0.0  0.001  0.001  0.007  0.139  0.988    1.0
+* photons read per logical qubit and round of checks, both kinds of checks, spare photons included
+Best number of spare photons per link for a data node of a code with 3 checks per qubit (5 links):
+  loss 0.0001: 13 spare,  66 photons, node erased with probability 0.0082
+  loss 0.0010:  9 spare,  46 photons, node erased with probability 0.0636
+  loss 0.0030:  8 spare,  41 photons, node erased with probability 0.1583
+  loss 0.0100:  6 spare,  31 photons, node erased with probability 0.3847
+PG(2,2): [[8,0,4]], checks of 4 qubits; the qubit common to all checks needs a node with 9 links
+PG(2,4): [[22,2,6]], checks of 6 qubits; the qubit common to all checks needs a node with 23 links
+PG(2,8): [[74,18,10]], checks of 10 qubits; the qubit common to all checks needs a node with 75 links
+PG(2,16): [[274,110,18]], checks of 18 qubits; the qubit common to all checks needs a node with 275 links

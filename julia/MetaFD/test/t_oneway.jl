@@ -76,7 +76,7 @@ end
     I0 = link_outcomes(OW.link_matrix()); d(k) = 0.5 * 0.5 + 0.5 * sum(sum(abs2.(l.X) + abs2.(l.Y)) for l in I0 if l.link == k) / 4                       # half of the pairs do not interfere: runs that survive
     @test sum(run_oneway(p, ideal_tiles(; vis = 0.5); rng = Xoshiro(s)).weight for s in 1:N) / N ≈ (d(true) / (1 - d(false)))^length(p.steps) atol = 0.03
     @test f(1.0) ≈ 1; @test 0.9 < f(0.95) < 0.99; @test f(0.7) < f(0.95)
-    c = resources(OW.compile(2, Any[(H, (1,)), (:cz, (1, 2)), (H, (2,))]); k = 2, eta = 0.9); @test c.links == length(OW.compile(2, Any[(H, (1,)), (:cz, (1, 2)), (H, (2,))]).steps); @test c.photons_read == c.nodes + 4c.links; @test c.survive ≈ 0.9^c.photons_read; @test c.short ≈ 1 - 0.75^c.links
+    c = resources(OW.compile(2, Any[(H, (1,)), (:cz, (1, 2)), (H, (2,))]); k = 2, eta = 0.9); @test c.links == length(OW.compile(2, Any[(H, (1,)), (:cz, (1, 2)), (H, (2,))]).steps); @test c.photons == c.nodes + 4c.links; @test resources(OW.compile(2, Any[(H, (1,)), (:cz, (1, 2)), (H, (2,))]); k = 5).photons == c.nodes + 10c.links; @test c.survive ≈ 0.9^c.photons; @test c.short ≈ 1 - 0.75^c.links
 end
 @testset "tiles from the FDTD runs" begin       # stored amplitudes (results/oneway/tiles.json): success rates alone do not show a wrong phase, so the gate itself is checked
     function link_of(file, f = 2)

@@ -5,6 +5,7 @@
 #     algorithms              algorithms with a known answer: decoded readout of the processor and of MINSPM, 1000 shots each (algorithms.txt)
 #     events FILE [M]         one run with its control signals: results/qpuclock/NAME.qpue (binary), NAME.tsv, checked by replaying the signals alone
 #     tex                     numbers and table of the paper (LaTeX/qpu_clock.tex, qpu_tab_algorithms.tex) from the results
+#     big                     four programs of 1024 qubits against MINSPM (big.txt, big.csv)
 #     clock                   run time against the number of tiles and the detector delay (clock.txt)
 # MINSPM_QCS = path of MINSPM's qspm.jl. M = phase grid 2 pi / M (0 = exact phases; default for `events` 65536, one step of the 16-bit DAC).
 ENV["GKSwstype"] = "100"
@@ -106,13 +107,13 @@ function chi2(a, b)
     na, nb = sum(values(a)), sum(values(b)); x = 0.0; for g in G; u = sum(get(a, k, 0) for k in g); v = sum(get(b, k, 0) for k in g); x += (u * sqrt(nb / na) - v * sqrt(na / nb))^2 / (u + v); end
     d = length(G) - 1; d == 0 && return (x, 0, 1.0); z = ((x / d)^(1 / 3) - (1 - 2 / 9d)) / sqrt(2 / 9d); f(y) = exp(-y^2 / 2) / sqrt(2π); hs = range(z, max(z, 0) + 10; length = 20001); (x, d, clamp(sum(f, hs) * step(hs), 0.0, 1.0))
 end
-shots(pl, n, t; M = 0, seed0 = 0, cut = 1e-26) = (R = Vector{Any}(undef, n); Threads.@threads :dynamic for k in 1:n; R[k] = run_clocked(pl, t; seed = seed0 + k, M, cut); end; R)
+shots(pl, n, t; M = 0, seed0 = 0, cut = 1e-26, clock = Clock()) = (R = Vector{Any}(undef, n); Threads.@threads :dynamic for k in 1:n; R[k] = run_clocked(pl, t; seed = seed0 + k, M, cut, clock); end; R)
 function algorithms_(say; N = 1000)
     load_minspm(); F = fdtd_tiles(); S = Main.MINSPMQCS; dir = mkpath(joinpath(@__DIR__, "..", "gui", "static", "qpu"))
     say("Algorithms on the clocked processor, $N shots each (FDTD tiles: fewer when a shot is slow). right = share of shots with the right answer. MINSPM = its own $N shots; chance = probability that two samples of one distribution differ more (two-sample chi-square)."); say("FDTD = tiles from the field simulation and every phase on the 16-bit DAC grid 2 pi / 65536.")
     csv = open(joinpath(RES99, "algorithms" * arg99(1, "") * ".csv"), "w"); println(csv, "program,qubits,links,cycles,peak_lanes,right_qpu,right_minspm,chance,worst_rel_dev,right_fdtd,shots_fdtd")
     ref_ = Dict{String,Any}(); for (name, what, src, good) in programs()
-        occursin(arg99(1, ""), name) || continue; write(joinpath(dir, name * ".qasm"), "// ", what, "\n", src); pl = qasm_plan(src); R = shots(pl, N, ideal_tiles()); h(R) = (d = Dict{String,Int}(); for r in R; k = bitstr(r.cbits); d[k] = get(d, k, 0) + 1; end; d); q = h(R); ok(d) = sum(v for (k, v) in d if good(parse(BigInt, k; base = 2)); init = 0) / sum(values(d))
+        occursin(arg99(1, ""), name) || continue; write(joinpath(dir, name * ".qasm"), "// ", what, "\n", src); pl = qasm_plan(src); R = shots(pl, N, ideal_tiles(); clock = Clock(spare = 20)); h(R) = (d = Dict{String,Int}(); for r in R; k = bitstr(r.cbits); d[k] = get(d, k, 0) + 1; end; d); q = h(R); ok(d) = sum(v for (k, v) in d if good(parse(BigInt, k; base = 2)); init = 0) / sum(values(d))
         c = Base.invokelatest(S.parse_qasm, src); ord, ids = Base.invokelatest(minspm_order, c); worst = maximum(abs(expm1(r.logp - Base.invokelatest(minspm_record, c, ord, ids, r))) for r in R[1:20])
         m = c.n_qubits <= 24 ? Dict(filter(isdigit, k) => v for (k, v) in Base.invokelatest(() -> S.simulate_shots(c; shots = N, seed = 7).counts)) : nothing; ch = m === nothing ? NaN : chi2(q, m)[3]
         m === nothing || (ref_[name] = OCSCAD.obj("shots" => N, "counts" => OCSCAD.obj(sort(collect(m); by = x -> (-x[2], x[1]))...)))
@@ -123,12 +124,12 @@ function algorithms_(say; N = 1000)
     close(csv); arg99(1, "") == "" && write(joinpath(dir, "minspm.json"), OCSCAD.json_string(OCSCAD.obj(sort(collect(ref_); by = first)...)), "\n")
 end
 SEC99 == "algorithms" && report99(algorithms_, "algorithms" * arg99(1, ""))
-jsonmeta(name, src, pl, r, M, c) = OCSCAD.json_string(OCSCAD.obj("name" => name, "qubits" => pl.n, "readout" => bitstr(r.bits), "cbits" => bitstr(r.cbits), "M" => M, "detect" => c.detect, "settle" => c.settle, "route" => c.route, "links" => c.links, "reads" => c.reads, "assumed" => "clock numbers are assumptions"))
+jsonmeta(name, src, pl, r, M, c) = OCSCAD.json_string(OCSCAD.obj("name" => name, "qubits" => pl.n, "readout" => bitstr(r.bits), "cbits" => bitstr(r.cbits), "M" => M, "detect" => c.detect, "settle" => c.settle, "route" => c.route, "links" => c.links, "reads" => c.reads, "spare" => c.spare, "logp" => r.logp, "assumed" => "clock numbers are assumptions"))
 if SEC99 == "events"
-    file = arg99(1, ""); M = parse(Int, arg99(2, "65536")); name = splitext(basename(file))[1]; src = read(file, String); pl = qasm_plan(src); c = Clock(); r = run_clocked(pl; M, trace = true, clock = c); meta = jsonmeta(name, src, pl, r, M, c)
+    file = arg99(1, ""); M = parse(Int, arg99(2, "65536")); name = splitext(basename(file))[1]; src = read(file, String); pl = qasm_plan(src); c = Clock(); r = nothing; for s in 1:200; global r = run_clocked(pl; M, trace = true, clock = c, seed = s); r.stats.ok && break; end; r.stats.ok || error("no run with enough spare photons"); meta = jsonmeta(name, src, pl, r, M, c)
     write_events(joinpath(RES99, name * ".qpue"), r.events, pl.n, c; meta); write_tsv(joinpath(RES99, name * ".tsv"), r.events, pl.n, c; meta); a = read_events(joinpath(RES99, name * ".qpue")); b = read_tsv(joinpath(RES99, name * ".tsv")); a.events == r.events == b.events || error("files differ")
     bad = check_events(a.events, c); p = replay(a.events); got = [get(p.bits, q, 0) for q in 1:pl.n]
-    println(length(r.events), " events, ", r.stats, "\nbroken timing rules: ", length(bad), isempty(bad) ? "" : " " * first(bad), "\nreplayed from the file alone: ", got == r.bits ? "same readout " : "OTHER READOUT ", bitstr(got), ", probability ", exp(p.logp), " (run ", exp(r.logp), ")")
+    println(length(r.events), " events, ", r.stats, "\nbroken timing rules: ", length(bad), isempty(bad) ? "" : " " * first(bad), "\nreplayed from the file alone: ", got == r.bits && abs(p.logp - r.logp) < 1e-6 ? "same readout and probability " : "OTHER READOUT OR PROBABILITY ", bitstr(got), ", probability ", exp(p.logp), " (run ", exp(r.logp), ")")
 end
 function clock_(say)
     say("Run time in cycles, mean of 10 runs (clock numbers are assumptions: 1 cycle = 1 ns, detector 4, phase settling 3, switch 1 cycles unless varied)")
@@ -148,4 +149,28 @@ function tex99()
         for l in readlines(joinpath(RES99, "algorithms.csv"))[2:end]; c = split(l, ','); g(x) = isempty(x) ? "--" : @sprintf("%.3f", parse(Float64, x)); println(io, W[c[1]], " & ", join((c[2], c[5], c[3], c[4], g(c[6]), g(c[7]), g(c[8]), g(c[10])), " & "), " \\\\"); end; println(io, "\\bottomrule")
     end
 end
-SEC99 == "tex" && tex99()
+"Programs of 1024 qubits; 20 spare photons per link."
+function big_(say; n = 1024, K = 10)
+    load_minspm(); H = "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[$n];"; rng = Xoshiro(3); cz_ = join("cz q[$(i - 1)],q[$i];" for i in 1:n-1); csv = open(joinpath(RES99, "big.csv"), "w"); println(csv, "program,qubits,peak_lanes,links,cycles,photons,worst_rel_dev,runs,ok")
+    P = [("GHZ state", H * "h q[0];" * join("cx q[$(i - 1)],q[$i];" for i in 1:n-1)), ("Bernstein--Vazirani", QPUPrograms.bv(n - 1, sum(big(1) << i for i in 0:3:n-2))), ("511-bit adder", QPUPrograms.adder(n ÷ 2 - 1, big(3)^300, big(7)^170)),
+         ("chain of CZ and random rotations", H * "h q;" * cz_ * join("ry($(rand(rng))) q[$i];" for i in 0:n-1) * cz_ * join("rx($(rand(rng))) q[$i];" for i in 0:n-1))]
+    for (nm, src) in P
+        pl = qasm_plan(src; maxq = 2000); c = Base.invokelatest(Main.MINSPMQCS.parse_qasm, src); h, ids = Base.invokelatest(minspm_order, c); R = Vector{Any}(undef, K); Threads.@threads for k in 1:K; R[k] = run_clocked(pl; clock = Clock(spare = 20), seed = k); end; w = 0.0; t0 = time(); m = 0
+        for r in R; w = max(w, abs(expm1(r.logp - Base.invokelatest(minspm_record, c, h, ids, r)))); m += 1; time() - t0 > 40 && break; end; s = R[1].stats; w < 1e-7 || error("$nm differs")
+        say(@sprintf("%-34s %d qubits, %d lanes alive, %d links, %d cycles, %d photons; %d readouts against MINSPM: within %.1e; runs that had enough spare photons: %d of %d", nm, pl.n, s.peak_lanes, s.links, s.cycles, s.photons, m, w, count(r -> r.stats.ok, R), K)); println(csv, join((nm, pl.n, s.peak_lanes, s.links, s.cycles, s.photons, @sprintf("%.1e", w), m, count(r -> r.stats.ok, R)), ",")); flush(csv)
+    end; close(csv)
+end
+SEC99 == "big" && report99(big_, "big")
+texnum(x) = (v = parse(Float64, x); v == 0 ? "0" : (e = floor(Int, log10(v)); @sprintf("\$%.0f\\cdot10^{%d}\$", v / 10.0^e, e)))
+function tex_more()
+    low(x) = parse(Float64, x) == 0 ? "\$<0.001\$" : parse(Float64, x) == 1 ? "\$>0.999\$" : x
+    L = joinpath(@__DIR__, "..", "..", "..", "LaTeX"); rows(f) = [split(l, ',') for l in readlines(f)[2:end]]
+    open(joinpath(L, "qpu_tab_big.tex"), "w") do io; for r in rows(joinpath(RES99, "big.csv")); println(io, join((r[1:6]..., texnum(r[7])), " & "), "\\\\"); end; println(io, "\\bottomrule"); end
+    open(joinpath(L, "qpu_tab_qec.tex"), "w") do io
+        for (key_, nm) in (("surface d=9", "surface"), ("bicycle:72", "bicycle"), ("bicycle:144", "bicycle"), ("PG(24)", "\$\\mathrm{PG}(2,4)\$"), ("PG(28)", "\$\\mathrm{PG}(2,8)\$"), ("Fano x3", "lifted Fano, \$m=3\$"), ("Fano x4", "lifted Fano, \$m=4\$"), ("Fano x6", "lifted Fano, \$m=6\$"), ("Fano x7", "lifted Fano, \$m=7\$"))
+            k = split(key_, ':'); r = only(filter(r -> startswith(r[1], k[1]) && !occursin("even", r[1]) && (length(k) == 1 || r[2] == k[2]), rows(joinpath(@__DIR__, "..", "results", "qpuqec", "loss.csv")))); up = startswith(r[1], "Fano") && r[2] != "42" ? "{\\le}" : ""
+            println(io, join((nm, "\$[[$(r[2]),$(r[3]),$up$(r[4])]]\$", r[5], low(r[6]), low(r[7]), low(r[9]), low(r[11])), " & "), "\\\\")
+        end; println(io, "\\bottomrule")
+    end
+end
+SEC99 == "tex" && (tex99(); tex_more())

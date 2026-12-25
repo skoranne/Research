@@ -23,16 +23,17 @@ function qpu_run(b)
     seed = getint(b, "seed", 1; lo = 0, hi = 2^31); shots = getint(b, "shots", 200; lo = 0, hi = 5000); c = qpu_clock(b); name = qc_name(b)
     pl = qasm_plan(src; maxq = 2000); pl.n >= 1 || throw(ApiError(400, "no qubits")); length(pl.ops) <= QPU_MAXOPS || throw(ApiError(400, "$(length(pl.ops)) operations; the page takes $(QPU_MAXOPS)"))
     qpu_guard() do
-        r = QPUClock.run_clocked(pl; clock = c, M, seed, trace = true, limit = QPU_SECONDS); s = r.stats; length(r.events) <= QPU_MAXEVENTS || throw(ApiError(400, "$(length(r.events)) events; the page takes $(QPU_MAXEVENTS)"))
+        r = QPUClock.run_clocked(pl; clock = c, M, seed, trace = true, limit = QPU_SECONDS); t1 = time(); while !r.stats.ok && time() - t1 < QPU_SECONDS / 2; seed += 1; r = QPUClock.run_clocked(pl; clock = c, M, seed, trace = true, limit = QPU_SECONDS); end; s = r.stats      # a run that is out of spare photons is repeated, as the machine would
+        length(r.events) <= QPU_MAXEVENTS || throw(ApiError(400, "$(length(r.events)) events; the page takes $(QPU_MAXEVENTS)"))
         cls = pl.nc > 0; word(r) = qpu_bits(cls ? r.cbits : r.bits)
-        meta = JSON.json(Dict("name" => name, "qubits" => pl.n, "readout" => qpu_bits(r.bits), "cbits" => qpu_bits(r.cbits), "M" => M, "seed" => seed, "detect" => c.detect, "settle" => c.settle, "route" => c.route, "links" => c.links, "reads" => c.reads))
+        meta = JSON.json(Dict("name" => name, "qubits" => pl.n, "readout" => qpu_bits(r.bits), "cbits" => qpu_bits(r.cbits), "M" => M, "seed" => seed, "detect" => c.detect, "settle" => c.settle, "route" => c.route, "links" => c.links, "reads" => c.reads, "spare" => c.spare, "logp" => r.logp))
         io = IOBuffer(); QPUClock.write_events(io, r.events, pl.n, c; meta); bin = take!(io); QPUClock.write_tsv(io, r.events, pl.n, c; meta); tsv = String(take!(io)); counts = Dict{String,Int}(); t0 = time(); done = 0; nt = Threads.nthreads()
         while done < shots && time() - t0 < QPU_SECONDS / 2                         # runs in parallel; fewer than asked for when they are slow
             W = Vector{String}(undef, min(8nt, shots - done)); Threads.@threads for k in eachindex(W); W[k] = word(QPUClock.run_clocked(pl; M, seed = seed + done + k)); end; done += length(W); for w in W; counts[w] = get(counts, w, 0) + 1; end
         end
         top = first(sort!(collect(counts); by = x -> (-x[2], x[1])), 32)
         Dict("name" => name, "file" => base64encode(bin), "tsv" => tsv, "word" => word(r), "register" => cls ? "classical bits" : "qubits", "prob" => exp(r.logp), "shots" => done, "distinct" => length(counts), "counts" => [Dict("bits" => k, "n" => v) for (k, v) in top],
-             "stats" => Dict("qubits" => pl.n, "events" => length(r.events), "cycles" => s.cycles, "us" => s.cycles / c.MHz, "links" => s.links, "tries" => s.tries, "nodes" => s.nodes, "reads" => s.reads, "peak_lanes" => s.peak_lanes, "short" => s.short, "spare" => c.spare))
+             "stats" => Dict("qubits" => pl.n, "events" => length(r.events), "cycles" => s.cycles, "us" => s.cycles / c.MHz, "links" => s.links, "tries" => s.tries, "nodes" => s.nodes, "reads" => s.reads, "peak_lanes" => s.peak_lanes, "short" => s.short, "ok" => s.ok, "photons" => s.photons, "spare" => c.spare))
     end
 end
 "Verify a control file by itself. Whatever is in the file, a bad one ends with a 400."
@@ -41,10 +42,10 @@ function qpu_check(b)
     d = try isempty(f) ? QPUClock.read_tsv(IOBuffer(t)) : QPUClock.read_events(IOBuffer(base64decode(f))) catch e; throw(ApiError(400, "not a QPU control file: " * first(sprint(showerror, e), 200))); end
     ev = d.events; isempty(ev) && throw(ApiError(400, "the file holds no events")); length(ev) <= QPU_MAXEVENTS || throw(ApiError(400, "too many events")); 1 <= d.lanes <= 100_000 || throw(ApiError(400, "number of lanes"))
     m = try JSON.parse(d.meta) catch; nothing end; m isa AbstractDict || (m = Dict{String,Any}()); c = qpu_clock(Dict("clock" => m)); lim = 4 * d.lanes + length(ev)
-    all(e -> 1 <= e.type <= 9 && e.node <= lim && e.node2 <= lim && isfinite(e.phase) && (e.type == QPUClock.HERALD ? (e.result & 0x7f) < 10 : e.result <= 1), ev) || throw(ApiError(400, "the file holds impossible events"))
+    all(e -> e.cycle < 2^53 && 1 <= e.type <= 10 && e.node <= lim && e.node2 <= lim && isfinite(e.phase) && (e.type == QPUClock.HERALD ? (e.result & 0x7f) < 10 : e.result <= 1), ev) || throw(ApiError(400, "the file holds impossible events"))
     bad = QPUClock.check_events(ev, c); out = Dict{String,Any}("events" => length(ev), "lanes" => d.lanes, "MHz" => d.MHz, "meta" => m, "broken_rules" => bad, "timing_ok" => isempty(bad))
     try
-        p = QPUClock.replay(ev); w = qpu_bits([get(p.bits, q, 0) for q in 1:d.lanes]); out["replayed"] = w; out["prob"] = exp(p.logp); out["replay_ok"] = get(m, "readout", w) == w
+        p = QPUClock.replay(ev); w = qpu_bits([get(p.bits, q, 0) for q in 1:d.lanes]); out["replayed"] = w; out["prob"] = exp(p.logp); lp = get(m, "logp", nothing); same = !(lp isa Real) || abs(p.logp - lp) < 1e-6; out["replay_ok"] = get(m, "readout", w) == w && same; same || (out["replay_error"] = "the settings in the file give this readout another probability than the run recorded")
     catch e; out["replay_ok"] = false; out["replay_error"] = first(sprint(showerror, e), 300); end
     out
 end

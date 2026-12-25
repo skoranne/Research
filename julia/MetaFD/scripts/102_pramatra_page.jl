@@ -1,0 +1,23 @@
+# Builds web/pramatra/index.html from web/pramatra/template.html and the results of scripts 97, 98, 99 and 100. No number of the page's charts and tables is typed by hand.
+#   julia --project=. scripts/102_pramatra_page.jl
+isempty(ARGS) && push!(ARGS, "none"); include(joinpath(@__DIR__, "99_qpuclock.jl")); include(joinpath(@__DIR__, "..", "src", "qpuqec.jl"))
+using Base64
+R_(p...) = joinpath(@__DIR__, "..", "results", p...); WEB = joinpath(@__DIR__, "..", "..", "..", "web", "pramatra"); js(x) = OCSCAD.json_string(x)
+io = open(R_("qpu22", "field_cnot.bin")); dims = read!(io, zeros(Int32, 2)); F = read!(io, zeros(UInt8, dims...)); close(io)      # first index across the guides or along the chip
+size(F, 1) < size(F, 2) && (F = permutedims(F)); w, h = size(F)
+d = read(R_("oneway", "design.txt"), String); at(re) = parse(Float64, match(re, d)[1]); centre = split(split(d, "1.310 um:")[2], "1.312 um:")[1]; c1(re) = parse(Float64, match(re, centre)[1]); ph = maximum(abs(parse(Float64, m[1])) for m in eachmatch(r"phase error ([+-][\d.]+)", d))
+A = [split(l, ',') for l in readlines(R_("qpuclock", "algorithms.csv"))[2:end]]; names_ = Dict("bv100" => "Bernstein–Vazirani", "grover5" => "Grover search", "shor15" => "Shor, factor 15", "qpe5" => "Phase estimation", "qpe5_iterative" => "Phase estimation, one reused qubit", "adder32" => "32-bit adder"); p1(x) = x == "" ? "–" : @sprintf("%.1f%%", 100parse(Float64, x))
+alg = [[names_[a[1]], a[2], p1(a[6]), p1(a[7]), p1(a[10])] for a in A]
+t = split(split(read(R_("qpuclock", "algorithms.txt"), String), "\nshor15")[2], "\n"); hist_(k) = Dict(m[1] => parse(Int, m[2]) for m in eachmatch(r"(\d+): (\d+)", t[findfirst(l -> occursin("readouts $k", l), t)])); hq, hm = hist_("QPU"), hist_("MINSPM"); hist = [["reads $k", hq[k], get(hm, k, 0)] for k in sort(collect(keys(hq)); by = x -> parse(Int, x))]
+ev = read_events(R_("qpuclock", "shor15.qpue")); E = [[Int(e.cycle), Int(e.type), Int(e.lane), e.lane2 == 0xffff ? -1 : Int(e.lane2), Int(e.result), round(e.phase; digits = 3)] for e in ev.events]
+q = "OPENQASM 2.0;\ninclude \"qelib1.inc\";\n"; n = 192; rng = Xoshiro(1); grid = q * "qreg q[$n];h q;" * join(join("cz q[$(16i + j)],q[$(16i + j + 1)];" for i in 0:11 for j in (l % 2):2:14) * join("cz q[$(16i + j)],q[$(16i + j + 16)];" for i in (l % 2):2:10 for j in 0:15) * join("rx($(rand(rng))) q[$k];" for k in 0:n-1) for l in 0:3)
+ghz = q * "qreg q[$n];h q[0];" * join("cx q[$(i - 1)],q[$i];" for i in 1:n-1); sci(x) = x > 0.001 ? @sprintf("%.2g%%", 100x) : (e = floor(Int, log10(x)); "10<sup>$e</sup>")
+function size_row(nm, src); c, g = 0, nothing; n, G = qasm_gates(src; maxq = 10^4); r = resources(compile(n, G)); [nm, string(r.links), string(r.photons), sci(0.999^r.photons), sci(big(0.99)^r.photons)]; end
+sizes = [size_row("GHZ state", ghz), size_row("Grid circuit, 4 rounds", grid), size_row("95-bit adder", QPUPrograms.adder(95, big(3)^59, big(7)^33))]
+L = [split(l, ',') for l in readlines(R_("qpuqec", "loss.csv"))]; eps_ = parse.(Float64, L[1][6:end]); pick = [("Fano x7", "lifted Fano plane"), ("bicycle", "bicycle code"), ("surface d=9", "surface code"), ("PG(24)", "plane of order 4"), ("PG(28)", "plane of order 8")]
+loss = [(r = last(filter(x -> startswith(x[1], k) && !occursin("even", x[1]), L)); OCSCAD.obj("name" => "$nm [[$(r[2]),$(r[3]),$(startswith(k, "Fano") ? "≤" : "")$(r[4])]]", "p" => parse.(Float64, r[6:end]))) for (k, nm) in pick]
+# lanes = data qubits plus the check nodes of one layer (one kind of check at a time, all rows of the check matrix that are independent)
+codes = [("bicycle [[144,12,12]]", QPUQEC.bicycle(12, 6, 12)), ("bicycle [[72,12,6]]", QPUQEC.bicycle(6, 6, 6)), ("lifted Fano [[98,6,≤12]]", QPUQEC.fano_search(49; count = 60)), ("surface [[81,1,9]]", QPUQEC.surface(9))]; logical = Any[]
+for lanes in (192, 1024), (nm, c) in codes; per = length(c) + size(c.HX, 1); b = lanes ÷ per; push!(logical, [string(lanes), nm, b == 0 ? "does not fit" : "$(b * QPUQEC.k_logical(c))"]); end
+data = OCSCAD.obj("field" => base64encode(vec(F)), "fdim" => [w, h], "ghz" => @sprintf("%.2f%%", 100c1(r"probability ([\d.]+)")), "link" => @sprintf("%.1f%%", 100c1(r"success ([\d.]+)")), "phase" => @sprintf("%.3f rad", ph), "alg" => alg, "hist" => hist, "events" => E, "lanes" => ev.lanes, "size" => sizes, "logical" => logical, "eps" => eps_, "loss" => loss)
+T_ = read(joinpath(WEB, "template.html"), String); out = replace(T_, "/*DATA*/null" => js(data)); write(joinpath(WEB, "index.html"), out); println("web/pramatra/index.html: ", length(out) ÷ 1024, " kB; field ", w, " x ", h); println(join(join.(vcat(sizes, logical), " | "), "\n"))

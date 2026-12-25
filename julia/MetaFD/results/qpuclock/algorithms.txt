@@ -1,24 +1,24 @@
 Algorithms on the clocked processor, 1000 shots each (FDTD tiles: fewer when a shot is slow). right = share of shots with the right answer. MINSPM = its own 1000 shots; chance = probability that two samples of one distribution differ more (two-sample chi-square).
 FDTD = tiles from the field simulation and every phase on the 16-bit DAC grid 2 pi / 65536.
 bv100           Bernstein-Vazirani, 100-bit secret
-  101 qubits, 2 lanes alive at most, 177 links, 713 cycles; right: QPU 1.000, MINSPM - (too wide in its own order), FDTD tiles 0.999 of 1000 shots (left out 3e-08); probability of 20 readouts against MINSPM: within 2.2e-14
+  101 qubits, 2 lanes alive at most, 177 links, 794 cycles; right: QPU 1.000, MINSPM - (too wide in its own order), FDTD tiles 0.997 of 1000 shots (left out 3e-08); probability of 20 readouts against MINSPM: within 2.2e-14
   readouts QPU    899436686612849979520130859866: 1000
-grover5         Grover search, 1 of 32 (marked 22), 4 rounds
-  8 qubits, 8 lanes alive at most, 959 links, 6175 cycles; right: QPU 1.000, MINSPM 0.999, chance 0.32, FDTD tiles 0.989 of 1000 shots (left out 0e+00); probability of 20 readouts against MINSPM: within 1.0e-15
-  readouts QPU    22: 1000
+grover5         Grover search, 1 of 32 (22 marked)
+  8 qubits, 8 lanes alive at most, 959 links, 5887 cycles; right: QPU 0.999, MINSPM 0.999, chance 0.95, FDTD tiles 0.985 of 720 shots (left out 0e+00); probability of 20 readouts against MINSPM: within 1.1e-15
+  readouts QPU    22: 999, 24: 1
   readouts MINSPM 22: 999, 0: 1
 shor15          Shor: order of 7 modulo 15, factors 3 and 5
-  8 qubits, 6 lanes alive at most, 164 links, 1180 cycles; right: QPU 0.530, MINSPM 0.526, chance 0.86, FDTD tiles 0.512 of 1000 shots (left out 3e-09); probability of 20 readouts against MINSPM: within 3.1e-15
-  readouts QPU    4: 265, 12: 265, 0: 238, 8: 232
+  8 qubits, 6 lanes alive at most, 164 links, 994 cycles; right: QPU 0.513, MINSPM 0.526, chance 0.42, FDTD tiles 0.504 of 1000 shots (left out 9e-09); probability of 20 readouts against MINSPM: within 2.9e-14
+  readouts QPU    12: 267, 0: 253, 4: 246, 8: 234
   readouts MINSPM 4: 269, 12: 257, 8: 246, 0: 228
-qpe5            Phase estimation, phase 0.3 on 5 bits (10/32 is nearest)
-  6 qubits, 6 lanes alive at most, 98 links, 825 cycles; right: QPU 0.580, MINSPM 0.589, chance 0.52, FDTD tiles 0.558 of 1000 shots (left out 0e+00); probability of 20 readouts against MINSPM: within 2.2e-15
-  readouts QPU    10: 580, 9: 247, 11: 41, 8: 38, 7: 14
+qpe5            Phase estimation of 0.3, 5 bits (nearest: 10/32)
+  6 qubits, 6 lanes alive at most, 98 links, 969 cycles; right: QPU 0.576, MINSPM 0.589, chance 0.27, FDTD tiles 0.563 of 1000 shots (left out 0e+00); probability of 20 readouts against MINSPM: within 4.3e-13
+  readouts QPU    10: 576, 9: 258, 8: 43, 11: 38, 12: 24
   readouts MINSPM 10: 589, 9: 233, 11: 54, 8: 33, 12: 16
-qpe5_iterative  The same with one counting qubit used 5 times
-  2 qubits, 2 lanes alive at most, 34 links, 316 cycles; right: QPU 0.563, MINSPM 0.569, chance 0.15, FDTD tiles 0.565 of 1000 shots (left out 0e+00); probability of 20 readouts against MINSPM: within 8.0e-15
-  readouts QPU    10: 563, 9: 283, 11: 56, 8: 25, 12: 16
+qpe5_iterative  The same, one counting qubit used 5 times
+  2 qubits, 2 lanes alive at most, 34 links, 288 cycles; right: QPU 0.590, MINSPM 0.569, chance 0.07, FDTD tiles 0.581 of 1000 shots (left out 0e+00); probability of 20 readouts against MINSPM: within 2.8e-14
+  readouts QPU    10: 590, 9: 237, 11: 44, 8: 29, 6: 10
   readouts MINSPM 10: 569, 9: 249, 11: 54, 8: 42, 7: 20
 adder32         Adder, 32 + 32 bits
-  66 qubits, 66 lanes alive at most, 1475 links, 9757 cycles; right: QPU 1.000, MINSPM - (too wide in its own order), FDTD tiles 0.982 of 1000 shots (left out 7e-05); probability of 20 readouts against MINSPM: within 0.0e+00
+  66 qubits, 66 lanes alive at most, 1475 links, 9869 cycles; right: QPU 1.000, MINSPM - (too wide in its own order), FDTD tiles 0.976 of 720 shots (left out 7e-05); probability of 20 readouts against MINSPM: within 0.0e+00
   readouts QPU    5859874481: 1000

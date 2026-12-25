@@ -92,12 +92,12 @@ function corpora()
 end
 const MAXN, WORK = 24, 2e10
 function regress_(say; only_name = "")
-    load_minspm(); real_ = isfile(joinpath(RES, "tiles.json")) ? fdtd_tiles() : nothing; rows = Vector{Any}[]; io = open(joinpath(RES, "regress$(only_name).csv"), "w"); hd = "set,name,n,status,links,reads,tries,dev_ideal,tvd_ideal,fid_fdtd,tvd_fdtd,fid_grid8,fid_grid64,fid_grid1024,nodes,single_photons,photons_read,t_minspm,t_qpu"; println(io, hd)
+    load_minspm(); real_ = isfile(joinpath(RES, "tiles.json")) ? fdtd_tiles() : nothing; rows = Vector{Any}[]; io = open(joinpath(RES, "regress$(only_name).csv"), "w"); hd = "set,name,n,status,links,reads,tries,dev_ideal,tvd_ideal,fid_fdtd,tvd_fdtd,fid_grid8,fid_grid64,fid_grid1024,nodes,single_photons,photons,t_minspm,t_qpu"; println(io, hd)
     for (set, name, file) in corpora()
         occursin(only_name, name) || continue; row = Any[set, name, 0, "", 0, 0, 0, NaN, NaN, NaN, NaN, NaN, NaN, NaN, 0, 0.0, 0, 0.0, 0.0]
         try
             src = read(file, String); occursin(r"OPENQASM\s+3", src) && (row[4] = "QASM 3"; @goto done); occursin(r"^\s*if\s*\("m, src) && (row[4] = "classical control"; @goto done)
-            n, g = qasm_gates(src; maxq = 10^6); row[3] = n; n > MAXN && (row[4] = "over $MAXN qubits"; @goto done); p = compile(n, g); c = resources(p); row[5] = c.links; row[15:17] = [c.nodes, c.single_photons, c.photons_read]
+            n, g = qasm_gates(src; maxq = 10^6); row[3] = n; n > MAXN && (row[4] = "over $MAXN qubits"; @goto done); p = compile(n, g); c = resources(p); row[5] = c.links; row[15:17] = [c.nodes, c.single_photons, c.photons]
             length(p.steps) * 2.0^n > WORK && (row[4] = "too long"; @goto done); local ref; row[18] = @elapsed(ref = minspm(src)[1]); length(ref) == 1 << n || error("MINSPM register size"); d = 0.0; tv = 0.0
             for seed in 1:2; row[19] = @elapsed(q = qpu(src; seed)); d = max(d, deviation(q.psi, ref)); tv = max(tv, tvdp(readout(q.r), ref)); row[6] = q.r.stats.reads; row[7] = q.r.stats.tries; end
             row[8] = d; row[9] = tv; row[4] = d < 1e-10 ? "agree" : "DIFFER"
@@ -182,7 +182,7 @@ function tex_()
     m = grab(q, r"by ([\d.]+)e-(\d+) rad"); d("KerrPhase", "$(m[1])\\times10^{-$(parse(Int, m[2]))}")
     close(io); io = open(joinpath(T, "qpu_tab_programs.tex"), "w")
     for (nm, lab) in (("grover_n2", "Grover, 2 qubits"), ("adder_n4", "adder"), ("qft_n4", "Fourier transform"), ("hhl_n7", "linear solver (HHL)"), ("dnn_n8", "neural network"), ("ising_n10", "Ising model"), ("multiplier_n15", "multiplier"), ("square_root_n18", "square root"), ("cat_state_n22", "cat state"), ("cat_n22", "cat state"), ("bv_n19", "Bernstein--Vazirani"), ("qft_n18", "Fourier transform"))
-        k = findfirst(r -> r["name"] == nm && r["status"] == "agree", R); k === nothing && continue; r = R[k]; n = Int(num(r, "photons_read")); ff = num(r, "fid_fdtd")
+        k = findfirst(r -> r["name"] == nm && r["status"] == "agree", R); k === nothing && continue; r = R[k]; n = Int(num(r, "photons")); ff = num(r, "fid_fdtd")
         println(io, lab, " & ", r["n"], " & ", r["links"], " & \$", sci(num(r, "dev_ideal")), "\$ & ", isnan(ff) ? "--" : @sprintf("%.4f", ff), " & \$", sci(num(r, "single_photons")), "\$ & ", n, " & ", @sprintf("%.5f", 0.5^(1 / n)), " \\\\"); end
     println(io, "\\bottomrule"); close(io); io = open(joinpath(T, "qpu_tab_lanes.tex"), "w")
     for fl in filter(x -> occursin(r"^lanes_(2\d|3\d)\.txt$", x), readdir(RES)), m in eachmatch(r"(\d+) lanes, (.*?)(?:, secret 1011 repeated)?, (ideal|FDTD) tiles: (\d+) nonzero .*?fidelity ([\d.]+), .*?(\d+) links, (\d+) tries, .*?, (\d+) s, ([\d.]+) GB", read(joinpath(RES, fl), String)); println(io, m[1], " & ", replace(m[2], "Bernstein-V" => "Bernstein--V"), " & ", m[3], " & ", m[6], " & ", m[7], " & ", m[5], " & ", m[8], " & ", m[9], " \\\\"); end

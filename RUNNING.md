@@ -67,6 +67,20 @@ cd julia/MetaFD
 julia --project=gui gui/tools/qc_compile.jl gui/static/qasm/qaoa2.qasm --name qaoa2 --cz-kind auto --M 8 --out /tmp/qaoa2
 ```
 
+## Run a QASM file on MINSPM and on the PRAMATRA processor
+
+```sh
+tools/pramatra.sh julia/examples/pramatra/bell.qasm                    # 1000 runs on both, readouts side by side
+tools/pramatra.sh my.qasm --shots 200 --tiles fdtd --out signals       # tiles of the field simulation; control signals of one run
+```
+
+1. Write the program in OpenQASM 2.0, with `measure` at the end if you want a histogram from MINSPM as well (up to 24 qubits; wider programs, up to 1024 qubits, are compared through the probability of each readout).
+2. Run the command. `RESULT readouts agree` and exit code 0 mean that both simulators agree; 1 means they differ, 2 wrong use. `tools/pramatra.sh --help` lists the options.
+3. With `--out DIR`, load `DIR/NAME.qpue` or `.tsv` on the studio page "QPU timeline".
+
+MINSPM is looked for in `~/GITHUB/minspm_qae-dict256`, then in the other checkouts; `MINSPM_QCS=/path/to/src/qspm.jl` overrides that. Registers above 512 qubits need the branch `qspm-dict256-fix`.
+"Too entangled" means that more than about 26 qubits are strongly entangled at one moment: neither simulator can hold that state.
+
 ## 2. Regression tests (run before every commit)
 
 ```sh
@@ -124,6 +138,9 @@ take a section argument; the header comment of each script lists its sections.
 | `97_qpu22` | 2 × 2 photonic processor: whole chip in 2D FDTD (GPU host), then gates, CNOT, cluster state and Grover search from its amplitudes | `julia -t auto --project=. scripts/97_qpu22.jl photons` |
 | `98_oneway` | one-way photonic processor: run an OpenQASM 2.0 file and compare with MINSPM; corpus regression, random programs, paper numbers | `julia -t auto --project=. scripts/98_oneway.jl qasm FILE.qasm` |
 | `99_qpuclock` | clocked one-way processor: control signals of a program as `results/qpuclock/NAME.qpue` and `.tsv` (load them in the studio, page "QPU timeline"); algorithms and corpus against MINSPM (`algorithms`, `regress`) | `julia --project=. scripts/99_qpuclock.jl events FILE.qasm` |
+| `100_qpuqec` | error-correcting codes for the photonic processor under photon loss: surface, bicycle, projective-plane codes, lifted Fano planes | `julia -t auto --project=. scripts/100_qpuqec.jl` |
+| `101_pramatra` | one QASM file on MINSPM and on the processor (used by `tools/pramatra.sh`, see below) | `tools/pramatra.sh FILE.qasm` from anywhere |
+| `102_pramatra_page` | builds the web page `web/pramatra/index.html` from the results | `julia --project=. scripts/102_pramatra_page.jl` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
 Heavy runs belong on spark (`/scratch1/skoranne/RESEARCH_MM/Research`), wrapped the same way every time:

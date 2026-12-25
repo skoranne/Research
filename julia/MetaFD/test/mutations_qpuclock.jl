@@ -38,6 +38,13 @@ for (name, file, old, new) in (
     ("rule: DAC word not checked", "", "e.dac == dac16(e.phase) || say", "true || say"),
     ("rule: node may be read twice or never", "", "haskey(read_, k) || say(\"node \$k never read\")", "true || say(\"\")"),
     ("cx on the wrong target", "src/qpuclock_qasm.jl", "o(:u, q[2]; U = H); o(:cz, q[1]; r = q[2]); o(:u, q[2]; U = H)", "o(:u, q[1]; U = H); o(:cz, q[1]; r = q[2]); o(:u, q[1]; U = H)"),
-    ("classical bit numbered from 0", "src/qpuclock_qasm.jl", "collect(cond[1]+1:cond[1]+cond[2])", "collect(max(cond[1], 1):max(cond[1]+cond[2]-1, 1))"))
+    ("classical bit numbered from 0", "src/qpuclock_qasm.jl", "collect(cond[1]+1:cond[1]+cond[2])", "collect(max(cond[1], 1):max(cond[1]+cond[2]-1, 1))"),
+    ("spare photons not counted into the flip", "", "s ⊻= par;", ""),
+    ("spare photons forgotten in the file", "", "emit!(m, t1 + m.c.detect, SPARE; lane = q, node = old, try_ = ns, result = par);", ""),
+    ("a link without photons succeeds", "", "ok = m.short == 0", "ok = true"),
+    ("more tries than photons not reported", "", "e.try_ <= c.spare ||", "true ||"),
+    ("photon balance of a node not checked", "", "get(gone, k, 0) == size_[k] ||", "true ||"),
+    ("DAC word without the coupler's phase", "", "phase - π / 2 : phase", "phase : phase"),
+    ("photons of the link tries not counted", "", "m.photons += 1 + n + m.spent[q]", "m.photons += 1 + n"))
     push!(MUTATIONS, ("qpuclock: $name", isempty(file) ? "src/qpuclock.jl" : file, old, new, ["qpuclock"]))
 end

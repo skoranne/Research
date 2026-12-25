@@ -1,7 +1,7 @@
 Run time in cycles, mean of 10 runs (clock numbers are assumptions: 1 cycle = 1 ns, detector 4, phase settling 3, switch 1 cycles unless varied)
-  bv100           tiles of each kind 1:    1293  2:    1042  4:     852  8:     764  32:     712 | 8 tiles, detector delay 1:     268  16:    2745  64:   10670
-  grover5         tiles of each kind 1:    8139  2:    7482  4:    6714  8:    6282  32:    6187 | 8 tiles, detector delay 1:    2132  16:   22893  64:   89339
-  shor15          tiles of each kind 1:    1419  2:    1320  4:    1204  8:    1110  32:    1043 | 8 tiles, detector delay 1:     386  16:    4024  64:   15684
-  qpe5            tiles of each kind 1:     886  2:     851  4:     805  8:     754  32:     650 | 8 tiles, detector delay 1:     260  16:    2740  64:   10684
-  qpe5_iterative  tiles of each kind 1:     326  2:     310  4:     302  8:     302  32:     302 | 8 tiles, detector delay 1:     115  16:    1068  64:    4135
-  adder32         tiles of each kind 1:   12438  2:   11447  4:   10428  8:    9619  32:    8776 | 8 tiles, detector delay 1:    3281  16:   34997  64:  136507
+  bv100           tiles of each kind 1:    1327  2:    1075  4:     874  8:     775  32:     719 | 8 tiles, detector delay 1:     274  16:    2780  64:   10801
+  grover5         tiles of each kind 1:    8147  2:    7482  4:    6705  8:    6261  32:    6130 | 8 tiles, detector delay 1:    2125  16:   22818  64:   89049
+  shor15          tiles of each kind 1:    1438  2:    1341  4:    1219  8:    1124  32:    1033 | 8 tiles, detector delay 1:     389  16:    4078  64:   15896
+  qpe5            tiles of each kind 1:     891  2:     859  4:     822  8:     778  32:     656 | 8 tiles, detector delay 1:     274  16:    2819  64:   10984
+  qpe5_iterative  tiles of each kind 1:     315  2:     300  4:     288  8:     288  32:     288 | 8 tiles, detector delay 1:     111  16:    1025  64:    3977
+  adder32         tiles of each kind 1:   12356  2:   11372  4:   10370  8:    9606  32:    8772 | 8 tiles, detector delay 1:    3274  16:   34942  64:  136290

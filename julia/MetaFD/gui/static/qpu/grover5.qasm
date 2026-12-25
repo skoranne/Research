@@ -1,4 +1,4 @@
-// Grover search, 1 of 32 (marked 22), 4 rounds
+// Grover search, 1 of 32 (22 marked)
 OPENQASM 2.0;
 include "qelib1.inc";
 qreg q[5];

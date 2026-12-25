@@ -26,8 +26,8 @@ A first chip holds four qubits in a $2\times2$ array and is simulated whole, abo
 one-query Grover search finds the marked one of four items with probability at least \GroverMin. Its gates are known to have worked only after all photons are detected, so it cannot grow: $N$ qubits succeed
 with probability $3^{-N}$. The second design can. Three small tiles make three-photon states whose creation is announced, link them by measurements that may fail and are repeated, and run a program by a sequence of
 single-photon measurements. A compiler takes OpenQASM~2.0 to that sequence. We compare the processor with MINSPM, an independent quantum circuit simulator, on \RegOk\ program files (up to \RegQ\ qubits) and \FuzzN\ random programs:
-on ideal tiles \RegDiffer\ files and \FuzzDiffer\ random programs differ, and all amplitudes agree to $\RegDev$ or better. On the FDTD tiles the error is $\RegEps$ per link at the design point, and $\LinkErrFine$ when the same lengths are simulated on a finer grid. Photon loss, not optics, limits the machine: nothing here corrects
-it, and we make no claim of fault tolerance or of an advantage over classical computers.
+on ideal tiles \RegDiffer\ files and \FuzzDiffer\ random programs differ, and all amplitudes agree to $\RegDev$ or better. On the FDTD tiles the error is $\RegEps$ per link at the design point, and $\LinkErrFine$ when the same lengths are simulated on a finer grid. Photon loss, not optics, limits the machine: the processor does not correct
+it. A study of codes for this machine finds that lifted Fano planes match a known bicycle code in a smaller block. We make no claim of fault tolerance or of an advantage over classical computers.
 \end{abstract}
 
 \section{Scope}
@@ -116,6 +116,9 @@ where $x$ on the right is the old flip and $\phi_a,\phi_b$ are the phases the li
 therefore never reach the answer.
 
 The compiler reads OpenQASM~2.0 with its own parser, lowers all gates to one-qubit gates and $\CZ$, and moves phases through $\CZ$. A general one-qubit gate costs two steps. After four $\CZ$ on one node a lane moves on, which bounds the number of spare photons.
+\paragraph{Native gates.} The processor itself knows five operations: a new node, which is $\ket+$; a link, which is $\CZ$; the step $HZ(\alpha)$ for any angle; the readout in the $0/1$ basis, with reset; and a phase that depends on earlier results. All other gates are compiled: $\mathrm{CX}=(1\otimes H)\,\CZ\,(1\otimes H)$,
+rotations as at most two steps, controlled rotations, swaps and Toffoli gates as these. $X$ and $Z$ cost nothing, because the controller only notes them. The four-qubit chip of the first sections has $\mathrm{CNOT}$ and $\CZ$ of its own, with success $1/9$ and known only after detection.
+
 A second mode puts every phase of the program on a grid $2\pi/M$; a nonzero phase is never rounded to zero but to the smallest step, sign kept. Corrections are quarter turns, so all settings are on the grid.
 
 \section{Tiles by FDTD}\label{sec:tiles}
@@ -151,7 +154,7 @@ largest program has \RegLinks\ links. Not run in this comparison of whole states
 program & qubits & links & \multicolumn{1}{c}{difference,} & fidelity, & single photons & photons & survival per photon \\
  & & & \multicolumn{1}{c}{ideal tiles} & FDTD tiles & spent & to detect & for one run in two\\ \midrule
 \input{qpu_tab_programs.tex}\end{tabular}
-\caption{Programs of the corpus. The last three columns are estimates from the photon bookkeeping: ten spare photons per link, a failed merge throws both parts away.}\label{tab:prog}\end{table}
+\caption{Programs of the corpus. The last three columns are estimates from the photon bookkeeping: ten spare photons per link in each of its two nodes, all of them detected; a failed merge throws both parts away.}\label{tab:prog}\end{table}
 \paragraph{Many lanes.} Table~\ref{tab:lanes} runs up to 32 lanes in one state vector on a GPU. MINSPM holds these states sparsely, so the comparison covers every nonzero amplitude.
 \begin{table}[ht]\centering\small\begin{tabular}{rllrrrrr}\toprule lanes & program & tiles & links & tries & fidelity & time (s) & memory (GB)\\ \midrule
 \input{qpu_tab_lanes.tex}\end{tabular}\caption{Large registers, single precision.}\label{tab:lanes}\end{table}
@@ -161,18 +164,22 @@ program & qubits & links & \multicolumn{1}{c}{difference,} & fidelity, & single 
 The processor is a sequence of settings that depend on clicks, so it needs a controller with a clock. We model one. Each action takes a whole number of cycles: one cycle in a tile, 4 from a photon at a detector to a decision, 3 for a phase to settle, 1 for a switch, with 8 link tiles and 8 read tiles at 1~GHz. These numbers
 are assumptions, not a design of electronics. The controller starts a link when both nodes are free, repeats it as soon as it is known to have failed, and sets a phase as soon as all clicks that it depends on are known.
 \paragraph{Control signals.} Every action is an event with its cycle: a node switched to a lane, a link try and its result, a phase with its 16-bit converter word, a read and its click, a logical bit. A run is stored as a table or as a binary file with 40 bytes per event, and a page of our design program shows it as a timeline. Two checks use the file alone.
-The first tests the timing: no setting before the clicks it depends on, no tile used twice at once, no photon read twice. The second repeats the quantum evolution node by node from the settings and clicks and must arrive at the same readout.
+The first tests the rules: no setting before the clicks it depends on, no tile used twice at once, every photon of a node used exactly once. The second repeats the quantum evolution node by node from the settings and clicks and must arrive at the same readout with the same probability.
+The readout alone would be too weak a test: with wrong phases the same clicks still give the same bits, and only their probability changes.
+\paragraph{Spare photons.} A node carries spare photons for its links, and those that no link needed must be detected as well. An unread photon carries the value of the node away and destroys its phase. The controller reads them behind fixed 50:50 couplers together with the last photon of the node. An odd parity of their clicks turns the outcome of the
+node over, so nothing has to wait for it. A link that uses up its spare photons ends the run.
+\paragraph{What the signals leave out.} The file begins with finished nodes. Triggers of the sources, the announcing clicks of the GHZ tiles, the merging of nodes, and the switches of the delay lines are not in it. It is the record of one simulated run, with its clicks, and shows what a controller has to do in each cycle.
 \paragraph{Wide programs.} The controller holds only the lanes that are alive: a lane appears at its first link and leaves when it is read. The simulation keeps the nonzero amplitudes of these lanes, so its size follows the entanglement at one moment and not the number of qubits. Programs with measurements in the middle, resets, and classical conditions run too.
 For each readout we compare the probability that the processor gives to it with the one MINSPM gives. Of the \ClkAll\ files, \ClkOk\ were compared in this way (\ClkReadouts\ readouts) and \ClkDiffer\ differ; the largest relative difference is $\ClkDev$. \ClkWide\ of them have more than 24 qubits, the widest \ClkQ, and \ClkDyn\ measure or reset in the middle.
 For \ClkRepaired\ files we first declared a register that they use without declaring it. For wide or conditional programs MINSPM applies its gates in an order that keeps few qubits entangled, with gates on different qubits exchanged. Not compared: \ClkEnt\ too entangled for one of the two simulators, \ClkLong\ too long, \ClkQthree\ in OpenQASM~3, and \ClkRef\ refused by a reader. On the FDTD tiles,
 over \ClkFdtdN\ programs, a share of \ClkFdtdMean\ of the runs on average (lowest \ClkFdtdMin) gives a readout that MINSPM allows. That is a weak test for programs that allow every readout.
-\paragraph{Algorithms.} Table~\ref{tab:alg} runs algorithms whose answer can be checked, 1000 shots each. Shor's algorithm finds the factors 3 and 5 of 15 in half of the shots, as it should, since two of its four readouts give no factor. Phase estimation gives the same distribution with five counting qubits and with one qubit that is measured, reset, and used five times.
+\paragraph{Algorithms.} Table~\ref{tab:alg} runs algorithms whose answer can be checked, 1000 shots each (at least 700 on the FDTD tiles). Shor's algorithm finds the factors 3 and 5 of 15 in half of the shots, as it should, since two of its four readouts give no factor. Phase estimation gives the same distribution with five counting qubits and with one qubit that is measured, reset, and used five times.
 \begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrrrrr}\toprule
 algorithm & qubits & lanes & links & cycles & \multicolumn{3}{c}{share of right answers} & FDTD\\
  & & alive & & & processor & MINSPM & chance & tiles\\ \midrule
 \input{qpu_tab_algorithms.tex}\end{tabular}
 \caption{Algorithms on the clocked processor. Chance: probability that two samples of one distribution differ more than the two histograms do. MINSPM's own sampling cannot hold the 101- and 66-qubit programs in the order in which they are written; there the probabilities of 20 readouts were compared.}\label{tab:alg}\end{table}
-\paragraph{Speed.} Waiting for detectors dominates. With one tile of each kind instead of 8 the run time grows by at most two thirds, but a detector delay of 64 cycles instead of 4 makes it about 14 times longer.
+\paragraph{Speed.} Waiting for detectors dominates. With one tile of each kind instead of 8 the run time grows by up to $71\,\%$, but a detector delay of 64 cycles instead of 4 makes it about 14 times longer.
 
 \section{How many qubits?}
 \begin{figure}[t]\centering\includegraphics[width=\textwidth]{../julia/MetaFD/results/oneway/oneway.png}
@@ -181,10 +188,33 @@ Three answers, for three meanings.
 \begin{itemize}[nosep]
 \item \emph{Verified:} 32 lanes in one state vector, the largest that fits the memory of our GPU host, and up to \ClkQ\ qubits for programs that entangle few lanes at a time.
 \item \emph{Optics:} on the simulated tiles the error is $\RegEps$ per link on average (lowest fidelity \RegFmin\ over \RegF\ programs), which would allow about \RegHalf\ links at a fidelity of one half. That number holds for couplers fitted on the same grid. With the same lengths on the finer grid one link has an error of $\LinkErrFine$, which allows about \HalfFine\ links. The second number is the fairer guide, because the first rests on a fit that a fabricated coupler will not reproduce without tuning. Fabrication spread itself is not simulated.
-\item \emph{Loss:} a run counts only if every photon that is read arrives. The number of photons grows with links, not lanes (Table~\ref{tab:prog}, Figure~\ref{fig:scale}). At $1\,\%$ loss per photon, one run in two survives with 69 photons, which is a program of about 14 links. This is the real limit of
+\item \emph{Loss:} a run counts only if every photon that is read arrives. The number of photons grows with links, not lanes (Table~\ref{tab:prog}, Figure~\ref{fig:scale}). With ten spare photons per link and node, a link costs about 21 photons. At $1\,\%$ loss per photon, one run in two survives with 69 photons, which is a program of about 3 links. This is the real limit of
 the design.
 \end{itemize}
-The way past the last limit is known: encode each qubit so that loss is corrected. Fusion-based schemes tolerate $2.7\,\%$ loss per photon in one published construction \cite{fbqc}. They use tiles like these in a three-dimensional pattern, at a far higher cost in photons. That is the next step of this design, not part of it.
+\paragraph{Up to 1024 qubits.} Both simulators take registers of 1024 qubits (MINSPM's limit of 512 was raised for this work). Table~\ref{tab:big} compares four programs of that width. They entangle few lanes strongly at a time. A grid of $12\times16$ qubits with four or more layers of random rotations and $\CZ$ is out of reach of both, so
+a general program of 192 qubits, let alone 1024, is not checked. More lanes need no new tile, only more copies and more time; the photons are what does not scale.
+\begin{table}[ht]\centering\small\begin{tabular}{lrrrrrr}\toprule program & qubits & lanes alive & links & cycles & photons & difference\\ \midrule
+\input{qpu_tab_big.tex}\end{tabular}\caption{Programs of 1024 qubits on the clocked processor, 20 spare photons per link. Difference: largest relative difference between the probabilities of a readout on the processor and in MINSPM.}\label{tab:big}\end{table}
+
+The way past the last limit is known: encode each qubit so that loss is corrected. Fusion-based schemes tolerate $2.7\,\%$ loss per photon in one published construction \cite{fbqc}. They use tiles like these in a three-dimensional pattern, at a far higher cost in photons. The next section asks which codes suit this machine; they are not part of the processor.
+
+\section{Which error-correcting code?}\label{sec:qec}
+The processor runs its programs without error correction. This section is a study of codes for a memory: how well would they keep qubits against photon loss, the largest error of the machine and the only one in this model?
+\paragraph{Model.} A code runs as a layered cluster state \cite{foliated}: each data qubit is a chain of nodes, and each check is a node linked to its data qubits in every second layer. A node with $\ell$ links and $k$ spare photons for each has $1+k\ell$ photons, and one lost photon erases it. It is erased too if a partner loses the photon of a try, or if no
+try succeeds. At a loss $\varepsilon$ per photon a node survives with probability
+\begin{equation}(1-\varepsilon)^{1+k\ell}\Bigl(\sum_{j=1}^{k}\bigl(\tfrac{1-\varepsilon}{2}\bigr)^{j}\Bigr)^{\ell}.\end{equation}
+Lost photons are seen, so the decoder knows the erased places, and linear algebra decides exactly whether a logical operator is lost. The numbers are therefore a best case. The formula also says what the machine wants: \emph{few links per node}. At $0.1\,\%$ loss a node with 5 links does best with 9 spare photons per link and is still erased in $6\,\%$ of the cases.
+\paragraph{Codes of a projective plane.} Take the $q^2+q+1$ lines of $\mathrm{PG}(2,q)$, $q=2^s$, as checks of both kinds, and add one more qubit that belongs to all checks. Two lines meet in one point, so two checks share two qubits and commute. The rank of the incidence matrix is $3^s+1$, which gives $[[q^2+q+2,\;q^2+q-2\cdot3^s,\;q+2]]$: $[[22,2,6]]$, $[[74,18,10]]$, $[[274,110,18]]$.
+\emph{Distance.} Let an operator commute with all checks. If it leaves the extra qubit alone, its support meets every line in an even number of points; through a point of the support go $q+1$ lines, each with another point, so the weight is at least $q+2$. If it acts on the extra qubit, its support in the plane meets every line, and such a set has at least $q+1$ points. A hyperoval, $q+2$ points without three on a line,
+reaches the bound for $q\ge4$. The rate is remarkable, but the extra qubit takes part in all checks: its node has $q^2+q+3$ links. On this machine that is the worst possible shape, and Table~\ref{tab:qec} shows it.
+\paragraph{Lifted Fano planes.} The cure is to keep the local structure of the smallest plane and to let the graph grow. A line of the Fano plane through the point $0$ is $\{0,1,3\}$, $\{0,2,6\}$ or $\{0,4,5\}$ modulo 7. Lift two such lines to exponents modulo $N=7m$, and let $A$ and $B$ be the $N\times N$ circulant matrices of $1+x^{a_1}+x^{a_2}$ and $1+x^{b_1}+x^{b_2}$. The checks
+$H_X=(A\,|\,B)$, $H_Z=(B^{T}|\,A^{T})$ commute for every choice. Their graph covers the point-line graph of the plane $m$ times: each check keeps 6 qubits and each qubit 3 checks of each kind, whatever $m$ is. The three lines through $0$ belong to $1+x+x^3$, its square and its fourth power modulo $x^7-1$. So both polynomials always share the factor $1+x+x^3$, which gives at least 6 logical qubits. These are generalized bicycle codes \cite{gb}, chosen by a geometric rule and then by a random search for a large distance.
+We do not claim that the family is new. The code $[[42,6,6]]$ has its distance by exhaustive search; the other distances are upper bounds found by a random search.
+\begin{table}[ht]\centering\small\begin{tabular}{llrrrrr}\toprule code & parameters & photons per logical & \multicolumn{4}{c}{chance that the block fails at a loss of}\\ & & qubit and round & $0.2\,\%$ & $0.3\,\%$ & $0.5\,\%$ & $0.8\,\%$\\ \midrule
+\input{qpu_tab_qec.tex}\end{tabular}\caption{Eight rounds of checks under photon loss, 1000 samples, 7 spare photons per link, one of the two kinds of logical operators.}\label{tab:qec}\end{table}
+At $0.5\,\%$ loss the lifted plane $[[98,6,\le12]]$ fails as often as the bicycle code $[[144,12,12]]$ of \cite{bravyi}. It has a smaller block, but half the logical qubits, and it costs about a third more photons per logical qubit. The gain is in block size, not in rate. All codes with light checks give up between $0.5$ and $1\,\%$ loss per photon.
+\paragraph{Physical and logical qubits.} Count one lane for each data qubit and one for each check of a layer. Then 192 lanes hold one block $[[98,6,\le12]]$, or one $[[72,12,6]]$, that is 6 or 12 logical qubits; $[[144,12,12]]$ does not fit. 1024 lanes hold four blocks $[[144,12,12]]$, 48 logical qubits, or 6 blocks $[[98,6,\le12]]$, 36 logical qubits, or 8 surface codes of distance 9.
+This is memory only: logical gates, flips, and the errors of the optics are not in this count.
 
 \section{Nonlinear optics: the photon source}
 \label{sec:nl}
@@ -196,10 +226,17 @@ $4\,\%$ at $0.03$. Pair sources are random; the GHZ tile assumes single photons 
 \item The optics are two-dimensional with an effective index. Vertical radiation, wall roughness, and fabrication spread are missing.
 \item Sources give identical single photons and detectors count photons. Both are assumptions. A manufactured platform reports $99.5\,\%$ interference visibility and $99.22\,\%$ fusion fidelity without counting loss \cite{psi}, so imperfect photons would dominate the tile errors above.
 \item Delay lines, switches that select successful tiles, and the electronics that set a phase after a click are not designed; Section~\ref{sec:clock} assumes their speed. The outer coupler of the GHZ tile is a separate simulated coupler; its guides around the chip are taken as lossless.
-\item There is no error correction in this processor.
+\item Nodes are taken as perfect after one GHZ tile. A node of 21 photons needs 18 merges, and on the finer grid each has an error of about $0.004$.
+\item Photons wait in delay lines while the controller waits for clicks, in long programs for thousands of cycles. The loss in the lines is not included.
+\item The processor does not correct errors. Section~\ref{sec:qec} studies codes for a memory under photon loss only.
 \end{itemize}
 
 \section{Reproduction}
+One command runs a QASM file on MINSPM and on the processor and compares the readouts. The program \code{bell.qasm}:
+\lstinputlisting{../julia/examples/pramatra/bell.qasm}
+The session, as printed:
+\lstinputlisting{../julia/examples/pramatra/bell.txt}
+The options are \code{--shots}, \code{--seed}, \code{--tiles fdtd} for the simulated tiles, \code{--grid} for the phase steps, \code{--spare} for the spare photons, and \code{--out} for the control signals. The exit code is 0 when the readouts agree. The other runs of this paper:
 \begin{lstlisting}
 cd julia/MetaFD
 julia -t auto --project=. scripts/98_oneway.jl qasm program.qasm    # one program, against MINSPM
@@ -208,6 +245,8 @@ julia -t auto --project=. scripts/98_oneway.jl fuzz                 # random pro
 julia --project=. scripts/99_qpuclock.jl events program.qasm        # control signals: .qpue and .tsv
 julia -t auto --project=. scripts/99_qpuclock.jl algorithms         # algorithms
 julia -t auto --project=. scripts/99_qpuclock.jl regress            # wide and conditional programs
+julia -t auto --project=. scripts/99_qpuclock.jl big                # 1024 qubits
+julia -t auto --project=. scripts/100_qpuqec.jl                     # codes under loss
 julia -t auto --project=. test/runtests.jl qpuclock                 # tests of the controller
 julia -t auto --project=. test/runtests.jl oneway                   # tests (stored MINSPM amplitudes)
 \end{lstlisting}
@@ -224,6 +263,9 @@ julia -t auto --project=. test/runtests.jl oneway                   # tests (sto
 \bibitem{psi} PsiQuantum team, ``A manufacturable platform for photonic quantum computing,'' \emph{Nature} (2025), doi:10.1038/s41586-025-08820-7.
 \bibitem{qasmbench} A.~Li, S.~Stein, S.~Krishnamoorthy, J.~Ang, ``QASMBench: a low-level quantum benchmark suite for NISQ evaluation and simulation,'' \emph{ACM Trans.\ Quantum Comput.}\ \textbf{4}, 10 (2023).
 \bibitem{minspm} S.~Koranne, MINSPM QCS, module \code{MINSPMQCS} (\code{src/qspm.jl}) of the \code{minspm\_qae} repository, branch \code{exact-arith-fixes}.
+\bibitem{foliated} A.~Bolt, G.~Duclos-Cianci, D.~Poulin, T.~M. Stace, ``Foliated quantum error-correcting codes,'' \emph{Phys.\ Rev.\ Lett.}\ \textbf{117}, 070501 (2016).
+\bibitem{gb} A.~A. Kovalev, L.~P. Pryadko, ``Quantum Kronecker sum-product low-density parity-check codes with finite rate,'' \emph{Phys.\ Rev.\ A} \textbf{88}, 012311 (2013).
+\bibitem{bravyi} S.~Bravyi, A.~W. Cross, J.~M. Gambetta, D.~Maslov, P.~Rall, T.~J. Yoder, ``High-threshold and low-overhead fault-tolerant quantum memory,'' \emph{Nature} \textbf{627}, 778 (2024).
 \bibitem{metafd} Companion paper, ``compact fourth-order nonlinear Maxwell solvers,'' \code{LaTeX/compact4\_nonlinear\_maxwell.tex} in this repository.
 \end{thebibliography}
 \end{document}

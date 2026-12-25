@@ -22,7 +22,7 @@ for (name, old, new) in (
     ("operator of the tile transposed", "node * transpose(E)", "node * E"),
     ("photons that do not interfere: weight", "sqrt(2 / l.p)", "sqrt(1 / l.p)"),
     ("GPU kernel: wrong partner", "@inbounds psi[i+d+1] = c * x + e * y\nend", "@inbounds psi[i+d+1] = b * x + e * y\nend"),
-    ("one photon per link", "survive = eta^(reads + 2ntry)", "survive = eta^(reads + ntry)"),
+    ("one photon per link", "survive = eta^(nn + 2k * links)", "survive = eta^(nn + k * links)"),
     ("chance to run short", "1 - (1 - 0.5^k)^links", "0.5^k"))
     push!(MUTATIONS, ("oneway: $name", "src/oneway.jl", old, new, ["oneway"]))
 end

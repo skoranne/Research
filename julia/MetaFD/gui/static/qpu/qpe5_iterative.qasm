@@ -1,4 +1,4 @@
-// The same with one counting qubit used 5 times
+// The same, one counting qubit used 5 times
 OPENQASM 2.0;
 include "qelib1.inc";
 qreg q[2];

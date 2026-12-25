@@ -1,0 +1,5 @@
+program,qubits,peak_lanes,links,cycles,photons,worst_rel_dev,runs,ok
+GHZ state,1024,2,2046,18227,83887,2.2e-16,10,10
+Bernstein--Vazirani,1024,2,1536,5752,63659,1.5e-13,10,10
+511-bit adder,1024,1024,23509,153426,956716,0.0e+00,10,10
+chain of CZ and random rotations,1024,3,6142,26803,250800,5.7e-13,10,10

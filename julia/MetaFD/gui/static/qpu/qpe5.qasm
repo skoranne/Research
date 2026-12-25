@@ -1,4 +1,4 @@
-// Phase estimation, phase 0.3 on 5 bits (10/32 is nearest)
+// Phase estimation of 0.3, 5 bits (nearest: 10/32)
 OPENQASM 2.0;
 include "qelib1.inc";
 qreg q[6];

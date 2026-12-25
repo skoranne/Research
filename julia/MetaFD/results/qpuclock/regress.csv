@@ -1,334 +1,334 @@
 set,name,n,status,peak_lanes,links,tries,cycles,shots,worst_rel_dev,fdtd_runs_allowed,note,seconds
-QASM,bv_n16,17,agree,2,31,76,205,20,2.22045e-16,1,,0.62
-QASM,bv_n22,23,agree,2,43,89,235,20,2.22045e-16,1,,1.05
-QASM,bv_n4,5,agree,2,9,15,48,20,2.22045e-16,1,,0.03
-QASM,bv_n8,9,agree,2,17,37,119,20,2.22045e-16,1,,0.07
-QASM,doped_rcs_n10_d8_t6,10,agree,9,84,179,387,20,7.10543e-15,1,,0.47
-QASM,doped_rcs_n16_d10_t4,16,agree,11,201,393,942,20,7.99361e-15,1,,1.68
-QASM,doped_rcs_n20_d12_t4,20,agree,13,314,617,1343,20,3.01981e-14,0.95,,2.96
-QASM,doped_rcs_n6_d6_t0,6,agree,6,34,82,184,20,1.33227e-15,1,,0.17
-QASM,doped_rcs_n6_d6_t4,6,agree,6,48,105,285,20,1.77636e-15,1,,0.22
-QASM,doped_rcs_n8_d8_t4,8,agree,8,73,169,406,20,3.55271e-15,1,,0.38
+QASM,bv_n16,17,agree,2,31,65,170,20,2.22045e-16,1,,1.09
+QASM,bv_n22,23,agree,2,43,90,209,20,2.22045e-16,1,,1.2
+QASM,bv_n4,5,agree,2,9,18,58,20,2.22045e-16,1,,0.05
+QASM,bv_n8,9,agree,2,17,36,89,20,2.22045e-16,1,,0.09
+QASM,doped_rcs_n10_d8_t6,10,agree,9,84,173,357,20,8.88178e-15,1,,1.14
+QASM,doped_rcs_n16_d10_t4,16,agree,11,201,433,1099,20,2.22045e-14,1,,4.04
+QASM,doped_rcs_n20_d12_t4,20,agree,13,314,605,1336,20,5.86198e-14,0.95,,3.79
+QASM,doped_rcs_n6_d6_t0,6,agree,6,34,62,149,20,4.44089e-15,1,,0.63
+QASM,doped_rcs_n6_d6_t4,6,agree,6,48,105,254,20,4.44089e-15,1,,0.66
+QASM,doped_rcs_n8_d8_t4,8,agree,8,73,150,317,20,1.33227e-14,1,,1.1
 QASM,qae_m10_K6_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
 QASM,qae_m128_K8_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
 QASM,qae_m6_K4_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-QASM,shor_N15_a2_m8,12,agree,8,338,649,2318,20,5.32907e-15,1,,1.77
-QASM,shor_N15_a7_m12_aqftK6,16,agree,12,476,942,3425,20,4.44089e-15,1,,2.72
-QASM,shor_N15_a7_m4,8,agree,6,176,353,1210,20,4.88498e-15,1,,0.86
-QASM,shor_N21_a2_m6,13,agree,13,4035,8048,26020,20,2.93099e-14,0.95,,28.97
-QASM,sparse_feistel_136q_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
+QASM,shor_N15_a2_m8,12,agree,8,338,686,2540,20,1.37668e-14,1,,3.38
+QASM,shor_N15_a7_m12_aqftK6,16,agree,12,476,967,3502,20,1.37668e-14,1,,6.81
+QASM,shor_N15_a7_m4,8,agree,6,176,362,1247,20,1.15463e-14,1,,10.42
+QASM,shor_N21_a2_m6,13,agree,13,4035,7943,25597,20,9.59233e-14,0.95,,54.46
+QASM,sparse_feistel_136q_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0.01
 QASM,sparse_feistel_16q_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-QASM,teleport_midcircuit,3,agree,3,9,13,57,20,6.66134e-16,NaN,dynamic reordered reference,0.03
-QASM,wolfram_bell_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-QASM,wolfram_bv1011_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
+QASM,teleport_midcircuit,3,agree,3,9,14,59,20,8.88178e-16,NaN,dynamic reordered reference,0.1
+QASM,wolfram_bell_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0.49
+QASM,wolfram_bv1011_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0.23
 QASM,wolfram_bv4_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-QASM,wolfram_dj3_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-QASM,wolfram_doped4_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-QASM,wolfram_grover_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
+QASM,wolfram_dj3_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0.18
+QASM,wolfram_doped4_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0.27
+QASM,wolfram_grover_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0.25
 QASM,wolfram_qaoa4_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-QASM,wolfram_qft4_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
+QASM,wolfram_qft4_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0.34
 QASM,wolfram_qpe3_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
 QASM,wolfram_toffoli_qasm3,0,QASM 3,0,0,0,0,0,NaN,NaN,,0
-bv,bv_n129,129,agree,2,235,459,939,5,1.55431e-14,NaN,reordered reference,9.52
-bv,bv_n17,17,agree,2,32,79,205,20,2.22045e-16,1,,0.29
-bv,bv_n257,257,agree,2,453,903,1899,5,2.88658e-14,NaN,reordered reference,9.69
-bv,bv_n33,33,agree,2,62,129,352,20,4.21885e-15,NaN,reordered reference,0.11
-bv,bv_n500,500,agree,2,877,1748,3856,6,5.57332e-14,NaN,reordered reference,5.64
-bv,bv_n65,65,agree,2,116,246,503,20,7.32747e-15,NaN,reordered reference,0.17
-cuccaro,cuccaro_m128,258,agree,258,5891,11719,37973,5,0,NaN,reordered reference,7.5
-cuccaro,cuccaro_m16,34,agree,34,739,1446,4667,20,0,NaN,reordered reference,1.11
-cuccaro,cuccaro_m32,66,agree,66,1475,2979,9757,20,0,NaN,reordered reference,2.71
-cuccaro,cuccaro_m4,10,agree,10,187,378,1257,20,0,1,,1.23
-cuccaro,cuccaro_m64,130,agree,130,2947,5968,19583,20,0,NaN,reordered reference,4.53
-cuccaro,cuccaro_m8,18,agree,18,371,705,2316,20,0,1,,1.51
-dj,dj_bal_n17,17,agree,2,26,57,127,20,2.22045e-16,1,,0.08
-dj,dj_bal_n256,256,agree,2,384,785,1497,20,1.86517e-14,NaN,reordered reference,1.42
-dj,dj_bal_n65,65,agree,2,98,219,416,19,4.66294e-15,NaN,reordered reference,5.02
-dj,dj_const_n17,17,agree,1,18,34,41,20,2.22045e-16,1,,0.23
-dj,dj_const_n256,256,agree,1,257,497,325,7,4.44089e-16,NaN,reordered reference,7.87
-dj,dj_const_n65,65,agree,1,66,158,148,20,4.44089e-16,NaN,reordered reference,4.22
-draper,draper_m10,20,agree,11,972,1941,6278,20,1.95399e-14,1,,5.95
-draper,draper_m12,24,agree,13,1418,2848,9417,20,6.03961e-14,0.9,,10.69
-draper,draper_m4,8,agree,5,138,297,904,20,1.11022e-15,1,,5.46
-draper,draper_m6,12,agree,7,332,640,2010,20,1.9984e-15,0.95,,1.67
-draper,draper_m8,16,agree,9,610,1191,3864,20,7.32747e-15,1,,5.14
-ghz,ghz_n128,128,agree,2,254,482,2164,20,2.22045e-16,NaN,reordered reference,0.38
-ghz,ghz_n24,24,agree,2,46,97,447,20,2.22045e-16,1,,0.15
-ghz,ghz_n256,256,agree,2,510,1022,4608,6,2.22045e-16,NaN,reordered reference,8.47
-ghz,ghz_n500,500,agree,2,998,2016,9090,6,2.22045e-16,NaN,reordered reference,9.04
-ghz,ghz_n64,64,agree,2,126,262,1192,20,2.22045e-16,NaN,reordered reference,0.15
-ghz,ghz_n8,8,agree,2,14,21,99,3,2.22045e-16,1,,19.48
-grover,grover_n10,19,agree,15,7772,15352,56748,12,3.79696e-14,NaN,,36.55
-grover,grover_n12,23,agree,18,19127,38058,141037,1,3.61933e-14,NaN,,42.24
-grover,grover_n14,27,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,60.65
-grover,grover_n4,7,agree,6,287,561,2011,20,6.21725e-15,1,,1.37
-grover,grover_n6,11,agree,9,1004,2031,7497,20,3.21965e-15,1,,5.51
-grover,grover_n8,15,agree,12,2875,5689,20865,20,6.10623e-15,1,,25.35
-in,bell.after,2,agree,2,2,3,21,20,2.22045e-16,1,,1.2
-in,bell.before,2,agree,2,2,3,21,20,2.22045e-16,1,,0.01
-in,bell_knill.after,2,agree,2,2,3,21,6,2.22045e-16,1,,5.42
-in,bell_knill.before,2,agree,2,2,3,21,20,2.22045e-16,1,,0.01
-in,clifford_t2.after,2,agree,2,2,3,21,20,4.44089e-16,1,,3.14
-in,clifford_t2.before,2,agree,2,2,3,21,20,4.44089e-16,1,,0.01
-in,ghz3.after,3,agree,2,4,6,34,20,2.22045e-16,1,,0.02
-in,ghz3.before,3,agree,2,4,6,34,20,2.22045e-16,1,,0.01
-in,grover2.after,2,agree,2,6,10,44,20,0,1,,0.02
-in,grover2.before,2,agree,2,6,10,44,20,0,1,,0.02
-in,grover2_ralph.after,2,agree,2,6,10,44,20,0,1,,0.02
-in,grover2_ralph.before,2,agree,2,6,10,44,20,0,1,,0.02
-large,adder_n118,118,agree,10,2419,4807,15621,16,1.33227e-15,NaN,reordered reference,8.4
-large,adder_n28,28,agree,10,559,1110,3607,20,3.33067e-16,NaN,reordered reference,1.66
-large,adder_n433,433,agree,10,8929,17785,57418,5,2.77556e-15,NaN,reordered reference,11.37
-large,adder_n64,64,agree,10,1303,2598,8427,20,8.88178e-16,NaN,reordered reference,3.31
-large,bv_n140,140,agree,2,247,475,990,6,3.15303e-14,NaN,reordered reference,4.55
-large,bv_n280,280,agree,2,507,1022,2279,20,6.70575e-14,NaN,reordered reference,0.74
-large,bv_n30,30,agree,2,57,120,333,20,7.54952e-15,NaN,reordered reference,0.11
-large,bv_n70,70,agree,2,123,272,551,20,1.55431e-14,NaN,reordered reference,0.23
+bv,bv_n129,129,agree,2,235,457,1027,4,1.55431e-14,NaN,reordered reference,10.78
+bv,bv_n17,17,agree,2,32,68,124,20,2.22045e-16,1,,0.13
+bv,bv_n257,257,agree,2,453,915,2033,3,2.88658e-14,NaN,reordered reference,11.92
+bv,bv_n33,33,agree,2,62,113,242,20,4.21885e-15,NaN,reordered reference,0.33
+bv,bv_n500,500,agree,2,877,1775,3806,3,5.57332e-14,NaN,reordered reference,15.17
+bv,bv_n65,65,agree,2,116,221,492,13,7.32747e-15,NaN,reordered reference,6.67
+cuccaro,cuccaro_m128,258,agree,258,5891,11749,38216,13,0,NaN,reordered reference,11.76
+cuccaro,cuccaro_m16,34,agree,34,739,1501,4915,20,0,NaN,reordered reference,2.63
+cuccaro,cuccaro_m32,66,agree,66,1475,2944,9597,9,0,NaN,reordered reference,8.15
+cuccaro,cuccaro_m4,10,agree,10,187,361,1151,20,2.22045e-16,1,,1.86
+cuccaro,cuccaro_m64,130,agree,130,2947,5863,19261,20,0,NaN,reordered reference,11.23
+cuccaro,cuccaro_m8,18,agree,18,371,689,2165,20,0,1,,4.26
+dj,dj_bal_n17,17,agree,2,26,57,129,20,2.22045e-16,1,,0.28
+dj,dj_bal_n256,256,agree,2,384,780,1529,20,1.86517e-14,NaN,reordered reference,1.56
+dj,dj_bal_n65,65,agree,2,98,188,313,10,4.66294e-15,NaN,reordered reference,6.79
+dj,dj_const_n17,17,agree,1,18,41,63,20,4.44089e-16,1,,0.2
+dj,dj_const_n256,256,agree,1,257,496,334,4,4.44089e-16,NaN,reordered reference,6.93
+dj,dj_const_n65,65,agree,1,66,125,106,14,4.44089e-16,NaN,reordered reference,8.84
+draper,draper_m10,20,agree,11,972,1968,6331,20,1.59872e-14,1,,12.89
+draper,draper_m12,24,agree,13,1418,2797,9091,20,6.86118e-14,0.95,,21.9
+draper,draper_m4,8,agree,5,138,251,778,20,1.11022e-15,1,,7.35
+draper,draper_m6,12,agree,7,332,653,1978,20,1.9984e-15,1,,3.19
+draper,draper_m8,16,agree,9,610,1264,4012,20,4.66294e-15,0.95,,9.21
+ghz,ghz_n128,128,agree,2,254,512,2314,20,2.22045e-16,NaN,reordered reference,0.59
+ghz,ghz_n24,24,agree,2,46,85,387,20,2.22045e-16,1,,0.33
+ghz,ghz_n256,256,agree,2,510,1012,4558,4,2.22045e-16,NaN,reordered reference,11.4
+ghz,ghz_n500,500,agree,2,998,2024,9130,4,2.22045e-16,NaN,reordered reference,11.77
+ghz,ghz_n64,64,agree,2,126,257,1167,20,2.22045e-16,NaN,reordered reference,0.39
+ghz,ghz_n8,8,agree,2,14,25,119,2,2.22045e-16,1,,25.86
+grover,grover_n10,19,agree,15,7772,15631,57717,6,5.56222e-14,NaN,,36.69
+grover,grover_n12,23,agree,18,19127,38304,142220,1,1.74305e-14,NaN,,48.96
+grover,grover_n14,27,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,61.49
+grover,grover_n4,7,agree,6,287,572,2066,20,1.68754e-14,1,,2.9
+grover,grover_n6,11,agree,9,1004,1977,7275,20,1.01252e-13,1,,10.71
+grover,grover_n8,15,agree,12,2875,5809,21522,20,1.43219e-14,NaN,,35.31
+in,bell.after,2,agree,2,2,3,21,10,2.22045e-16,1,,2.82
+in,bell.before,2,agree,2,2,3,21,14,2.22045e-16,1,,3.33
+in,bell_knill.after,2,agree,2,2,3,21,11,2.22045e-16,1,,2.52
+in,bell_knill.before,2,agree,2,2,3,21,4,2.22045e-16,1,,7.63
+in,clifford_t2.after,2,agree,2,2,3,21,20,2.22045e-15,1,,2.84
+in,clifford_t2.before,2,agree,2,2,3,21,20,2.22045e-15,1,,0.01
+in,ghz3.after,3,agree,2,4,7,39,20,2.22045e-16,1,,0.02
+in,ghz3.before,3,agree,2,4,7,39,20,2.22045e-16,1,,0.02
+in,grover2.after,2,agree,2,6,18,64,20,0,1,,0.03
+in,grover2.before,2,agree,2,6,18,64,20,0,1,,0.03
+in,grover2_ralph.after,2,agree,2,6,18,64,20,0,1,,0.03
+in,grover2_ralph.before,2,agree,2,6,18,64,20,0,1,,0.03
+large,adder_n118,118,agree,10,2419,4814,15523,20,8.88178e-16,NaN,reordered reference,16.84
+large,adder_n28,28,agree,10,559,1172,3827,20,3.33067e-16,NaN,reordered reference,3.79
+large,adder_n433,433,agree,10,8929,17770,57439,2,9.99201e-16,NaN,reordered reference,14.52
+large,adder_n64,64,agree,10,1303,2571,8193,20,8.88178e-16,NaN,reordered reference,7.71
+large,bv_n140,140,agree,2,247,471,1000,3,3.15303e-14,NaN,reordered reference,8.87
+large,bv_n280,280,agree,2,507,1019,2330,20,6.70575e-14,NaN,reordered reference,1.23
+large,bv_n30,30,agree,2,57,122,273,20,7.54952e-15,NaN,reordered reference,0.18
+large,bv_n70,70,agree,2,123,254,586,20,1.55431e-14,NaN,reordered reference,0.39
 large,bwt_n177,0,too long,0,0,0,0,0,NaN,NaN,,0
-large,bwt_n37,37,too long,0,0,0,0,0,NaN,NaN,,10.72
+large,bwt_n37,37,too long,0,0,0,0,0,NaN,NaN,,15.16
 large,bwt_n57,0,too long,0,0,0,0,0,NaN,NaN,,0
 large,bwt_n97,0,too long,0,0,0,0,0,NaN,NaN,,0
-large,cat_n130,130,agree,2,258,488,2190,20,2.22045e-16,NaN,reordered reference,0.43
-large,cat_n260,260,agree,2,518,1033,4655,20,2.22045e-16,NaN,reordered reference,0.58
-large,cat_n35,35,agree,2,68,142,650,20,2.22045e-16,NaN,reordered reference,0.1
-large,cat_n65,65,agree,2,128,264,1200,20,2.22045e-16,NaN,reordered reference,5.31
-large,cc_n151,151,refused: OverflowError: overflow parsing  1427247692705959881058285969449495136382746624 ,0,0,0,0,0,NaN,NaN,,0.05
-large,cc_n301,301,refused: OverflowError: overflow parsing  203703597633448608626844568840937816105146839366593625063,0,0,0,0,0,NaN,NaN,,0.16
-large,cc_n32,32,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,12.29
-large,cc_n64,64,refused: OverflowError: overflow parsing  9223372036854775808 ,0,0,0,0,0,NaN,NaN,,0.06
-large,dnn_n33,33,agree,18,791,1583,5213,20,5.32907e-14,NaN,reordered reference,7.49
-large,dnn_n51,51,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,27.62
-large,ghz_n127,127,agree,2,252,478,2146,20,2.22045e-16,NaN,reordered reference,0.35
-large,ghz_n40,40,agree,2,78,162,740,20,2.22045e-16,NaN,reordered reference,0.11
-large,ghz_n78,78,agree,2,154,307,1389,20,2.22045e-16,NaN,reordered reference,0.2
-large,ising_n34,34,agree,3,198,401,1128,20,2.84217e-14,NaN,reordered reference,0.91
-large,ising_n42,42,agree,3,246,483,1331,20,5.32907e-14,NaN,reordered reference,0.69
-large,ising_n420,420,agree,3,2514,5083,14034,20,2.27374e-13,NaN,reordered reference,10.93
-large,ising_n66,66,agree,3,390,775,2130,20,4.26326e-14,NaN,reordered reference,1.07
-large,ising_n98,98,agree,3,582,1159,3214,20,5.68434e-14,NaN,reordered reference,1.62
-large,knn_n31,31,agree,3,404,778,2339,20,1.06581e-14,NaN,reordered reference,0.91
-large,knn_n41,41,agree,3,539,1078,3222,20,7.99361e-13,NaN,reordered reference,1.3
-large,knn_n67,67,agree,3,890,1770,5266,20,2.13163e-14,NaN,reordered reference,7.86
-large,multiplier_n350,350,too long,0,0,0,0,0,NaN,NaN,,2.07
-large,multiplier_n400,400,too long,0,0,0,0,0,NaN,NaN,,4.7
-large,multiplier_n45,45,agree,37,7949,15817,51510,20,0,NaN,reordered reference,14.75
-large,multiplier_n75,75,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,8.69
-large,qft_n160,160,too entangled for MINSPM,160,65400,131206,434949,0,NaN,NaN,reordered reference,23.14
-large,qft_n29,29,too entangled for MINSPM,29,2828,5616,17784,0,NaN,NaN,reordered reference,1.89
-large,qft_n320,320,too long,0,0,0,0,0,NaN,NaN,,4.58
-large,qft_n63,63,too entangled for MINSPM,63,12436,24817,80331,0,NaN,NaN,reordered reference,1.61
-large,qugan_n111,111,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,19.33
-large,qugan_n39,39,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,24.81
-large,qugan_n395,395,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,23.86
-large,qugan_n71,71,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,17.75
-large,square_root_n45,45,too long,0,0,0,0,0,NaN,NaN,,0.9
-large,square_root_n60,60,too long,0,0,0,0,0,NaN,NaN,,8
-large,swap_test_n115,115,agree,3,1367,2751,8244,20,4.9738e-14,NaN,reordered reference,8.74
-large,swap_test_n361,361,agree,3,4319,8666,25807,5,1.98952e-13,NaN,reordered reference,14.1
-large,swap_test_n41,41,agree,3,479,936,2811,20,1.06581e-14,NaN,reordered reference,1.47
-large,swap_test_n83,83,agree,3,983,1977,5947,20,2.84217e-14,NaN,reordered reference,3.03
+large,cat_n130,130,agree,2,258,518,2340,20,2.22045e-16,NaN,reordered reference,0.84
+large,cat_n260,260,agree,2,518,1027,4625,4,2.22045e-16,NaN,reordered reference,6.47
+large,cat_n35,35,agree,2,68,126,570,20,2.22045e-16,NaN,reordered reference,0.17
+large,cat_n65,65,agree,2,128,262,1190,12,2.22045e-16,NaN,reordered reference,7.78
+large,cc_n151,151,refused: OverflowError: overflow parsing  1427247692705959881058285969449495136382746624 ,0,0,0,0,0,NaN,NaN,,0.08
+large,cc_n301,301,refused: OverflowError: overflow parsing  203703597633448608626844568840937816105146839366593625063,0,0,0,0,0,NaN,NaN,,0.13
+large,cc_n32,32,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,9.96
+large,cc_n64,64,refused: OverflowError: overflow parsing  9223372036854775808 ,0,0,0,0,0,NaN,NaN,,0.1
+large,dnn_n33,33,agree,18,791,1501,5006,20,4.9738e-14,NaN,reordered reference,9.31
+large,dnn_n51,51,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,31.9
+large,ghz_n127,127,agree,2,252,508,2296,20,2.22045e-16,NaN,reordered reference,2.26
+large,ghz_n40,40,agree,2,78,141,635,20,2.22045e-16,NaN,reordered reference,0.31
+large,ghz_n78,78,agree,2,154,316,1434,20,2.22045e-16,NaN,reordered reference,1.27
+large,ising_n34,34,agree,3,198,404,1129,20,3.90799e-14,NaN,reordered reference,0.92
+large,ising_n42,42,agree,3,246,494,1363,20,5.32907e-14,NaN,reordered reference,1.58
+large,ising_n420,420,agree,3,2514,4953,13276,3,1.13687e-13,NaN,reordered reference,16.82
+large,ising_n66,66,agree,3,390,778,2104,20,5.68434e-14,NaN,reordered reference,2.39
+large,ising_n98,98,agree,3,582,1132,3013,20,8.52651e-14,NaN,reordered reference,3.26
+large,knn_n31,31,agree,3,404,794,2393,20,4.79616e-14,NaN,reordered reference,2.79
+large,knn_n41,41,agree,3,539,1082,3266,20,3.8014e-13,NaN,reordered reference,3.29
+large,knn_n67,67,agree,3,890,1785,5379,20,3.55271e-14,NaN,reordered reference,11.39
+large,multiplier_n350,350,too long,0,0,0,0,0,NaN,NaN,,4.63
+large,multiplier_n400,400,too long,0,0,0,0,0,NaN,NaN,,5.58
+large,multiplier_n45,45,agree,37,7949,15914,52183,12,0,NaN,reordered reference,26.09
+large,multiplier_n75,75,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,14.12
+large,qft_n160,160,too entangled for MINSPM,160,65400,131228,435683,0,NaN,NaN,reordered reference,30.86
+large,qft_n29,29,too entangled for MINSPM,29,2828,5681,18037,0,NaN,NaN,reordered reference,1.73
+large,qft_n320,320,too long,0,0,0,0,0,NaN,NaN,,7.06
+large,qft_n63,63,too entangled for MINSPM,63,12436,25097,81542,0,NaN,NaN,reordered reference,3.4
+large,qugan_n111,111,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,25.98
+large,qugan_n39,39,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,35.11
+large,qugan_n395,395,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,31.51
+large,qugan_n71,71,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,24.01
+large,square_root_n45,45,too long,0,0,0,0,0,NaN,NaN,,1.76
+large,square_root_n60,60,too long,0,0,0,0,0,NaN,NaN,,14.5
+large,swap_test_n115,115,agree,3,1367,2698,8059,11,5.68434e-14,NaN,reordered reference,16.39
+large,swap_test_n361,361,agree,3,4319,8647,25697,2,2.84217e-14,NaN,reordered reference,25.06
+large,swap_test_n41,41,agree,3,479,953,2908,20,5.68434e-14,NaN,reordered reference,3.15
+large,swap_test_n83,83,agree,3,983,1934,5803,20,4.9738e-14,NaN,reordered reference,6.79
 large,vqe_uccsd_n28,0,too long,0,0,0,0,0,NaN,NaN,,0
-large,wstate_n118,118,agree,3,937,1828,3929,20,1.15463e-14,NaN,reordered reference,2.4
-large,wstate_n36,36,agree,3,281,527,1104,20,3.55271e-15,NaN,reordered reference,1.04
-large,wstate_n380,380,agree,3,3033,6023,12911,20,2.30926e-14,NaN,reordered reference,6.84
-large,wstate_n76,76,agree,3,601,1160,2429,20,1.42109e-14,NaN,reordered reference,5.79
-medium,bigadder_n18,18,agree,10,374,725,2376,20,4.44089e-16,1,,1.9
-medium,bv_n14,14,agree,2,34,80,234,20,2.22045e-16,1,,0.1
-medium,bv_n19,19,agree,2,46,98,282,20,2.22045e-16,1,,0.76
-medium,bwt_n21,21,too long,0,0,0,0,0,NaN,NaN,,4.3
-medium,cat_state_n22,22,agree,2,42,86,396,20,2.22045e-16,1,,0.12
-medium,cc_n12,12,agree,12,30,67,215,20,1.11022e-15,NaN,dynamic reordered reference,0.42
-medium,dnn_n16,16,agree,12,1544,3104,10118,20,4.44089e-14,1,,10.12
+large,wstate_n118,118,agree,3,937,1919,4227,20,2.04281e-14,NaN,reordered reference,6.49
+large,wstate_n36,36,agree,3,281,591,1311,20,1.33227e-14,NaN,reordered reference,1.81
+large,wstate_n380,380,agree,3,3033,6084,13168,3,5.41789e-14,NaN,reordered reference,17.23
+large,wstate_n76,76,agree,3,601,1236,2725,20,2.75335e-14,NaN,reordered reference,9.14
+medium,bigadder_n18,18,agree,10,374,762,2488,20,4.44089e-16,1,,5.69
+medium,bv_n14,14,agree,2,34,70,217,20,2.22045e-16,1,,0.35
+medium,bv_n19,19,agree,2,46,95,280,20,2.22045e-16,1,,1.28
+medium,bwt_n21,21,too long,0,0,0,0,0,NaN,NaN,,6.19
+medium,cat_state_n22,22,agree,2,42,79,361,20,2.22045e-16,1,,0.4
+medium,cc_n12,12,agree,12,30,52,164,20,1.11022e-15,NaN,dynamic reordered reference,0.69
+medium,dnn_n16,16,agree,12,1544,3085,10138,20,1.01252e-13,1,,20.86
 medium,factor247_n15,0,too long,0,0,0,0,0,NaN,NaN,,0
-medium,ghz_state_n23,23,agree,2,44,93,429,20,2.22045e-16,1,,0.14
+medium,ghz_state_n23,23,agree,2,44,81,369,20,2.22045e-16,1,,0.38
 medium,hhl_n14,0,too long,0,0,0,0,0,NaN,NaN,,0
-medium,ising_n26,26,agree,3,150,326,960,20,1.77636e-13,NaN,reordered reference,0.37
-medium,knn_n25,25,agree,3,323,629,1917,20,7.99361e-14,NaN,reordered reference,5.79
-medium,multiplier_n15,15,agree,13,763,1492,4855,20,2.22045e-16,0.95,,4.92
-medium,multiply_n13,13,agree,7,131,279,920,20,0,1,,0.66
-medium,qec9xz_n17,17,agree,10,68,153,300,20,4.44089e-16,1,,0.56
-medium,qf21_n15,15,agree,10,396,760,2293,20,1.06581e-14,1,,4.71
-medium,qft_n18,18,agree,18,1064,2092,6616,20,1.77636e-15,1,,4.27
-medium,qram_n20,20,agree,13,434,867,2731,20,6.66134e-16,1,,3.08
-medium,sat_n11,11,agree,11,842,1662,5407,20,9.76996e-15,1,,4.52
-medium,seca_n11,11,agree,7,237,473,1627,20,6.66134e-16,NaN,dynamic reordered reference,0.65
-medium,square_root_n18,18,agree,17,2854,5662,17657,20,8.39385e-14,NaN,dynamic reordered reference,20.09
-medium,swap_test_n25,25,agree,3,287,563,1752,20,1.24345e-14,NaN,reordered reference,0.95
+medium,ising_n26,26,agree,3,150,314,906,20,2.84217e-14,NaN,reordered reference,0.74
+medium,knn_n25,25,agree,3,323,621,1865,20,3.01981e-14,NaN,reordered reference,7.71
+medium,multiplier_n15,15,agree,13,763,1593,5333,20,1.11022e-16,1,,8.65
+medium,multiply_n13,13,agree,7,131,252,776,20,0,1,,2.13
+medium,qec9xz_n17,17,agree,10,68,138,241,20,8.88178e-16,1,,1.38
+medium,qf21_n15,15,agree,10,396,818,2707,20,3.81917e-14,1,,8.08
+medium,qft_n18,18,agree,18,1064,2116,6656,20,3.55271e-15,1,,11.45
+medium,qram_n20,20,agree,13,434,859,2714,20,4.44089e-16,1,,4.72
+medium,sat_n11,11,agree,11,842,1670,5372,20,8.43769e-15,0.95,,8.53
+medium,seca_n11,11,agree,7,237,486,1546,20,1.33227e-15,NaN,dynamic reordered reference,1.6
+medium,square_root_n18,18,agree,17,2854,5751,18136,15,6.22909e-14,NaN,dynamic reordered reference,21.04
+medium,swap_test_n25,25,agree,3,287,576,1778,20,2.84217e-14,NaN,reordered reference,3.12
 medium,vqe_n24,0,too long,0,0,0,0,0,NaN,NaN,,0
-medium,wstate_n27,27,agree,3,209,396,837,20,5.77316e-15,NaN,reordered reference,0.56
-medium_tr,bigadder_n18,18,agree,10,374,725,2376,20,4.44089e-16,1,,2.5
-medium_tr,bv_n14,14,agree,2,34,79,229,20,0,1,,0.13
-medium_tr,bv_n19,19,agree,2,46,98,282,20,0,1,,0.41
+medium,wstate_n27,27,agree,3,209,459,1070,20,1.64313e-14,NaN,reordered reference,1.6
+medium_tr,bigadder_n18,18,agree,10,374,762,2488,20,4.44089e-16,1,,4.51
+medium_tr,bv_n14,14,agree,2,34,70,217,20,0,1,,0.23
+medium_tr,bv_n19,19,agree,2,46,94,280,20,0,1,,1.29
 medium_tr,bwt_n21,0,too long,0,0,0,0,0,NaN,NaN,,0
-medium_tr,cat_state_n22,22,agree,2,42,86,396,20,0,1,,0.11
-medium_tr,cc_n12,12,agree,12,30,67,215,20,8.88178e-16,NaN,dynamic reordered reference,0.25
-medium_tr,dnn_n16,16,agree,12,1560,3144,10634,20,1.59872e-14,1,,9.2
-medium_tr,ghz_state_n23,23,agree,2,44,93,429,20,0,1,,0.14
-medium_tr,ising_n26,26,agree,3,150,316,936,20,1.06581e-14,NaN,reordered reference,0.44
-medium_tr,knn_n25,25,agree,3,323,629,1917,20,2.02505e-13,NaN,reordered reference,0.96
-medium_tr,multiplier_n15,15,agree,13,715,1398,4370,20,5.55112e-16,1,,5.03
-medium_tr,multiply_n13,13,agree,7,131,279,920,20,0,1,,0.66
-medium_tr,qec9xz_n17,17,agree,10,68,149,297,20,8.88178e-16,1,,0.46
-medium_tr,qf21_n15,15,agree,10,396,767,2345,20,8.88178e-15,1,,1.98
-medium_tr,qft_n18,18,agree,18,1064,2092,6616,20,1.77636e-15,1,,4.67
-medium_tr,qram_n20,20,agree,13,434,867,2722,20,6.66134e-16,1,,2.59
-medium_tr,sat_n11,11,agree,11,842,1662,5335,20,2.13163e-14,1,,4.89
-medium_tr,seca_n11,11,agree,7,237,454,1516,20,6.66134e-16,NaN,dynamic reordered reference,0.65
-medium_tr,square_root_n18,18,agree,17,2854,5705,17833,20,6.94969e-14,NaN,dynamic reordered reference,20.56
-medium_tr,swap_test_n25,25,agree,3,287,563,1752,20,1.24345e-14,NaN,reordered reference,0.72
+medium_tr,cat_state_n22,22,agree,2,42,79,361,20,0,1,,0.24
+medium_tr,cc_n12,12,agree,12,30,52,164,20,8.88178e-16,NaN,dynamic reordered reference,0.32
+medium_tr,dnn_n16,16,agree,12,1560,3102,10419,20,1.02141e-13,1,,17.36
+medium_tr,ghz_state_n23,23,agree,2,44,81,369,20,0,1,,0.45
+medium_tr,ising_n26,26,agree,3,150,308,886,20,2.4869e-14,NaN,reordered reference,1.04
+medium_tr,knn_n25,25,agree,3,323,621,1865,20,2.84217e-14,NaN,reordered reference,2.09
+medium_tr,multiplier_n15,15,agree,13,715,1432,4629,20,4.44089e-16,1,,11.04
+medium_tr,multiply_n13,13,agree,7,131,252,776,20,0,1,,1.01
+medium_tr,qec9xz_n17,17,agree,10,68,143,270,20,1.33227e-15,1,,0.97
+medium_tr,qf21_n15,15,agree,10,396,754,2350,20,2.08722e-14,1,,3.8
+medium_tr,qft_n18,18,agree,18,1064,2117,6656,20,3.55271e-15,1,,11.81
+medium_tr,qram_n20,20,agree,13,434,868,2759,20,6.66134e-16,1,,5.56
+medium_tr,sat_n11,11,agree,11,842,1714,5497,20,3.37508e-14,0.85,,10.36
+medium_tr,seca_n11,11,agree,7,237,460,1520,20,1.11022e-15,NaN,dynamic reordered reference,2.08
+medium_tr,square_root_n18,18,agree,17,2854,5834,18457,14,9.52658e-14,NaN,dynamic reordered reference,25.88
+medium_tr,swap_test_n25,25,agree,3,287,576,1778,20,2.66454e-14,NaN,reordered reference,2.45
 medium_tr,vqe_n24,0,too long,0,0,0,0,0,NaN,NaN,,0
-medium_tr,wstate_n27,27,agree,3,209,396,837,20,5.77316e-15,NaN,reordered reference,0.61
-modmul,cmul2k_mod2m1_m128,129,too long,0,0,0,0,0,NaN,NaN,,1.27
-modmul,cmul2k_mod2m1_m16,17,agree,17,5026,10070,34338,20,9.32587e-15,0.95,,35.5
-modmul,cmul2k_mod2m1_m32,33,agree,33,20806,41437,141599,20,1.15463e-14,NaN,reordered reference,18.53
-modmul,cmul2k_mod2m1_m64,65,agree,65,95192,190988,658297,4,1.06581e-14,NaN,reordered reference,25.7
-modmul,cmul2k_mod2m1_m8,9,agree,9,1168,2361,8052,20,2.10942e-15,1,,5.99
-modmul,shor15_a11_t12,16,agree,15,556,1108,3200,20,2.44249e-15,1,,4.24
-modmul,shor15_a11_t8,12,agree,11,278,542,1621,20,1.77636e-15,1,,5.35
-modmul,shor15_a2_t12,16,agree,15,706,1361,4201,20,4.79616e-14,1,,6.32
-modmul,shor15_a2_t8,12,agree,11,428,832,2585,20,7.10543e-15,1,,3.91
-modmul,shor15_a7_t12,16,agree,15,734,1450,4519,20,2.26485e-14,1,,6.76
-modmul,shor15_a7_t8,12,agree,11,456,896,2822,20,4.44089e-15,1,,2.47
-multiplier,hrsmul_m2,9,agree,7,1677,3370,11615,20,2.22045e-16,1,,8.91
-multiplier,hrsmul_m3,13,agree,9,3739,7462,25846,20,2.22045e-16,0.9,,20.49
-multiplier,hrsmul_m4,17,agree,11,6617,13169,45745,20,2.22045e-16,0.85,,35.28
-qaoa,qaoa_maxcut_n12_p1,12,agree,5,118,253,693,20,7.10543e-15,1,,7.02
-qaoa,qaoa_maxcut_n12_p2,12,agree,9,214,424,1266,20,1.42109e-14,1,,1.25
-qaoa,qaoa_maxcut_n16_p1,16,agree,8,154,320,916,20,7.10543e-15,1,,3.5
-qaoa,qaoa_maxcut_n16_p2,16,agree,14,282,577,1718,20,2.13163e-14,1,,2.67
-qaoa,qaoa_maxcut_n20_p1,20,agree,10,190,392,1098,20,1.06581e-14,1,,1.25
-qaoa,qaoa_maxcut_n20_p2,20,agree,20,348,658,1887,15,6.03961e-14,1,,33.84
-qaoa,qaoa_maxcut_n24_p1,24,agree,16,226,426,1211,20,8.17124e-14,1,,8.18
-qaoa,qaoa_maxcut_n24_p2,24,agree,22,418,795,2324,3,4.61853e-14,NaN,,34.86
-qasm,bell,2,agree,2,2,3,21,2,2.22045e-16,1,,19.25
-qasm,clifford_t2,2,agree,2,2,3,21,20,4.44089e-16,1,,0.01
-qasm,custom_gate,3,agree,3,22,49,162,20,2.22045e-15,1,,5.64
-qasm,deutsch_jozsa,3,agree,2,6,9,34,20,2.22045e-16,1,,0.94
-qasm,ghz3,3,agree,2,4,6,34,3,2.22045e-16,1,,19.34
-qasm,grover2,2,agree,2,6,10,44,20,0,1,,0.02
-qasm,qaoa2,2,agree,2,7,11,52,20,6.66134e-16,1,,8.48
-qasm,qft3,3,agree,3,29,65,231,20,2.22045e-15,1,,2.18
-qft,aqft2_n10,10,agree,8,153,331,1109,20,6.21725e-15,1,,0.81
-qft,aqft2_n14,14,agree,10,223,436,1389,20,1.06581e-14,1,,1.48
-qft,aqft2_n18,18,agree,12,293,580,1837,20,1.06581e-14,1,,1.98
-qft,aqft2_n22,22,agree,14,363,699,2187,20,7.10543e-15,1,,2.83
-qft,aqft2_n6,6,agree,6,83,184,667,20,3.55271e-15,1,,0.99
-qft,qft_n10,10,agree,10,351,672,2375,20,8.88178e-15,1,,7.77
-qft,qft_n14,14,agree,14,687,1360,4776,20,2.84217e-14,1,,5.16
-qft,qft_n18,18,agree,18,1135,2269,8198,20,1.49214e-13,1,,35.81
-qft,qft_n22,22,agree,22,1695,3367,12334,1,4.92051e-13,1,,40.52
-qft,qft_n6,6,agree,6,127,271,921,20,5.32907e-15,1,,2.6
-qpe,qpe_m10,11,agree,11,405,781,2420,20,3.33067e-15,0.95,,2.3
-qpe,qpe_m14,15,agree,15,763,1518,4614,20,4.66294e-15,1,,14.39
-qpe,qpe_m18,19,agree,19,1232,2439,7585,14,1.39078e-12,NaN,,34.84
-qpe,qpe_m22,23,agree,23,1816,3618,11150,1,2.08189e-12,NaN,,55.44
-qpe,qpe_m6,7,agree,7,159,333,1144,20,1.55431e-15,1,,0.84
-simon,simon_n128,128,too entangled for MINSPM,30,235,439,713,0,NaN,NaN,reordered reference,0.8
-simon,simon_n16,16,agree,4,27,59,121,20,0,1,,0.24
-simon,simon_n24,24,agree,9,46,95,189,20,0,1,,0.51
-simon,simon_n64,64,agree,17,118,243,384,20,3.55271e-14,NaN,reordered reference,0.68
-simon,simon_n8,8,agree,2,13,23,65,20,0,1,,4.49
-small,adder_n10,10,agree,10,187,378,1257,20,2.22045e-16,1,,0.98
-small,adder_n4,4,agree,4,34,76,219,20,2.22045e-16,1,,0.16
-small,basis_change_n3,3,agree,3,52,110,337,20,5.55112e-16,1,,0.25
-small,basis_trotter_n4,4,agree,4,1838,3686,11945,20,8.88178e-15,0.95,,9.61
-small,bb84_n8,8,agree,1,9,15,39,20,0,NaN,dynamic reordered reference,1.69
-small,bell_n4,4,agree,3,26,54,170,20,3.55271e-15,1,,0.18
-small,cat_state_n4,4,agree,2,6,8,42,20,2.22045e-16,1,,0.03
-small,deutsch_n2,2,agree,2,4,7,30,20,2.22045e-16,1,,4.43
-small,dnn_n2,2,agree,2,169,341,1211,20,6.66134e-15,1,,0.42
-small,dnn_n8,8,agree,8,772,1535,4824,20,1.5099e-14,1,,3.88
-small,error_correctiond3_n5,5,agree,5,108,237,840,20,2.22045e-15,1,,0.59
-small,fredkin_n3,3,agree,3,25,51,167,20,0,1,,0.13
-small,grover_n2,2,agree,2,6,9,39,20,0,1,,0.02
-small,hhl_n10,10,too long,0,0,0,0,0,NaN,NaN,register name repaired,3.68
-small,hhl_n7,7,agree,7,673,1322,5105,20,9.76996e-15,1,,3.33
-small,hs4_n4,4,agree,2,16,39,130,20,0,1,,0.05
-small,inverseqft_n4,4,agree,1,4,7,63,20,0,NaN,dynamic reordered reference,1.92
-small,ipea_n2,2,agree,2,103,227,987,20,4.44089e-16,NaN,dynamic reordered reference,0.41
-small,ising_n10,10,agree,10,298,594,1620,20,3.81917e-14,1,,1.68
-small,iswap_n2,2,agree,2,8,12,48,20,0,1,,5.39
-small,linearsolver_n3,3,agree,3,12,19,79,20,1.77636e-15,1,,0.07
-small,lpn_n5,5,agree,2,6,9,25,20,2.22045e-16,1,,0.02
-small,pea_n5,5,agree,5,141,291,1175,20,6.66134e-16,1,,0.7
-small,qaoa_n3,3,agree,3,19,41,158,20,2.66454e-15,1,,0.09
-small,qaoa_n6,6,agree,6,213,423,1233,20,1.46549e-14,1,,1.28
-small,qec_en_n5,5,agree,4,19,41,168,20,1.55431e-15,1,,0.12
-small,qec_sm_n5,5,agree,4,11,19,77,20,0,NaN,dynamic reordered reference,0.03
-small,qft_n4,4,agree,4,42,96,307,20,2.66454e-15,1,,0.56
-small,qpe_n9,9,agree,6,148,314,928,20,6.21725e-15,1,,0.7
-small,qrng_n4,4,agree,1,0,0,5,5,0,1,,17.19
-small,quantumwalks_n2,2,agree,2,17,35,108,20,1.24345e-14,1,,0.06
-small,sat_n7,7,agree,7,206,418,1442,20,6.66134e-15,1,,1.17
-small,shor_n5,5,agree,5,85,189,674,20,4.44089e-15,NaN,dynamic reordered reference,7.51
-small,simon_n6,6,agree,3,43,104,405,20,8.88178e-16,1,,0.25
-small,teleportation_n3,3,agree,2,5,8,35,20,8.88178e-16,1,,0.02
-small,toffoli_n3,3,agree,3,21,39,164,20,0,1,,0.1
-small,variational_n4,4,agree,3,52,120,454,20,3.10862e-15,1,,0.35
-small,vqe_n4,4,agree,4,47,102,256,20,5.77316e-15,1,,0.24
-small,vqe_uccsd_n4,4,agree,4,224,455,1813,2,2.30926e-14,1,register name repaired,28.52
-small,vqe_uccsd_n6,6,agree,6,2432,4815,20238,20,1.19904e-13,0.95,register name repaired,11.64
-small,vqe_uccsd_n8,8,agree,8,12274,24426,103818,20,4.90274e-13,0.8,register name repaired,58.5
-small,wstate_n3,3,agree,3,32,68,260,20,2.66454e-15,1,,1.42
-small_tr,adder_n10,10,agree,10,187,378,1257,20,2.22045e-16,1,,1.12
-small_tr,adder_n4,4,agree,4,34,75,205,20,2.22045e-16,1,,0.19
-small_tr,basis_change_n3,3,agree,3,52,104,337,20,5.55112e-16,1,,0.23
-small_tr,basis_trotter_n4,4,agree,4,1838,3686,12408,20,5.44009e-15,0.95,,6.8
-small_tr,bb84_n8,8,agree,1,5,8,29,20,8.88178e-16,NaN,dynamic reordered reference,0.02
-small_tr,bell_n4,4,agree,3,26,54,178,20,2.66454e-15,1,,0.19
-small_tr,cat_state_n4,4,agree,2,6,8,42,20,0,1,,0.02
-small_tr,deutsch_n2,2,agree,2,4,6,30,20,0,1,,9.42
-small_tr,dnn_n2,2,agree,2,170,345,1197,20,8.43769e-15,1,,0.52
-small_tr,dnn_n8,8,agree,8,780,1547,5240,20,4.9738e-14,1,,4
-small_tr,error_correctiond3_n5,5,agree,5,108,237,840,20,2.22045e-15,1,,0.73
-small_tr,fredkin_n3,3,agree,3,25,51,167,20,0,1,,0.14
-small_tr,grover_n2,2,agree,2,6,9,39,20,0,1,,1.96
-small_tr,hhl_n10,10,too long,0,0,0,0,0,NaN,NaN,register name repaired,8.56
-small_tr,hhl_n7,7,agree,7,673,1322,5105,20,8.88178e-15,1,,3.23
-small_tr,hs4_n4,4,agree,2,16,39,130,20,0,1,,0.04
-small_tr,inverseqft_n4,4,agree,1,4,7,63,20,0,NaN,dynamic reordered reference,0.02
-small_tr,ipea_n2,2,agree,2,103,233,1015,20,4.44089e-16,NaN,dynamic reordered reference,0.42
-small_tr,ising_n10,10,agree,10,298,594,2042,20,1.42109e-14,1,,1.66
-small_tr,iswap_n2,2,agree,2,8,13,48,20,0,1,,0.03
-small_tr,linearsolver_n3,3,agree,3,12,18,69,20,2.22045e-15,1,,0.07
-small_tr,lpn_n5,5,agree,2,4,7,35,20,0,1,,0.02
-small_tr,pea_n5,5,agree,5,141,291,1144,20,2.22045e-16,1,,0.73
-small_tr,qaoa_n3,3,agree,3,19,41,158,20,3.33067e-15,1,,0.1
-small_tr,qaoa_n6,6,agree,6,213,413,1239,20,1.06581e-14,1,,1.03
-small_tr,qec_en_n5,5,agree,4,19,41,168,20,1.55431e-15,1,,0.11
-small_tr,qec_sm_n5,5,agree,4,11,19,77,20,0,NaN,dynamic reordered reference,1.94
-small_tr,qft_n4,4,agree,4,42,96,307,20,3.10862e-15,1,,0.2
-small_tr,qpe_n9,9,agree,6,148,328,1023,20,6.21725e-15,1,,0.78
-small_tr,qrng_n4,4,agree,1,0,0,5,20,0,1,,0
-small_tr,quantumwalks_n2,2,agree,2,17,35,112,20,2.65009e-13,1,,2.35
-small_tr,shor_n5,5,agree,5,84,181,642,20,7.10543e-15,NaN,dynamic reordered reference,0.42
-small_tr,simon_n6,6,agree,3,43,104,405,20,8.88178e-16,1,,0.22
-small_tr,teleportation_n3,3,agree,2,5,9,35,20,2.22045e-16,1,,2.34
-small_tr,toffoli_n3,3,agree,3,21,39,164,20,0,1,,0.11
-small_tr,variational_n4,4,agree,3,52,120,449,20,2.44249e-15,1,,0.22
-small_tr,vqe_n4,4,agree,4,47,102,256,20,5.32907e-15,1,,0.23
-small_tr,vqe_uccsd_n4,4,agree,4,224,455,1827,20,8.88178e-15,1,register name repaired,10.36
-small_tr,vqe_uccsd_n6,6,agree,6,2396,4793,20142,20,1.82077e-14,0.95,register name repaired,14.97
-small_tr,vqe_uccsd_n8,8,agree,8,11866,23622,100716,20,8.61533e-14,NaN,register name repaired,30.57
-small_tr,wstate_n3,3,agree,3,32,68,260,20,2.22045e-15,1,,0.15
-trotter,heis_n12,12,agree,7,1012,2031,8273,20,7.37188e-14,0.95,,5.71
-trotter,heis_n16,16,agree,7,1376,2791,11414,20,1.08358e-13,0.95,,9.43
-trotter,heis_n20,20,agree,7,1740,3489,14273,20,1.47438e-13,0.9,,12.82
-trotter,heis_n24,24,agree,7,2104,4227,17328,15,1.72307e-13,NaN,,60.19
-trotter,heis_n8,8,agree,7,648,1285,5203,20,4.88498e-14,1,,3.49
-trotter,tfim_n12,12,agree,7,408,778,2579,20,1.42109e-14,1,,2.23
-trotter,tfim_n16,16,agree,7,556,1107,3786,20,1.95399e-14,1,,3.14
-trotter,tfim_n20,20,agree,7,704,1377,4649,20,2.13163e-14,1,,6.25
-trotter,tfim_n24,24,agree,7,852,1671,5672,20,2.30926e-14,1,,19.07
-trotter,tfim_n8,8,agree,7,260,502,1649,20,8.43769e-15,1,,1.56
-vqe,esu2_n12,12,agree,4,159,322,903,20,7.10543e-15,1,,0.73
-vqe,esu2_n16,16,agree,4,215,414,1139,20,1.06581e-14,1,,1.45
-vqe,esu2_n20,20,agree,4,271,523,1404,20,7.10543e-15,1,,4.25
-vqe,esu2_n24,24,agree,4,327,636,1670,20,1.77636e-14,1,,13.52
-vqe,esu2_n8,8,agree,4,103,224,644,20,1.15463e-14,1,,6.46
-wstate,wstate_n128,128,agree,2,1271,2525,7684,20,1.42109e-14,NaN,reordered reference,1.05
-wstate,wstate_n16,16,agree,2,151,306,972,20,5.32907e-15,1,,0.44
-wstate,wstate_n24,24,agree,2,231,434,1347,20,6.66134e-15,1,,0.57
-wstate,wstate_n4,4,agree,2,31,65,228,20,2.88658e-15,1,,5.94
-wstate,wstate_n64,64,agree,2,631,1203,3647,20,1.15463e-14,NaN,reordered reference,0.82
-wstate,wstate_n8,8,agree,2,71,151,510,20,3.55271e-15,1,,0.23
+medium_tr,wstate_n27,27,agree,3,209,459,1070,20,1.42109e-14,NaN,reordered reference,1.66
+modmul,cmul2k_mod2m1_m128,129,too long,0,0,0,0,0,NaN,NaN,,2.33
+modmul,cmul2k_mod2m1_m16,17,agree,17,5026,10162,34756,20,7.10543e-15,1,,50.45
+modmul,cmul2k_mod2m1_m32,33,agree,33,20806,41489,142559,5,2.22045e-15,NaN,reordered reference,21.7
+modmul,cmul2k_mod2m1_m64,65,agree,65,95192,191560,660099,1,2.22045e-16,NaN,reordered reference,17.42
+modmul,cmul2k_mod2m1_m8,9,agree,9,1168,2298,7871,20,5.55112e-15,1,,18.5
+modmul,shor15_a11_t12,16,agree,15,556,1119,3385,20,7.10543e-15,1,,8.44
+modmul,shor15_a11_t8,12,agree,11,278,549,1617,20,6.66134e-15,1,,12.21
+modmul,shor15_a2_t12,16,agree,15,706,1391,4353,20,4.75175e-14,1,,12.35
+modmul,shor15_a2_t8,12,agree,11,428,840,2611,20,1.55431e-14,1,,6.62
+modmul,shor15_a7_t12,16,agree,15,734,1454,4507,20,2.75335e-14,0.95,,12.5
+modmul,shor15_a7_t8,12,agree,11,456,858,2662,20,2.26485e-14,1,,6.55
+multiplier,hrsmul_m2,9,agree,7,1677,3312,11169,20,2.22045e-16,0.95,,23.84
+multiplier,hrsmul_m3,13,agree,9,3739,7429,25605,20,2.22045e-16,0.95,,46.53
+multiplier,hrsmul_m4,17,agree,11,6617,13407,46397,13,4.44089e-16,0.846154,,53.96
+qaoa,qaoa_maxcut_n12_p1,12,agree,5,118,246,668,20,2.13163e-14,1,,8.45
+qaoa,qaoa_maxcut_n12_p2,12,agree,9,214,427,1254,20,2.13163e-14,1,,2.32
+qaoa,qaoa_maxcut_n16_p1,16,agree,8,154,309,858,20,1.59872e-14,1,,2.5
+qaoa,qaoa_maxcut_n16_p2,16,agree,14,282,560,1657,20,4.44089e-14,1,,5.45
+qaoa,qaoa_maxcut_n20_p1,20,agree,10,190,388,1067,20,2.4869e-14,1,,4.63
+qaoa,qaoa_maxcut_n20_p2,20,agree,20,348,707,2067,20,6.75016e-14,1,,50.81
+qaoa,qaoa_maxcut_n24_p1,24,agree,16,226,445,1244,20,5.68434e-14,1,,10.66
+qaoa,qaoa_maxcut_n24_p2,24,agree,22,418,877,2576,4,2.18492e-13,NaN,,37.56
+qasm,bell,2,agree,2,2,3,21,2,2.22045e-16,1,,24.69
+qasm,clifford_t2,2,agree,2,2,3,21,20,2.22045e-15,1,,1.07
+qasm,custom_gate,3,agree,3,22,46,176,20,7.99361e-15,1,,4.6
+qasm,deutsch_jozsa,3,agree,2,6,9,35,20,2.22045e-16,1,,4.19
+qasm,ghz3,3,agree,2,4,7,39,2,2.22045e-16,1,,25.24
+qasm,grover2,2,agree,2,6,18,64,20,0,1,,0.04
+qasm,qaoa2,2,agree,2,7,22,107,20,4.44089e-16,1,,11.85
+qasm,qft3,3,agree,3,29,65,271,20,3.9968e-15,1,,1.2
+qft,aqft2_n10,10,agree,8,153,315,1052,20,1.77636e-14,1,,1.64
+qft,aqft2_n14,14,agree,10,223,429,1330,20,1.77636e-14,1,,2.61
+qft,aqft2_n18,18,agree,12,293,607,1949,20,3.90799e-14,1,,6.44
+qft,aqft2_n22,22,agree,14,363,761,2465,20,3.19744e-14,1,,4.85
+qft,aqft2_n6,6,agree,6,83,172,606,20,1.5099e-14,1,,1.18
+qft,qft_n10,10,agree,10,351,712,2440,20,3.37508e-14,1,,13.64
+qft,qft_n14,14,agree,14,687,1372,4894,20,4.79616e-14,1,,10.99
+qft,qft_n18,18,agree,18,1135,2267,8297,20,1.45661e-13,1,,43.56
+qft,qft_n22,22,agree,22,1695,3425,12627,2,4.51195e-13,NaN,,33.47
+qft,qft_n6,6,agree,6,127,239,784,20,1.77636e-14,1,,2.69
+qpe,qpe_m10,11,agree,11,405,773,2369,20,3.88578e-15,1,,11.41
+qpe,qpe_m14,15,agree,15,763,1582,4994,20,1.02141e-14,1,,14.18
+qpe,qpe_m18,19,agree,19,1232,2422,7527,8,1.54043e-12,1,,55.83
+qpe,qpe_m22,23,too entangled for the simulation,0,0,0,0,0,NaN,NaN,,60.04
+qpe,qpe_m6,7,agree,7,159,325,1081,20,1.33227e-15,1,,2.31
+simon,simon_n128,128,too entangled for MINSPM,30,235,447,769,0,NaN,NaN,reordered reference,1.67
+simon,simon_n16,16,agree,4,27,47,86,20,0,1,,0.28
+simon,simon_n24,24,agree,9,46,83,132,20,0,1,,0.72
+simon,simon_n64,64,agree,17,118,226,363,20,3.55271e-14,NaN,reordered reference,0.92
+simon,simon_n8,8,agree,2,13,26,60,2,0,NaN,,30.21
+small,adder_n10,10,agree,10,187,361,1151,20,0,0.95,,3.25
+small,adder_n4,4,agree,4,34,58,142,20,2.22045e-16,1,,0.31
+small,basis_change_n3,3,agree,3,52,123,388,20,5.55112e-16,1,,0.62
+small,basis_trotter_n4,4,agree,4,1838,3711,11898,20,8.88178e-15,1,,25.7
+small,bb84_n8,8,agree,1,9,15,34,20,0,NaN,dynamic reordered reference,0.3
+small,bell_n4,4,agree,3,26,48,167,20,2.57572e-14,1,,0.49
+small,cat_state_n4,4,agree,2,6,13,67,20,2.22045e-16,1,,0.03
+small,deutsch_n2,2,agree,2,4,8,35,11,2.22045e-16,1,,3.7
+small,dnn_n2,2,agree,2,169,348,1306,20,3.4639e-14,1,,1.31
+small,dnn_n8,8,agree,8,772,1517,4758,20,4.9738e-14,1,,9.26
+small,error_correctiond3_n5,5,agree,5,108,204,752,20,6.21725e-15,1,,0.84
+small,fredkin_n3,3,agree,3,25,47,152,20,0,1,,0.43
+small,grover_n2,2,agree,2,6,17,64,20,0,1,,0.03
+small,hhl_n10,10,too long,0,0,0,0,0,NaN,NaN,register name repaired,7.41
+small,hhl_n7,7,agree,7,673,1337,5087,20,1.46549e-14,1,,5.27
+small,hs4_n4,4,agree,2,16,48,174,20,0,1,,0.09
+small,inverseqft_n4,4,agree,1,4,7,63,20,0,NaN,dynamic reordered reference,1.85
+small,ipea_n2,2,agree,2,103,212,910,20,4.44089e-16,NaN,dynamic reordered reference,2.84
+small,ising_n10,10,agree,10,298,552,1453,20,3.73035e-14,1,,4.14
+small,iswap_n2,2,agree,2,8,21,78,1,0,NaN,,34.7
+small,linearsolver_n3,3,agree,3,12,25,104,20,4.44089e-15,1,,0.09
+small,lpn_n5,5,agree,2,6,13,40,20,2.22045e-16,1,,0.03
+small,pea_n5,5,agree,5,141,314,1312,20,6.66134e-16,1,,1.26
+small,qaoa_n3,3,agree,3,19,44,151,20,8.43769e-15,1,,0.19
+small,qaoa_n6,6,agree,6,213,467,1494,20,2.08722e-14,1,,2.16
+small,qec_en_n5,5,agree,4,19,36,148,20,1.11022e-15,1,,0.14
+small,qec_sm_n5,5,agree,4,11,22,87,20,0,NaN,dynamic reordered reference,1.93
+small,qft_n4,4,agree,4,42,91,350,20,6.21725e-15,1,,4.53
+small,qpe_n9,9,agree,6,148,284,889,20,2.84217e-14,1,,1.84
+small,qrng_n4,4,agree,1,0,0,5,3,0,1,,23.32
+small,quantumwalks_n2,2,agree,2,17,42,162,20,5.6552e-16,1,,1.06
+small,sat_n7,7,agree,7,206,439,1435,20,2.08722e-14,1,,2.82
+small,shor_n5,5,agree,5,85,169,616,20,7.99361e-15,NaN,dynamic reordered reference,3.46
+small,simon_n6,6,agree,3,43,92,323,20,6.66134e-15,1,,0.3
+small,teleportation_n3,3,agree,2,5,10,45,20,1.77636e-15,1,,0.02
+small,toffoli_n3,3,agree,3,21,49,165,20,0,1,,1.41
+small,variational_n4,4,agree,3,52,111,405,20,5.10703e-15,1,,0.79
+small,vqe_n4,4,agree,4,47,94,241,20,3.19744e-14,1,,0.43
+small,vqe_uccsd_n4,4,agree,4,224,454,1822,20,3.90799e-14,1,register name repaired,4.48
+small,vqe_uccsd_n6,6,agree,6,2432,4820,20266,15,1.55431e-13,1,register name repaired,23.86
+small,vqe_uccsd_n8,8,agree,8,12274,24835,105748,7,5.93303e-13,NaN,register name repaired,34.13
+small,wstate_n3,3,agree,3,32,73,279,20,3.77476e-15,1,,5.48
+small_tr,adder_n10,10,agree,10,187,361,1151,20,0,0.95,,2.26
+small_tr,adder_n4,4,agree,4,34,58,154,20,0,1,,0.27
+small_tr,basis_change_n3,3,agree,3,52,109,367,20,7.77156e-16,1,,0.56
+small_tr,basis_trotter_n4,4,agree,4,1838,3824,12930,20,5.44009e-15,0.9,,26.21
+small_tr,bb84_n8,8,agree,1,5,8,39,20,8.88178e-16,NaN,dynamic reordered reference,0.02
+small_tr,bell_n4,4,agree,3,26,42,128,20,1.5099e-14,1,,0.3
+small_tr,cat_state_n4,4,agree,2,6,13,67,20,0,1,,4.96
+small_tr,deutsch_n2,2,agree,2,4,14,65,20,0,1,,9
+small_tr,dnn_n2,2,agree,2,170,337,1188,20,1.24345e-14,1,,1.25
+small_tr,dnn_n8,8,agree,8,780,1573,5202,20,4.70735e-14,1,,10.47
+small_tr,error_correctiond3_n5,5,agree,5,108,204,752,20,6.21725e-15,1,,1.66
+small_tr,fredkin_n3,3,agree,3,25,45,147,20,0,1,,0.19
+small_tr,grover_n2,2,agree,2,6,17,64,20,0,1,,2.11
+small_tr,hhl_n10,10,too long,0,0,0,0,0,NaN,NaN,register name repaired,5.75
+small_tr,hhl_n7,7,agree,7,673,1360,5215,20,2.08722e-14,1,,9.8
+small_tr,hs4_n4,4,agree,2,16,44,154,20,0,1,,0.13
+small_tr,inverseqft_n4,4,agree,1,4,7,63,20,0,NaN,dynamic reordered reference,2.02
+small_tr,ipea_n2,2,agree,2,103,203,866,20,4.44089e-16,NaN,dynamic reordered reference,1.18
+small_tr,ising_n10,10,agree,10,298,579,2022,20,1.95399e-14,1,,4.77
+small_tr,iswap_n2,2,agree,2,8,18,63,20,0,1,,0.04
+small_tr,linearsolver_n3,3,agree,3,12,23,94,20,3.55271e-15,1,,4.24
+small_tr,lpn_n5,5,agree,2,4,8,40,20,0,1,,0.02
+small_tr,pea_n5,5,agree,5,141,303,1198,20,2.22045e-16,1,,1.13
+small_tr,qaoa_n3,3,agree,3,19,44,151,20,1.46549e-14,1,,0.2
+small_tr,qaoa_n6,6,agree,6,213,429,1360,20,2.75335e-14,1,,2.33
+small_tr,qec_en_n5,5,agree,4,19,36,148,20,1.11022e-15,1,,0.28
+small_tr,qec_sm_n5,5,agree,4,11,22,87,20,0,NaN,dynamic reordered reference,3.2
+small_tr,qft_n4,4,agree,4,42,92,355,20,5.77316e-15,1,,0.41
+small_tr,qpe_n9,9,agree,6,148,288,907,20,2.53131e-14,1,,8.37
+small_tr,qrng_n4,4,agree,1,0,0,5,20,0,1,,4.79
+small_tr,quantumwalks_n2,2,agree,2,17,40,160,20,2.65344e-13,1,,0.17
+small_tr,shor_n5,5,agree,5,84,155,545,20,4.88498e-15,NaN,dynamic reordered reference,1.04
+small_tr,simon_n6,6,agree,3,43,92,323,20,6.66134e-15,1,,0.46
+small_tr,teleportation_n3,3,agree,2,5,10,45,20,1.77636e-15,1,,1.69
+small_tr,toffoli_n3,3,agree,3,21,49,165,20,0,1,,0.14
+small_tr,variational_n4,4,agree,3,52,111,405,20,5.32907e-15,1,,0.72
+small_tr,vqe_n4,4,agree,4,47,94,241,20,1.95399e-14,1,,0.48
+small_tr,vqe_uccsd_n4,4,agree,4,224,457,1817,20,1.42109e-14,1,register name repaired,3.3
+small_tr,vqe_uccsd_n6,6,agree,6,2396,4739,19816,20,5.90639e-14,1,register name repaired,33.81
+small_tr,vqe_uccsd_n8,8,agree,8,11866,23812,101683,8,1.55431e-13,NaN,register name repaired,34.4
+small_tr,wstate_n3,3,agree,3,32,73,279,20,3.9968e-15,1,,0.21
+trotter,heis_n12,12,agree,7,1012,2042,8314,20,1.08358e-13,1,,11.2
+trotter,heis_n16,16,agree,7,1376,2701,11005,20,1.38556e-13,1,,19.38
+trotter,heis_n20,20,agree,7,1740,3400,13810,20,1.65201e-13,1,,21.3
+trotter,heis_n24,24,agree,7,2104,4118,16824,1,1.26121e-13,NaN,,93.25
+trotter,heis_n8,8,agree,7,648,1302,5273,20,9.32587e-14,1,,6.03
+trotter,tfim_n12,12,agree,7,408,785,2632,20,5.86198e-14,1,,5.76
+trotter,tfim_n16,16,agree,7,556,1074,3649,20,4.08562e-14,1,,8.25
+trotter,tfim_n20,20,agree,7,704,1350,4582,20,4.9738e-14,1,,12.39
+trotter,tfim_n24,24,agree,7,852,1623,5533,20,5.50671e-14,1,,36.75
+trotter,tfim_n8,8,agree,7,260,489,1564,20,2.4869e-14,1,,3.99
+vqe,esu2_n12,12,agree,4,159,331,866,20,4.61853e-14,1,,9.76
+vqe,esu2_n16,16,agree,4,215,450,1215,20,1.95399e-14,1,,2.39
+vqe,esu2_n20,20,agree,4,271,557,1496,20,1.77636e-14,1,,9.86
+vqe,esu2_n24,24,agree,4,327,679,1825,20,2.84217e-14,1,,20.99
+vqe,esu2_n8,8,agree,4,103,216,575,20,1.33227e-14,1,,8.14
+wstate,wstate_n128,128,agree,2,1271,2496,7585,20,3.01981e-14,NaN,reordered reference,4.91
+wstate,wstate_n16,16,agree,2,151,295,932,20,1.37668e-14,1,,7.57
+wstate,wstate_n24,24,agree,2,231,442,1353,20,1.5099e-14,1,,1.36
+wstate,wstate_n4,4,agree,2,31,71,253,20,4.44089e-15,1,,7.6
+wstate,wstate_n64,64,agree,2,631,1239,3799,20,1.59872e-14,NaN,reordered reference,1.52
+wstate,wstate_n8,8,agree,2,71,141,458,20,8.43769e-15,1,,5.7

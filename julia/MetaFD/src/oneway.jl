@@ -192,7 +192,7 @@ function resources(pr::Program; k::Int = 10, eta = 0.99)
     end
     mx = 1 + k * maximum(values(deg); init = 0); c = fill(Inf, max(mx, 3)); c[1] = 1; c[2] = 1; c[3] = 1        # a failed merge of X with Y reads one photon of each and leaves both one shorter: here both are thrown away
     for m in 4:mx; c[m] = minimum(2 * (c[a] + c[m+2-a]) for a in 3:m-1); end
-    ghz = sum(c[1+k*d] for d in values(deg)); reads = nn; ntry = 2links
-    (nodes = nn, links = links, three_photon_states = ghz, single_photons = 6 * 32 * ghz, photons_read = reads + 2ntry, short = 1 - (1 - 0.5^k)^links, survive = eta^(reads + 2ntry), max_links_per_node = maximum(values(deg); init = 0))
+    ghz = sum(c[1+k*d] for d in values(deg))
+    (nodes = nn, links = links, three_photon_states = ghz, single_photons = 6 * 32 * ghz, photons = nn + 2k * links, short = 1 - (1 - 0.5^k)^links, survive = eta^(nn + 2k * links), max_links_per_node = maximum(values(deg); init = 0))
 end
 end # module
