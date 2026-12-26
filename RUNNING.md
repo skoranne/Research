@@ -143,6 +143,7 @@ take a section argument; the header comment of each script lists its sections.
 | `103_tiles2` | GPU: coupler convergence over five grids, fabrication corners, link tile on three grids, tunable tile against wrong widths, GHZ and read tiles in one field run | `julia -t 8 --project=. scripts/103_tiles2.jl converge\|corners\|tile\|tuned\|ghzread gpu` |
 | `104_proof` | entanglement: \|U\|²−\|V\|²=1 and PPT test from nonlinear FDTD of poled LiNbO3, joint spectrum and purity, Mermin and CHSH on the FDTD tiles | `julia -t 8 --project=. scripts/104_proof.jl source\|jsa\|bell` |
 | `105_shor` | capstone: Shor for 15 and 21, transpiled, on guarded leaves with FDTD tiles, loss and sign errors, against exact probabilities | `julia -t 4 --project=. scripts/105_shor.jl 1000` |
+| `106_qec` | surface codes d = 3, 5, 7 with guarded leaves under loss and sign errors, 10^4 blocks, 95 % intervals | `julia -t 8 --project=. scripts/106_qec.jl` |
 | `102_pramatra_page` | builds the web page `web/pramatra/index.html` from the results | `julia --project=. scripts/102_pramatra_page.jl` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
