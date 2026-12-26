@@ -1,0 +1,30 @@
+# raywave
+Gaussian pulses in the mirror cavity (disc 0.76), 8 launches in one corner, waist 0.04 sqrt(lambda / lambda_0), length 0.05; distance between the centroid of the wave energy and
+(a) the ray with the same start, (b) 20 000 classical particles with the position and angle spread of the beam. Median over the launches. lambda_0 = 0.01815 sides (940 nm).
+  lambda / lambda_0 = 2.00: wave leaves the ray (distance 0.2) after 1.29 +- 0.05 sides; the classical bundle does after 1.29; largest wave - bundle distance in any launch 0.277
+  lambda / lambda_0 = 1.00: wave leaves the ray (distance 0.2) after 1.45 +- 0.09 sides; the classical bundle does after 1.45; largest wave - bundle distance in any launch 0.151
+  lambda / lambda_0 = 0.50: wave leaves the ray (distance 0.2) after 1.56 +- 0.08 sides; the classical bundle does after 1.57; largest wave - bundle distance in any launch 0.062
+  lambda / lambda_0 = 0.25: wave leaves the ray (distance 0.2) after 1.68 +- 0.06 sides; the classical bundle does after 1.67; largest wave - bundle distance in any launch 0.047
+  growth of that time with ln(1/lambda): 0.182 (classical bundle 0.181); 1 / (2 x exponent 2.395) = 0.209
+   t      ray, bundle for each wavelength
+  0.20    0.004 0.003  0.002 0.002  0.002 0.002  0.002 0.002
+  0.40    0.004 0.005  0.002 0.005  0.003 0.004  0.004 0.004
+  0.60    0.013 0.006  0.005 0.004  0.004 0.004  0.003 0.005
+  0.80    0.058 0.009  0.042 0.006  0.028 0.007  0.017 0.007
+  1.00    0.103 0.009  0.073 0.008  0.054 0.008  0.037 0.009
+  1.20    0.168 0.011  0.143 0.006  0.103 0.007  0.073 0.009
+  1.40    0.263 0.012  0.219 0.008  0.179 0.008  0.116 0.008
+  1.60    0.304 0.017  0.243 0.009  0.211 0.009  0.159 0.009
+  1.80    0.453 0.021  0.425 0.010  0.345 0.009  0.268 0.009
+  2.00    0.501 0.017  0.473 0.012  0.402 0.009  0.370 0.007
+  2.20    0.568 0.023  0.519 0.020  0.450 0.015  0.390 0.009
+  2.40    0.603 0.025  0.542 0.014  0.493 0.013  0.509 0.009
+Directly against orbits computed by DynamicalBilliards.jl (disc 0.4, waist 0.05): distance of the wave centroid from the middle of flights 1, 2, ...
+  0.0032  0.0237  0.0317  0.3216
+  0.0048  0.0433  0.0187  0.2510
+The general solver of this package (staircase walls) on launch 1 at t = 0.2, 0.4, 0.6, 0.8, 1.0: distance to the classical bundle
+  true walls, 11 points per wavelength      0.0019  0.0044  0.0022  0.0042  0.0062
+  yee2      staircase, 11 points per wavelength 0.0053  0.0102  0.0069  0.0122  0.0122
+  yee2      staircase, 22 points per wavelength 0.0018  0.0028  0.0020  0.0052  0.0044
+  compact4  staircase, 11 points per wavelength 0.0008  0.0018  0.0023  0.0016  0.0041
+  compact4  staircase, 22 points per wavelength 0.0002  0.0005  0.0004  0.0015  0.0016

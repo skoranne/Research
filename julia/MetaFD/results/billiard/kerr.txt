@@ -1,0 +1,10 @@
+# kerr
+Kerr medium: pulse (length 1.5 sides) in feed 1, ten sides of time. Mean index change dn/n over the cavity when the pulse has entered; similarity of the ten output traces with the linear run
+  dn/n = 1.0e-05: similarity 0.9981, intensity in nitride 7.2e+09 W/cm2
+  dn/n = 1.0e-04: similarity 0.8240, intensity in nitride 7.3e+10 W/cm2
+  dn/n = 2.9e-04: similarity 0.1086, intensity in nitride 2.1e+11 W/cm2
+  dn/n = 9.9e-04: similarity 0.0187, intensity in nitride 7.1e+11 W/cm2
+  dn/n = 3.3e-03: similarity 0.0121, intensity in nitride 2.4e+12 W/cm2
+  dn/n = 8.9e-03: similarity 0.0234, intensity in nitride 6.4e+12 W/cm2
+  similarity one half at dn/n = 1.6e-04, that is 1.2e+11 W/cm2 in nitride (n2 = 2.4e-19 m2/W)
+  mirror cavity with Kerr medium, 3000 steps: relative change of the energy 2.0e-14

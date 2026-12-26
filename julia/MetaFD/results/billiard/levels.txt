@@ -1,0 +1,6 @@
+# levels
+Level spacings of the closed cavity in one symmetry class (one twelfth of the hexagon, mirrors on both axes). s = spacing of the unfolded levels N(k^2) = A k^2/4pi - L k/4pi + c.
+  disc 0.00: 698 levels (disc 0: exact formula, others: checked by the inertia of the matrix), smooth count off by -0.41 +- 0.85; distance from Wigner 0.224 (p = 8.4e-29), from Poisson 0.199 (p = 5.5e-23); mean ratio of neighbours 0.301 (random matrices 0.531, Poisson 0.386)
+  disc 0.40: 701 levels (disc 0: exact formula, others: checked by the inertia of the matrix), smooth count off by -0.32 +- 0.52; distance from Wigner 0.026 (p = 0.78), from Poisson 0.208 (p = 4.6e-25); mean ratio of neighbours 0.528 (random matrices 0.531, Poisson 0.386)
+  disc 0.76: 699 levels (disc 0: exact formula, others: checked by the inertia of the matrix), smooth count off by -0.32 +- 0.45; distance from Wigner 0.038 (p = 0.29), from Poisson 0.211 (p = 1.2e-25); mean ratio of neighbours 0.504 (random matrices 0.531, Poisson 0.386)
+  Grid check at 940 nm: 11 levels move by at most 0.116 of a mean spacing between 16 and 24 points per wavelength

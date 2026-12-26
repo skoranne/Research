@@ -1,0 +1,7 @@
+# ports
+Six feeds, ten readings, ports of 1 um, copper walls, 49576 steps of 9.08e-04. Share of the light of each feed that ends in the ports: wave, rays
+  all other ports together, mean over feeds: wave 0.466, rays 0.454; correlation over the 90 port pairs 0.971 (of the logarithms 0.983), scatter of the ratio 16 %
+  decay of the energy in the readings: rate 0.425 per side at 3 to 10 sides, 0.303 after 25 sides; ergodic rays 0.360
+  transfer amplitudes over +-10 % in frequency, one sample every two line widths (82 per pair): intensity contrast 1.19 +- 0.36 over the 60 pairs (exponential law: 1);
+  pairs that pass a Kolmogorov-Smirnov test at 1 %: exponential intensity 60 of 60, uniform phase 60 of 60
+  mean square of the normalised amplitudes without complex conjugate |<z^2>| = 0.078 (circular: 0)

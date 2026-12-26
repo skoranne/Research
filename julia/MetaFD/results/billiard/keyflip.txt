@@ -1,0 +1,4 @@
+# keyflip
+Key flip (as in Charif et al. 2017): the key is the start (u, p) with 52 bits each, 104 bits; one key bit is flipped; share of different bits in 10^6 output bits (bits 9-16 of every wall position, disc 0.76)
+  832 flips: mean 0.49995, smallest 0.49807, largest 0.50172; after the first 50 positions the spread is 0.99 of the binomial value
+  the outputs of the two keys are equal for up to 34 positions at the start: these must be thrown away

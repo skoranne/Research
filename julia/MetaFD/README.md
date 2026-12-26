@@ -28,6 +28,9 @@ derivations, the energy proofs and all results tables.
 | `legacy/*.jl` | Julia-1.x ports of the original scripts. The bugs fixed are listed in each file header. |
 | `xpp/` | Corrected `kink_corrected.ode`; XPPAUT case files and their outputs. |
 | `src/pic_cad.jl` | PIC component CAD (add-on on `pic2d.jl`): parametric layouts with mode source and port monitors, solved in the chip plane with the effective index of the silicon slab. Components: Y junction (13-width spline), 1 x 2 MMI (batch over box length), cosine-taper crossing, all-pass ring cold and heated, plus a steady heat-conduction solver (finite volumes, conjugate gradients) for the heater. These are the photonic studies of the Kronos gallery; `scripts/88_pic_cad.jl` runs them and compares with the published values. |
+| `src/billiard.jl` | Hexagon (or any convex polygon) with a central disc as a ray billiard (add-on, ray side of `LaTeX/billiards_pic.tex`): exact collisions, Lyapunov exponent by the tangent map, orbits that miss the disc, bits and SP 800-22 tests, cycles in finite precision, prediction, metal-wall reflectance and cavity scales, equiprobable APSK. `../BilliardRef/` writes its reference from DynamicalBilliards.jl. |
+| `src/billiard_wave.jl` | Light in the same cavity (add-on, include after `billiard.jl`): FDTD with walls that cut the grid, copper as surface impedance, matched ports, Kerr term, gain with saturation; exact levels, spacing statistics, ray bundles; five SP 800-90B estimators and the entropy left when the field is known. |
+| `src/billiard_nist.jl` | The rest of NIST SP 800-22 (with `billiard.jl` all 15 tests, 188 p-values), checked on NIST's values for e and pi. |
 | `meep/` | Independent MEEP 1.36 references for the unit cell, the lens, the Au rod and the gallery Bragg mirror (`bragg_meep.py`); `box_meep.py` measures MEEP's time-stepping rate on a periodic box. |
 | `khronos/`, `palace/` | Independent Khronos.jl (FDTD) and PALACE (frequency-domain FEM) runs of the gallery Bragg mirror (script, spectra as CSV, and a feature inventory `FEATURES.md` of each solver as installed). |
 
@@ -59,6 +62,8 @@ Scripts, in order:
 - `80_vacuum_spdc <section>` (vacuum QED claim tests and SPDC; sections in the script header; writes `results/vacuumqed/`, `results/spdc/`)
 - `82_ln_phonon <section>` (LN phonons, κ, G4CMP parameters, MC post-processing, thermo-optic limits: `elastic ir kappa g4cmp thermal mc export summary`; heavy parts run on the GB10 via `phonon/ph3` and `phonon/g4cmp`; `82b_ln_thermo_rcwa` gives dλr/dn by RCWA; writes `results/ln_phonon/`)
 - `81_ln_design <section>` (X-cut LNOI SHG/SPDC design: `shg_valid shg_design shg_fdtd spdc_map spdc_pyramid spdc_pillars joint tolerance audit summary`; writes `results/ln_design/`)
+- `96_billiard <section>` (Sinai-billiard random source, ray side: `horizon lyapunov uniform light memory precision predict sts apsk poster tex`; about 2 min in all; writes `results/billiard/` and the `LaTeX/billiards_*` inputs)
+- `97_billiard_wave <section>` (the same source with waves: `exact raywave levels ports gain entropy kerr nist keyflip field tex`; run sections separately, `ports`, `raywave` and `kerr` take 5 to 15 min on a loaded machine; caches `results/billiard/cache_*.jld2` are not tracked; `tex` writes the `\bw...` numbers of the paper)
 - `90_export_tex` (writes the pgfplots tables into `LaTeX/data/`)
 
 Each script writes its output to `results/<topic>/summary.txt` plus PNGs.

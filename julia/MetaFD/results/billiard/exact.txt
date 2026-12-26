@@ -1,0 +1,22 @@
+# exact
+Mirror walls against exact eigenvalues. Equilateral triangle (Lame): k^2 = (4 pi / 3)^2 (m^2 + m n + n^2); relative error of k^2 of levels 1, 2, 6, 12
+    20 cells per side: -8.25e-04  -3.02e-03  -5.58e-03  -2.06e-02
+    40 cells per side: -8.62e-05  -2.89e-04  -4.73e-04  -1.62e-03
+    80 cells per side: -1.01e-05  -3.27e-05  -4.78e-05  -1.48e-04
+   160 cells per side: -1.23e-06  -3.82e-06  -5.29e-06  -1.58e-05
+  order of convergence of level 12: 3.45
+Hexagon, lowest k (literature 2.674946): 2.674836, 2.674930, 2.674944, 2.674946, 2.674947 at 20, 40, 80, 160, 320 cells per side
+Copper wall: power reflectance of a wide beam (waist 0.09) against Fresnel, wall along the grid and wall at 60 degrees to it
+  11 points per wavelength, wall 1,  0 deg: 0.9577, Fresnel 0.9581, difference -0.0004
+  11 points per wavelength, wall 1, 30 deg: 0.9626, Fresnel 0.9640, difference -0.0014
+  11 points per wavelength, wall 1, 60 deg: 0.9774, Fresnel 0.9795, difference -0.0021
+  11 points per wavelength, wall 2,  0 deg: 0.9575, Fresnel 0.9581, difference -0.0006
+  11 points per wavelength, wall 2, 30 deg: 0.9612, Fresnel 0.9640, difference -0.0028
+  11 points per wavelength, wall 2, 60 deg: 0.9746, Fresnel 0.9795, difference -0.0049
+  16 points per wavelength, wall 1,  0 deg: 0.9583, Fresnel 0.9581, difference +0.0001
+  16 points per wavelength, wall 1, 30 deg: 0.9630, Fresnel 0.9640, difference -0.0010
+  16 points per wavelength, wall 1, 60 deg: 0.9776, Fresnel 0.9795, difference -0.0019
+  16 points per wavelength, wall 2,  0 deg: 0.9579, Fresnel 0.9581, difference -0.0002
+  16 points per wavelength, wall 2, 30 deg: 0.9620, Fresnel 0.9640, difference -0.0021
+  16 points per wavelength, wall 2, 60 deg: 0.9758, Fresnel 0.9795, difference -0.0036
+Mirror cavity with disc, 10 000 steps: relative change of the energy 2.8e-14

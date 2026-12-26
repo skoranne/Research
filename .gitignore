@@ -19,3 +19,6 @@ julia/MetaFD/results/forcefree/models/*_data.jld2
 epic_ocs/out/**/*.gds
 epic_ocs/out/**/*.oas
 epic_ocs/out/**/*.map
+
+# impulse responses (38 MB) and p-values of the billiard cavity; regenerate with scripts/97_billiard_wave.jl ports, nist
+julia/MetaFD/results/billiard/cache_*.jld2
