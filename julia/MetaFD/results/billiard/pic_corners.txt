@@ -1,0 +1,14 @@
+# corners
+Temperature. Laser free: 0.07 nm/K (assumed); locked: 940 nm. Shift in line widths, similarity of the transfer matrix to 25 C, equal symbols for equal challenges (chance: 0.0625), then the random mode: quantum over classical noise, bits per symbol
+   -40 C: free +3.98, 0.67, 0.17 | locked -0.80, 0.74, 0.20 | 11.3 dB, 3.25 bits; copper loss -0.011 per side
+     0 C: free +1.53, 0.72, 0.09 | locked -0.31, 0.98, 0.61 | 10.9 dB, 3.22 bits; copper loss -0.004 per side
+    25 C: free +0.00, 1.00, 1.00 | locked +0.00, 1.00, 1.00 | 10.7 dB, 3.21 bits; copper loss +0.000 per side
+    85 C: free -3.64, 0.59, 0.14 | locked +0.74, 0.81, 0.24 | 10.2 dB, 3.17 bits; copper loss +0.010 per side
+   125 C: free -6.05, 0.49, 0.08 | locked +1.23, 0.76, 0.15 | 9.8 dB, 3.14 bits; copper loss +0.016 per side
+Wavelength error at 25 C that keeps 90 % and 50 % of the symbols: 
+  15.5 and 92 GHz; at a fixed wavelength 90 % is kept within 3.9 K
+Process, laser at 940 nm: film thickness, all lengths of the cavity scaled
+  film +1 nm : +0.51 line widths, similarity 0.87, equal symbols 0.30
+  film +5 nm : +2.54 line widths, similarity 0.85, equal symbols 0.23
+  film -5 nm : -2.59 line widths, similarity 0.72, equal symbols 0.23
+  size +10 nm: +0.27 line widths, similarity 0.96, equal symbols 0.51

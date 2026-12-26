@@ -1,0 +1,9 @@
+# tolerance
+Mode propagation. dw: width of all guides and boxes; loss and spread of the splitters, angle error and reference residue of the hybrid
+  nominal  1x6 0.14 dB, 0.78 dB; 1x10 0.25 dB, 1.15 dB; hybrid 0.32 dB, -5.2 degrees, ratio 0.993, residue 0.072
+  dw+20    1x6 0.15 dB, 0.84 dB; 1x10 0.28 dB, 1.21 dB; hybrid 0.45 dB, -5.3 degrees, ratio 0.976, residue 0.095
+  dw-20    1x6 0.14 dB, 0.71 dB; 1x10 0.23 dB, 1.09 dB; hybrid 0.27 dB, -5.3 degrees, ratio 1.007, residue 0.057
+  -40 C    1x6 0.14 dB, 0.77 dB; 1x10 0.25 dB, 1.15 dB; hybrid 0.31 dB, -5.2 degrees, ratio 0.995, residue 0.070
+  125 C    1x6 0.14 dB, 0.78 dB; 1x10 0.26 dB, 1.14 dB; hybrid 0.34 dB, -5.2 degrees, ratio 0.989, residue 0.076
+  +7 nm    1x6 0.15 dB, 0.70 dB; 1x10 0.21 dB, 1.11 dB; hybrid 0.30 dB, -5.7 degrees, ratio 1.012, residue 0.055
+  -4.6 nm  1x6 0.15 dB, 0.81 dB; 1x10 0.30 dB, 1.12 dB; hybrid 0.45 dB, -5.1 degrees, ratio 0.974, residue 0.093

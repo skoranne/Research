@@ -22,3 +22,6 @@ epic_ocs/out/**/*.map
 
 # impulse responses (38 MB) and p-values of the billiard cavity; regenerate with scripts/97_billiard_wave.jl ports, nist
 julia/MetaFD/results/billiard/cache_*.jld2
+
+# layout of the billiard chip (0.4 MB); regenerate with billiard_pic/gen_billiard.py
+billiard_pic/out/

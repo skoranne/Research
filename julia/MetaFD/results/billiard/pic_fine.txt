@@ -1,0 +1,2 @@
+# fine
+  hybrid, step 0.022 um: loss 0.30 / 0.31 dB (signal / reference), quadratures -5.9 degrees from 90, gain ratio 0.984, reference left after subtraction -0.076 / 0.033, efficiency 0.929, reflection -46 dB

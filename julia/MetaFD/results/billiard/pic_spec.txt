@@ -1,0 +1,2 @@
+# spec
+wrote billiard_pic/spec.json: 6 feeds, 10 readings, 5 kinds of boxes

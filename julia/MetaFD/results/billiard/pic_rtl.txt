@@ -1,0 +1,6 @@
+# rtl
+  random: 20000 samples, 0 differences from the integer model, first alarm none
+  all codes: 20000 samples, 0 differences from the integer model, first alarm none
+  stuck after 5000: 20000 samples, 0 differences from the integer model, first alarm at sample 5010
+  biased: 20000 samples, 0 differences from the integer model, first alarm at sample 213
+  synthesis with yosys to NAND2 and inverters: 1679 gates, 44 flip-flops per reading

@@ -1,0 +1,11 @@
+# parts
+Top-view model, E normal to the chip: core index 1.7258, guide 0.45 um, oxide 1.452. Loss out of the plane is not in it: losses are lower bounds.
+  split2   step 0.030 um: loss 0.16 dB, strongest over weakest output 0.00 dB, reflection -45 dB, field left 7e-05
+  split2   step 0.020 um: loss 0.16 dB, strongest over weakest output 0.00 dB, reflection -45 dB, field left 6e-05
+  split6   step 0.030 um: loss 0.19 dB, strongest over weakest output 0.37 dB, reflection -50 dB, field left 2e-03
+  split6   step 0.020 um: loss 0.19 dB, strongest over weakest output 0.39 dB, reflection -49 dB, field left 2e-03
+  split10  step 0.030 um: loss 0.23 dB, strongest over weakest output 0.25 dB, reflection -51 dB, field left 1e-03
+  coupler  step 0.030 um: loss 0.15 dB, strongest over weakest output 0.90 dB, reflection -65 dB, field left 4e-03
+  coupler  step 0.020 um: loss 0.15 dB, strongest over weakest output 0.89 dB, reflection -60 dB, field left 3e-03
+  step 0.030 um: 90-degree bend 0.037 dB; crossing 0.096 dB, side arm -48 dB, back -45 dB; opening in the wall: reflection 0.0012, overlap with the assumed port mode 0.919
+  step 0.020 um: 90-degree bend 0.039 dB; crossing 0.095 dB, side arm -48 dB, back -49 dB; opening in the wall: reflection 0.0010, overlap with the assumed port mode 0.919

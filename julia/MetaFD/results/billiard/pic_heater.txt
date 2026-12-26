@@ -1,0 +1,4 @@
+# heater
+  step 0.10 um: 112.1 mW for pi, time constant 5.7 us, temperature 25 um beside the guide 0.0010 of the guide's
+  step 0.05 um: 112.5 mW for pi, time constant 5.7 us, temperature 25 um beside the guide 0.0010 of the guide's
+  mode index changes by 2.02e-05 per K: a shifter of 500 um needs 47 K for pi and 93 K for a full turn

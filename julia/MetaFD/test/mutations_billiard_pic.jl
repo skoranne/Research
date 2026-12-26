@@ -1,0 +1,25 @@
+# Mutations of src/billiard_pic.jl (parts, receiver, symbols and copies of the billiard chip), killed by test/t_billiard_pic.jl.
+for (n, a, b) in (("phase of the box modes halved", "cis.(2π / lam * L .* first.(M))", "cis.(π / lam * L .* first.(M))"),
+                  ("places of the guides off by half a pitch", "(i - (N + 1) / 2) * W / N", "(i - N / 2) * W / N"),
+                  ("hybrid pairs swapped", "for (i, j) in ((1, 4), (2, 3))]; P", "for (i, j) in ((1, 3), (2, 4))]; P"),
+                  ("reference residue as sum", "cm = [(P[1] - P[4]) / (P[1] + P[4])", "cm = [(P[1] + P[4]) / (P[1] + P[4])"),
+                  ("star of second order", "A[i, j] * (16 *", "A[i, j] * (15 *"),
+                  ("no damped rim", "s = [(σ = 6.0 * 3", "s = [(σ = 0.0 * 3"),
+                  ("forward and backward waves mixed", "f = (c3 - c2 * cis(-th)) / (2im * sin(th))", "f = (c3 - c2 * cis(th)) / (2im * sin(th))"),
+                  ("shot noise of one diode only", "shot = 2BP_Q * 2R * P * B", "shot = 2BP_Q * R * P * B"),
+                  ("thermal noise at fixed temperature", "K = T + 273.15;", "K = 298.15;"),
+                  ("intensity noise not squared", "excess = rin * (2R * P * cm)^2 * B", "excess = rin * (2R * P * cm) * B"),
+                  ("outer ring from zero", "f * (c / 2s / sqrt(π) - lo)", "f * (c / 2s / sqrt(π) - G(0.0, c))"),
+                  ("receiver matrix not inverted", "function bp_symbols(e::Complex, v, rings, P; A = [1.0 0; 0 1.0], m = 12)\n    B = inv(A)", "function bp_symbols(e::Complex, v, rings, P; A = [1.0 0; 0 1.0], m = 12)\n    B = A"),
+                  ("known noise with half the variance", "sqrt(-vc * log(", "sqrt(-vc / 2 * log("),
+                  ("repetition limit one low", "repeat = 1 + ceil(Int, a / H)", "repeat = ceil(Int, a / H)"),
+                  ("proportion limit one low", "proportion = 1 + k)", "proportion = k)"),
+                  ("tie on the diagonal to the even sector", "(b < a ? 0 : 1)", "(b <= a ? 0 : 1)"),
+                  ("last code of the converter lost", "i == n - 1 ? 1.0 : F(i + 1)", "F(i + 1)"),
+                  ("copper scaled at every line", "(k == 1 ? x : 1.0)", "(k == 1 ? 1.0 : x)"),
+                  ("silicon edge moves the wrong way", "0.27e-3 * (T - 25) - 940", "-0.27e-3 * (T - 25) - 940"),
+                  ("confinement without the field in the well", "u[i]^2 / n3^2 * N * tw", "u[i]^2 / n3 * N * tw"),
+                  ("transfer matrix without the input spectrum", "H[:, f] ./= X", "H[:, f] ./= abs(X)"),
+                  ("copies keep the disc", "r + s * randn(rng)))", "r))"))
+    push!(MUTATIONS, ("billiard chip: " * n, "src/billiard_pic.jl", a, b, ["billiard_pic"]))
+end
