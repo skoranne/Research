@@ -1,0 +1,4 @@
+# uniform
+Uniformity of the wall coordinates (u, p): one orbit of 10^7 wall collisions in 64 pieces; every 8th collision for chi-square on 100 cells.
+  r = 0.40: chi2(99) for u 98.1 (p-value 0.507), for p 119.9 (0.075); twice the visits to 1/8 of the wall over the visits to 1/4: 1.00086 +- 0.00086
+  r = 0.76: chi2(99) for u 92.9 (p-value 0.652), for p 90.3 (0.721); twice the visits to 1/8 of the wall over the visits to 1/4: 1.00194 +- 0.00264

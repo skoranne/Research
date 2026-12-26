@@ -1,0 +1,16 @@
+# horizon
+Orbits that never touch the disc: largest distance from the centre that an orbit of the empty polygon keeps (lattice directions up to 12, 4000 starts each).
+  n = 3: 0.288567 of side, inradius 0.288675, direction (0, 1)
+  n = 4: 0.499875 of side, inradius 0.500000, direction (0, 1)
+  n = 6: 0.749937 of side, inradius 0.866025, direction (-2, 1)
+Wall collisions between two visits to the disc, 10000000 visits: longest run, share above 1, 4, 16, 64
+  r = 0.30:   4295   6.66e-01  2.26e-01  8.26e-03  4.88e-04
+  r = 0.40:   8437   5.50e-01  8.71e-02  4.22e-03  2.49e-04
+  r = 0.50:   1706   4.32e-01  4.38e-02  2.32e-03  1.31e-04
+  r = 0.60:   1589   3.26e-01  3.00e-02  8.47e-04  4.24e-05
+  r = 0.70:    255   2.41e-01  4.82e-03  7.93e-05  3.30e-06
+  r = 0.74:     99   2.09e-01  1.96e-04  3.00e-06  3.00e-07
+  r = 0.76:      3   1.94e-01  0.00e+00  0.00e+00  0.00e+00
+  r = 0.80:      3   1.62e-01  0.00e+00  0.00e+00  0.00e+00
+  r = 0.84:      3   1.28e-01  0.00e+00  0.00e+00  0.00e+00
+  slope of the tail at r = 0.4 between 16 and 128: -2.03

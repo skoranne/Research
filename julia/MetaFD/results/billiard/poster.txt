@@ -1,0 +1,17 @@
+# poster
+The poster's Table 1 in units of the standard error of the estimate, sqrt(pi (4 - pi) / n):
+  n =     10, 10 collisions: Julia -2.20, billiard -0.66
+  n =     10, 60 collisions: Julia -0.66, billiard +0.88
+  n =    100, 10 collisions: Julia +1.09, billiard -2.08
+  n =    100, 60 collisions: Julia +0.84, billiard -1.59
+  n =   1000, 10 collisions: Julia +0.20, billiard +0.51
+  n =   1000, 60 collisions: Julia +0.12, billiard +0.89
+  n =  10000, 10 collisions: Julia -1.19, billiard -0.54
+  n =  10000, 60 collisions: Julia +1.22, billiard -0.83
+  n = 100000, 10 collisions: Julia -2.73, billiard -4.45
+  n = 100000, 60 collisions: Julia +2.12, billiard +0.76
+  chi-square: Julia 22.1 of 10 (p = 0.015), billiard after 10 collisions 25.1 of 5 (p = 0.0001), after 60 collisions 5.4 of 5 (p = 0.372)
+  our run, r = 0.40, every 8th wall collision, position as it is, 10000000 points: 3.12748, -27.2 standard errors
+  our run, r = 0.40, every 8th wall collision, 8 leading bits dropped, 10000000 points: 3.14132, -0.5 standard errors
+  our run, r = 0.76, every 8th wall collision, position as it is, 10000000 points: 3.04733, -181.5 standard errors
+  our run, r = 0.76, every 8th wall collision, 8 leading bits dropped, 10000000 points: 3.14164, +0.1 standard errors

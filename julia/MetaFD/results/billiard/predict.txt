@@ -1,0 +1,12 @@
+# predict
+Two consecutive wall positions known to k bits: median number of later positions predicted to 1/32 of the perimeter (2001 trials)
+  k =  6: r = 0.4    1    r = 0.76    2
+  k =  8: r = 0.4    2    r = 0.76    3
+  k = 12: r = 0.4    4    r = 0.76    6
+  k = 16: r = 0.4    7    r = 0.76    9
+  k = 20: r = 0.4    9    r = 0.76   12
+  k = 24: r = 0.4   11    r = 0.76   15
+  k = 32: r = 0.4   16    r = 0.76   20
+  k = 40: r = 0.4   21    r = 0.76   26
+  k = 48: r = 0.4   25    r = 0.76   31
+  positions gained per known bit: 0.58 and 0.70; ln 2 / (exponent per wall collision): 0.59 and 0.71

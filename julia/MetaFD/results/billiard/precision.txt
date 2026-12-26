@@ -1,0 +1,10 @@
+# precision
+Wall map rounded to b bits in u and b bits in p: mean number of steps before a state repeats, over 2^b, 96 starts. A random map gives 1.253.
+  b =  6: r = 0.4  0.510 (median cycle 6)   r = 0.76  0.639 (2)
+  b =  8: r = 0.4  0.791 (median cycle 2)   r = 0.76  0.744 (194)
+  b = 10: r = 0.4  0.360 (median cycle 2)   r = 0.76  0.985 (770)
+  b = 12: r = 0.4  0.743 (median cycle 1140)   r = 0.76  1.718 (6166)
+  b = 14: r = 0.4  0.700 (median cycle 8762)   r = 0.76  2.150 (34152)
+  b = 16: r = 0.4  0.855 (median cycle 41682)   r = 0.76  0.736 (26348)
+  b = 18: r = 0.4  0.788 (median cycle 118108)   r = 0.76  1.268 (241508)
+  Extrapolated to 52 bits per coordinate: about 2^52.3 steps (extrapolation, not measured).

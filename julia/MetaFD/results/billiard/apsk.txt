@@ -1,0 +1,4 @@
+# apsk
+Equiprobable APSK of a circular Gaussian field: ring limits over the rms amplitude, entropy of 4 10^6 symbols, share read wrong against photons per reading
+  2 rings x 8 phases: rings at 0.8326; Shannon 4.00000, min-entropy 3.9923 of 4 bits; wrong 0.1624, 0.0537, 0.0172, 0.0054, 0.0017 at 1e2 ... 1e6 photons
+  4 rings x 16 phases: rings at 0.5364, 0.8326, 1.1774; Shannon 5.99999, min-entropy 5.9864 of 6 bits; wrong 0.3237, 0.1144, 0.0374, 0.0120, 0.0038 at 1e2 ... 1e6 photons
