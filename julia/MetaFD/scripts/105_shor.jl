@@ -2,7 +2,7 @@
 #   julia -t 4 --project=. scripts/105_shor.jl [shots]      -> results/pramatra/shor.txt, shor.json
 # Steps: transpile (src/qpuopt.jl), run on the clocked machine with guarded leaves and FDTD tiles, photon loss, photons that are not quite alike and unseen sign errors; exact readout probabilities from an independent
 # simulator in this file; continued fractions turn readouts into periods and factors.
-include(joinpath(@__DIR__, "99_qpuclock.jl")); include(joinpath(@__DIR__, "..", "src", "qpuopt.jl"))
+include(joinpath(@__DIR__, "99_qpuclock.jl")); include(joinpath(@__DIR__, "..", "src", "qpuopt.jl")); include(joinpath(@__DIR__, "..", "src", "tiletune.jl")); using .TileTune
 const EX = joinpath(@__DIR__, "..", "..", "examples", "pramatra"); const PRA = joinpath(@__DIR__, "..", "results", "pramatra"); mkpath(PRA)
 "Exact probabilities of the classical registers (all branches of measurements, resets and if)."
 function exact(src)
@@ -24,24 +24,34 @@ function factors(a, r, N)
     r == 0 && return nothing; if isodd(r); b = findfirst(b -> powermod(b, 2, N) == a && powermod(b, 2r, N) == 1, 2:N-1); b === nothing && return nothing; a = b + 1; r *= 2; end
     x = powermod(a, r ÷ 2, N); f = (gcd(x - 1, N), gcd(x + 1, N)); x == N - 1 || any(==(N), f) || any(==(1), f) ? nothing : f
 end
+"""Link tile from the run on the finer grid (h = 0.02, lengths fitted on that grid, scripts/103_tiles2.jl tile): the trim phase is solved from its two runs (the matrix is linear in exp(i trim)), as a calibration on the chip would set it."""
+function fine_link(; f = 2)
+    t = first(x for x in OCSCAD.json_parse(read(joinpath(PRA, "tile_link.json"), String))["tiles"] if x["h"] == 0.02); M(k) = (S = zeros(ComplexF64, 4, 4); for q in t["runs"][4k-3:4k]; S[:, Int(q["guide"])] = q["re"][f] .+ im .* q["im"][f]; end; S)
+    A, B = M(1), M(2); tr = t["runs"][5]["phases"][2][1]; F(x) = A .+ (B .- A) .* ((cis(x) - 1) / (cis(tr) - 1)); xs = range(-π, π; length = 361); x = xs[argmax([TileTune.best_known_phases(F(x)).fidelity for x in xs])]
+    b = TileTune.best_known_phases(F(x)); (F = F(x) * Diagonal([1, cis(b.phases[1]), 1, cis(b.phases[2])]), fidelity = b.fidelity, trim = x)
+end
 function main(N0)
-    io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout)); J = Any[]; F = fdtd_tiles(; vis = 0.995)
+    io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout)); J = Any[]; L = fine_link(); g = ghz_analysis(tile_matrix("ghz"); last = read_coupler())
+    say(@sprintf("link tile on the grid h = 0.02 (lengths fitted there), trim %.3f rad: fidelity %.6f; GHZ and read tiles on h = 0.032 (lengths fitted there)", L.trim, L.fidelity))
+    T(v) = tiles_from(L.F, read_coupler(); g, vis = v)
+    # loss per photon: chip-fibre 2.7 % (120 mdB) and detector 93 % alone give about 10 %; storage 1e-5 per ns assumes fibre delay lines; merge = (1 - V)/2 = 0.0025, or 0.0078 from the measured fusion fidelity 99.22 % (arXiv 2404.17570)
+    C = [("ideal tiles, no loss", ideal_tiles(), Noise())]; for l in (0.01, 0.03, 0.05, 0.10), mg in (0.0025, 0.0078); push!(C, (@sprintf("FDTD, loss %2.0f %%, merge %.4f", 100l, mg), T(0.995), Noise(loss = l, storage = 1e-5, merge = mg))); end
+    push!(C, ("first design, loss  1 %, merge 0.0025", T(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025)))
     for (file, N, a) in (("shor15.qasm", 15, 7), ("shor21.qasm", 21, 4))
         src = read(joinpath(EX, file), String); o = qasm_optimize(src); P = exact(src); Po = exact(o.qasm); gap = maximum(abs(get(P, k, 0.0) - get(Po, k, 0.0)) for k in union(keys(P), keys(Po)))
         say("== $file: N = $N, a = $a; two-qubit gates $(o.info.two_qubit_before) -> $(o.info.two_qubit_after) after transpiling, largest change of a readout probability $(round(gap; sigdigits = 2))")
         pl = qasm_plan(o.qasm); pl0 = qasm_plan(src); s0 = run_clocked(pl0; seed = 1).stats; s1 = run_clocked(pl; seed = 1).stats; say("   links $(s0.links) -> $(s1.links), clock cycles $(s0.cycles) -> $(s1.cycles)")
-        for (name, t, c, z) in (("ideal tiles, no loss          ", ideal_tiles(), guarded(spare = 9, leaf = 4), Noise()),
-                                ("FDTD tiles, V = 0.995, 1 % loss", F, guarded(spare = 9, leaf = 4), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025)),
-                                ("first design, same errors      ", F, Clock(spare = 10), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025)))
+        for (name, t, z) in (file == "shor15.qasm" ? C : C[[1, 2, 3, 4, 5, end]]); c = startswith(name, "first") ? Clock(spare = 10) : guarded(spare = 9, leaf = 4)
             h = Dict{Int,Int}(); good = 0; ph = 0
             for s in 1:N0; r = run_clocked(pl, t; clock = c, noise = z, seed = s, cut = CUT, M = 65536); r.stats.ok || continue; good += 1; y = value(r.cbits); h[y] = get(h, y, 0) + 1; ph = r.stats.photons; end
             ex = Dict(value(k) => v for (k, v) in P); tv = good == 0 ? 1.0 : sum(abs(get(h, y, 0) / good - get(ex, y, 0.0)) for y in 0:7) / 2
             rs = Dict{Int,Int}(); for (y, k) in h; r = period(y, a, N); rs[r] = get(rs, r, 0) + k; end; best = good == 0 ? 0 : argmax(r -> r == 0 ? -1 : rs[r], collect(keys(rs))); f = factors(a, best, N)
-            say(@sprintf("   %s: %4d of %d runs kept (%.1f %%), %d photons a run; distance to the exact readout %.3f; period %d from %.0f %% of the kept runs -> %s", name, good, N0, 100good / N0, ph, tv, best, good == 0 ? 0 : 100get(rs, best, 0) / good, f === nothing ? "no factors" : "$N = $(f[1]) x $(f[2])"))
+            say(@sprintf("   %-38s: %4d of %d runs kept (%.1f %%), %d photons a run; distance to the exact readout %.3f; period %d from %.0f %% of the kept runs -> %s", name, good, N0, 100good / N0, ph, tv, best, good == 0 ? 0 : 100get(rs, best, 0) / good, good < 30 ? "too few runs to say" : f === nothing ? "no factors" : "$N = $(f[1]) x $(f[2])"))
             say("      readout y (phase y/8): " * join(["$y: $(get(h, y, 0)) ($(round(get(ex, y, 0.0) * good; digits = 1)))" for y in 0:7], ", ") * "   (expected counts in brackets)")
             push!(J, OCSCAD.obj("file" => file, "case" => strip(name), "kept" => good, "runs" => N0, "photons" => ph, "tv" => tv, "period" => best, "counts" => [get(h, y, 0) for y in 0:7], "exact" => [get(ex, y, 0.0) for y in 0:7]))
         end
     end
+    say("Shor for 15 with a = 7 is a weak test of the machine: its ideal readout is spread evenly over 0, 2, 4, 6, and a sign error on the counting qubit only swaps these values, so sign errors do not show (the rows with merge 0.0025 and 0.0078 agree run by run). Shor for 21 has an uneven readout and is the real test.")
     say("This is a compiled demonstrator: the circuits use what is known about the answer (Smolin, Smith and Vargo 2013), so they show that the machine runs such programs, not that it factors."); write(joinpath(PRA, "shor.txt"), String(take!(io))); write(joinpath(PRA, "shor.json"), OCSCAD.json_string(J))
 end
 main(something(tryparse(Int, ARGS99[1]), 1000))

@@ -1,0 +1,18 @@
+== photon loss, no sign errors: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7
+   loss 0.010 merge 0e+00: 0.0019 [0.0012, 0.0030] | 0.0002 [0.0001, 0.0007] | 0.0000 [0.0000, 0.0004]  not resolved
+   loss 0.020 merge 0e+00: 0.0137 [0.0116, 0.0162] | 0.0028 [0.0019, 0.0040] | 0.0004 [0.0002, 0.0010]  larger d better
+   loss 0.025 merge 0e+00: 0.0254 [0.0225, 0.0287] | 0.0078 [0.0063, 0.0097] | 0.0020 [0.0013, 0.0031]  larger d better
+   loss 0.030 merge 0e+00: 0.0407 [0.0370, 0.0448] | 0.0231 [0.0203, 0.0262] | 0.0086 [0.0070, 0.0106]  larger d better
+   loss 0.035 merge 0e+00: 0.0630 [0.0584, 0.0679] | 0.0502 [0.0461, 0.0547] | 0.0295 [0.0264, 0.0330]  larger d better
+   loss 0.040 merge 0e+00: 0.0920 [0.0865, 0.0978] | 0.0925 [0.0870, 0.0983] | 0.0795 [0.0744, 0.0850]  not resolved
+   loss 0.045 merge 0e+00: 0.1287 [0.1223, 0.1354] | 0.1578 [0.1508, 0.1651] | 0.1659 [0.1587, 0.1733]  not resolved
+   loss 0.050 merge 0e+00: 0.1658 [0.1586, 0.1732] | 0.2370 [0.2288, 0.2454] | 0.2780 [0.2693, 0.2869]  larger d worse
+== sign errors per merge, 1 % loss: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7
+   loss 0.010 merge 2e-05: 0.0035 [0.0025, 0.0049] | 0.0006 [0.0003, 0.0013] | 0.0000 [0.0000, 0.0004]  not resolved
+   loss 0.010 merge 5e-05: 0.0074 [0.0059, 0.0093] | 0.0021 [0.0014, 0.0032] | 0.0003 [0.0001, 0.0009]  larger d better
+   loss 0.010 merge 1e-04: 0.0133 [0.0112, 0.0157] | 0.0047 [0.0035, 0.0062] | 0.0024 [0.0016, 0.0036]  not resolved
+   loss 0.010 merge 2e-04: 0.0264 [0.0234, 0.0297] | 0.0171 [0.0147, 0.0198] | 0.0107 [0.0089, 0.0129]  larger d better
+   loss 0.010 merge 3e-04: 0.0410 [0.0373, 0.0451] | 0.0393 [0.0357, 0.0433] | 0.0305 [0.0273, 0.0341]  not resolved
+   loss 0.010 merge 5e-04: 0.0785 [0.0734, 0.0839] | 0.0978 [0.0921, 0.1038] | 0.1178 [0.1116, 0.1243]  larger d worse
+   loss 0.010 merge 1e-03: 0.1789 [0.1715, 0.1865] | 0.2855 [0.2767, 0.2944] | 0.3826 [0.3731, 0.3922]  larger d worse
+Model: independent erasures and sign errors per node, one kind of error, an erased node is a random sign; leaves k = 10, m = 4. Not in it: failures of making the photon states, correlated errors, loss while waiting.

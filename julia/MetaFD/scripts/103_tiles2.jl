@@ -40,8 +40,8 @@ function fit(h; f = 2); R = [r for r in OCSCAD.json_parse(read(joinpath(RES, "co
 chip(n, cols; h = 0.032, w = 0.4) = ChipSpec(; n, columns = COL(cols), h, width = w, gap = 0.56 - w, npml = round(Int, 0.768 / h), margin = margin(h))
 function tile_()
     R = Any[]
-    for h in (0.032, 0.02, 0.016); a, b = fit(h); L(t) = (t - b) / a; s = chip(4, [([(1, 2), (3, 4)], L(π / 4)), ([(2, 3)], L(π / 2)), ([(1, 2), (3, 4)], L(π / 4))]; h)
-        _, o = tile("link", s, [(g, [[0.0, 0, 0, π / 2], [t, 0, 0, t]]) for t in (h == 0.016 ? (1.0,) : (0.0, 2.0)) for g in 1:4]; lams = [1.308, 1.31, 1.312]); push!(R, o); save("tile_link.json", OCSCAD.obj("tiles" => R)); end
+    for h in (length(ARGS) > 2 ? (parse(Float64, ARGS[3]),) : (0.032, 0.02, 0.016)); a, b = fit(h); L(t) = (t - b) / a; s = chip(4, [([(1, 2), (3, 4)], L(π / 4)), ([(2, 3)], L(π / 2)), ([(1, 2), (3, 4)], L(π / 4))]; h)
+        _, o = tile("link", s, [(g, [[0.0, 0, 0, π / 2], [t, 0, 0, t]]) for t in (h == 0.016 ? (0.0, 1.0) : (0.0, 2.0)) for g in 1:4]; lams = [1.308, 1.31, 1.312]); push!(R, o); save(length(ARGS) > 2 ? "tile_link_$(ARGS[3]).json" : "tile_link.json", OCSCAD.obj("tiles" => R)); end
 end
 function tuned_()
     R = Any[]; h = 0.032; a, b = fit(h); L50, L100 = (π / 4 - b) / a, (π / 2 - b) / a

@@ -6,7 +6,14 @@
 module TileTune
 using LinearAlgebra, Random
 import ..OneWay: coupler, embed, link_matrix, link_outcomes
-export Measured, tuned_columns, tuned_matrix, plain_matrix, tune, link_fidelity, best_known_phases
+export tile_parts, Measured, tuned_columns, tuned_matrix, plain_matrix, tune, link_fidelity, best_known_phases
+"""Parts of one link tile and what they cost, for the loss budget. The tuning phases are set once after calibration (and again when the chip drifts), so they are thermo-optic heaters: no extra loss (a few mdB of waveguide) and
+about `mw` milliwatts each, but slow (kHz). Only the phases that change during a program (read settings) need fast electro-optic shifters, whose loss (about 100 mdB in barium titanate, arXiv 2404.17570) is then paid once per read,
+not in every tile. Coupler loss 0.5 mdB each (same source)."""
+function tile_parts(; tunable = true, coupler_mdB = 0.5, heater_mW = 20.0)
+    cols = tunable ? length(tuned_columns()) : 3; h = tunable ? 13 : 2                                             # heaters: the phases that tune() sets (13) or the two trims; each guide passes one coupler per column
+    (columns = cols, heaters = h, loss = 1 - 10^(-cols * coupler_mdB / 1e4), power_W = h * heater_mW / 1000)
+end
 "theta: angle of one coupler (sin^2 = power that crosses); psi: phase of the coupled guides against the straight ones beside them (rad)."
 struct Measured; theta::Float64; psi::Float64; end
 "Columns of the tuned tile for guides A0 A1 B0 B1; behind each but the last a phase section on all four guides."

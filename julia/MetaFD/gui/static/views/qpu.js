@@ -3,8 +3,8 @@
 import { api, post, h, clear, toast, tabs, numField, fmt } from '../app.js';
 import { table } from '../plot.js';
 
-const NAMES = ['', 'NODE', 'LINK', 'HERALD', 'PHASE', 'READ', 'CLICK', 'READZ', 'CLICKZ', 'BIT', 'SPARE'];
-const NODE = 1, LINK = 2, HERALD = 3, PHASE = 4, READ = 5, CLICK = 6, READZ = 7, CLICKZ = 8, BIT = 9, SPARE = 10, NONE = 0xffff;
+const NAMES = ['', 'NODE', 'LINK', 'HERALD', 'PHASE', 'READ', 'CLICK', 'READZ', 'CLICKZ', 'BIT', 'SPARE', 'BOND', 'GONE'];
+const NODE = 1, LINK = 2, HERALD = 3, PHASE = 4, READ = 5, CLICK = 6, READZ = 7, CLICKZ = 8, BIT = 9, SPARE = 10, BOND = 11, GONE = 12, NONE = 0xffff;
 const COL = { ok: '#3ecf8e', retry: '#f0b429', phase: '#5aa9ff', read: '#b48cff', bit: '#d9dee6', node: '#8b95a5' };
 const MAXN = 300000;
 
@@ -46,12 +46,14 @@ function describe(e) {
   switch (e.type) {
     case NODE: return `node ${e.node} (${e.try} photons) is switched to lane ${e.lane}`;
     case LINK: return `try ${e.try}: photons of nodes ${e.node} and ${e.node2} enter link tile ${e.tile}`;
-    case HERALD: return `link of nodes ${e.node}, ${e.node2}: click pattern ${e.result & 127}, ${e.result >= 128 ? 'linked' : 'not linked, try again'}`;
+    case HERALD: return e.result === 127 ? `link of leaves ${e.node}, ${e.node2}: a click is missing, photon lost` : `link of nodes ${e.node}, ${e.node2}: click pattern ${e.result & 127}, ${e.result >= 128 ? 'linked' : 'not linked, try again'}`;
     case PHASE: return `read tile ${e.tile} set to ${ph} for node ${e.node}`;
     case READ: return `photon of node ${e.node} enters read tile ${e.tile}`;
     case CLICK: return `node ${e.node}: detector ${e.result} clicks`;
     case READZ: return `photon of node ${e.node} goes straight to its two detectors`;
     case CLICKZ: return `node ${e.node}: detector ${e.result} clicks`;
+    case BOND: return `leaf ${e.node} (${e.try} photons) is joined to node ${e.node2} by a controlled sign`;
+    case GONE: return `leaf ${e.node}: ${e.try} photons read or lost before the pair was given up`;
     case SPARE: return `node ${e.node}: its ${e.try} spare photons are read, parity ${e.result}`;
     default: return `lane ${e.lane} reads ${e.result}` + (e.node2 ? `, stored in classical bit ${e.node2 - 1}` : '');
   }

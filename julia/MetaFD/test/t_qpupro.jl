@@ -41,3 +41,12 @@ end
     for d in (3, 5); c = Q.surface(d); @test Q.logical_failure_noisy(c, 0.0, 0.0; N = 100) == 0; end
     c = Q.surface(5); @test Q.logical_failure_noisy(c, 0.01, 0.0001; N = 200, k = 10) < 0.03; @test Q.logical_failure_noisy(c, 0.0, 0.0025; N = 200, k = 10) > 0.2
 end
+@testset "tunable tile: parts and loss" begin
+    a, b = TileTune.tile_parts(), TileTune.tile_parts(; tunable = false); @test a.columns == 7 && b.columns == 3; @test a.loss < 2e-3; @test a.loss > b.loss; @test a.heaters == 13
+    @test count(!iszero, TileTune.tune(TileTune.Measured(0.7, 0.3)).phases) <= 13
+end
+@testset "sign errors reach the readout" begin
+    pl = qasm_plan(read(joinpath(@__DIR__, "..", "..", "examples", "pramatra", "shor15.qasm"), String)); c = QPUClock.guarded(spare = 9, leaf = 4)
+    odd(z) = count(s -> (r = run_clocked(pl; clock = c, noise = z, seed = s); r.stats.ok && r.cbits[1] == 1), 1:150)          # c0 is always 0 without errors (its two H cancel); sign errors between them make it random
+    @test odd(Noise()) == 0; @test odd(Noise(merge = 0.3)) > 30
+end

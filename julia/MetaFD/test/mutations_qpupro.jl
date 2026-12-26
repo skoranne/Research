@@ -14,6 +14,8 @@ for (name, file, old, new, t) in (
     ("QEC: short links not counted", "src/qpuqec.jl", "P = (1 - g)^k * c^k; tot = 0.0", "P = 0.0; tot = (1 - g)^k * c^k", "qpupro"),
     ("QEC: decoder ignores the syndrome", "src/qpuqec.jl", "d = decode(ch, at, prior, syn) .⊻ err", "d = err", "qpupro"),
     ("QEC: OSD not run", "src/qpuqec.jl", "    l = lead(r); while l > 0 && haskey(piv, l); r .⊻= piv[l][1]; for j in piv[l][2]; hard[j] ⊻= true; end; l = lead(r); end; hard", "    hard", "qpupro"),
+    ("tile parts: loss of the tuned columns ignored", "src/tiletune.jl", "loss = 1 - 10^(-cols * coupler_mdB / 1e4)", "loss = 1 - 10^(-3 * coupler_mdB / 1e4)", "qpupro"),
+    ("controller: link signs not applied", "src/qpuclock.jl", "g.E, g.pa, g.pb, t_end, c.spare * c.leaf", "abs.(g.E), g.pa, g.pb, t_end, c.spare * c.leaf", "qpupro"),
     ("transpiler: Margolus gate with a wrong angle", "src/qpuopt.jl", "v = π / 4                                                                    # target 0", "v = π / 8                                                                    # target 0", "qpuopt"),
     ("transpiler: a control that is always 1 dropped as if 0", "src/qpuopt.jl", "i = findfirst(x -> all(view(B, :, x)), q); if i !== nothing;", "i = nothing; if i !== nothing;", "qpuopt"),
     ("transpiler: if treated as always taken", "src/qpuopt.jl", "free = o.cond !== nothing   ", "free = false   ", "qpuopt"),
