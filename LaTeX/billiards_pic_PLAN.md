@@ -28,10 +28,11 @@ Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when
 | **2d. Nonlinear and pumped medium** (done) | Kerr decorrelation; laser pumping below saturation and with local saturation | sections `kerr`, `gain` | energy drift below 1e-12; nitride needs far more light than a CMOS laser gives; pumping keeps the phases of every path |
 | **2e. Randomness** (done) | five of the ten SP 800-90B estimators, conditional min-entropy, the whole SP 800-22 suite on 1000 x 10^6 bits, key flip as in Charif 2017 | `src/billiard_nist.jl`, sections `entropy`, `nist`, `keyflip` | NIST examples reproduced; control without noise gives zero |
 | 2f. Left open | other five SP 800-90B estimators (prediction, compression); dispersion, third dimension, rough walls | | before submission |
-| **3a. Layout** | cavity, six feeds, ten readouts, hybrids, diodes, pads | `billiard_pic/gen_billiard.py` (gdstk is Python only) driven by one JSON; output gitignored if large | GDS opens in KLayout; rule deck clean; planted faults caught |
-| **3b. Parts** | feeds, 1x6 and 1x10 splitters, 90-degree hybrid by `pic2d.jl` | section `parts` | loss, imbalance, phase error with convergence check |
-| **3c. Corners** | -40, 0, 25, 85, 125 C, wavelength drift, wall and index errors | section `corners` | output correlation and min-entropy at each corner; deterministic mode reported as fail where it fails |
-| **3d. Bill of materials, power, threat table** | replaces the assumed rows of the paper | paper | every row marked simulated, vendor value or assumed |
+| **3a. Layout** (done) | cavity, six feeds, ten readouts, hybrids, diodes, heaters, pads, 2.1 x 1.5 mm | `billiard_pic/` | met: 71 optical and 94 electrical connections traced from the GDS, no rule violation (assumed rules), eight planted faults caught |
+| **3b. Parts** (done) | splitters, tap, hybrid, bend, crossing, opening, heater | `src/billiard_pic.jl`, `scripts/98_billiard_pic.jl parts hybrid fine tolerance heater` | met: two grids; bends agree with `pic2d.jl` to 1 %. Two-dimensional: loss out of the plane open |
+| **3c. Corners** (done) | -40 to 125 C, laser free or fixed, film thickness, size, copies with displaced walls | sections `corners`, `devices` | met: entropy mode passes, device-key mode fails without a lock that follows the cavity |
+| **3d. Bill of materials, power, threat table** (done) | every row marked simulated, literature or assumed; noise budget; digital part in Verilog | paper, sections `budget`, `layer`, `rtl` | met; no vendor quotation, electrical figures assumed |
+| 3e. Left open | three-dimensional check of the parts; correlation between frames; hash and generator; real process rules; design of a pumped cavity | | before submission or tape-out |
 
 ## Regression value for the FDTD code (stage 2, done)
 
@@ -49,11 +50,14 @@ Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when
 | Corners unevenly lit | from one feed, 39 % ends in the same corner and 6 % in the opposite one | six feeds, one per corner |
 | Real copper with barrier metal is worse than bulk | not modelled | sweep the reflectance from 0.90 to 0.98 |
 | Kerr effect in nitride too weak | confirmed, `kerr.txt` | the claim stays linear; other material or saturable gain for a nonlinear mode |
-| Gain at 940 nm | nitride has none; about 100 /cm brings the cavity to lasing | bonded III-V layer, to be designed in stage 3 |
+| Gain at 940 nm | nitride has none; about 100 /cm brings the cavity to lasing; a bonded 100 nm membrane gives about half of that but changes the index | pumped cavity as a design of its own |
+| Polarisation | the cavity needs the field normal to the chip; common 940 nm dies emit in the plane | tensile wells, die on its side, or a rotator |
+| Photodiode on bulk silicon | light leaves the guide downwards, 6 % absorbed near the surface | diode in silicon on oxide |
+| Challenge light in the entropy mode | the tap leaves about -26 dB, thousands of photons per reading | subtract the running mean of each quadrature; show that the offset stays below 0.1 photon |
 | Temperature | one line width per 73 K for the cavity but per about 12 K for a free-running laser (0.07 nm/K assumed) | wavelength lock for the device-key mode; the entropy mode does not need it |
 | Ergodicity proof | the published local theorem covers the table class but not this table by name; our argument is a sketch | review by a specialist before submission |
 | Novelty | billiard-based generators (Charif 2017) and chaotic silicon cavities as device keys (Grubel 2017) exist | claim the horizon rule, the equiprobable keying, and the combined design |
-| Scope for TVLSI | no silicon yet | stage 3 layout and corner results are needed before submission |
+| Scope for TVLSI | no silicon yet | layout and corners are done; a test chip is the next step |
 
 ## Rules
 
