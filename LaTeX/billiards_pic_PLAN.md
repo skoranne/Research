@@ -1,0 +1,61 @@
+# Implementation plan: Sinai-billiard photonic random number source
+
+Paper: `LaTeX/billiards_pic.tex`. Source of the idea: the poster "Pseudo-Random Number Generator using Sinai Billiards" by Advay Koranne.
+
+## Design decisions already fixed by stage 1
+
+| Decision | Value | Why |
+|---|---|---|
+| Outer wall | regular hexagon, side 30 µm | of the three regular polygons that tile the plane, only the hexagon can be closed by a disc (triangle and square always keep free orbits) |
+| Disc radius | 0.76 of the side (22.8 µm) | free orbits exist below 3/4; far above it the six corners hardly exchange light (corner memory 5 collisions at 0.76, 38 at 0.84). The poster's 0.4 leaves free orbits. |
+| Walls | copper side walls | an oxide wall loses 81 % of the light per hit; Cu loses 3.3 % at 940 nm (bulk optical constants) |
+| Platform | 0.30 µm silicon nitride, 940 nm, silicon photodiodes | the detectors can then be ordinary CMOS image-sensor diodes; 1550 nm needs germanium |
+| Reading | balanced (coherent), 2 rings x 8 phases | a CCD alone sees intensity only |
+| Role | entropy source first, device key second, seeded generator third | a passive linear cavity repeats its output for a repeated input, and light lives for only about 12 collisions |
+
+Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when the work was done, 2018) and Sandeep Koranne (Technical Fellow, Siemens). "First" is claimed for the PIC only.
+
+**Still to confirm:** 940 nm nitride platform; coherent reading; entropy source as the main claim.
+
+## Stages
+
+| Stage | Work | Files | Done when |
+|---|---|---|---|
+| **1. Paper, ray side** (this delivery) | mathematics, design rules, ray simulation, scales, plan | `src/billiard.jl`, `scripts/96_billiard.jl`, `results/billiard/`, `test/t_billiard.jl`, `test/mutations_billiard.jl`, `julia/BilliardRef/`, `LaTeX/billiards_pic.{tex,bib,pdf}` | PDF builds; citations checked; numbers come from the script; mutations killed |
+| **2a. Wave solver** (done) | scalar solver with walls that cut the grid, copper as surface impedance, matched ports, Kerr term, gain with saturation | `src/billiard_wave.jl`, script `97_billiard_wave.jl exact` | met: hexagon k = 2.674946 at 160 cells per side; order 3.4; reflectance within 0.005 of Fresnel; energy constant to 3e-14 |
+| **2b. Rays against waves** (done) | pulses against DynamicalBilliards.jl orbits, our rays, and bundles of rays; also `fdtd2d.jl` | sections `raywave`, `ports` | see `results/billiard/raywave.txt`, `ports.txt` |
+| **2c. Wave chaos** (done) | level spacings in one symmetry class; speckle of the open cavity | sections `levels`, `ports` | met: Wigner accepted with disc, rejected without; exponential intensity and uniform phase in 60 of 60 port pairs |
+| **2d. Nonlinear and pumped medium** (done) | Kerr decorrelation; laser pumping below saturation and with local saturation | sections `kerr`, `gain` | energy drift below 1e-12; nitride needs far more light than a CMOS laser gives; pumping keeps the phases of every path |
+| **2e. Randomness** (done) | five of the ten SP 800-90B estimators, conditional min-entropy, the whole SP 800-22 suite on 1000 x 10^6 bits, key flip as in Charif 2017 | `src/billiard_nist.jl`, sections `entropy`, `nist`, `keyflip` | NIST examples reproduced; control without noise gives zero |
+| 2f. Left open | other five SP 800-90B estimators (prediction, compression); dispersion, third dimension, rough walls | | before submission |
+| **3a. Layout** | cavity, six feeds, ten readouts, hybrids, diodes, pads | `billiard_pic/gen_billiard.py` (gdstk is Python only) driven by one JSON; output gitignored if large | GDS opens in KLayout; rule deck clean; planted faults caught |
+| **3b. Parts** | feeds, 1x6 and 1x10 splitters, 90-degree hybrid by `pic2d.jl` | section `parts` | loss, imbalance, phase error with convergence check |
+| **3c. Corners** | -40, 0, 25, 85, 125 C, wavelength drift, wall and index errors | section `corners` | output correlation and min-entropy at each corner; deterministic mode reported as fail where it fails |
+| **3d. Bill of materials, power, threat table** | replaces the assumed rows of the paper | paper | every row marked simulated, vendor value or assumed |
+
+## Regression value for the FDTD code (stage 2, done)
+
+`test/t_billiard_wave.jl` and `test/t_billiard_nist.jl` with golden files `billiard_wave.toml`, `billiard_nist.toml`; mutations in `test/mutations_billiard_wave.jl`.
+`FDTD2D` (yee2 and compact4, staircase walls) runs the same beam as the new solver and is pinned by golden values too.
+
+## Risks
+
+| Risk | Evidence so far | Answer |
+|---|---|---|
+| Staircase walls spoil the fourth-order operator | solved: with cut walls k of the hexagon is off by 6e-6 at 40 cells per side (staircase: 0.8 %) | none needed |
+| The light carries no entropy by itself | `entropy.txt`: 4 bits per symbol without signal, 0.08 at 1000 photons per reading, zero without noise | run the entropy mode dark or weak; strong light only for the device key |
+| Ten readings of six phases are linearly dependent | four readings follow from the other six; twelve known pairs give the transfer matrix | challenge stays on chip; more feeds, or a nonlinear step after detection |
+| Few collisions before the light is gone | 12 to 14 collisions, spreading takes 6 to 7 | larger cavity, better mirror, fewer ports |
+| Corners unevenly lit | from one feed, 39 % ends in the same corner and 6 % in the opposite one | six feeds, one per corner |
+| Real copper with barrier metal is worse than bulk | not modelled | sweep the reflectance from 0.90 to 0.98 |
+| Kerr effect in nitride too weak | confirmed, `kerr.txt` | the claim stays linear; other material or saturable gain for a nonlinear mode |
+| Gain at 940 nm | nitride has none; about 100 /cm brings the cavity to lasing | bonded III-V layer, to be designed in stage 3 |
+| Temperature | one line width per 73 K for the cavity but per about 12 K for a free-running laser (0.07 nm/K assumed) | wavelength lock for the device-key mode; the entropy mode does not need it |
+| Ergodicity proof | the published local theorem covers the table class but not this table by name; our argument is a sketch | review by a specialist before submission |
+| Novelty | billiard-based generators (Charif 2017) and chaotic silicon cavities as device keys (Grubel 2017) exist | claim the horizon rule, the equiprobable keying, and the combined design |
+| Scope for TVLSI | no silicon yet | stage 3 layout and corner results are needed before submission |
+
+## Rules
+
+Julia for all code (Python only for gdstk). Tests and killed mutations with each stage; `tools/test_all.sh` before any commit; no commit or push without the user's word.
+Long runs in the background or on the GB10 under its guard and lock.

@@ -1,0 +1,533 @@
+% Sinai billiard as a photonic random number source. IEEE Transactions on VLSI Systems style.
+% Build:  pdflatex billiards_pic && bibtex billiards_pic && pdflatex billiards_pic && pdflatex billiards_pic
+% Numbers (\bl...), billiards_tab_*.tex and data/billiards_*.dat are written by
+%   julia -t auto --project=. scripts/96_billiard.jl all        (in julia/MetaFD; results in results/billiard)
+%   julia -t auto --project=. scripts/97_billiard_wave.jl all   (waves, \bw... numbers, full NIST suite)
+% Plan of the remaining work: billiards_pic_PLAN.md. \planned{} marks what is not done, \assumed{} what is assumed.
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,multirow}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17,every axis/.append style={font=\footnotesize,line width=0.5pt,tick label style={font=\scriptsize}}}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\input{billiards_numbers.tex}
+\input{billiards_wave_numbers.tex}
+\definecolor{cA}{HTML}{0B5FA5}\definecolor{cB}{HTML}{C4501B}\definecolor{cC}{HTML}{3D7A3A}
+\newcommand{\planned}[1]{\textcolor{cB}{[planned: #1]}}
+\makeatletter\newcommand{\tabin}[1]{\@@input #1 }\makeatother  % booktabs rules after an \input
+\newcommand{\assumed}{\textsuperscript{a}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\um}{\,\mu\mathrm{m}}
+\newcommand{\degC}{\,^{\circ}\mathrm{C}}
+\hyphenation{Dynamical-Billiards}
+\begin{document}
+\title{A Hexagonal Sinai Billiard as a Photonic Random Number Source: Mathematics, Design Rules and Security Limits}
+\author{Advay Koranne and Sandeep Koranne%
+\thanks{Draft of stage 2, December 2026. No chip has been made; layout and corner simulation are planned and marked as such.}%
+\thanks{A. Koranne did this work as a student at Catlin Gabel School. S. Koranne is a Technical Fellow at Siemens.}%
+\thanks{The concept, the choice of Birkhoff coordinates and the first simulations date from 2018 and are published here for the first time in full; a public abstract is~\cite{isef19}. The proofs, the photonic design and the wave simulation were added for this paper.}}
+\markboth{Draft for IEEE Transactions on Very Large Scale Integration (VLSI) Systems}{A Hexagonal Sinai Billiard as a Photonic Random Number Source}
+\maketitle
+
+\begin{abstract}
+A point that bounces in a polygon with a circular obstacle follows a chaotic path that almost never repeats. In 2018 we proposed this Sinai billiard as a random number generator to be built as a photonic integrated circuit (PIC). Here we work out what the idea can and cannot give, and turn it into a chip design. For the regular hexagon we prove that a centred disc is met by every light ray if and only if its radius is at least $3/4$ of the side. Below that radius, families of rays circulate for ever without touching the disc and correlations decay slowly; above it no ray in our simulation makes more than \blrunsOurs{} wall reflections between two visits to the disc. A disc that is too large, however, separates the six corners. These two effects fix the radius at \blrOurs{} of the side. The exponent of divergence is then \bllamOurs{} per side length, in agreement with an independent package. We also show the limits: rounded arithmetic makes every simulated orbit repeat, two raw outputs reveal the orbit, and light in a metal-walled cavity of \blside$\um$ side survives only about \blbouncesC{} reflections. The chip is therefore designed as a physical entropy source that seeds a standard generator, with the cavity as a device-specific mixer. Wave simulation of the cavity agrees with the rays: the light that reaches the ports matches with a correlation of \bwportCorr{}, and the resonances follow random-matrix statistics. The entropy comes from the quantum noise of the light and is largest when the signal is weak; laser pumping raises the light level and keeps the phase of every path, but also amplifies that noise. A keying scheme with equally likely amplitude rings and phase sectors turns a speckle field into uniform symbols. We give the architecture, a preliminary bill of materials, first temperature estimates, and a threat model for memory attacks in the setting of ML-KEM and elliptic-curve keys.
+\end{abstract}
+\begin{IEEEkeywords}
+Billiards, chaos, entropy source, hardware security, ML-KEM, photonic integrated circuits, random number generation, silicon nitride.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{C}{ryptographic} keys are only as good as the random numbers behind them. In 2018 we proposed a new source~\cite{poster,isef19}: a particle in a hexagon with a disc in the middle, whose bounce positions along the wall are read as numbers. Sinai showed that dispersing obstacles make such motion chaotic~\cite{sinai70}. Because light travels in straight lines and reflects like the particle, the proposal was to implement it with a laser, mirrors and a scatterer on a processor chip.
+
+This paper develops that proposal in three parts: the mathematics (Section~\ref{sec:math}), the design of the photonic integrated circuit (Section~\ref{sec:pic}), and simulation with implementation data (Section~\ref{sec:sim}). Section~\ref{sec:sec} treats the security claims. Our contributions are:
+\begin{itemize}
+\item an exact rule for the obstacle: in a hexagon of side $a$ every ray meets a centred disc if and only if $r\ge\tfrac34a$ (Theorem~\ref{thm:horizon}); no centred disc does this in a square or an equilateral triangle;
+\item to our knowledge the first proposal and the first design of a PIC random number source based on a Sinai billiard;
+\item a second rule from corner-to-corner mixing, which together with the first fixes the design at $r=\blrOurs a$;
+\item measured limits of the billiard as an algorithm: cycle length in finite precision, and prediction from two outputs;
+\item an equiprobable amplitude and phase shift keying of the cavity field, read by balanced detectors;
+\item a wave solver with walls that cut the grid, checked against exact results, which compares light with rays in the same cavity;
+\item the entropy that is left when the attacker knows the cavity, and the effect of laser pumping on it;
+\item an architecture that separates physical entropy, device-specific mixing and standard post-processing, with a threat model for memory attacks.
+\end{itemize}
+
+\emph{Prior work.} A pseudo-random generator in software, which computes the collisions of a billiard, was published in 2017~\cite{charif17}. It has no optical implementation. Our claim to be first concerns the PIC. Requirements for chaos-based ciphers are collected in~\cite{al06}. Chaotic lasers~\cite{uchida08,kim21} and quantum noise~\cite{hcge17} give physical random bits at high rates. Optical scattering as a device-specific one-way function goes back to~\cite{pappu02}. A chaotic silicon cavity about 30~micrometres wide has been used as a physical unclonable function~\cite{grubel17,bosworth20}, and chaotic waves in silicon for key exchange~\cite{difalco19}. These are chaotic cavities on a chip, but not billiards with a closed obstacle rule, and not used as random number generators there. Wave chaos in cavities is reviewed in~\cite{cw15}.
+
+\emph{Status.} Section~\ref{sec:math} is proved unless marked as a sketch, and the results of Section~\ref{sec:sim} are computed. Entries marked \assumed{} are assumptions, and text marked \planned{\ldots} announces work not done yet.
+
+\section{Part 1: Mathematics of the Billiard}\label{sec:math}
+\subsection{The map and its invariant measure}
+Let $Q$ be a convex polygon with perimeter $L$, without an open disc of radius $r$ about its centre. A point moves in $Q$ with speed one and reflects elastically: the angle of reflection equals the angle of incidence and no energy is lost. After a wall collision we record the \emph{Birkhoff coordinates}: $u\in[0,1)$, the arc length along the wall divided by $L$, and $p=\sin\theta\in(-1,1)$, where $\theta$ is the outgoing angle to the wall normal. The next wall collision, with or without a visit to the disc in between, defines the map $T(u,p)=(u',p')$.
+
+$T$ preserves the measure $\tfrac12\,du\,dp$~\cite{cm06,tab05}. This is why Birkhoff coordinates, used in our 2018 poster, are the right choice: in the long run $u$ is uniform on $[0,1)$ without any correction, and so is $p$ on $(-1,1)$. Positions in the plane do not have this property at the wall.
+
+The mean distance between collisions, counting wall and disc, is exact~\cite{chernov97}:
+\begin{equation}\label{eq:santalo}
+\bar\ell=\frac{\pi\,|Q|}{|\partial Q|}=\frac{\pi\,(A-\pi r^2)}{L+2\pi r},
+\end{equation}
+with $A$ the polygon area. The hexagon of side one has $A=3\sqrt3/2$ and $L=6$. Our simulation agrees with \eqref{eq:santalo} within a fraction \blpathDev{} for all radii.
+
+\subsection{The empty hexagon: unfolding, tilings and translation surfaces}
+Instead of reflecting the path, one can reflect the table and let the path run straight~\cite{zk75}. The side directions of the hexagon generate the dihedral group of order six, so six copies glue to a closed surface that is flat except at the corners. Each corner has angle $2\pi/3$ and becomes one point of total angle $4\pi$. With 6 vertices, 18 edges and 6 faces, the Euler characteristic is $-6$, so this \emph{translation surface} has genus 4.
+
+Two facts follow at once. First, an orbit in the empty hexagon takes at most six directions, so $p$ takes only a few values: a poor source of numbers. Second, the hexagon is made of six equilateral triangles, and the surface is a cover of a flat torus, branched over one point. Such tables are called almost integrable~\cite{gutkin84} or arithmetic~\cite{gj00}. For them, by Veech's theorem~\cite{veech89}, every direction is of one of two kinds: either all orbits in it are periodic (or end in a corner), or every infinite orbit is dense and equidistributed. The periodic directions are those of the triangular lattice, a countable set. So even without a disc almost every orbit is aperiodic. For general polygons with angles that are rational multiples of $\pi$ the same holds in almost every direction~\cite{kms86}.
+
+\emph{Aperiodic} is thus not the same as \emph{random}. The word has a third meaning in tilings: a tile such as the ``hat''~\cite{hat24} covers the plane but never periodically. Regular hexagons tile it periodically, and an aperiodic orbit in them is a line of irrational slope across a perfectly regular pattern. The orbit never repeats, yet two neighbouring orbits separate only linearly, and the Lyapunov exponent is zero.
+
+\subsection{Mirzakhani's theorems and illumination}
+Eskin and Mirzakhani~\cite{em18}, with Mohammadi~\cite{emm15}, described all invariant measures and orbit closures for the action of $SL(2,\mathbb R)$ on the space of translation surfaces. One consequence has a direct optical reading. Leli\`evre, Monteil and Weiss~\cite{lmw16} used it to show that on a translation surface a point source leaves at most finitely many points in the dark. For our purpose: in an empty hexagonal cavity with perfect mirrors, a laser at \emph{any} place on the wall reaches all but finitely many points by some ray. The theorem does not cover the table with a disc, which casts a shadow and scatters. There we rely on ergodicity (Section~\ref{sec:ergodic}) and on simulation.
+
+\subsection{When does every orbit meet the disc?}
+An orbit that never touches the disc behaves as in the empty hexagon and contributes no chaos. Fig.~\ref{fig:orbits}(a) shows one in the poster's table, where $r=0.4a$. Such free orbits have measure zero, but nearby orbits stay close to them for a long time and slow the mixing down.
+
+\begin{theorem}\label{thm:horizon}
+In a regular hexagon of side $a$ with a centred open disc of radius $r$, there is an orbit that never enters the disc if and only if $r\le\tfrac34a$. At $r=\tfrac34a$ the only such orbit is the hexagon through the six side midpoints, which touches the disc.
+\end{theorem}
+\begin{proof}
+Let $a=1$; the inradius is $\rho=\sqrt3/2$. The hexagon through the midpoints has all its chords at distance $3/4$ from the centre, so it is free for $r\le3/4$. Conversely let $r\ge3/4$ and take a free orbit. At a wall collision at distance $\xi$ from the side's midpoint, $|\xi|\le\frac12$, with angle $\theta\ge0$ to the normal, the signed distances of the incoming and outgoing chords from the centre are $\rho\sin\theta\pm\xi\cos\theta$. Both must be at least $r$ in size. As $|\xi|\cos\theta\le\frac12<r$, both have the sign of $\rho\sin\theta$, and
+\begin{equation}\label{eq:free}
+\rho\sin\theta-|\xi|\cos\theta\ \ge\ r\ \ge\ \tfrac34 .
+\end{equation}
+Hence $\sin\theta\ge\sqrt3/2$, so $\theta\ge60^\circ$ at every collision, and the orbit always turns about the centre in the same sense. If a chord joins two sides whose outward normals differ by $60^\circ m$ in that sense, then $\theta+\theta'=180^\circ-60^\circ m$. For $m\ge2$ the sum is at most $60^\circ$, which is impossible. For $m=1$ it is $120^\circ$, so $\theta=\theta'=60^\circ$ always. Then \eqref{eq:free} reads $\frac34-\frac{|\xi|}2\ge r\ge\frac34$, which forces $\xi=0$ and $r=\frac34$.
+\end{proof}
+
+In a square, orbits that bounce between opposite sides close to a third side stay at a distance from the centre as near to the inradius as we like; in an equilateral triangle, orbits parallel and close to the sides do the same. So no disc inside these tables meets every orbit. Among the three regular polygons that tile the plane, only the hexagon can be closed. A search over lattice directions gave largest free distances of \bldhex, \bldsq{} and \bldtri{} for the hexagon, square and triangle, against the exact limits $0.75$, $0.5$ and $0.2887$; the small differences are the spacing of the starting points.
+
+\begin{figure*}[t]
+\centering
+\newcommand{\hexa}{\draw[line width=0.8pt] (-0.5,-0.8660) -- (0.5,-0.8660) -- (1,0) -- (0.5,0.8660) -- (-0.5,0.8660) -- (-1,0) -- cycle;}
+\begin{tikzpicture}[x=2.0cm,y=2.0cm]
+\begin{scope}\fill[gray!25] (0,0) circle (0.4); \draw (0,0) circle (0.4);\hexa
+\draw[cB,line width=0.7pt] plot file {data/billiards_orbit_free.dat}; \node at (0,-1.1) {\footnotesize (a) $r=0.4a$, free orbit};\end{scope}
+\begin{scope}[xshift=4.6cm]\fill[gray!25] (0,0) circle (0.4); \draw (0,0) circle (0.4);\hexa
+\draw[cA,line width=0.3pt] plot file {data/billiards_orbit_poster.dat}; \node at (0,-1.1) {\footnotesize (b) $r=0.4a$, 60 collisions};\end{scope}
+\begin{scope}[xshift=9.2cm]\fill[gray!25] (0,0) circle (0.74); \draw (0,0) circle (0.74);\hexa
+\draw[cB,line width=0.7pt] plot file {data/billiards_orbit_hex.dat}; \node at (0,-1.1) {\footnotesize (c) $r=0.74a$, last free orbit};\end{scope}
+\begin{scope}[xshift=13.8cm]\fill[gray!25] (0,0) circle (0.76); \draw (0,0) circle (0.76);\hexa
+\draw[cA,line width=0.3pt] plot file {data/billiards_orbit_ours.dat}; \node at (0,-1.1) {\footnotesize (d) $r=0.76a$, 60 collisions};\end{scope}
+\end{tikzpicture}
+\caption{Orbits in the hexagon of side $a$. (a), (b) The poster's table: orbits that never touch the disc exist beside chaotic ones. (c) Just below $r=\frac34a$ one family of free orbits is left. (d) The design of this paper: every orbit meets the disc.}
+\label{fig:orbits}
+\end{figure*}
+
+\subsection{Lyapunov exponent}
+Two rays a small distance $q$ and a small angle $\alpha$ apart obey a linear rule. A flight of length $\tau$ gives $q\to q+\tau\alpha$; a flat wall only changes signs; a disc collision at angle $\phi$ to the normal gives
+\begin{equation}\label{eq:tangent}
+q\to-q,\qquad \alpha\to-\Bigl(\alpha+\frac{2q}{r\cos\phi}\Bigr).
+\end{equation}
+Once $q$ and $\alpha$ have the same sign they keep it, and each visit to the disc increases both. Since almost every orbit visits the disc again and again (a wall-only future would be dense, by the dichotomy above, and so would hit it), the Lyapunov exponent $\lambda$ is positive almost everywhere for every $r>0$; this is the standard cone argument~\cite{cm06}. By Pesin's formula~\cite{pesin77}, $\lambda$ is also the entropy: $\lambda/\ln2$ bits per unit length are the most that the orbit can reveal about its start.
+
+\subsection{Ergodicity and mixing}\label{sec:ergodic}
+Sinai's theorem~\cite{sinai70} covers tables whose walls all curve inwards. Ours has flat sides and is \emph{semi-dispersing}, for which ergodicity is not known in general~\cite{cs10}. The local theorem of Chernov and Sim\'anyi~\cite{cs10}, which builds on~\cite{sc87}, gives a route.
+
+\begin{proposition}\label{prop:erg}
+For $\tfrac34a<r<\tfrac{\sqrt3}2a$ the billiard map of the hexagon with disc is ergodic.
+\end{proposition}
+\begin{proof}[Sketch of proof]
+The local theorem says: a point whose orbit has at most one singularity (a corner or a grazing hit) and meets a curved wall both in the past and in the future has a neighbourhood that belongs, up to measure zero, to one ergodic component. By Theorem~\ref{thm:horizon} every non-singular orbit meets the disc in both time directions. Orbits with two or more singularities come from crossings of countably many curves in the $(u,p)$ plane, no two of which share an arc, and so form a countable set. The collision space of each side is a rectangle, and that of the disc an annulus; removing a countable set leaves them connected, so each belongs to one component. $T$ carries sets of positive measure between all of them, so there is only one.
+\end{proof}
+This argument is ours and should be checked by a specialist, in particular the claim about shared arcs. The simulation of Section~\ref{sec:sim} is consistent with it. Ergodicity means that time averages equal phase-space averages; it does not say how fast. For dispersing tables in which the free path is bounded, correlations of the collision map decay exponentially~\cite{young98,chernov99}. With free orbits present, decay is typically a power law~\cite{cz05}. We expect the first case for $r>\frac34a$ and the second below it, and we measure both.
+
+\subsection{What a computer does to the orbit}
+The theorem that almost every orbit is aperiodic concerns real numbers. A machine with $b$ bits for $u$ and $b$ bits for $p$ has $2^{2b}$ states, so every simulated orbit repeats. If rounding makes the map behave like a random one, the first repetition comes after about $\sqrt{\pi/2}\;2^{b}$ steps~\cite{fo89,goy88}. ``Infinite period'' is therefore not a property of any simulated billiard. A long period is also not what makes a generator secure: a counter has a long period. What matters is that outputs cannot be predicted.
+
+\section{Part 2: Design of the Photonic Integrated Circuit}\label{sec:pic}
+\subsection{From rays to waves}
+Maxwell's equations in a linear cavity are linear. Two inputs that differ by a small amount give outputs that differ by a small amount for all time, so a linear optical cavity has no Lyapunov exponent. Chaos lives in the ray limit and leaves these traces in the wave:
+\begin{enumerate}
+\item A beam follows a ray until diffraction has been stretched to the size of the cavity, after about $\ln(a n/\lambda_0)/\lambda_c$ collisions~\cite{sj05}, with $\lambda_c$ the exponent per collision, $\lambda_0$ the vacuum wavelength and $n$ the effective index.
+\item The resonances repel each other as the eigenvalues of random matrices do; this was found first on a Sinai billiard~\cite{bgs84} and seen in microwave cavities~\cite{ss90}.
+\item The field at a point is a sum of many waves of random phase, hence a complex Gaussian variable~\cite{berry77}, and its intensity follows the exponential law of speckle~\cite{goodman76}.
+\end{enumerate}
+The third point is what the chip uses. The number of resonances below wavenumber $k$ is, to leading orders,
+$N=|Q|k^2/4\pi-|\partial Q|k/4\pi$ for walls on which the field vanishes.
+
+\subsection{Cavity}
+Light is held in a thin core layer; the walls are vertical mirrors around the hexagon and around the disc. \emph{Reflecting cladding} cannot be plain oxide: total reflection holds only for $\sin\theta>n_{\rm ox}/n$, and as $p=\sin\theta$ is uniform in an ergodic cavity, a fraction near $n_{\rm ox}/n$ of all hits leaks. Table~\ref{tab:cavity} gives \bltirC\% loss per hit for nitride and \bltirD\% for silicon. Metal walls reflect at all angles. We use the optical constants of~\cite{rakic98} for bulk-like films and average the Fresnel reflectance over $p$.
+
+If each hit loses $1-\bar R$ in the metal and $w/|\partial Q|$ through ports of total width $w$, light lasts
+\begin{equation}\label{eq:life}
+N_c=\frac1{1-\bar R+w/|\partial Q|}
+\end{equation}
+collisions on average, and a fraction $N_c\,w/|\partial Q|$ leaves through the ports. The line width is $\Delta\nu=c/(2\pi n_g\bar\ell N_c)$ with group index $n_g$.
+
+\begin{table}[t]
+\caption{Cavity of side \blside$\um$, disc \bldisc$\um$, 16 ports of 1$\um$ (computed; field normal to the chip)}
+\label{tab:cavity}\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}\toprule
+Core, thickness ($\mu$m) & SiN, 0.40 & SiN, 0.40 & \textbf{SiN, 0.30} & Si, 0.22\\
+Wavelength (nm) & 1550 & 1550 & \textbf{940} & 1550\\
+Wall metal & Cu & Al & \textbf{Cu} & Cu\\
+Detector & Ge & Ge & \textbf{Si} & Ge\\\midrule
+Effective index & \blneffA & \blneffB & \blneffC & \blneffD\\
+Mean reflectance $\bar R$ & \blRA & \blRB & \blRC & \blRD\\
+Loss per hit, oxide wall (\%) & \bltirA & \bltirB & \bltirC & \bltirD\\
+Collisions $N_c$ & \blbouncesA & \blbouncesB & \blbouncesC & \blbouncesD\\
+Beam spread after (collisions) & \blehrA & \blehrB & \blehrC & \blehrD\\
+Light in the ports (\%) & \blportA & \blportB & \blportC & \blportD\\
+Lifetime (ps) & \bltauA & \bltauB & \bltauC & \bltauD\\
+Line width (GHz) & \bldnuA & \bldnuB & \bldnuC & \bldnuD\\
+Resonances below $\lambda_0$ & \blmodesA & \blmodesB & \blmodesC & \blmodesD\\
+Resonances per line width & \bloverlapA & \bloverlapB & \bloverlapC & \bloverlapD\\
+Neck at disc (wavelengths) & \blgapwA & \blgapwB & \blgapwC & \blgapwD\\
+One line width equals (K) & \bldTA & \bldTB & \bldTC & \bldTD\\\bottomrule
+\end{tabular}
+\end{table}
+
+Three conclusions follow. (i) Light makes only \blbouncesB{} to \blbouncesA{} collisions. The ``never repeating orbit'' does not exist in the chip; one pulse gives one speckle pattern, and a long sequence needs a new input for each frame. (ii) The spread is complete within the lifetime, but with a margin of less than two. (iii) Many resonances overlap within one line width, which is the regime of Gaussian fields.
+
+We select the 940~nm nitride cavity. Its photons can be absorbed in silicon, so the detectors can be the photodiodes of an ordinary CMOS image sensor; at 1550~nm germanium is needed~\cite{michel10}. Nitride also shifts little with temperature~\cite{arbabi13,komma12}. The indices are from~\cite{luke15}.
+
+\subsection{Feeding the cavity}
+Section~\ref{sec:sim} shows that light from one feed does not reach the six corners evenly within its lifetime. The chip therefore has six feeds, one per corner, behind a $1\times6$ splitter, each with a phase modulator. The six phases are the \emph{challenge}, the input that selects one speckle pattern. Ten further ports lead to detectors.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Latex,box/.style={draw,rounded corners=1pt,align=center,inner sep=3pt,minimum height=0.62cm},x=1cm,y=1cm]
+\begin{scope}[shift={(4.25,0)},scale=0.98]
+\fill[yellow!12] (-0.5,-0.8660)--(0.5,-0.8660)--(1,0)--(0.5,0.8660)--(-0.5,0.8660)--(-1,0)--cycle;
+\draw[line width=1.6pt,cB] (-0.5,-0.8660)--(0.5,-0.8660)--(1,0)--(0.5,0.8660)--(-0.5,0.8660)--(-1,0)--cycle;
+\fill[white] (0,0) circle (0.76); \draw[line width=1.6pt,cB] (0,0) circle (0.76); \node[align=center] at (0,0) {disc\\$0.76a$};
+\end{scope}
+\node[box] (las) at (0.45,0) {laser\\940 nm}; \node[box] (spl) at (1.75,0) {split\\$1\times6$}; \node[box,fill=cA!10] (mod) at (2.75,0) {6\\phases};
+\node[box,fill=cC!12] (hyb) at (6.35,0) {10 hybrids\\40 diodes}; \node[box] (adc) at (7.95,0) {ring and\\sector};
+\draw[->] (las)--(spl); \draw[->] (spl)--(mod); \draw[->] (mod)--(3.24,0); \draw[->] (5.26,0)--(hyb); \draw[->] (hyb)--(adc);
+\draw[->] (las.north) -- (0.45,1.25) -- node[above,pos=0.45]{reference light} (6.35,1.25) -- (hyb.north);
+\node[box] (ht) at (7.95,-1.65) {health\\tests}; \node[box] (con) at (6.35,-1.65) {conditioner\\(hash)}; \node[box] (drbg) at (4.5,-1.65) {DRBG\\SP 800-90A}; \node[box] (use) at (2.75,-1.65) {key\\generation}; \node[box] (ch) at (0.95,-1.65) {challenge\\counter};
+\draw[->] (adc)--(ht); \draw[->] (ht)--(con); \draw[->] (con)--(drbg); \draw[->] (drbg)--(use); \draw[->] (ch.north)--(0.95,-0.85)--(2.75,-0.85)--(mod.south);
+\end{tikzpicture}
+\caption{Architecture. The optical part is a cavity with metal walls (orange), six modulated feeds and ten coherent readings. The electronic part follows the construction of NIST SP 800-90. Conceptual drawing, not to scale; there is no layout yet.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Laser and detectors}
+Silicon does not emit light efficiently. A ``CMOS laser'' here means a III--V laser attached to the CMOS chip, by bonding as in~\cite{fang06} or as a separate die\assumed. Photonics and electronics can share one CMOS process~\cite{atabaki18}. A CCD or CMOS pixel measures intensity only, so it can see amplitude but not phase. To read phase, each output port is mixed with reference light in a $90^\circ$ hybrid, and two pairs of photodiodes give
+\begin{equation}\label{eq:iq}
+I_1-I_2\propto |E_{\rm ref}||E|\cos\varphi,\qquad I_3-I_4\propto|E_{\rm ref}||E|\sin\varphi .
+\end{equation}
+
+\subsection{Equiprobable amplitude and phase shift keying}
+In communication, amplitude and phase shift keying (APSK) puts symbols on rings that are chosen by the sender. Here the field is given and we choose the decision limits. For a circular Gaussian field with mean intensity $\bar I$, intensity is exponential and phase is uniform and independent. With $R$ rings and $P$ sectors, all $RP$ symbols are equally likely if the ring limits are
+\begin{equation}\label{eq:rings}
+|E|_k=\sqrt{-\bar I\,\ln(1-k/R)},\qquad k=1,\dots,R-1,
+\end{equation}
+and the sectors are $2\pi/P$ wide. Each reading then carries $\log_2(RP)$ bits (Fig.~\ref{fig:apsk}). For $2\times8$ the limit is \blringA{} of the root-mean-square amplitude. Simulated symbols of an ideal Gaussian field have a min-entropy of \blHminA{} of 4 bits ($2\times8$) and \blHminB{} of 6 bits ($4\times16$), equal to the ideal within the counting error. Ten readings of $2\times8$ give 40 bits per frame. If only intensity is read, $P=1$ and two rings give one bit. Section~\ref{sec:wave} tests on the simulated field whether it is Gaussian.
+
+The same receiver serves two purposes. With strong signal it reads the speckle pattern. With no signal its two quadratures show the shot noise of the reference light, which is independent for each reading, and \eqref{eq:rings} again gives uniform symbols once $\bar I$ is set to the noise power.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.center),x=1.35cm,y=1.35cm,font=\scriptsize]
+\draw[->] (-1.25,0)--(1.3,0) node[right]{$I$}; \draw[->] (0,-1.25)--(0,1.3) node[above]{$Q$};
+\fill[cA!12] (0,0) circle (0.602); \draw[cA,line width=0.8pt] (0,0) circle (0.602);
+\foreach \k in {0,...,7}{\draw[gray] (0,0)--(45*\k:1.2);}
+\foreach \k in {0,...,7}{\fill[cA] (45*\k+22.5:0.40) circle (0.035); \fill[cB] (45*\k+22.5:0.93) circle (0.035);}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[baseline=(current bounding box.center)]
+\begin{loglogaxis}[width=5.1cm,height=4.3cm,xlabel={photons per reading},ylabel={symbols read differently},grid=major,grid style={gray!20},legend style={draw=none,fill=none,font=\scriptsize,at={(0.03,0.03)},anchor=south west},ymin=5e-4,ymax=1]
+\addplot[cB,mark=square*,mark size=1.3pt] table[x=photons,y=b]{data/billiards_apsk.dat}; \addlegendentry{$4\times16$}
+\addplot[cA,mark=*,mark size=1.3pt] table[x=photons,y=a]{data/billiards_apsk.dat}; \addlegendentry{$2\times8$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Left: decision regions of the equiprobable $2\times8$ keying; the ring limit is \protect\blringA{} of the rms amplitude. Right: share of symbols that shot noise changes when the same field is read again (ideal receiver, Gaussian field).}
+\label{fig:apsk}
+\end{figure}
+
+\subsection{Laser pumping}\label{sec:pump}
+Can optical or electrical pumping raise the amplitude and keep angle and phase? For uniform gain below saturation the answer is yes. In a medium with power gain $g$ per unit length the field obeys $u''=\nabla^2u+gu'$ (time in units of length). If $v$ solves the equation without gain, then
+\begin{equation}\label{eq:gain}
+u(\mathbf r,t)=e^{gt/2}\,v(\mathbf r,t)
+\end{equation}
+solves it with gain, up to small terms from the change of the wave number and from the lossy walls (\bwgainId\% in our simulation). All directions and phases at time $t$ are kept and only the amplitude grows. Three limits apply.
+\begin{enumerate}
+\item Light that has travelled longer is amplified more. The pattern at a fixed frequency is a sum over all travel times, so it changes with $g$, although the pattern of each delay does not. The line width shrinks and the number of useful reflections grows.
+\item When $g$ reaches the loss of the best resonance, the cavity lases on that resonance and forgets its input. Local saturation breaks \eqref{eq:gain}, because bright spots are amplified less.
+\item A phase-preserving amplifier of gain $G$ adds at least $(G-1)/2$ quanta of noise per mode to those of the input~\cite{caves82}. For a repeatable device key this is a cost. For an entropy source it is useful: quantum noise is raised above the noise of the electronics.
+\end{enumerate}
+The loss of our cavity corresponds to about \bwlossCm~cm$^{-1}$. Silicon nitride has no gain at 940~nm. Erbium-doped nitride amplifiers~\cite{liu22} work near 1550~nm and need a waveguide of tens of centimetres, so their gain per length is far too small. A bonded III--V gain layer, as in hybrid lasers~\cite{fang06}, is the candidate; its gain in this cavity is \planned{stage 3}.
+
+\subsection{Three ways to use the chip}
+A passive cavity with fixed input gives a fixed output. Where uncertainty enters decides what the chip is (Table~\ref{tab:modes}). We make the entropy source the main mode.
+
+\begin{table}[t]
+\caption{Modes of operation}\label{tab:modes}\centering\footnotesize
+\begin{tabular}{@{}L{1.45cm}L{2.15cm}L{4.2cm}@{}}\toprule
+Mode & Uncertainty from & What it needs\\\midrule
+Entropy source & shot noise, laser phase noise & noise model, min-entropy estimate (SP 800-90B~\cite{sp90b}), health tests, conditioning\\
+Device key (PUF) & fabrication variation & repeatable output: wavelength lock, error correction~\cite{dodis08}; the output field of a linear cavity is linear in the input field and can be learned from enough pairs, as other device functions have been~\cite{ruhrmair10}, so nonlinearity or a hidden challenge is required~\cite{bosworth20}\\
+Seeded generator & secret seed only & the same repeatability, and cryptographic post-processing; no advantage over a standard generator in software\\\bottomrule
+\end{tabular}
+\end{table}
+
+The noise-driven symbol flips of Fig.~\ref{fig:apsk} show the conflict between the modes, which Section~\ref{sec:entropy} makes quantitative. At $10^4$ photons per reading, \blerrAk\% of the $2\times8$ symbols and \blerrBk\% of the $4\times16$ symbols change on rereading. That is harmless for an entropy source and must be corrected for a key.
+
+\section{Part 3: Simulation and Implementation}\label{sec:sim}
+\subsection{Method}
+The ray code follows straight flights to the exact next collision in double precision, with \eqref{eq:tangent} for the exponent. It was checked against DynamicalBilliards.jl~\cite{dbjl}: the first 16 collisions of six orbits agree to rounding error, amplified as chaos demands, and the exponents agree within the statistical error. All numbers, figures and tables are written by two scripts.
+
+\subsection{Free orbits and memory}
+Fig.~\ref{fig:memory}(a) counts wall collisions between two visits to the disc over $10^7$ visits. In the poster's table the longest run was \blrunsPoster, with a power-law tail of slope \bltailExp. For $r=\blrOurs a$ no run exceeded \blrunsOurs. Fig.~\ref{fig:memory}(b) shows the consequence. For $r=0.4a$ the angle $|p|$ keeps a correlation of \blmemPoster{} after 64 wall collisions, 20 times the noise level of \blmemFloor. For $r=\blrOurs a$ it is lost in noise after about 16.
+
+A large disc has a price. It leaves only narrow necks between the corners, and the ray's corner is remembered: the correlation of $\cos2\pi u$ decays over \blcornerOurs, \blcornerEighty{} and \blcornerWide{} wall collisions for $r/a=0.76$, $0.80$ and $0.84$. In the chip, where light lives for \blbouncesC{} collisions (Table~\ref{tab:cavity}), \blshareNear\% of the light from one feed ends in its own corner and \blshareFar\% in the opposite one. The best radius is therefore just above $\frac34a$. At $a=\blside\um$, $r=\blrOurs a$ leaves a margin of $0.3\um$ in radius.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.98\columnwidth,height=4.5cm,xlabel={(a) wall collisions $k$ between disc visits},ylabel={share of visits with more than $k$},grid=major,grid style={gray!20},legend style={draw=none,fill=none,font=\scriptsize},legend pos=south west,unbounded coords=discard]
+\addplot[cB,mark=square*,mark size=1.2pt] table[x=k,y=poster]{data/billiards_runs.dat}; \addlegendentry{$r=0.40a$}
+\addplot[cA,mark=*,mark size=1.4pt] table[x=k,y=ours]{data/billiards_runs.dat}; \addlegendentry{$r=0.76a$}
+\addplot[gray,dashed,domain=8:256]{6/x^2}; \addlegendentry{$k^{-2}$}
+\end{loglogaxis}
+\end{tikzpicture}\\[4pt]
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.98\columnwidth,height=4.9cm,xlabel={(b) lag in wall collisions},ylabel={$|$autocorrelation$|$},grid=major,grid style={gray!20},ymin=5e-5,ymax=1.5,legend columns=2,legend style={draw=none,fill=none,font=\scriptsize,at={(0.5,1.02)},anchor=south,/tikz/every even column/.append style={column sep=4pt}}]
+\addplot[cB,mark=square*,mark size=1.2pt] table[x=n,y=pa]{data/billiards_memory.dat}; \addlegendentry{angle, $0.40a$}
+\addplot[cA,mark=*,mark size=1.2pt] table[x=n,y=pb]{data/billiards_memory.dat}; \addlegendentry{angle, $0.76a$}
+\addplot[cA,dashed,mark=o,mark size=1.2pt] table[x=n,y=ub]{data/billiards_memory.dat}; \addlegendentry{corner, $0.76a$}
+\addplot[cC,dashed,mark=triangle,mark size=1.4pt] table[x=n,y=uc]{data/billiards_memory.dat}; \addlegendentry{corner, $0.84a$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{(a) Runs without a visit to the disc. (b) Memory of the angle $|p|$ and of the corner $\cos2\pi u$; the noise level is \protect\blmemFloor.}
+\label{fig:memory}
+\end{figure}
+
+\begin{table}[t]
+\caption{Lyapunov exponent of the hexagon with disc (side 1)}\label{tab:lyap}\centering\footnotesize
+\begin{tabular}{cccccc}\toprule
+$r$ & $\bar\ell$ & per length & per hit & bits/hit & all orbits hit\\\midrule
+\tabin{billiards_tab_lyap.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exponent and uniformity}
+Table~\ref{tab:lyap} lists the exponents. Without the disc the measured value is \bllamZero, which reflects linear growth over a finite time. The exponent per unit length grows with $r$ because collisions become frequent; per collision it is largest near $r=0.4a$. Chi-square tests on 100 cells accept uniform $u$ and $p$ for $r=\blrOurs a$ ($p$-values \blpvalU{} and \blpvalP) and for $r=0.4a$ (\blpvalPosterU, \blpvalPosterP). The poster compared visits to a set and to one of twice its measure; the ratio, doubled, should be one. We find \blratioPoster{} at $0.4a$ and \blratioOurs{} at $\blrOurs a$. This confirms the invariant measure. It is a test of ergodicity, not of mixing, for which Fig.~\ref{fig:memory}(b) is the test.
+
+\subsection{The poster's Monte Carlo estimate of $\pi$}
+In units of the standard error $\sqrt{\pi(4-\pi)/n}$, the poster's five estimates after 60 collisions give $\chi^2=\blchiSixty$ for 5 values ($p=\blpSixty$), as random numbers should. Those after 10 collisions give \blchiTen{} ($p=\blpTen$), so 10 collisions are too few. The ten values of Julia's generator give \blchiJulia{} for 10 ($p=\blpJulia$). With so few runs, neither generator can be called better. Our own run with $10^7$ points shows how sensitive the use is: pairs of positions taken every 8th wall collision give $\pi\approx\blpiLead$ for $r=\blrOurs a$, wrong by \blzLead{} standard errors, because the corner is remembered; at $0.4a$ the error is \blzPosterLead. After the 8 leading bits are dropped the result is \blpiLow{} (\blzLow{} standard errors).
+
+\subsection{Statistical tests}\label{sec:nist}
+We ran all 15 tests of SP 800-22~\cite{sp22}, 188 results per string, on 1000 strings of $10^6$ bits at the 1\% level, the setting used for the software billiard of~\cite{charif17}. Our program reproduces the values that NIST prints for the first $10^6$ binary digits of $e$ and $\pi$. Table~\ref{tab:nist} gives the results. Bits 9 to 16 of each wall position pass everything: \bwnistOursLow{} of 188 proportions lie below NIST's limit for $\blrOurs a$ and \bwnistPosterLow{} for $0.4a$, and all $p$-values are spread evenly as required. The software generator Xoshiro256++ misses \bwnistXo{} of 188; chance alone gives 0.6 on average for 1000 ideal strings, so this is not unusual. The raw positions (bits 1 to 8) fail \bwnistOursRaw. In shorter runs the hexagon without a disc failed even with bits 9 to 16.
+
+The last two columns belong to the chip. Symbols from noise-free cavity frames with random challenges fail, so the optical signal alone must not be used as random bits without conditioning. Symbols of a model of pure shot noise miss \bwnistNoise{} of 188 with 100 strings, where chance gives 3.5. That column tests the keying rule only: its noise comes from a software generator, not from light.
+
+\emph{Key sensitivity.} The start $(u,p)$ takes 104 key bits. We flipped each of them for eight keys, \bwflipN{} flips in all. On average a share of \bwflipMean{} of $10^6$ output bits changed (smallest \bwflipMin, largest \bwflipMax), where $0.5$ is ideal and~\cite{charif17} reports about $0.50$. The two outputs can agree for up to \bwflipFirst{} positions at the start, so the first positions must be discarded.
+
+\begin{table*}[t]
+\caption{NIST SP 800-22, strings of $10^6$ bits: strings that pass at the 1\% level\,/\,required number. For tests with several results the smallest number is given. Excursion tests apply only to strings with at least 500 cycles. Bold: below the limit.}\label{tab:nist}\centering\footnotesize
+\begin{tabular}{lcccccc}\toprule
+ & $0.76a$ & $0.76a$ & $0.40a$ & Xoshiro & cavity frames & shot noise\\
+Test & bits 1--8 & bits 9--16 & bits 9--16 & 256++ & no noise & model\\\midrule
+\tabin{billiards_tab_nist.tex}\bottomrule
+\end{tabular}
+\end{table*}
+
+Passing says little about security. The reference column passes too, and that generator is not meant for cryptography. NIST has announced that it will revise SP 800-22 and reject its use for assessing cryptographic generators~\cite{sp22rev}. We use the tests only to find faults.
+
+\subsection{Finite precision and prediction}
+Fig.~\ref{fig:attack}(a) shows the mean number of steps before a rounded orbit repeats, in units of $2^b$. For $r=\blrOurs a$ it lies between \blprecMin{} and \blprecMax, near the random-map value of $1.25$, for $b$ from 6 to 18. The growth law, continued to double precision, would give about $2^{52}$ steps; this is an extrapolation.
+
+Prediction is the more serious limit. Two consecutive positions fix a straight line, and hence the whole orbit. Fig.~\ref{fig:attack}(b) assumes an observer who knows two positions to $k$ bits. With $k=24$ the observer predicts the next \blpredTwentyFour{} positions to $1/32$ of the perimeter in the median case, and with $k=48$ the next \blpredFortyEight. The gain is \blslopeOurs{} positions per bit, equal to $\ln2$ over the exponent per wall collision (\blrateOurs). So the exponent does not hide the seed: it is the rate at which an observer must be given new bits, and also the most fresh information per collision. Raw billiard output is therefore not cryptographically secure, whatever its period.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.52\columnwidth,height=4.4cm,xlabel={(a) bits per coordinate $b$},ylabel={steps to repeat$\,/\,2^b$},ymin=0,ymax=2.5,grid=major,grid style={gray!20},legend style={draw=none,fill=none,font=\tiny},legend pos=north west]
+\addplot[cB,mark=square*,mark size=1.2pt] table[x=b,y=poster]{data/billiards_precision.dat}; \addlegendentry{$0.40a$}
+\addplot[cA,mark=*,mark size=1.2pt] table[x=b,y=ours]{data/billiards_precision.dat}; \addlegendentry{$0.76a$}
+\addplot[gray,dashed,domain=6:18]{1.2533};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.52\columnwidth,height=4.4cm,xlabel={(b) bits known $k$},ylabel={positions predicted},ymin=0,grid=major,grid style={gray!20},legend style={draw=none,fill=none,font=\tiny},legend pos=north west]
+\addplot[cB,mark=square*,mark size=1.2pt] table[x=k,y=poster]{data/billiards_predict.dat}; \addlegendentry{$0.40a$}
+\addplot[cA,mark=*,mark size=1.2pt] table[x=k,y=ours]{data/billiards_predict.dat}; \addlegendentry{$0.76a$}
+\end{axis}
+\end{tikzpicture}
+\caption{Limits of the billiard as an algorithm. (a) Length of orbits in rounded arithmetic; dashed: random map. (b) Positions predicted from two consecutive outputs known to $k$ bits.}
+\label{fig:attack}
+\end{figure}
+
+\subsection{Wave simulation: method and checks}\label{sec:wave}
+We solve the two-dimensional wave equation for the field normal to the chip, with the effective index of Table~\ref{tab:cavity}, by finite differences in time (FDTD). The interior scheme is of fourth order in space. Walls are not staircases: where a grid edge leaves the cavity it is cut at the true wall~\cite{gibou02}, which keeps the matrix symmetric. Copper enters as a surface impedance and each port as a matched wall segment, of which the lowest mode is read. The Kerr term uses an energy-conserving time average in the spirit of~\cite{bokil17}. The third dimension, the dispersion of the index and scattering at rough walls are not in the model.
+
+Table~\ref{tab:check} lists the checks. They are now regression tests with stored reference values. The older general solver of our package, whose walls are staircases, was run on the same beam and stays within \bwengineErr{} side lengths of the ray bundle up to $t=1$ (new solver: \bwengineTrue), so its accuracy held up as well.
+
+\begin{table}[t]
+\caption{Checks of the wave solver}\label{tab:check}\centering\footnotesize
+\begin{tabular}{@{}L{4.1cm}L{4.0cm}@{}}\toprule
+Check & Result\\\midrule
+Triangle, exact levels~1 to 12, 80 cells per side & error of $k^2$ at most $\bwtriErr$; order \bwtriOrder\\
+Hexagon, lowest $k$ (known: 2.674946) & \bwhexk\\
+Copper wall against Fresnel, 0, 30, $60^\circ$ & difference in reflectance at most \bwreflMax\\
+Energy in a mirror cavity & constant to \bwdrift; with Kerr term \bwkerrDrift\\
+Light in the ports against rays & \bwportWave\% against \bwportRay\%, correlation \bwportCorr\\
+Two ports exchanged (reciprocity) & equal to $10^{-11}$ or better\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\columnwidth]{billiards_field_early.png}\hfill\includegraphics[width=0.49\columnwidth]{billiards_field_late.png}
+\caption{Simulated light at 940~nm in the cavity of Table~\ref{tab:cavity}, continuous feed at one port. Left: field after 0.6 side lengths of travel. Right: amplitude after 9 side lengths; the scale ends at 2.5 times the rms value.}
+\label{fig:field}
+\end{figure}
+
+\subsection{Rays against waves}
+A short pulse was sent along an orbit computed by DynamicalBilliards.jl in the $0.4a$ table. The centre of its energy stays within \bwdbMax{} side lengths of the ray for three flights, less than the beam waist of $0.05$, and leaves it on the fourth.
+
+Fig.~\ref{fig:raywave} repeats this in the $\blrOurs a$ cavity for eight starts and four wavelengths. The wave leaves its ray after \bwdepShort{} side lengths at twice our wavelength and after \bwdepLong{} at a quarter of it. The delay grows by \bwdepSlope{} per unit of $\ln(1/\lambda)$; for a beam of width $\propto\sqrt\lambda$ theory gives $1/2\lambda_{\rm L}=\bwdepTheory$, with $\lambda_{\rm L}$ the Lyapunov exponent per length. A bundle of 20\,000 classical particles with the position and angle spread of the beam follows the wave much longer: at our wavelength and below the distance never exceeds \bwbundleMax{} in any run. So the ray results of this paper hold for light when they are read as statements about bundles, not about single orbits.
+
+The same holds at long times with losses and ports. For all 90 pairs of a feed and another port, the light absorbed in the port agrees with the ray prediction with a correlation of \bwportCorr{} and a scatter of \bwportScatter\% (Fig.~\ref{fig:ports}(a)).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.98\columnwidth,height=4.7cm,xlabel={path length $t$ (sides)},ylabel={distance of centroids (sides)},xmin=0,xmax=2.5,ymin=0,grid=major,grid style={gray!20},legend columns=2,legend style={draw=none,fill=none,font=\scriptsize,at={(0.5,1.02)},anchor=south}]
+\addplot[cB] table[x=t,y=rA]{data/billiards_raywave.dat}; \addlegendentry{ray, $2\lambda$}
+\addplot[cB,dashed] table[x=t,y=bA]{data/billiards_raywave.dat}; \addlegendentry{bundle, $2\lambda$}
+\addplot[cA] table[x=t,y=rB]{data/billiards_raywave.dat}; \addlegendentry{ray, $\lambda=940$ nm}
+\addplot[cA,dashed] table[x=t,y=bB]{data/billiards_raywave.dat}; \addlegendentry{bundle, $\lambda=940$ nm}
+\addplot[cC] table[x=t,y=rD]{data/billiards_raywave.dat}; \addlegendentry{ray, $\lambda/4$}
+\addplot[cC,dashed] table[x=t,y=bD]{data/billiards_raywave.dat}; \addlegendentry{bundle, $\lambda/4$}
+\end{axis}
+\end{tikzpicture}
+\caption{Distance between the centre of the wave energy and the single ray (solid) or the classical bundle (dashed), median of eight starts, $r=\protect\blrOurs a$.}
+\label{fig:raywave}
+\end{figure}
+
+\subsection{Resonances and speckle}
+Fig.~\ref{fig:ports}(b) shows the spacings of \bwlevN{} resonances of the closed cavity in one symmetry class. With the disc they follow the Wigner law of random matrices: the largest distance between the distributions is \bwwigPoster{} at $0.4a$ ($p=\bwwigPosterP$) and \bwwigOurs{} at $\blrOurs a$ ($p=\bwwigOursP$). The mean ratio of neighbouring spacings is \bwratioPosterx{} and \bwratioOursx, against $0.531$ for random matrices and $0.386$ for independent levels~\cite{atas13}. The value at $\blrOurs a$ is about 2.7 standard errors low; the narrow gaps between disc and walls may be the reason, but we have not tested this. Without the disc the law is rejected (distance \bwwigZero); that spectrum is known exactly and has many multiple levels.
+
+In the open cavity we computed the transfer amplitudes from six feeds to ten readings. Over $\pm10\%$ in frequency, sampled every two line widths, the intensity contrast is $\bwcontrast\pm\bwcontrastSd$ over the 60 pairs (exponential law: 1). A Kolmogorov--Smirnov test at 1\% with \bwspeckleN{} samples per pair accepts the exponential law for \bwintOk{} and uniform phase for \bwphaOk{} of 60 pairs. The Gaussian field assumed in \eqref{eq:rings} is therefore a fair description when the frequency varies. The energy at the readings decays at a rate of \bwlossWave{} per side length at first and \bwlossLate{} later, around the ray value of \bwlossRay.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.52\columnwidth,height=4.6cm,xlabel={(a) share, rays},ylabel={share, waves},grid=major,grid style={gray!20}]
+\addplot[only marks,cA,mark=*,mark size=0.9pt] table[x=ray,y=wave]{data/billiards_ports.dat};
+\addplot[gray,dashed,domain=0.005:0.2]{x};
+\end{loglogaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.52\columnwidth,height=4.6cm,xlabel={(b) spacing $s$},ylabel={density},xmin=0,xmax=3.5,ymin=0,ymax=1.3,grid=major,grid style={gray!20},legend style={draw=none,fill=none,font=\tiny}]
+\addplot[cA,only marks,mark=*,mark size=1.2pt] table[x=s,y=h76]{data/billiards_levels.dat}; \addlegendentry{$0.76a$}
+\addplot[cB,only marks,mark=square*,mark size=1.1pt] table[x=s,y=h40]{data/billiards_levels.dat}; \addlegendentry{$0.40a$}
+\addplot[black,domain=0:3.5,samples=60]{pi/2*x*exp(-pi*x^2/4)}; \addlegendentry{Wigner}
+\addplot[gray,dashed,domain=0:3.5,samples=60]{exp(-x)}; \addlegendentry{Poisson}
+\end{axis}
+\end{tikzpicture}
+\caption{(a) Share of the light of one feed that ends in another port, 90 pairs. (b) Spacings of the resonances of the closed cavity.}
+\label{fig:ports}
+\end{figure}
+
+\subsection{Where the entropy is}\label{sec:entropy}
+We drew $10^5$ random challenges and read the ten ports without noise. The estimators of SP 800-90B that we implemented (five of ten, checked on NIST's worked examples) give \bwmcv{} (most common value), \bwttuple{} (tuples) and \bwlrs{} (repeated substrings) bits per 4-bit symbol. Yet the true entropy for somebody who knows the cavity and the challenge is zero. A black-box estimate cannot see this. In addition, the output is linear in six input phases, so four of the ten readings follow exactly from the other six, and twelve known input--output pairs reveal the whole transfer matrix.
+
+What remains against this attacker is noise. Fig.~\ref{fig:cond} gives the min-entropy of a symbol when the noise-free field is known. With no signal, the vacuum noise fills all symbols evenly and gives \bwcondZero{} of 4 bits. With 10 photons per reading \bwcondTen{} bits are left, with $1000$ only \bwcondK. Strong light makes the reading repeatable, which a device key needs; weak or no light makes it random, which an entropy source needs. The two modes want opposite signal levels. The cavity does not create the entropy; it spreads it over readings and binds it to the device.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.52\columnwidth,height=4.4cm,xlabel={(a) photons per reading},ylabel={bits left},ymin=0,ymax=6.3,grid=major,grid style={gray!20},legend style={draw=none,fill=none,font=\tiny}]
+\addplot[cB,mark=square*,mark size=1.2pt] table[x=photons,y=b]{data/billiards_cond.dat}; \addlegendentry{$4\times16$}
+\addplot[cA,mark=*,mark size=1.2pt] table[x=photons,y=a]{data/billiards_cond.dat}; \addlegendentry{$2\times8$}
+\end{semilogxaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=0.52\columnwidth,height=4.4cm,xlabel={(b) index change $\Delta n/n$},ylabel={similarity to linear},ymin=0,ymax=1.05,grid=major,grid style={gray!20}]
+\addplot[cA,mark=*,mark size=1.2pt] table[x=dn,y=sim]{data/billiards_kerr.dat};
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{(a) Min-entropy per symbol for an attacker who knows cavity and challenge; the leftmost point is without signal. (b) Similarity of the ten output traces with those of a linear medium.}
+\label{fig:cond}
+\end{figure}
+
+\subsection{Nonlinear medium}
+Nonlinearity would break the linear attack. Fig.~\ref{fig:cond}(b) shows how the outputs change with the Kerr effect. The similarity falls to one half at a mean index change of $\Delta n/n=\bwkerrHalf$. With $n_2=2.4\times10^{-19}$~m$^2$/W, measured in nitride~\cite{ikeda08} and assumed to hold at 940~nm, this takes about $\bwkerrW$~W/cm$^2$ in the whole cavity. That is far beyond a CMOS laser, so nitride with continuous light stays linear. A useful nonlinear mode needs another material, saturable gain, or a nonlinear step after detection.
+
+\subsection{Pumping}
+The simulated response with gain agrees with \eqref{eq:gain} to \bwgainId\%. At a gain of \bwgainLast{} per side length (\bwgainLastCm~cm$^{-1}$) light lasts for \bwgainColl{} instead of \bwgainCollZero{} reflections, the mean power at the readings rises by a factor of \bwgainAmp, and the pattern at a fixed frequency keeps a similarity of \bwgainCorr{} with the one without gain. Lasing starts at the latest near the slowest decay we saw, \bwthrCm~cm$^{-1}$. With local saturation the extra energy at the readings drops from a factor of \bwsatGainLow{} to \bwsatGainHigh{} when the input is $1000$ times the saturation level, while the pattern keeps a similarity of \bwsatHigh. Pumping below lasing therefore does what was hoped for: more light and more reflections with the phases of each path kept. It does not add entropy beyond its own quantum noise.
+
+\subsection{Bill of materials}
+Table~\ref{tab:bom} is preliminary. Counts follow from the architecture; the rest is assumed until the layout exists.
+
+\begin{table}[t]
+\caption{Preliminary bill of materials for one source}\label{tab:bom}\centering\footnotesize
+\begin{tabular}{@{}L{2.75cm}cL{4.0cm}@{}}\toprule
+Part & Count & Basis\\\midrule
+Laser die, 940 nm & 1 & III--V, attached\assumed\\
+Reference tap and $1\times10$ splitter & 1 & nitride\assumed; loss \planned{stage 3}\\
+$1\times6$ splitter & 1 & nitride\assumed; loss \planned{stage 3}\\
+Phase modulator & 6 & thermal or carrier\assumed\\
+Cavity, $a=\blside\um$, disc $\bldisc\um$ & 1 & computed (Table~\ref{tab:cavity}); copper wall process\assumed\\
+$90^\circ$ hybrid & 10 & \planned{stage 3}\\
+Silicon photodiode & 40 & four per hybrid\\
+Differential amplifier & 20 & two per hybrid\assumed\\
+Comparators or converter & 10 sets & $2\times8$ keying: 1 ring limit, 8 sectors\\
+Temperature sensor, laser lock & 1 & needed for the device-key mode\\
+Health tests, conditioner, DRBG & 1 & standard digital blocks~\cite{sp90a,sp90b,sp90c}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Temperature corners}
+Table~\ref{tab:corner} gives a first-order estimate for the chosen cavity, in line widths of \bldnuC~GHz. A shift of one line width replaces the speckle pattern by a new one. The cavity needs \bldTC~K for that. A free-running laser that drifts by 0.07~nm/K\assumed{} (\bllaserGHz~GHz/K) needs only \bllaserK~K, so the laser, not the cavity, limits repeatability. The entropy mode does not need the pattern to stay the same. The device-key mode needs a wavelength lock. Detector noise, reflectance and electronics at the corners: \planned{stage 3}.
+
+\begin{table}[t]
+\caption{Shift from $25\degC$ in line widths (estimate; laser drift assumed)}\label{tab:corner}\centering\footnotesize
+\begin{tabular}{cccc}\toprule
+Temperature ($^{\circ}$C) & cavity & laser, unlocked & laser against cavity\\\midrule
+\tabin{billiards_tab_corner.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Security}\label{sec:sec}
+\subsection{What may be claimed}
+A generator is judged by its entropy and by its cryptographic processing. We follow SP 800-90B for the noise source, SP 800-90A for the deterministic generator, and SP 800-90C~\cite{sp90c} for their combination. The cavity adds two things: it makes the noise and the signal of many readings depend on one physical object, and it provides a device-specific map that is hard to copy. It does not by itself give computational security.
+
+\subsection{Cold boot and other memory attacks}
+DRAM keeps its contents for seconds to minutes without power, longer when cooled, and keys can be read from it~\cite{halderman09}; memory scrambling did not stop this~\cite{yitbarek17}. Table~\ref{tab:threat} states where secrets are in our design.
+
+\begin{table}[t]
+\caption{Threat model for secrets of the random source}\label{tab:threat}\centering\footnotesize
+\begin{tabular}{@{}L{1.75cm}L{3.05cm}L{3.05cm}@{}}\toprule
+Attack & What helps & What remains\\\midrule
+Cold boot of DRAM & light in the cavity is gone in about \bltauC~ps; no seed file or entropy pool in DRAM; keys can be drawn when needed & keys that software copies to DRAM are as exposed as before\\
+Read-out of on-chip registers & raw symbols overwritten each frame; generator reseeded often & registers of ADC, hash and generator hold secrets for some cycles\\
+Disk or firmware theft & device key is not stored & helper data are public; the reading circuit can be used by whoever holds the chip\\
+Model building & challenge never leaves the chip; output is hashed & a linear cavity can be learned if raw input and output leak\\
+Light injection, cooling, supply & health tests, power monitor & needs a test on hardware\\
+Electrical side channel & few digital steps before hashing & detectors and converters leak as other circuits do\\\bottomrule
+\end{tabular}
+\end{table}
+
+The advantage is real but narrow. The optical state cannot be frozen and read later, and nothing about it needs to be kept in memory. After detection, the numbers are electronic and need the usual protection. A complete defence keeps the whole key operation inside the chip.
+
+\subsection{Use in ML-KEM, elliptic curves and key sharing}
+ML-KEM~\cite{fips203} draws two 32-byte values for key generation and one for encapsulation from an approved generator, whose strength must match the parameter set. A few hundred bits per key are needed, so rate is no obstacle: at 40 raw bits per frame, a seed takes tens of frames even if only a small part of each frame counts as entropy.
+
+Elliptic-curve schemes need secret scalars and, for signatures, nonces, where a small bias can reveal the key. A good source removes that weakness. It does not protect against a quantum computer, which breaks the discrete logarithm itself~\cite{shor97}. Better random numbers do not change this, and long-lived secrets call for ML-KEM.
+
+For key sharing, two chips cannot produce the same key from their cavities, since no two cavities are alike. The source supplies the random input to a key-encapsulation protocol. The device key can serve to authenticate the chip after enrolment.
+
+\subsection{From concept to product}
+Four questions decide whether this becomes a commercial chip. (i) \emph{Geometry.} The horizon rule and the corner rule fixed one shape. The space of polygons with obstacles is large, and the algebraic geometry behind Section~\ref{sec:math} organises it: orbit closures of translation surfaces are defined by linear equations in natural coordinates~\cite{emm15}, so special tables such as ours form a list that can be searched for better mixing at a given loss. (ii) \emph{Light source.} A bonded gain layer could serve as laser and as pump (Section~\ref{sec:pump}). (iii) \emph{Nonlinearity.} It is needed only for the device-key mode, where it must defeat the linear attack of Section~\ref{sec:entropy}. (iv) \emph{Qualification.} Health tests, a noise model and an entropy assessment under SP 800-90B are required for validation. These are directions, not results.
+
+\subsection{Other possible advantages}
+The mixing takes about a picosecond and no switching energy, and the ten readings are parallel. Removing or probing the metal walls changes the pattern, which may reveal tampering. The total cost is likely set by laser, converters and hash. None of these points has been quantified \planned{stage 3}.
+
+\section{Conclusion}
+A Sinai billiard in a hexagon is a sound basis for a photonic random source if it is used for what it does. The disc must have at least three quarters of the side as radius, or some light never meets it; it should not be much larger, or the corners separate. Orbits of the ideal billiard almost never repeat, but orbits in a computer do, light in a cavity dies after about a dozen reflections, and raw outputs can be predicted. The secure use is a physical entropy source, read by equiprobable keying and followed by standard conditioning, for ML-KEM keys, for elliptic-curve scalars while these are in use, and for key sharing by encapsulation. Its state does not exist in memory, which removes one target of cold boot attacks and leaves others. Wave simulation confirms the ray picture for bundles of rays and shows where the entropy comes from: from quantum noise, not from the cavity. The next step is the layout with its temperature corners.
+
+\section*{Acknowledgment}
+The authors used an AI system for programming, simulation and drafting.
+
+\bibliographystyle{IEEEtran}
+\bibliography{billiards_pic}
+\end{document}
