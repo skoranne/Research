@@ -1,0 +1,30 @@
+// Shor's algorithm for 21: order of 4 modulo 21 with one counting qubit used three times. Order 3 does not divide 8, so the readout is not uniform: c2 c1 c0 = 0, 3 and 5 stand out (3/8 is close to 1/3).
+// Multiplication by 4 is written for the three values 1, 4, 16 that the register can reach (a cyclic shift of y[0], y[2], y[4]). These come from a classical calculation, as in all small demonstrations.
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[1];
+qreg y[5];
+creg c0[1];
+creg c1[1];
+creg c2[1];
+x y[0];
+h q[0];
+cswap q[0],y[2],y[4];
+cswap q[0],y[0],y[2];
+h q[0];
+measure q[0] -> c0[0];
+reset q[0];
+h q[0];
+cswap q[0],y[0],y[2];
+cswap q[0],y[2],y[4];
+if(c0==1) u1(-pi/2) q[0];
+h q[0];
+measure q[0] -> c1[0];
+reset q[0];
+h q[0];
+cswap q[0],y[2],y[4];
+cswap q[0],y[0],y[2];
+if(c0==1) u1(-pi/4) q[0];
+if(c1==1) u1(-pi/2) q[0];
+h q[0];
+measure q[0] -> c2[0];

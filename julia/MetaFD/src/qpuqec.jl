@@ -5,10 +5,12 @@
 #   * A node |0..0> + |1..1> has one photon for its read and `spare` photons for each link. Every one of them is detected in the end (photons that no link needed are read too: an unseen one would spoil the phase). If one is lost the phase of the node is unknown: the node is erased.
 #   * A link is tried until it succeeds (probability 1/2 each). If the partner's photon of one of those tries is lost, or if no try succeeds with the spare photons, the node is erased as well.
 # Nodes of one kind (primal or dual) are only linked to nodes of the other kind, so their erasures are independent. An erased set is fatal if it holds a logical operator; that is decided exactly by linear algebra, so the decoder is the best possible.
-# Not in the model: phase and flip errors, distinguishable photons, the failures of making the nodes, wrong clicks. Results are the best case for the machine.
+# Second model (last section): guarded leaves (qpuleaf.jl) instead of spare photons on the node, and sign errors that nobody sees (photons that are not quite alike) on top of the losses. Then a decoder is needed: belief propagation, and
+# ordered statistics where it does not settle (BP+OSD-0). It is not the best possible decoder, so these failure rates are upper bounds within the model.
+# Not in the model: the failures of making the nodes and leaves, wrong clicks, errors that hit several nodes at once, loss while waiting.
 module QPUQEC
 using Random
-export Code, fano_bicycle, fano_search, distance_bound, photons_per_round, projective, projective_even, surface, bicycle, hypergraph, k_logical, erased_node, logical_failure, difference_set, distance_upto, gf2rank
+export Code, fano_bicycle, fano_search, distance_bound, photons_per_round, projective, projective_even, surface, bicycle, hypergraph, k_logical, erased_node, logical_failure, difference_set, distance_upto, gf2rank, guarded_link, guarded_node, sign_error, logical_failure_noisy, photons_guarded
 
 const Bits = Vector{UInt64}
 pack(M::AbstractMatrix) = [(v = zeros(UInt64, cld(size(M, 2), 64)); for j in axes(M, 2); isodd(M[i, j]) && (v[(j-1)>>6+1] |= UInt64(1) << ((j - 1) & 63)); end; v) for i in axes(M, 1)]
@@ -94,5 +96,46 @@ end
 function distance_upto(c::Code, w)
     n = length(c); S = [reduce(⊻, (UInt128(1) << (i - 1) for i in axes(c.HX, 1) if c.HX[i, j]); init = UInt128(0)) for j in 1:n]; pz = reduce!(pack(c.HZ)); found(q) = (v = zeros(UInt64, cld(n, 64)); for j in q; v[(j-1)>>6+1] |= UInt64(1) << ((j - 1) & 63); end; length(reduce!([v], copy(pz))) > length(pz))
     go(q, a, s, left) = left == 0 ? (s == 0 && found(q)) : any(j -> go((q..., j), j + 1, s ⊻ S[j], left - 1), a:n-left+1); for k in 1:w; go((), 1, UInt128(0), k) && return k; end; 0
+end
+
+# ---------------------------------------------------------------- guarded leaves, sign errors
+"""guarded_link(eps; k, m) -> chance that one end of a link comes out well: a pair of leaves made the link and every photon that this end needed arrived. k pairs of leaves of m photons; closed form of what leaf_link (qpuleaf.jl) draws."""
+function guarded_link(eps; k = 8, m = 4)
+    g = (1 - eps)^2 / 2; c = 1 - eps^(m - 1); b = 1 - (1 - eps)^2; f = sum(i -> (1 - b)^(i - 1) * b * (1 - eps^(m - 1 - i)), 1:m-2; init = 0.0); ok = 0.0; P = (1 - g)^k * c^k; tot = 0.0           # ok: this end is fine with n pairs that worked
+    for n in 1:k; ok = (1 - b)^(m - 2) * (1 - eps) * c^(n - 1) + f * ok; tot += binomial(k, n) * g^n * (1 - g)^(k - n) * c^(k - n) * ok; end; tot
+end
+"Probability that a node with guarded links is erased (its own photon or any of its links)."
+guarded_node(eps, links; k = 8, m = 4) = 1 - (1 - eps) * guarded_link(eps; k, m)^links
+"Probability of an unseen sign error of a node: an odd number of errors in (k + m - 1) merges for each link."
+sign_error(merge, links; k = 8, m = 4) = (1 - (1 - 2merge)^(links * (k + m - 1))) / 2
+"Photons for one round of checks of both kinds with guarded leaves."
+photons_guarded(c::Code; k = 8, m = 4) = sum(1 + k * m * (2 + sum(view(H, :, j))) for H in (c.HX, c.HZ) for j in 1:length(c)) + sum(1 + k * m * sum(view(H, i, :)) for H in (c.HX, c.HZ) for i in axes(H, 1))
+"Min-sum belief propagation on checks `ch` (lists of places), then ordered statistics of order 0. prior: log((1-p)/p). Returns the set of places believed wrong."
+function decode(ch, at, prior, syn; iters = 30)
+    n = length(prior); M = [zeros(length(q)) for q in ch]; post = copy(prior); hard = falses(n)
+    for _ in 1:iters
+        for (i, q) in enumerate(ch)
+            isempty(q) && continue; m1 = m2 = Inf; i1 = 0; sg = syn[i] ? -1.0 : 1.0; T = [post[j] - M[i][a] for (a, j) in enumerate(q)]; for (a, x) in enumerate(T); x < 0 && (sg = -sg); y = abs(x); y < m1 ? (m2 = m1; m1 = y; i1 = a) : y < m2 && (m2 = y); end
+            for (a, j) in enumerate(q); new = 0.8 * min(a == i1 ? m2 : m1, 50.0) * (T[a] < 0 ? -sg : sg); M[i][a] = new; post[j] = T[a] + new; end
+        end
+        hard .= post .< 0; all(i -> isodd(count(j -> hard[j], ch[i])) == syn[i], eachindex(ch)) && return hard
+    end
+    W = cld(length(ch), 64) + 1; r = zeros(UInt64, W); for i in eachindex(ch); syn[i] && (r[(i-1)>>6+1] |= UInt64(1) << ((i - 1) & 63)); end                   # most suspicious places first; the first independent ones explain the syndrome
+    piv = Dict{Int,Tuple{Bits,Vector{Int}}}(); fill!(hard, false)
+    for j in sortperm(post)
+        v = zeros(UInt64, W); for i in at[j]; v[(i-1)>>6+1] ⊻= UInt64(1) << ((i - 1) & 63); end; who = [j]; l = lead(v); while l > 0 && haskey(piv, l); v .⊻= piv[l][1]; append!(who, piv[l][2]); l = lead(v); end; l > 0 && (piv[l] = (v, who)); length(piv) == length(ch) && break
+    end
+    l = lead(r); while l > 0 && haskey(piv, l); r .⊻= piv[l][1]; for j in piv[l][2]; hard[j] ⊻= true; end; l = lead(r); end; hard
+end
+"""logical_failure_noisy(code, eps, merge; T, N, k, m, seed) -> chance that a block of T rounds ends with a wrong logical operator (one kind): losses at known places, sign errors at unknown places, BP+OSD decoder. An erased node has a random sign."""
+function logical_failure_noisy(c::Code, eps, merge; T = c.d, N = 400, k = 8, m = 4, seed = 1, L = logicals(c))
+    mx, n = size(c.HX); cz = vec(sum(c.HZ; dims = 1)); wx = vec(sum(c.HX; dims = 2)); nq = n * T; tot = nq + mx * (T - 1); deg = vcat(repeat(2 .+ cz, T), repeat(wx, T - 1)); pe = [guarded_node(eps, d; k, m) for d in deg]; ps = [sign_error(merge, d; k, m) for d in deg]
+    at = Vector{Int}[]; for t in 1:T, j in 1:n; push!(at, [(t - 1) * mx + i for i in 1:mx if c.HX[i, j]]); end; for t in 1:T-1, i in 1:mx; push!(at, [(t - 1) * mx + i, t * mx + i]); end
+    ch = [Int[] for _ in 1:mx*T]; for (j, q) in enumerate(at), i in q; push!(ch[i], j); end; bad = zeros(Int, N)
+    Threads.@threads for s in 1:N
+        rng = Xoshiro(hash((seed, s))); prior = zeros(tot); err = falses(tot); for j in 1:tot; e = rand(rng) < pe[j]; p = e ? 0.5 : max(ps[j], 1e-9); prior[j] = log((1 - p) / p) + 1e-9j / tot; err[j] = rand(rng) < (e ? 0.5 : ps[j]); end
+        syn = [isodd(count(j -> err[j], q)) for q in ch]; d = decode(ch, at, prior, syn) .⊻ err; bad[s] = any(l -> isodd(count(t -> L[l, mod1(t, n)] && d[t], 1:nq)), axes(L, 1))
+    end
+    sum(bad) / N
 end
 end

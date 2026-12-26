@@ -13,8 +13,9 @@
 module QPUClock
 using LinearAlgebra, Random
 import ..OneWay: OneWay, Tiles, ideal_tiles, euler, grid_round, apply1!, applyd!
-export Clock, Op, Plan, plan, run_clocked, Event, replay, check_events, write_events, read_events, write_tsv, read_tsv, EVENT_NAMES, live_width, exec_order
+export Clock, guarded, Noise, leaf_link, Op, Plan, plan, run_clocked, Event, replay, check_events, write_events, read_events, write_tsv, read_tsv, EVENT_NAMES, live_width, exec_order
 
+include("qpuleaf.jl")
 # ------------------------------------------------------------------ keys: one bit per live lane
 struct Key{W}; w::NTuple{W,UInt64}; end
 const Wide = Union{UInt64,UInt128}
@@ -174,8 +175,11 @@ end
 # ------------------------------------------------------------------ clock and events
 """Assumed hardware numbers, in cycles unless noted. detect: photon at the detector to a decision in the controller. settle: new phase to a stable phase section. route: switches that bring a stored photon to a tile.
 spare: a link that needs more tries than this has failed, and with it the run (stats.ok).
-links, reads: number of link and read tiles (a link tile takes a new pair every cycle; a read tile is busy while its phase settles). spare: photons kept in a node for each link."""
-Base.@kwdef struct Clock; MHz::Float64 = 1000.0; detect::Int = 4; settle::Int = 3; route::Int = 1; links::Int = 8; reads::Int = 8; spare::Int = 10; end
+links, reads: number of link and read tiles (a link tile takes a new pair every cycle; a read tile is busy while its phase settles). spare: photons kept in a node for each link.
+leaf: 0 = first design (each try spends photons of the node itself); m > 0 = guarded leaves of m photons (qpuleaf.jl), `spare` of them for each link and all tried at once."""
+Base.@kwdef struct Clock; MHz::Float64 = 1000.0; detect::Int = 4; settle::Int = 3; route::Int = 1; links::Int = 8; reads::Int = 8; spare::Int = 10; leaf::Int = 0; end
+"The design for real photons: 6 leaves of 3 photons for each link."
+guarded(; spare = 6, leaf = 3, kw...) = Clock(; spare, leaf, kw...)
 
 "One control event, 40 bytes. lane, lane2, tile count from 0 (0xffff = none); node ids from 1. phase in rad; dac = phase as a 16-bit fraction of a turn."
 struct Event
@@ -188,9 +192,11 @@ const NONE = 0xffff
 # READZ photon of `node` goes straight to two detectors  CLICKZ its detector: result                             BIT    logical bit of the lane: result; node2 = classical bit from 1, 0 = none
 # SPARE the photons that no link of `node` needed (count in try) have gone, together with the read photon, through fixed 50:50 couplers (READ) or straight to detectors (READZ): result = parity of the clicks (READ) or the common bit (READZ).
 #       Left alone they would carry the node's value away and spoil its phase. An odd parity turns the click of the node over, so nothing has to wait for it. try of NODE = photons in the node: 1 + spare per link.
+# With guarded leaves: NODE (try = photons) also for every leaf; BOND  leaf `node` is born with a controlled sign to `node2`;  LINK and HERALD act on two leaves, result 127 = a click is missing (photon lost);
+#       READZ/CLICKZ cut a leaf off, PHASE/READ/CLICK use it;  GONE  `try` photons of the leaf were read or lost before the pair was given up.
 # phase = angle a of the measurement H Z(a). The coupler of the tile adds -pi/2 by itself: the phase section is driven at a - pi/2, and that is what `dac` of PHASE and READ holds. On LINK it is the fixed setting of the link tile.
-const EVENT_NAMES = ("NODE", "LINK", "HERALD", "PHASE", "READ", "CLICK", "READZ", "CLICKZ", "BIT", "SPARE")
-const NODE, LINK, HERALD, PHASE, READ, CLICK, READZ, CLICKZ, BIT, SPARE = UInt8.(1:10)
+const EVENT_NAMES = ("NODE", "LINK", "HERALD", "PHASE", "READ", "CLICK", "READZ", "CLICKZ", "BIT", "SPARE", "BOND", "GONE")
+const NODE, LINK, HERALD, PHASE, READ, CLICK, READZ, CLICKZ, BIT, SPARE, BOND, GONE = UInt8.(1:12)
 dac16(x) = UInt16(mod(round(Int, mod(x, 2π) / 2π * 65536), 65536))
 drive(type, phase) = type == PHASE || type == READ ? phase - π / 2 : phase
 
@@ -202,11 +208,11 @@ mutable struct Machine{S<:Live,R<:AbstractRNG}
     tl::Vector{Int}; tf::Vector{Int}; tx::Vector{Int}                                 # cycle from which the lane's node, its left-over phase phi, and its flip x are known
     lfree::Vector{Int}; rfree::Vector{Int}; cbit::Vector{Int}; tbit::Vector{Int}
     nodes::Int; links::Int; tries::Int; reads::Int; steps::Int; weight::Float64; logp::Float64; short::Int; id::Dict{Int,Int}
-    deg::Vector{Int}; spent::Vector{Int}; photons::Int                                # links and link photons of the lane's present node; photons of all nodes read so far
+    deg::Vector{Int}; spent::Vector{Int}; photons::Int; z::Noise; lost::Int; born::Vector{Int}                                # links and link photons of the lane's present node; photons of all nodes read so far
 end
-function Machine(n, nc, t, rng, c, M, trace)
+function Machine(n, nc, t, rng, c, M, trace, z = Noise())
     s = Live(n); m = Machine(s, t, rng, c, M, trace, Event[], [copy(I2) for _ in 1:n], [Float64[] for _ in 1:n], fill(false, n), fill(true, n), zeros(Int, n), zeros(Int, n), zeros(n), zeros(Int, n), zeros(Int, n),
-        zeros(Int, n), zeros(Int, n), zeros(Int, n), zeros(Int, c.links), zeros(Int, c.reads), zeros(Int, nc), zeros(Int, nc), 0, 0, 0, 0, 0, 1.0, 0.0, 0, Dict{Int,Int}(), zeros(Int, n), zeros(Int, n), 0)
+        zeros(Int, n), zeros(Int, n), zeros(Int, n), zeros(Int, c.links), zeros(Int, c.reads), zeros(Int, nc), zeros(Int, nc), 0, 0, 0, 0, 0, 1.0, 0.0, 0, Dict{Int,Int}(), zeros(Int, n), zeros(Int, n), 0, z, 0, zeros(Int, n))
     for q in 1:n; restart!(m, q, 0); end; m
 end
 emit!(m, cyc, type; lane = 0, lane2 = 0, node = 0, node2 = 0, tile = 0, try_ = 0, phase = 0.0, result = 0) =
@@ -253,6 +259,7 @@ end
 """Link tries between the nodes of two lanes (or a lane and its next node) until one succeeds. W[a, b] = weights of the four 0/1 pairs before; each click pattern is drawn with the probability that the tile gives it for this state.
 Returns (operator, phase a, phase b, cycle at which the success is known, tries)."""
 function link!(m, q, r, na, nb, start, W)
+    m.c.leaf > 0 && return leaves!(m, q, r, na, nb, start, W)
     E = ones(ComplexF64, 2, 2); pa = pb = 0.0; t = start; m.links += 1; k = 0
     while true
         k += 1; m.tries += 1; j = argmin(m.lfree); t = max(t, m.lfree[j]); m.lfree[j] = t + 1
@@ -261,15 +268,44 @@ function link!(m, q, r, na, nb, start, W)
         cum = cumsum(P.(C)); c = min(searchsortedfirst(cum, rand(m.rng) * cum[end]), length(cum)); i = mod1(c, n); l = m.t.links[i]; e = C[c] / sqrt(P(C[c]) / sum(W)); m.weight *= cum[end] / sum(W); W = W .* abs2.(e)
         emit!(m, t, LINK; lane = q, lane2 = r, node = na, node2 = nb, tile = j, try_ = k, phase = π / 2); t += m.c.detect
         emit!(m, t, HERALD; lane = q, lane2 = r, node = na, node2 = nb, tile = j, try_ = k, result = (i - 1) + 128 * l.link)
-        E = E .* e; pa += l.pa; pb += l.pb; if l.link; k > m.c.spare && (m.short += 1); return E, pa, pb, t, k; end
+        E = E .* e; pa += l.pa; pb += l.pb; if l.link; k > m.c.spare && (m.short += 1); m.z.merge > 0 && (E = E .* signs(m)); return E, pa, pb, t, k; end
         t += m.c.route
     end
 end
+"Unseen sign errors on two nodes from the merges that built their photons for one link."
+signs(m) = (u = rand(m.rng) < oddsign(m.z, m.c.spare); v = rand(m.rng) < oddsign(m.z, m.c.spare); [(-1.0)^(a * u + b * v) for a in 0:1, b in 0:1])
+"The same with guarded leaves: all pairs at once. Writes the control signals of every leaf."
+function leaves!(m, q, r, na, nb, start, W)
+    c = m.c; g = leaf_link(m.rng, m.t, W, c.spare, c.leaf, m.z; detect = c.detect, settle = c.settle); m.links += 1; m.tries += c.spare; m.weight *= g.weight; g.status === :lost && (m.lost += 1); g.status === :short && (m.short += 1)
+    ts = map(1:c.spare) do _; j = argmin(m.lfree); t = max(start, m.lfree[j]); m.lfree[j] = t + 1; (t, j); end; td = maximum(first, ts) + c.detect; t_end = td + c.detect
+    leaf(l, parent, t) = (m.nodes += 1; emit!(m, t, NODE; lane = l, node = m.nodes, try_ = c.leaf); emit!(m, t, BOND; lane = l, node = m.nodes, node2 = parent); m.nodes)
+    turn = 0
+    for (k, x) in enumerate(g.pairs)
+        t, j = ts[k]; a, b = leaf(q, na, max(t - c.route, 0)), leaf(r, nb, max(t - c.route, 0)); two_ = (; lane = q, lane2 = r, node = a, node2 = b, tile = j, try_ = k)
+        emit!(m, t, LINK; two_..., phase = π / 2); emit!(m, t + c.detect, HERALD; two_..., result = x.kind === :lost ? 127 : (x.id - 1) + 128 * m.t.links[x.id].link)
+        turned = x.kind in (:used, :broken); t0 = td + turn * c.detect; turned && (turn += 1)
+        for (l, n, v, ph) in ((q, a, 1, x.id > 0 ? m.t.links[x.id].pa : 0.0), (r, b, 2, x.id > 0 ? m.t.links[x.id].pb : 0.0))
+            if turned
+                i = argmin(m.rfree); tp = max(t0, m.rfree[i]); last_ = tp + c.settle + (c.leaf > 2 ? c.detect * (x.kind === :used ? c.leaf - 2 : x.gone) : 0); m.rfree[i] = last_ + 1
+                emit!(m, tp, PHASE; lane = l, node = n, tile = i, phase = rem2pi(-ph, RoundNearest))
+                if x.kind === :used
+                    emit!(m, last_, READ; lane = l, node = n, tile = i, phase = rem2pi(-ph, RoundNearest)); emit!(m, last_ + c.detect, SPARE; lane = l, node = n, try_ = c.leaf - 2, result = x.val[v] ⊻ x.val[v+2]); emit!(m, last_ + c.detect, CLICK; lane = l, node = n, tile = i, result = x.val[v+2])
+                    t_end = max(t_end, last_ + c.detect); continue
+                end
+                emit!(m, last_, GONE; lane = l, node = n, try_ = x.gone, result = 1); t1 = last_
+            else; t1 = max(td, t + c.detect); end
+            n0 = c.leaf - 1 - x.gone; emit!(m, t1, READZ; lane = l, node = n); emit!(m, t1 + c.detect, SPARE; lane = l, node = n, try_ = max(n0 - 1, 0), result = x.val[v]); emit!(m, t1 + c.detect, CLICKZ; lane = l, node = n, result = x.val[v]); t_end = max(t_end, t1 + c.detect)
+        end
+    end
+    g.E, g.pa, g.pb, t_end, c.spare * c.leaf
+end
+"Chance that the photons of the lane's node that are read last do not all arrive (first design: every photon of the node; guarded leaves: its only photon)."
+function arrive!(m, q, n, t); m.z.loss + m.z.storage > 0 || return; p = 1.0; w = max(t - m.born[q], 0); for _ in 0:n; p *= 1 - gone(m.z, w); end; m.c.leaf == 0 && (p *= (1 - gone(m.z, 1))^m.spent[q]); rand(m.rng) < p || (m.lost += 1); nothing; end
 newnode!(m, q, t) = (m.nodes += 1; emit!(m, t, NODE; lane = q, node = m.nodes); m.nodes)
 "A lane whose gates left it as |0> + |1> has its node but was never linked."
-wake!(m, q) = m.alive[q] || (add!(m.s, q, 1 / sqrt(2), 1 / sqrt(2)); m.alive[q] = true; m.node[q] = newnode!(m, q, m.tl[q]); m.tl[q] += m.c.route; nothing)
+wake!(m, q) = m.alive[q] || (add!(m.s, q, 1 / sqrt(2), 1 / sqrt(2)); m.alive[q] = true; m.node[q] = newnode!(m, q, m.tl[q]); m.born[q] = m.tl[q]; m.tl[q] += m.c.route; nothing)
 "Photons left in the lane's node when its links are done; the node is closed and its photons counted."
-function left!(m, q); n = max(m.c.spare * m.deg[q] - m.spent[q], 0); m.photons += 1 + n + m.spent[q]; m.deg[q] = m.spent[q] = 0; n; end
+function left!(m, q); n = m.c.leaf > 0 ? 0 : max(m.c.spare * m.deg[q] - m.spent[q], 0); m.photons += 1 + n + m.spent[q]; m.deg[q] = m.spent[q] = 0; n; end
 "n spare photons read in the basis |0> +- |1> (read tile without phase). w = weights of the node's two values. Returns (parity, diagonal operator on the node)."
 function spares!(m, n, w)
     R = m.t.read(0.0); d = ones(ComplexF64, 2); par = 0
@@ -279,11 +315,11 @@ end
 "Carry out the waiting one-qubit gate up to a phase."
 function flush!(m, q)
     ph = pending!(m, q); isempty(ph) && return; K = copy(I2); born = m.alive[q]; R0 = born ? rho(m.s, q) : fill(0.5 + 0im, 2, 2); R0 ./= real(tr(R0))
-    if !born; m.node[q] = newnode!(m, q, m.tl[q]); m.tl[q] += m.c.route; end
+    if !born; m.node[q] = newnode!(m, q, m.tl[q]); m.born[q] = m.tl[q]; m.tl[q] += m.c.route; end
     for a in ph
-        m.steps += 1; old = m.node[q]; new = newnode!(m, q, max(m.tl[q] - m.c.route, 0)); R = K * R0 * K'; E, pa, pb, t, k = link!(m, q, q, old, new, m.tl[q], [real(R[a, a]) * abs2(m.t.amps[b]) / 2 for a in 1:2, b in 1:2])
+        m.steps += 1; old = m.node[q]; tb = max(m.tl[q] - m.c.route, 0); new = newnode!(m, q, tb); R = K * R0 * K'; E, pa, pb, t, k = link!(m, q, q, old, new, m.tl[q], [real(R[a, a]) * abs2(m.t.amps[b]) / 2 for a in 1:2, b in 1:2])
         th = rem2pi((-1)^m.x[q] * a - m.phi[q] - pa, RoundNearest); m.M > 0 && (th = grid_round(th, m.M)); j = argmin(m.rfree); t0 = max(t, m.tf[q], m.tx[q], m.rfree[j]); t1 = t0 + m.c.settle; m.rfree[j] = t1 + 1
-        m.deg[q] += 1; m.spent[q] += k; ns = left!(m, q); m.deg[q] = 1; m.spent[q] = k; R1 = [real(R[a, a]) * sum(abs2(E[a, b]) for b in 1:2) for a in 1:2]; par, d = spares!(m, ns, R1)
+        m.deg[q] += 1; m.spent[q] += k; arrive!(m, q, m.c.leaf > 0 ? 0 : max(m.c.spare * m.deg[q] - m.spent[q], 0), t1); m.born[q] = tb; ns = left!(m, q); m.deg[q] = 1; m.spent[q] = k; R1 = [real(R[a, a]) * sum(abs2(E[a, b]) for b in 1:2) for a in 1:2]; par, d = spares!(m, ns, R1)
         Ks = [Diagonal(m.t.amps / sqrt(2)) * transpose(E) * Diagonal(m.t.read(th)[s+1, :] .* d) * K for s in 0:1]; w = [real(tr(k * R0 * k')) for k in Ks]; s = rand(m.rng) * sum(w) < w[1] ? 0 : 1; m.weight *= sum(w); m.reads += 1; emit!(m, t0, PHASE; lane = q, node = old, tile = j, phase = th); emit!(m, t1, READ; lane = q, node = old, tile = j, phase = th); emit!(m, t1 + m.c.detect, SPARE; lane = q, node = old, try_ = ns, result = par); emit!(m, t1 + m.c.detect, CLICK; lane = q, node = old, tile = j, result = s)
         K = Ks[s+1] / sqrt(w[s+1]); s ⊻= par; m.phi[q] = π * m.x[q] + pb; m.x[q] = s; m.node[q] = new; m.tl[q] = t; m.tf[q] = max(m.tx[q], t); m.tx[q] = t1 + m.c.detect; m.used[q] = 1
     end
@@ -305,19 +341,19 @@ function read!(m, q, cb, force)
     if m.fresh[q] && !m.alive[q]; return m.value[q]; end
     flush!(m, q); wake!(m, q)
     k, p = take!(m.s, q, w -> force === nothing ? Int(rand(m.rng) < w) : force ⊻ m.x[q]); m.logp += log(p); b = k ⊻ m.x[q]; t = m.tl[q]; m.reads += 1; td = max(t + m.c.detect, m.tx[q])
-    ns = left!(m, q); emit!(m, t, READZ; lane = q, node = m.node[q]); emit!(m, t + m.c.detect, SPARE; lane = q, node = m.node[q], try_ = ns, result = k); emit!(m, t + m.c.detect, CLICKZ; lane = q, node = m.node[q], result = k); emit!(m, td, BIT; lane = q, node = m.node[q], node2 = cb, result = b)
+    arrive!(m, q, m.c.leaf > 0 ? 0 : max(m.c.spare * m.deg[q] - m.spent[q], 0), t); ns = left!(m, q); emit!(m, t, READZ; lane = q, node = m.node[q]); emit!(m, t + m.c.detect, SPARE; lane = q, node = m.node[q], try_ = ns, result = k); emit!(m, t + m.c.detect, CLICKZ; lane = q, node = m.node[q], result = k); emit!(m, td, BIT; lane = q, node = m.node[q], node2 = cb, result = b)
     m.tl[q] = m.tf[q] = m.tx[q] = td; restart!(m, q, b); b
 end
 
 "Write the number of photons of each node into its NODE event: it follows from the links that the program gives the node."
 function sizes!(ev, c); deg = Dict{UInt32,Int}(); for e in ev; e.type == HERALD && e.result >= 128 && for n in (e.node, e.node2); deg[n] = get(deg, n, 0) + 1; end; end
-    for i in eachindex(ev); e = ev[i]; e.type == NODE && (ev[i] = Event(e.cycle, e.phase, e.node, e.node2, e.step, e.lane, e.lane2, e.tile, 1 + c.spare * get(deg, e.node, 0), e.dac, e.type, e.result)); end; end
+    for i in eachindex(ev); e = ev[i]; e.type == NODE && e.try_ == 0 && (ev[i] = Event(e.cycle, e.phase, e.node, e.node2, e.step, e.lane, e.lane2, e.tile, 1 + (c.leaf > 0 ? 0 : c.spare * get(deg, e.node, 0)), e.dac, e.type, e.result)); end; end
 
 """run_clocked(plan, tiles; clock, M, seed, trace, force) -> NamedTuple
 bits: 0/1 readout of every qubit at the end (of its last measurement if nothing follows); cbits: classical register; logp: log of the probability of all recorded outcomes; ids: outcome of each measurement and reset by its number;
-events (sorted by cycle, with trace = true); stats. stats.ok = false: a link ran out of spare photons, the real machine has to throw this run away. stats.photons: photons of all nodes; every one is detected, none may be lost. limit: seconds, then TooEntangled. cut: amplitudes with a smaller probability are left out of the list form (for imperfect tiles, which leave a little weight everywhere); stats.dropped is their sum. M = 0: exact phases; M >= 8: every phase of the program on the grid 2 pi / M, a nonzero phase never rounded to zero."""
-function run_clocked(pl::Plan, t::Tiles = ideal_tiles(); clock = Clock(), M = 0, seed = 1, trace = false, force = nothing, limit = Inf, cut = 1e-26)
-    M == 0 || (M >= 8 && M % 4 == 0) || throw(ArgumentError("M must be 0 or a multiple of 4, at least 8")); m = Machine(pl.n, pl.nc, t, Xoshiro(seed), clock, M, trace); m.s.cut = cut; bits = fill(-1, pl.n); want(id) = force === nothing ? nothing : force.ids[id]
+events (sorted by cycle, with trace = true); stats. stats.ok = false: a link ran out of spare photons or a photon that was needed is lost (noise = Noise(..)); both are seen, the real machine has to throw this run away. stats.photons: photons of all nodes; every one is detected, none may be lost. limit: seconds, then TooEntangled. cut: amplitudes with a smaller probability are left out of the list form (for imperfect tiles, which leave a little weight everywhere); stats.dropped is their sum. M = 0: exact phases; M >= 8: every phase of the program on the grid 2 pi / M, a nonzero phase never rounded to zero."""
+function run_clocked(pl::Plan, t::Tiles = ideal_tiles(); clock = Clock(), M = 0, seed = 1, trace = false, force = nothing, limit = Inf, cut = 1e-26, noise = Noise())
+    M == 0 || (M >= 8 && M % 4 == 0) || throw(ArgumentError("M must be 0 or a multiple of 4, at least 8")); m = Machine(pl.n, pl.nc, t, Xoshiro(seed), clock, M, trace, noise); m.s.cut = cut; bits = fill(-1, pl.n); want(id) = force === nothing ? nothing : force.ids[id]
     done!(q) = (bits[q] = read!(m, q, 0, force === nothing ? nothing : force.bits[q]); m.fresh[q] = true)
     t0 = time()
     for (k, o) in enumerate(pl.ops)
@@ -337,7 +373,7 @@ function run_clocked(pl::Plan, t::Tiles = ideal_tiles(); clock = Clock(), M = 0,
         for q in pl.flush[k]; m.alive[q] && flush!(m, q); end; foreach(done!, pl.ends[k])
     end
     foreach(done!, pl.idle); ev = m.ev; trace && sizes!(ev, clock); trace && sort!(ev; by = e -> e.cycle, alg = MergeSort); last_ = maximum(m.tx; init = 0)
-    (bits = bits, cbits = copy(m.cbit), logp = m.logp, ids = m.id, events = ev, stats = (cycles = last_, steps = m.steps, nodes = m.nodes, links = m.links, tries = m.tries, reads = m.reads, peak_lanes = m.s.peak, short = m.short, ok = m.short == 0, photons = m.photons, weight = m.weight, dropped = m.s.dropped))
+    (bits = bits, cbits = copy(m.cbit), logp = m.logp, ids = m.id, events = ev, stats = (cycles = last_, steps = m.steps, nodes = m.nodes, links = m.links, tries = m.tries, reads = m.reads, peak_lanes = m.s.peak, short = m.short, lost = m.lost, ok = m.short == 0 && m.lost == 0, photons = m.photons, weight = m.weight, dropped = m.s.dropped))
 end
 "Largest number of lanes alive at one time (from the plan alone)."
 function live_width(pl::Plan)
@@ -351,9 +387,22 @@ function replay(ev::Vector{Event}, t::Tiles = ideal_tiles())
     N = Int(maximum(e.node for e in ev; init = 0)); N = max(N, Int(maximum(e.node2 for e in ev if e.type != BIT; init = 0))); born = Dict{Int,Int}(); s = Live(min(N, 4 * length(unique(e.lane for e in ev)) + 8)); free = collect(length(s.slot):-1:1); at = Dict{Int,Int}()
     frame = Dict{Int,Int}(); par = Dict{Int,Int}(); ph = Dict{Int,Float64}(); z = Dict{Int,Int}(); bits = Dict{Int,Int}(); logp = 0.0; nread = 0; wake(k) = haskey(at, k) || (at[k] = pop!(free); add!(s, at[k], 1 / sqrt(2), 1 / sqrt(2)))
     take_(k, draw) = (r = take!(s, at[k], draw); push!(free, at[k]); delete!(at, k); r)
+    up = Dict{Int,Int}(); mate = Dict{Int,Int}(); act = Dict{Int,Any}(); fin = Dict{Int,Any}()                       # leaves: parent, partner, what the link tile did, how it was read
+    function leaf_done(a)                                                                                              # a pair is worked out when both of its leaves have been read
+        b = mate[a]; haskey(fin, b) || return; for x in (a, b); wake(x); wake(up[x]); two!(s, at[x], at[up[x]], ComplexF64[1 1; 1 -1]); end
+        L = act[min(a, b)]; L === nothing || two!(s, at[min(a, b)], at[max(a, b)], L)
+        for x in (a, b); f = fin[x]; f.phase === nothing || (f.par == 1 && two!(s, at[x], at[x], ComplexF64[1 1; 1 -1]); one!(s, at[x], t.read(f.phase))); _, p = take_(x, w -> f.click); logp += log(2p); end
+    end
     for e in ev
         a, b = Int(e.node), Int(e.node2)
-        if e.type == NODE; born[a] = e.cycle; frame[a] = get(frame, a, 0)
+        if e.type == BOND; up[a] = b
+        elseif e.type == HERALD && haskey(up, a)
+            mate[a] = b; mate[b] = a; e.result == 127 ? (act[min(a, b)] = nothing) : (l = t.links[(e.result&0x7f)+1]; l.link == (e.result >= 128) || error("replay: wrong success flag"); act[min(a, b)] = a < b ? l.E / sqrt(l.p) : permutedims(l.E) / sqrt(l.p)); e.lane == e.lane2 && (ph[-up[a]] = up[b])
+        elseif e.type == CLICK && haskey(up, a); fin[a] = (phase = ph[a], par = Int(par[a]), click = Int(e.result)); leaf_done(a)
+        elseif e.type == CLICKZ && haskey(up, a); par[a] == e.result || error("replay: photons of leaf $a disagree"); fin[a] = (phase = nothing, par = 0, click = Int(e.result)); leaf_done(a)
+        elseif e.type == SPARE && haskey(up, a); par[a] = e.result
+        elseif e.type == GONE
+        elseif e.type == NODE; born[a] = e.cycle; frame[a] = get(frame, a, 0)
         elseif e.type == HERALD
             wake(a); wake(b); l = t.links[(e.result&0x7f)+1]; l.link == (e.result >= 128) || error("replay: wrong success flag"); two!(s, at[a], at[b], l.E / sqrt(l.p)); e.lane == e.lane2 && (ph[-a] = b)
         elseif e.type == PHASE; ph[a] = e.phase
@@ -369,23 +418,26 @@ end
 """check_events(events, clock) -> list of broken rules (empty = good): the machine must not act on a click before it is known, use a tile twice at one time, move a photon before its node exists, read a node twice, use more tries than a link has photons, or leave a photon unread."""
 function check_events(ev::Vector{Event}, c::Clock)
     bad = String[]; say(x) = length(bad) < 20 && push!(bad, x); issorted(e.cycle for e in ev) || say("events not in time order")
-    born = Dict{Int,Int}(); read_ = Dict{Int,Int}(); fired = Dict{Tuple{Int,Int},Int}(); lastfail = Dict{Tuple{Int,Int},Int}(); set = Dict{Int,Tuple{Int,Float64,Int}}(); busy = Dict{Int,Int}(); seen = Dict{Int,Int}(); before = Dict{Int,Int}(); linked = Dict{Int,Int}(); other = Dict{Int,Vector{Int}}(); size_ = Dict{Int,Int}(); gone = Dict{Int,Int}(); rest = Dict{Int,Int}(); use(k, n) = (gone[k] = get(gone, k, 0) + n)          # other: clicks of other lanes that a phase depends on, through a controlled sign
+    born = Dict{Int,Int}(); read_ = Dict{Int,Int}(); fired = Dict{Tuple{Int,Int},Int}(); lastfail = Dict{Tuple{Int,Int},Int}(); set = Dict{Int,Tuple{Int,Float64,Int}}(); busy = Dict{Int,Int}(); seen = Dict{Int,Int}(); before = Dict{Int,Int}(); linked = Dict{Int,Int}(); other = Dict{Int,Vector{Int}}(); size_ = Dict{Int,Int}(); gone = Dict{Int,Int}(); rest = Dict{Int,Int}(); use(k, n) = (gone[k] = get(gone, k, 0) + n); up = Dict{Int,Int}(); leaves = Dict{Int,Vector{Int}}(); lostpair = Set{Int}()          # up: parent of a leaf; other: clicks of other lanes that a phase depends on, through a controlled sign
     for e in ev
         a, b, t = Int(e.node), Int(e.node2), Int(e.cycle)
         if e.type == NODE; haskey(born, a) && say("node $a made twice"); born[a] = t; size_[a] = e.try_
+        elseif e.type == BOND; get(born, a, -1) == t || say("cycle $t: leaf $a joined after it was made"); haskey(read_, b) && say("cycle $t: leaf $a for node $b that is read already"); up[a] = b; push!(get!(leaves, b, Int[]), a)
+        elseif e.type == GONE; use(a, e.try_)
         elseif e.type == LINK
             for k in (a, b); get(born, k, typemax(Int)) <= t || say("cycle $t: link before node $k exists"); haskey(read_, k) && say("cycle $t: node $k linked after its read"); end
             haskey(fired, (Int(e.tile), t)) && say("cycle $t: link tile $(e.tile) used twice"); fired[(Int(e.tile), t)] = 1; e.tile < c.links || say("link tile $(e.tile) does not exist"); use(a, 1); use(b, 1); e.try_ <= c.spare || say("cycle $t: try $(e.try_) of a link with $(c.spare) spare photons")
             e.try_ > 1 && (get(lastfail, (a, b), typemax(Int)) + c.route <= t || say("cycle $t: new try before the last one is known to have failed"))
-        elseif e.type == HERALD; haskey(fired, (Int(e.tile), t - c.detect)) || say("cycle $t: decision without a link"); any(k -> haskey(set, k) || haskey(read_, k), (a, b)) && say("cycle $t: a link of nodes $a, $b is decided after the setting or read of one of them"); e.result >= 128 ? (linked[a] = t; linked[b] = t; e.lane == e.lane2 ? (before[b] = a) : for (x, y) in ((a, b), (b, a)); haskey(before, y) && push!(get!(other, x, Int[]), before[y]); end) : (lastfail[(a, b)] = t)
+        elseif e.type == HERALD; haskey(fired, (Int(e.tile), t - c.detect)) || say("cycle $t: decision without a link"); any(k -> haskey(set, k) || haskey(read_, k), (a, b)) && say("cycle $t: a link of nodes $a, $b is decided after the setting or read of one of them"); haskey(up, a) && (for x in (a, b); linked[x] = t; end; e.result == 127 && push!(lostpair, a, b); e.lane == e.lane2 && (before[up[b]] = up[a]); continue); e.result >= 128 ? (linked[a] = t; linked[b] = t; e.lane == e.lane2 ? (before[b] = a) : for (x, y) in ((a, b), (b, a)); haskey(before, y) && push!(get!(other, x, Int[]), before[y]); end) : (lastfail[(a, b)] = t)
         elseif e.type == PHASE
+            a in lostpair && say("cycle $t: leaf $a is used although its partner's photon is missing"); all(l -> get(seen, l, typemax(Int)) <= t, get(leaves, a, Int[])) || say("cycle $t: phase of node $a set before all its leaves are read"); haskey(leaves, a) && (linked[a] = t)
             get(linked, a, typemax(Int)) <= t || say("cycle $t: phase of node $a set before its link is known"); haskey(before, a) && (get(seen, before[a], typemax(Int)) <= t || say("cycle $t: phase of node $a set before the click of node $(before[a])")); for y in get(other, a, Int[]); get(seen, y, typemax(Int)) <= t || say("cycle $t: phase of node $a set before the click of node $y"); end
             get(busy, Int(e.tile), -1) < t || say("cycle $t: read tile $(e.tile) still busy"); busy[Int(e.tile)] = t + c.settle; set[a] = (t, e.phase, Int(e.tile)); e.tile < c.reads || say("read tile $(e.tile) does not exist"); e.dac == dac16(drive(PHASE, e.phase)) || say("cycle $t: DAC word is not the phase")
         elseif e.type == READ; p = get(set, a, (typemax(Int) - c.settle, 0.0, -1)); (p[1] + c.settle <= t && p[2] == e.phase && p[3] == e.tile) || say("cycle $t: read of node $a before its phase is stable"); haskey(read_, a) && say("node $a read twice"); read_[a] = t
-        elseif e.type == READZ; haskey(read_, a) && say("node $a read twice"); read_[a] = t; get(linked, a, get(born, a, typemax(Int))) <= t || say("cycle $t: node $a read before it is ready")
+        elseif e.type == READZ; haskey(read_, a) && say("node $a read twice"); read_[a] = t; get(linked, a, get(born, a, typemax(Int))) <= t || say("cycle $t: node $a read before it is ready"); haskey(up, a) && !haskey(linked, a) && say("cycle $t: leaf $a cut off before its try is decided")
         elseif e.type == SPARE; use(a, e.try_); rest[a] = t; get(read_, a, typemax(Int) - c.detect) + c.detect == t || say("cycle $t: spare photons of node $a not read together with it")
         elseif e.type in (CLICK, CLICKZ); use(a, 1); haskey(rest, a) || say("cycle $t: spare photons of node $a not read"); get(read_, a, typemax(Int) - c.detect) + c.detect == t || say("cycle $t: click without a photon"); seen[a] = t
-        elseif e.type == BIT; get(seen, a, typemax(Int)) <= t || say("cycle $t: bit before the click"); haskey(before, a) && (get(seen, before[a], typemax(Int)) <= t || say("cycle $t: bit before the flip is known"))
+        elseif e.type == BIT; all(l -> get(seen, l, typemax(Int)) <= t, get(leaves, a, Int[])) || say("cycle $t: bit before the leaves of node $a are read"); get(seen, a, typemax(Int)) <= t || say("cycle $t: bit before the click"); haskey(before, a) && (get(seen, before[a], typemax(Int)) <= t || say("cycle $t: bit before the flip is known"))
         end
     end
     for k in keys(born); haskey(read_, k) || say("node $k never read"); get(gone, k, 0) == size_[k] || say("node $k has $(size_[k]) photons, $(get(gone, k, 0)) are used"); end; bad
