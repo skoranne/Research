@@ -6,13 +6,21 @@
 module TileTune
 using LinearAlgebra, Random
 import ..OneWay: coupler, embed, link_matrix, link_outcomes
-export tile_parts, Measured, tuned_columns, tuned_matrix, plain_matrix, tune, link_fidelity, best_known_phases
+export trim_solve, tile_parts, Measured, tuned_columns, tuned_matrix, plain_matrix, tune, link_fidelity, best_known_phases
 """Parts of one link tile and what they cost, for the loss budget. The tuning phases are set once after calibration (and again when the chip drifts), so they are thermo-optic heaters: no extra loss (a few mdB of waveguide) and
 about `mw` milliwatts each, but slow (kHz). Only the phases that change during a program (read settings) need fast electro-optic shifters, whose loss (about 100 mdB in barium titanate, arXiv 2404.17570) is then paid once per read,
 not in every tile. Coupler loss 0.5 mdB each (same source)."""
 function tile_parts(; tunable = true, coupler_mdB = 0.5, heater_mW = 20.0)
     cols = tunable ? length(tuned_columns()) : 3; h = tunable ? 13 : 2                                             # heaters: the phases that tune() sets (13) or the two trims; each guide passes one coupler per column
     (columns = cols, heaters = h, loss = 1 - 10^(-cols * coupler_mdB / 1e4), power_W = h * heater_mW / 1000)
+end
+"""trim_solve(A, B, t) -> (F, trim, fidelity): the link tile from two field runs that differ only in the trim phase (A at 0, B at t). The matrix is linear in exp(i trim), so every trim is known; the best one is found by a scan
+and then a golden-section search to 1e-9 rad, as a calibration on the chip would set it. F includes the known input phases of best_known_phases."""
+function trim_solve(A, B, t)
+    F(x) = A .+ (B .- A) .* ((cis(x) - 1) / (cis(t) - 1)); f(x) = best_known_phases(F(x)).fidelity; xs = range(-π, π; length = 361); x0 = xs[argmax(f.(xs))]
+    a, b = x0 - 2π / 360, x0 + 2π / 360; r = (sqrt(5) - 1) / 2; c, d = b - r * (b - a), a + r * (b - a); fc, fd = f(c), f(d)
+    while b - a > 1e-9; if fc > fd; b, d, fd = d, c, fc; c = b - r * (b - a); fc = f(c); else; a, c, fc = c, d, fd; d = a + r * (b - a); fd = f(d); end; end
+    x = (a + b) / 2; q = best_known_phases(F(x)); (F = F(x) * Diagonal([1, cis(q.phases[1]), 1, cis(q.phases[2])]), trim = x, fidelity = q.fidelity)
 end
 "theta: angle of one coupler (sin^2 = power that crosses); psi: phase of the coupled guides against the straight ones beside them (rad)."
 struct Measured; theta::Float64; psi::Float64; end

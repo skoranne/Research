@@ -4,6 +4,7 @@
 #   julia -t 8 --project=. scripts/103_tiles2.jl corners gpu      coupler with wrong width, index, wavelength          -> results/pramatra/corners.json
 #   julia -t 8 --project=. scripts/103_tiles2.jl tile gpu         link tile on three grids, lengths fitted on each     -> results/pramatra/tile_link.json
 #   julia -t 8 --project=. scripts/103_tiles2.jl tuned gpu        first and tunable link tile, guides 10 nm off        -> results/pramatra/tile_tuned.json
+#   julia -t 8 --project=. scripts/103_tiles2.jl fields gpu       |Hz| maps of the link tile (each input) and the GHZ tile with read tiles  -> results/pramatra/field_*.bin
 #   julia -t 8 --project=. scripts/103_tiles2.jl ghzread gpu      GHZ tile and its three read tiles in one field run   -> results/pramatra/tile_ghzread.json
 # GPU host: flock /tmp/metafd_gpu.lock ./scripts/guard.sh 25 julia -t 8 --project=. scripts/103_tiles2.jl SECTION gpu
 using MetaFD, Printf, LinearAlgebra, Random
@@ -56,4 +57,12 @@ function ghzread_()
     rd(x) = (v = zeros(12); v[[3, 7, 11]] .= x; v)
     for (nm, x) in (("XXX", (X, X, X)), ("YYY", (Y, Y, Y)), ("YXX", (Y, X, X)), ("XYX", (X, Y, X)), ("XXY", (X, X, Y))); _, o = tile(nm, chip(12, C), [(g, [z, z, rd(x)]) for g in OneWay.GIN]); push!(R, o); save("tile_ghzread.json", OCSCAD.obj("tiles" => R)); end
 end
-SEC = get(ARGS, 1, ""); SEC == "converge" ? converge_() : SEC == "corners" ? corners_() : SEC == "tile" ? tile_() : SEC == "tuned" ? tuned_() : SEC == "ghzread" ? ghzread_() : nothing
+"Field map as bytes (Int32 sizes, then UInt8 |Hz| relative to its largest value; same format as results/qpu22/field_cnot.bin)."
+function save_field(name, F); open(joinpath(RES, name), "w") do io; write(io, Int32.(collect(size(F)))); write(io, round.(UInt8, clamp.(255 .* F, 0, 255))); end; println(name, " ", size(F)); end
+function fields_()
+    a, b = fit(0.032); L(t) = (t - b) / a; s = chip(4, [([(1, 2), (3, 4)], L(π / 4)), ([(2, 3)], L(π / 2)), ([(1, 2), (3, 4)], L(π / 4))])
+    for g in 1:4; r = chip_run(s, [(g, [[0.0, 0, 0, π / 2], [1.0, 0, 0, 1.0]])]; backend = backend(), lams = [1.31], settle = 1.15, field = 1); save_field("field_link_$g.bin", r.field); end
+    c = chip(12, vcat([(p, L(π / 4)) for (p, _) in ghz_columns()], [([(2, 3), (6, 7), (10, 11)], L(π / 4))])); z = zeros(12)
+    r = chip_run(c, [(OneWay.GIN[1], [z, z, z])]; backend = backend(), lams = [1.31], settle = 1.15, field = 1); save_field("field_ghz.bin", r.field)
+end
+SEC = get(ARGS, 1, ""); SEC == "converge" ? converge_() : SEC == "corners" ? corners_() : SEC == "tile" ? tile_() : SEC == "tuned" ? tuned_() : SEC == "ghzread" ? ghzread_() : SEC == "fields" ? fields_() : nothing

@@ -10,7 +10,7 @@
 # Not in the model: the failures of making the nodes and leaves, wrong clicks, errors that hit several nodes at once, loss while waiting.
 module QPUQEC
 using Random
-export Code, fano_bicycle, fano_search, distance_bound, photons_per_round, projective, projective_even, surface, bicycle, hypergraph, k_logical, erased_node, logical_failure, difference_set, distance_upto, gf2rank, guarded_link, guarded_node, sign_error, logical_failure_noisy, photons_guarded
+export Code, fano_bicycle, fano_search, distance_bound, photons_per_round, projective, projective_even, surface, bicycle, hypergraph, k_logical, erased_node, logical_failure, difference_set, distance_upto, gf2rank, chip_partition, seam_links, guarded_link, guarded_node, sign_error, logical_failure_noisy, photons_guarded
 
 const Bits = Vector{UInt64}
 pack(M::AbstractMatrix) = [(v = zeros(UInt64, cld(size(M, 2), 64)); for j in axes(M, 2); isodd(M[i, j]) && (v[(j-1)>>6+1] |= UInt64(1) << ((j - 1) & 63)); end; v) for i in axes(M, 1)]
@@ -104,6 +104,23 @@ function guarded_link(eps; k = 8, m = 4)
     g = (1 - eps)^2 / 2; c = 1 - eps^(m - 1); b = 1 - (1 - eps)^2; f = sum(i -> (1 - b)^(i - 1) * b * (1 - eps^(m - 1 - i)), 1:m-2; init = 0.0); ok = 0.0; P = (1 - g)^k * c^k; tot = 0.0           # ok: this end is fine with n pairs that worked
     for n in 1:k; ok = (1 - b)^(m - 2) * (1 - eps) * c^(n - 1) + f * ok; tot += binomial(k, n) * g^n * (1 - g)^(k - n) * c^(k - n) * ok; end; tot
 end
+"""chip_partition(c; size) -> chip of every node: data qubits 1..n, then X checks, then Z checks. Chips of `size` nodes (lanes) are filled by breadth-first search over the Tanner graph, so that neighbours share a chip where they can.
+For a surface code this gives compact blocks; for an algebraic code it shows how many links must leave a chip."""
+function chip_partition(c::Code; size = 16)
+    n = length(c); mx = size_(c.HX); N = n + mx + size_(c.HZ); nb = [Int[] for _ in 1:N]
+    for (H, off) in ((c.HX, n), (c.HZ, n + mx)), i in axes(H, 1), j in findall(view(H, i, :)); push!(nb[j], off + i); push!(nb[off+i], j); end
+    chip = zeros(Int, N); id = 0; fill_ = 0; q = Int[]
+    while any(==(0), chip)
+        isempty(q) && push!(q, findfirst(==(0), chip)); v = popfirst!(q); chip[v] == 0 || continue; fill_ == 0 && (id += 1); chip[v] = id; fill_ = (fill_ + 1) % size
+        for w in nb[v]; chip[w] == 0 && push!(q, w); end; fill_ == 0 && empty!(q)
+    end
+    chip
+end
+size_(H) = size(H, 1)
+"Links of each node that leave its chip, in the foliated layout of logical_failure_noisy: data qubit j (its Z-check links), X check i (its data links)."
+function seam_links(c::Code, chip)
+    n = length(c); mx = size_(c.HX); (data = [count(i -> c.HZ[i, j] && chip[n+mx+i] != chip[j], axes(c.HZ, 1)) for j in 1:n], xcheck = [count(j -> c.HX[i, j] && chip[j] != chip[n+i], 1:n) for i in 1:mx])
+end
 "Probability that a node with guarded links is erased (its own photon or any of its links)."
 guarded_node(eps, links; k = 8, m = 4) = 1 - (1 - eps) * guarded_link(eps; k, m)^links
 "Probability of an unseen sign error of a node: an odd number of errors in (k + m - 1) merges for each link."
@@ -127,9 +144,15 @@ function decode(ch, at, prior, syn; iters = 30)
     end
     l = lead(r); while l > 0 && haskey(piv, l); r .⊻= piv[l][1]; for j in piv[l][2]; hard[j] ⊻= true; end; l = lead(r); end; hard
 end
-"""logical_failure_noisy(code, eps, merge; T, N, k, m, seed) -> chance that a block of T rounds ends with a wrong logical operator (one kind): losses at known places, sign errors at unknown places, BP+OSD decoder. An erased node has a random sign."""
-function logical_failure_noisy(c::Code, eps, merge; T = c.d, N = 400, k = 8, m = 4, seed = 1, L = logicals(c))
-    mx, n = size(c.HX); cz = vec(sum(c.HZ; dims = 1)); wx = vec(sum(c.HX; dims = 2)); nq = n * T; tot = nq + mx * (T - 1); deg = vcat(repeat(2 .+ cz, T), repeat(wx, T - 1)); pe = [guarded_node(eps, d; k, m) for d in deg]; ps = [sign_error(merge, d; k, m) for d in deg]
+"""logical_failure_noisy(code, eps, merge; T, N, k, m, seed, part, seam_loss, seam_merge, flag) -> chance that a block of T rounds ends with a wrong logical operator (one kind): losses at known places, sign errors at unknown places,
+BP+OSD decoder. An erased node has a random sign. part: chip of each node (chip_partition); a link between chips has the extra loss seam_loss (fibre) and an extra sign error seam_sign (the photon crossing to the other chip). flag: share of the sign errors that
+the machine sees (they become erasures)."""
+function logical_failure_noisy(c::Code, eps, merge; T = c.d, N = 400, k = 8, m = 4, seed = 1, L = logicals(c), part = nothing, seam_loss = 0.0, seam_sign = 0.0, flag = 0.0)
+    mx, n = size(c.HX); cz = vec(sum(c.HZ; dims = 1)); wx = vec(sum(c.HX; dims = 2)); nq = n * T; tot = nq + mx * (T - 1); deg = vcat(repeat(2 .+ cz, T), repeat(wx, T - 1))
+    sm = part === nothing ? zeros(Int, tot) : (s = seam_links(c, part); vcat(repeat(s.data, T), repeat(s.xcheck, T - 1)))
+    es = 1 - (1 - eps) * (1 - seam_loss); pf(d, x) = 1 - (1 - merge * flag)^(d * (k + m - 1)) * (1 - seam_sign * flag)^x
+    pe = [1 - (1 - eps) * guarded_link(eps; k, m)^(d - x) * guarded_link(es; k, m)^x * (1 - pf(d, x)) for (d, x) in zip(deg, sm)]
+    ps = [(1 - (1 - 2merge * (1 - flag))^(d * (k + m - 1)) * (1 - 2seam_sign * (1 - flag))^x) / 2 for (d, x) in zip(deg, sm)]
     at = Vector{Int}[]; for t in 1:T, j in 1:n; push!(at, [(t - 1) * mx + i for i in 1:mx if c.HX[i, j]]); end; for t in 1:T-1, i in 1:mx; push!(at, [(t - 1) * mx + i, t * mx + i]); end
     ch = [Int[] for _ in 1:mx*T]; for (j, q) in enumerate(at), i in q; push!(ch[i], j); end; bad = zeros(Int, N)
     Threads.@threads for s in 1:N

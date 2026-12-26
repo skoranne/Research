@@ -25,10 +25,9 @@ function factors(a, r, N)
     x = powermod(a, r ÷ 2, N); f = (gcd(x - 1, N), gcd(x + 1, N)); x == N - 1 || any(==(N), f) || any(==(1), f) ? nothing : f
 end
 """Link tile from the run on the finer grid (h = 0.02, lengths fitted on that grid, scripts/103_tiles2.jl tile): the trim phase is solved from its two runs (the matrix is linear in exp(i trim)), as a calibration on the chip would set it."""
-function fine_link(; f = 2)
-    t = first(x for x in OCSCAD.json_parse(read(joinpath(PRA, "tile_link.json"), String))["tiles"] if x["h"] == 0.02); M(k) = (S = zeros(ComplexF64, 4, 4); for q in t["runs"][4k-3:4k]; S[:, Int(q["guide"])] = q["re"][f] .+ im .* q["im"][f]; end; S)
-    A, B = M(1), M(2); tr = t["runs"][5]["phases"][2][1]; F(x) = A .+ (B .- A) .* ((cis(x) - 1) / (cis(tr) - 1)); xs = range(-π, π; length = 361); x = xs[argmax([TileTune.best_known_phases(F(x)).fidelity for x in xs])]
-    b = TileTune.best_known_phases(F(x)); (F = F(x) * Diagonal([1, cis(b.phases[1]), 1, cis(b.phases[2])]), fidelity = b.fidelity, trim = x)
+function fine_link(; f = 2, h = 0.02)
+    t = first(x for x in OCSCAD.json_parse(read(joinpath(PRA, h == 0.016 ? "tile_link_0.016.json" : "tile_link.json"), String))["tiles"] if x["h"] == h && length(x["runs"]) == 8); M(k) = (S = zeros(ComplexF64, 4, 4); for q in t["runs"][4k-3:4k]; S[:, Int(q["guide"])] = q["re"][f] .+ im .* q["im"][f]; end; S)
+    TileTune.trim_solve(M(1), M(2), t["runs"][5]["phases"][2][1])
 end
 function main(N0)
     io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout)); J = Any[]; L = fine_link(); g = ghz_analysis(tile_matrix("ghz"); last = read_coupler())
@@ -54,4 +53,4 @@ function main(N0)
     say("Shor for 15 with a = 7 is a weak test of the machine: its ideal readout is spread evenly over 0, 2, 4, 6, and a sign error on the counting qubit only swaps these values, so sign errors do not show (the rows with merge 0.0025 and 0.0078 agree run by run). Shor for 21 has an uneven readout and is the real test.")
     say("This is a compiled demonstrator: the circuits use what is known about the answer (Smolin, Smith and Vargo 2013), so they show that the machine runs such programs, not that it factors."); write(joinpath(PRA, "shor.txt"), String(take!(io))); write(joinpath(PRA, "shor.json"), OCSCAD.json_string(J))
 end
-main(something(tryparse(Int, ARGS99[1]), 1000))
+abspath(PROGRAM_FILE) == (@__FILE__) && main(something(tryparse(Int, ARGS99[1]), 1000))
