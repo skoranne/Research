@@ -144,6 +144,9 @@ take a section argument; the header comment of each script lists its sections.
 | `104_proof` | entanglement: \|U\|²−\|V\|²=1 and PPT test from nonlinear FDTD of poled LiNbO3, joint spectrum and purity, Mermin and CHSH on the FDTD tiles | `julia -t 8 --project=. scripts/104_proof.jl source\|jsa\|bell` |
 | `105_shor` | capstone: Shor for 15 and 21, transpiled, on guarded leaves with FDTD tiles, loss and sign errors, against exact probabilities | `julia -t 4 --project=. scripts/105_shor.jl 1000` |
 | `106_qec` | surface codes d = 3, 5, 7 with guarded leaves under loss and sign errors, 10^4 blocks, 95 % intervals | `julia -t 8 --project=. scripts/106_qec.jl` |
+| `107_qpu44` | 4x4 chip: loss budget, link tile on three grids, demo ladder (CHSH, phase 1/3, [[4,2,2]], link benchmark) routed onto the grid, with and without errors | `julia -t 4 --project=. scripts/107_qpu44.jl [shots]` |
+| `108_scaleout` | codes cut into 16-lane chips joined by fibre: flagged sign errors, seams, surface vs bicycle/projective/Fano codes (large codes need more memory than a laptop) | `julia -t 3 --project=. scripts/108_scaleout.jl [blocks]` |
+| `109_pramatra_figs` | figure of FDTD field maps (needs `103_tiles2.jl fields gpu`), link convergence and Shor runs kept | `julia --project=. scripts/109_pramatra_figs.jl` |
 | `102_pramatra_page` | builds the web page `web/pramatra/index.html` from the results | `julia --project=. scripts/102_pramatra_page.jl` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
