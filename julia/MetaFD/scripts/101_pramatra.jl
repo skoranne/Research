@@ -1,13 +1,16 @@
 # One OpenQASM 2.0 file on MINSPM and on the PRAMATRA processor (clocked one-way photonic model), readouts side by side. Called by tools/pramatra.sh, which describes the options.
-include(joinpath(@__DIR__, "99_qpuclock.jl"))
-const OPT = Dict("shots" => "1000", "seed" => "1", "tiles" => "ideal", "grid" => "65536", "spare" => "0", "out" => "", "top" => "8"); const FILES = String[]
-let i = 1; while i <= length(ARGS99); a = ARGS99[i]; if startswith(a, "--"); k = a[3:end]; haskey(OPT, k) && i < length(ARGS99) || (println(stderr, "unknown option or missing value: $a"); exit(2)); OPT[k] = ARGS99[i+1]; i += 2; else; push!(FILES, a); i += 1; end; end; end
+include(joinpath(@__DIR__, "99_qpuclock.jl")); include(joinpath(@__DIR__, "..", "src", "qpuopt.jl")); include(joinpath(@__DIR__, "..", "src", "qpu44.jl"))
+const OPT = Dict("shots" => "1000", "seed" => "1", "tiles" => "ideal", "grid" => "65536", "spare" => "0", "out" => "", "top" => "8", "boosted" => "0", "opt" => "0"); const FILES = String[]
+let i = 1; while i <= length(ARGS99); a = ARGS99[i]; if a == "--boosted"; OPT["boosted"] = "1"; i += 1; elseif a == "--opt"; OPT["opt"] = "1"; i += 1; elseif startswith(a, "--"); k = a[3:end]; haskey(OPT, k) && i < length(ARGS99) || (println(stderr, "unknown option or missing value: $a"); exit(2)); OPT[k] = ARGS99[i+1]; i += 2; else; push!(FILES, a); i += 1; end; end; end
 "MINSPM's own shots; for a program that is too wide or not in measured form: none."
 function minspm_shots(c, N, seed); c.n_qubits <= 24 && c.n_cbits > 0 || return nothing; try Dict(filter(isdigit, k) => v for (k, v) in Main.MINSPMQCS.simulate_shots(c; shots = N, seed).counts) catch; nothing end; end
 function compare_file(file)
-    N = parse(Int, OPT["shots"]); seed = parse(Int, OPT["seed"]); M = parse(Int, OPT["grid"]); OPT["tiles"] in ("ideal", "fdtd") || error("--tiles ideal or fdtd"); fd = OPT["tiles"] == "fdtd"; tiles = fd ? fdtd_tiles() : ideal_tiles(); cut = fd ? CUT : 1e-26
-    name = splitext(basename(file))[1]; src, fixed = load_qasm(file); fixed && println("note: a register name in the file was repaired"); pl = qasm_plan(src; maxq = 1024); c = Base.invokelatest(Main.MINSPMQCS.parse_qasm, src); pl.n == c.n_qubits || error("the two readers find different registers")
-    links = run_clocked(pl; seed, limit = SECS).stats.links; spare = parse(Int, OPT["spare"]); spare == 0 && (spare = max(10, ceil(Int, log2(100 * max(links, 1))))); ck = Clock(; spare)
+    N = parse(Int, OPT["shots"]); seed = parse(Int, OPT["seed"]); M = parse(Int, OPT["grid"]); OPT["tiles"] in ("ideal", "fdtd") || error("--tiles ideal or fdtd"); fd = OPT["tiles"] == "fdtd"; bst = OPT["boosted"] == "1"; opt = OPT["opt"] == "1"
+    tiles = bst ? (fd ? boosted_tiles(; B = read_coupler(), g = ghz_analysis(tile_matrix("ghz"); last = read_coupler())) : boosted_tiles()) : (fd ? fdtd_tiles() : ideal_tiles()); cut = fd ? CUT : 1e-26
+    name = splitext(basename(file))[1]; src, fixed = load_qasm(file); fixed && println("note: a register name in the file was repaired")
+    src_run = opt ? qasm_optimize(src).qasm : src
+    pl = qasm_plan(src_run; maxq = 1024); c = Base.invokelatest(Main.MINSPMQCS.parse_qasm, src_run); pl.n == c.n_qubits || error("the two readers find different registers")
+    links = run_clocked(pl; seed, limit = SECS).stats.links; spare = parse(Int, OPT["spare"]); spare == 0 && (spare = bst ? 5 : max(10, ceil(Int, log2(100 * max(links, 1))))); ck = bst ? boosted_guarded(; spare, leaf = 3, merges = 1) : Clock(; spare)
     println("program      $name: $(pl.n) qubits, $(pl.nc) classical bits, $(length(pl.ops)) operations after compiling"); all_ = shots(pl, N, tiles; M, seed0 = seed, cut, clock = ck); R = filter(r -> r.stats.ok, all_); isempty(R) && error("every run ran out of spare photons"); s = R[1].stats
     println("PRAMATRA     $(OPT["tiles"]) tiles, $(M == 0 ? "exact phases" : "phases on 2pi/$M"), $spare spare photons per link; first run: $(s.links) links in $(s.tries) tries, $(s.cycles) cycles ($(s.cycles) ns at the assumed 1 GHz), $(s.peak_lanes) lanes at once")
     println("             $(length(R)) of $N runs good, $(N - length(R)) ran out of spare photons"); println(@sprintf("photons      %d in a run; all must arrive: %.2g of the runs survive at 0.1 %% loss per photon, %.2g at 1 %%", s.photons, 0.999^s.photons, 0.99^s.photons))

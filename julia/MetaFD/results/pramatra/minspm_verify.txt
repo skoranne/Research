@@ -1,0 +1,23 @@
+== A. Live QASM circuit verification: PRAMATRA (std, boosted 75%, FDTD 16-bit DAC, 4x4 routed) vs MINSPM QCS
+   circuit             qubits  links  dev_std   dev_boosted  chi2_p  FDTD_TVD  route_dev  status
+   bell                     2      2   2.2e-16    4.4e-16    0.45    0.0095    4.4e-16  AGREE
+   ghz3                     3      4   2.2e-16    4.4e-16    0.45    0.0095    4.4e-16  AGREE
+   grover2                  2      6   0.0e+00    0.0e+00    1.00    0.0000    0.0e+00  AGREE
+   qft3                     3     29   9.8e-15    1.1e-14    0.59    0.0780    1.9e-14  AGREE
+   qaoa2                    2      7   6.7e-16    1.6e-15    0.09    0.0220    1.7e-15  AGREE
+   deutsch_jozsa            3      6   4.4e-16    1.6e-15    1.00    0.0000    1.3e-15  AGREE
+   clifford_t2              2      2   6.2e-15    5.3e-15    0.70    0.0405    1.7e-15  AGREE
+   custom_gate              3     22   1.1e-14    1.4e-14     -      0.0000      -      AGREE
+   shor15_raw               5    125   1.4e-14    1.2e-14    0.82    0.0228    3.2e-14  AGREE
+   shor15_transpiled        5     14   4.4e-16    3.1e-15    0.27    0.0463    2.2e-15  AGREE
+   shor21_raw               6    134   3.0e-14    2.4e-14    0.62    0.0382    1.3e-14  AGREE
+   shor21_transpiled        6     60   1.6e-14    9.8e-15    0.66    0.0706    1.0e-14  AGREE
+   qpe_third                5     61   2.1e-14    6.3e-14    0.21    0.0362    6.2e-15  AGREE
+   code422                  6     24   1.1e-15    2.4e-15    0.82    0.0132    1.1e-15  AGREE
+   qpe5_iterative           2     34   2.8e-14    4.3e-14    0.67    0.0430    1.1e-14  AGREE
+   grover5                  8    959   1.1e-15    1.0e-15    0.39    0.0062      -      AGREE
+   bv100                  101    177   2.2e-14    2.3e-14     -      0.0000      -      AGREE
+   adder32                 66   1475   0.0e+00    0.0e+00     -      0.0000      -      AGREE
+== B. Random QASM fuzz (60 circuits, 2..7 qubits, full qelib1 + custom gate) & planted-bug check vs MINSPM QCS
+   60 random circuits compared (std + boosted 75% vs MINSPM): 60 agree, 0 differ; max |dpsi| std=1.2e-14, boosted=1.3e-14
+   planted single-gate bugs detected: 37 / 37 (100.0% sensitivity)

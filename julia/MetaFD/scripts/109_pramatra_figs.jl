@@ -1,18 +1,121 @@
-# Figure for the paper and page: FDTD |Hz| of the link tile (light into each guide) and of the GHZ tile with read tiles, convergence of the link tile over three grids, Shor kept fraction against loss, and the 4x4 ladder.
-#   julia --project=. scripts/109_pramatra_figs.jl        -> results/pramatra/pramatra_fdtd.png (needs field_*.bin from scripts/103_tiles2.jl fields, shor.json, qpu44.json)
-ENV["GKSwstype"] = "100"; using Plots, Printf; include(joinpath(@__DIR__, "..", "src", "pgocs.jl")); include(joinpath(@__DIR__, "..", "src", "ocs_cad.jl"))
+# Figures for LaTeX/photonic_qpu.tex and web/pramatra/index.html:
+#   1. results/pramatra/pramatra_fdtd.png:
+#      Top: 2D FDTD |Hz| field maps of the link tile (4 inputs) and GHZ + read tiles
+#      Bottom left: Canonical link-tile infidelity on 3 grids (all 8 outcomes)
+#      Bottom right: Shor-21 readout comparison (Exact vs v1 failed vs v2 boosted+PG-OCS recovering r=3 -> 21=3x7!)
+#   2. results/pramatra/pramatra_qec_scaleout.png:
+#      (a) Surface code sign-error threshold: v1 (13 merges/link) vs v2 boosted+OCS (1 merge/link, crossing V=0.995!)
+#      (b) Multi-chip 4x4 scale-out: direct fibre seams vs heralded PG-OCS vs distilled PG-OCS (incl. [[144,12,12]]!)
+#      (c) 4x4 demonstration ladder & loss budget across architectures
+#      (d) <$20,000 USD 4x4 PRAMATRA prototype BOM breakdown ($19,100 USD)
+# Usage: julia --project=. scripts/109_pramatra_figs.jl
+ENV["GKSwstype"] = "100"
+using Plots, Printf
+include(joinpath(@__DIR__, "..", "src", "pgocs.jl"))
+include(joinpath(@__DIR__, "..", "src", "ocs_cad.jl"))
 const PRA = joinpath(@__DIR__, "..", "results", "pramatra")
+
 fieldmap(name) = (io = open(joinpath(PRA, name)); d = read!(io, zeros(Int32, 2)); F = read!(io, zeros(UInt8, d...)) ./ 255; close(io); size(F, 1) > size(F, 2) ? permutedims(F) : F)
-gr(); ink = "#52514e"; fr = (; titlefontsize = 9, guidefontsize = 8, tickfontsize = 7, foreground_color_text = ink, foreground_color_guide = ink, titlelocation = :left, grid = false)
+gr()
+ink = "#3b3a38"; blue = "#1f6ec4"; red = "#c93838"; teal = "#188a78"; amber = "#d97b18"; slate = "#6b7280"
+fr = (; titlefontsize = 9, guidefontsize = 8, tickfontsize = 7, legendfontsize = 7, foreground_color_text = ink, foreground_color_guide = ink, titlelocation = :left, gridalpha = 0.2)
 cm = cgrad(["#fcfcfb", "#86b6ef", "#256abf", "#0d366b"])
-P = [heatmap(fieldmap("field_link_$g.bin"); c = cm, clims = (0, 1), colorbar = false, yflip = true, ticks = false, title = "link tile, light into guide $g (2D FDTD, |H|)", fr...) for g in 1:4]
-push!(P, heatmap(fieldmap("field_ghz.bin"); c = cm, clims = (0, 1), colorbar = false, yflip = true, ticks = false, title = "GHZ tile and read couplers, light into one guide", fr...))
-J = OCSCAD.json_parse(read(joinpath(PRA, "qpu44.json"), String)); hs = [0.032, 0.02, 0.016]
-c = plot(hs, [J["link_$(h)_2"][1] for h in hs]; m = :circle, ms = 6, msw = 0, c = "#2a78d6", lw = 2, yscale = :log10, xflip = true, label = "1.310 um", xlabel = "grid step h (um)", ylabel = "link infidelity", title = "link tile on three grids, trim solved", legend = :right, fr...)
-plot!(c, hs, [J["link_$(h)_1"][1] for h in hs]; m = :circle, ms = 6, msw = 0, c = "#e0702a", lw = 2, label = "1.308 um")
-S = OCSCAD.json_parse(read(joinpath(PRA, "shor.json"), String)); s = plot(; xlabel = "photon loss", ylabel = "runs kept", yscale = :log10, title = "Shor, guarded leaves: runs kept against loss", legend = :topright, fr...)
-for (f, nm, col) in (("shor15.qasm", "15, a = 7", "#2a78d6"), ("shor21.qasm", "21, a = 4", "#e0702a"))
-    x = [r for r in S if r["file"] == f && startswith(r["case"], "FDTD") && occursin("0.0025", r["case"]) && r["kept"] > 0]; isempty(x) && continue
-    plot!(s, [parse(Float64, match(r"loss +([\d.]+)", r["case"])[1]) / 100 for r in x], [r["kept"] / r["runs"] for r in x]; m = :circle, ms = 6, msw = 0, c = col, lw = 2, label = nm)
+
+# ---------------- Figure 1: pramatra_fdtd.png ----------------
+P = [heatmap(fieldmap("field_link_$g.bin"); c = cm, clims = (0, 1), colorbar = false, yflip = true, ticks = false, title = "link tile, light into guide $g (2D FDTD, |Hz|)", fr...) for g in 1:4]
+push!(P, heatmap(fieldmap("field_ghz.bin"); c = cm, clims = (0, 1), colorbar = false, yflip = true, ticks = false, title = "GHZ tile and read couplers, light into one guide (2D FDTD, |Hz|)", fr...))
+
+J = OCSCAD.json_parse(read(joinpath(PRA, "qpu44.json"), String))
+hs = [0.032, 0.02, 0.016]
+p_conv = plot(hs, [J["link_$(h)_2"][1] for h in hs]; m = :circle, ms = 6, msw = 0, c = blue, lw = 2.2, yscale = :log10, xflip = true,
+    label = "1.310 um (link)", xlabel = "grid step h (um)", ylabel = "infidelity (1 - F)", title = "Link tile convergence (canonical 8-outcome trim)", legend = :bottomleft, fr...)
+plot!(p_conv, hs, [J["link_$(h)_1"][1] for h in hs]; m = :diamond, ms = 5, msw = 0, c = amber, lw = 2, label = "1.308 um")
+plot!(p_conv, hs, [J["link_$(h)_3"][1] for h in hs]; m = :utriangle, ms = 5, msw = 0, c = teal, lw = 1.8, ls = :dash, label = "1.312 um")
+
+S = OCSCAD.json_parse(read(joinpath(PRA, "shor.json"), String))
+s21_v1 = first(r for r in S if r["file"] == "shor21.qasm" && occursin("v1 FDTD, loss  1 %, merge 0.0025", r["case"]))
+s21_v2 = first(r for r in S if r["file"] == "shor21.qasm" && occursin("v2 boosted+OCS, loss  1 %, m 0.0025", r["case"]))
+ex21 = Float64.(s21_v2["exact"])
+p_v1 = Float64.(s21_v1["counts"]) ./ max(sum(s21_v1["counts"]), 1)
+p_v2 = Float64.(s21_v2["counts"]) ./ max(sum(s21_v2["counts"]), 1)
+xs = 0:7
+p_shor = plot(xs .- 0.24, ex21; seriestype = :bar, bar_width = 0.24, c = slate, alpha = 0.65, lw = 0, label = "Exact / MINSPM",
+    xlabel = "readout y (phase y/8; r=3 peaks at 0, 3, 5)", ylabel = "probability", title = "Shor-21 at 1% loss, V=0.995 (FDTD tiles)", ylims = (0, 0.42), xticks = 0:7, legend = :topright, fr...)
+plot!(p_shor, xs, p_v1; seriestype = :bar, bar_width = 0.24, c = red, alpha = 0.85, lw = 0, label = @sprintf("v1 unboosted (TVD %.2f, fails)", s21_v1["tv"]))
+plot!(p_shor, xs .+ 0.24, p_v2; seriestype = :bar, bar_width = 0.24, c = teal, alpha = 0.9, lw = 0, label = @sprintf("v2 boosted+OCS (TVD %.2f, 21=3x7)", s21_v2["tv"]))
+
+savefig(plot(P..., p_conv, p_shor; layout = @layout([a b; c d; e{0.28h}; f g]), size = (1320, 1280), dpi = 140, left_margin = 6Plots.mm, bottom_margin = 6Plots.mm), joinpath(PRA, "pramatra_fdtd.png"))
+println("wrote pramatra_fdtd.png")
+
+# ---------------- Figure 2: pramatra_qec_scaleout.png ----------------
+QEC = OCSCAD.json_parse(read(joinpath(PRA, "qec.json"), String))
+SC  = OCSCAD.json_parse(read(joinpath(PRA, "scaleout.json"), String))
+
+# (a) Sign-error threshold: v1 vs v2 boosted+OCS (surface d=3,5,7 at 1% loss)
+q_v1 = [r for r in QEC if occursin("v1 sign errors", r["suite"])]
+q_v2 = [r for r in QEC if occursin("v2 boosted+OCS sign errors", r["suite"])]
+p_qec = plot(; xscale = :log10, yscale = :log10, xlabel = "unseen sign error per merge / fusion", ylabel = "block failure (d rounds)",
+    title = "(a) Surface-code sign-error threshold (1% loss, OSD-2)", ylims = (2e-4, 0.6), xlims = (4e-5, 1e-2), legend = :bottomright, fr...)
+for (idx, d, col) in ((1, 3, amber), (2, 5, blue), (3, 7, teal))
+    plot!(p_qec, [r["merge"] for r in q_v1], [max(r["fail"][idx], 3e-4) for r in q_v1]; c = col, ls = :dash, lw = 1.6, m = :utriangle, ms = 4, msw = 0, label = idx == 1 ? "v1 d=3,5,7 (dashed)" : "")
+    plot!(p_qec, [r["merge"] for r in q_v2], [max(r["fail"][idx], 3e-4) for r in q_v2]; c = col, lw = 2.4, m = :circle, ms = 5, msw = 0, label = "v2 d=$d")
 end
-savefig(plot(P..., c, s; layout = @layout([a b; c d; e{0.3h}; f g]), size = (1300, 1250), dpi = 120, left_margin = 5Plots.mm, bottom_margin = 5Plots.mm), joinpath(PRA, "pramatra_fdtd.png")); println("pramatra_fdtd.png")
+vline!(p_qec, [0.0025]; c = red, ls = :dot, lw = 1.8, label = "today V=0.995 (2.5e-3)")
+
+# (b) Multi-chip scale-out across 4x4 chiplets (explicit rectangles for crisp log10 bars in GR)
+codes = SC["codes"]
+pick_codes = [c for c in codes if c["code"] in ("surface d=5", "surface d=7", "surface d=9", "Fano [[42,6,6]]", "Fano [[98,6,<=12]]", "bicycle [[72,12,6]]", "bicycle [[90,8,10]]", "bicycle [[144,12,12]]")]
+lbls = [replace(c["code"], "surface " => "surf ", "bicycle " => "BB ", "Fano " => "Fano ") for c in pick_codes]
+xi = 1:length(pick_codes); yfloor = 3e-4; bw = 0.25
+p_sc = plot(; yscale = :log10, ylims = (yfloor, 1.4), xlims = (0.4, length(pick_codes) + 0.6),
+    xticks = (xi, lbls), xrotation = 22, ylabel = "block failure (T = d)", title = "(b) Multi-chip 4x4 scale-out (bitvector BP+OSD-2)", legend = :topleft, fr...)
+for (sidx, (key, dx, col, lab)) in enumerate((("fail_direct", -0.26, red, "direct fibre seams"), ("fail_heralded", 0.0, amber, "heralded PG-OCS"), ("fail_distilled", 0.26, teal, "distilled PG-OCS")))
+    for (i, c) in enumerate(pick_codes)
+        y = max(Float64(c[key]), yfloor * 1.15)
+        x0, x1 = i + dx - bw / 2, i + dx + bw / 2
+        plot!(p_sc, Shape([x0, x1, x1, x0], [yfloor, yfloor, y, y]); c = col, alpha = 0.88, lw = 0, label = i == 1 ? lab : "")
+    end
+end
+
+# (c) Single-photon loss budget by architecture (link vs read)
+archs = ["grid_today", "pgocs_target", "pgocs_sin"]
+albls = ["v1 4x4 grid\n(published)", "v2 PG-OCS\n(fibre loop)", "v2 PG-OCS\n(SiN spiral)"]
+ax = 1:3
+p_loss = plot(; ylims = (0, 16.5), xlims = (0.4, 3.6), xticks = (ax, albls), ylabel = "single-photon loss (%)",
+    title = "(c) 1310 nm photon loss: link vs read", legend = :topright, fr...)
+for (dx, key, col, lab) in ((-0.18, "link", blue, "link photon (no EO)"), (0.18, "read", amber, "read photon (+fast EO)"))
+    for (i, a) in enumerate(archs)
+        y = 100J["arch_$(a)_$(key)"]; x0, x1 = i + dx - 0.16, i + dx + 0.16
+        plot!(p_loss, Shape([x0, x1, x1, x0], [0.0, 0.0, y, y]); c = col, alpha = 0.9, lw = 0, label = i == 1 ? lab : "")
+        annotate!(p_loss, i + dx, y + 0.45, text(@sprintf("%.1f%%", y), 7, ink, :center))
+    end
+end
+
+# (d) <$20,000 USD 4x4 PRAMATRA Prototype BOM breakdown (explicit horizontal bars, no GR math-mode $ collisions)
+bom = J["bom20k"]
+short_map = Dict(
+    "4x4 PIC + PG-OCS + Sinai QRNG Die" => "SiN MPW PIC + OCS + QRNG",
+    "16-ch Single-Photon Detectors" => "16-ch Si-SPAD (room-T)",
+    "Entangled Pair Sources (2x SPDC)" => "2x ppKTP SPDC + optics",
+    "Pump Laser (SPDC)" => "405 nm VHG pump laser",
+    "Control FPGA + TDC Coincidence" => "Kintex-7 FPGA + 16-ch TDC",
+    "Phase-Shifter DAC Drivers" => "32-ch 16-bit DAC drivers",
+    "Fast Feed-Forward Modulator" => "Fast LN EOM + driver",
+    "Optomechanics & Thermal Control" => "Optomechanics + TEC",
+    "Optical Delays & PM Interconnects" => "PM fibre delays + harness",
+    "Power, Enclosures & Cables" => "PSUs, enclosure, SMA",
+)
+bitems = sort(bom["items"]; by = x -> x["total_usd"])
+blbls = [get(short_map, x["subsystem"], x["subsystem"]) for x in bitems]
+bvals = [x["total_usd"] / 1000.0 for x in bitems]
+yi = 1:length(bvals)
+p_bom = plot(; xlims = (0, 5.8), ylims = (0.3, length(bvals) + 0.7), yticks = (yi, blbls), legend = false,
+    xlabel = "cost (kUSD) — total USD $(bom["total_usd"]) of USD 20,000 budget",
+    title = "(d) <20k USD 4x4 PRAMATRA 810 nm SiN BOM", left_margin = 16Plots.mm, fr...)
+for (i, v) in enumerate(bvals)
+    plot!(p_bom, Shape([0.0, v, v, 0.0], [i - 0.36, i - 0.36, i + 0.36, i + 0.36]); c = teal, alpha = 0.88, lw = 0, label = "")
+    annotate!(p_bom, v + 0.08, i, text(@sprintf("USD %.1fk", v), 7, ink, :left))
+end
+
+savefig(plot(p_qec, p_sc, p_loss, p_bom; layout = (2, 2), size = (1400, 920), dpi = 150, left_margin = 8Plots.mm, bottom_margin = 10Plots.mm, top_margin = 4Plots.mm), joinpath(PRA, "pramatra_qec_scaleout.png"))
+println("wrote pramatra_qec_scaleout.png")

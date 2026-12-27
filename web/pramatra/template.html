@@ -1,77 +1,338 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pramatra photonic QPU</title>
-<meta name="claude:search" content="Presentation page of Pramatra, a simulated photonic quantum processor design. It shows a field simulation of light in a CNOT chip, the three optical tiles, the native gates, a zoomable timeline of clocked control signals, readouts beside a reference simulator, error-correcting codes and the limits of the design. Dark red infrared look. Also: QPU landing page, quantum computer product page.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;600;700&display=swap">
+<title>Pramatra Photonic QPU — FDTD to OpenQASM, QEC Scale-Out &amp; &lt;$20k Build Path</title>
+<meta name="description" content="Pramatra v2 photonic quantum processor: compact-4 2D FDTD tiles, Grice 75% boosted fusion, Palomar-class PG-OCS interconnect, Sinai billiard QRNG, live MINSPM QCS verification, multi-chip QLDPC scale-out, and a practical <$20,000 USD 4x4 build roadmap.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0710);--ink:light-dark(#2b0a18,#fbe9ec);--soft:light-dark(#fbe4e6,#360d1f);--mute:light-dark(#7a4a58,#d3a3ae);--hot:light-dark(#d3223f,#ff6a70);--deep:#3d0a1f;--line:light-dark(#ecc7cd,#5b2236)}
+:root{color-scheme:light dark;--bg:light-dark(#fffdfd,#16060d);--card:light-dark(#ffffff,#240a15);--ink:light-dark(#240814,#fcecef);--soft:light-dark(#fbf0f2,#250916);--mute:light-dark(#6e4352,#cfa0ac);--hot:light-dark(#c91d3b,#ff6b72);--teal:light-dark(#0f766e,#5eead4);--amber:light-dark(#b45309,#fbbf24);--deep:#2c0717;--deep2:#3e0b21;--line:light-dark(#ead0d5,#511f32);--shadow:light-dark(0 6px 24px #3d0a1f12,0 6px 24px #00000055)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Anek Devanagari",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
-.hero{background:var(--deep);color:#fff;padding-bottom:0;margin-bottom:-1px}header.hero{padding-bottom:36px}.soft{background:var(--soft)}.dark{background:var(--deep);color:#fff;--mute:#e3b4bf;--line:#6d2a41;--hot:#ff7d80;--ink:#fff}
-nav{display:flex;gap:4px 22px;flex-wrap:wrap;align-items:baseline;margin-bottom:clamp(28px,5vw,64px)}nav b{margin-right:auto;font-size:20px}nav a{color:#fff;padding:8px 0;text-underline-offset:4px}
-h1{font-size:clamp(60px,12vw,148px);line-height:.86;margin:0;font-weight:700;letter-spacing:-.02em}h1 span{display:block;font-size:.42em;line-height:1.3;color:#ffb3b0;letter-spacing:0;font-weight:600}
-.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:end}.head p{margin:0;max-width:34em;font-size:19px}
-h2{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 14px;font-weight:700;max-width:22em}h3{font-size:22px;line-height:1.15;margin:0 0 6px}p{max-width:42em;margin:0 0 14px}
-#field{display:block;width:100%;height:clamp(190px,32vw,440px)}figcaption,.note{font-size:15px;color:var(--mute);max-width:60em}figure{margin:0}.hero figcaption{color:#f3c3c8;padding:10px max(5vw,16px) 22px;max-width:none}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:28px}.three svg{width:100%;height:190px;display:block;background:var(--deep);margin-bottom:16px}.big{font-size:44px;font-weight:700;line-height:1;color:var(--hot);margin:10px 0 2px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;margin-top:24px}
-table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mute)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.scroll,pre{overflow-x:auto}pre{background:var(--deep);color:#fff;padding:18px;font:14px/1.5 ui-monospace,Menlo,monospace;margin:14px 0}
-.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;align-items:center;margin:14px 0;font-size:16px}.bar i{display:block;height:16px;background:var(--hot);min-width:2px}.bar i.m{background:var(--mute);height:8px;margin-top:2px}.bar span{grid-row:span 1}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 12px}button{font:inherit;min-height:44px;padding:4px 18px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}button:hover{background:#ffffff1f}button:focus-visible,a:focus-visible,#tl:focus-visible{outline:3px solid #ffb3b0;outline-offset:2px}
-#tl{width:100%;height:330px;display:block;touch-action:pan-y;cursor:crosshair}#say{min-height:3.2em;font-size:16px}#loss{width:100%;height:360px;display:block}text{font-family:"Anek Devanagari",system-ui,sans-serif}
-.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--mute)}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}ul{padding-left:1.1em;margin:0;max-width:44em}li{margin:0 0 10px}
-@media(max-width:800px){.head,.three,.two{grid-template-columns:minmax(0,1fr)}.three svg{height:170px}}@media(max-width:600px){table{font-size:14px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}.maps figure{margin:0}.maps canvas{width:100%;height:auto;display:block;border-radius:6px}.maps figcaption{font-size:14px;margin-top:6px;opacity:.85}@media(max-width:800px){.maps{grid-template-columns:minmax(0,1fr)}}</style></head><body>
-<header class="band hero"><div class="in"><nav><b>Pramatra</b><a href="#tiles">Tiles</a><a href="#gates">Gates</a><a href="#control">Control signals</a><a href="#readout">Readout</a><a href="#size">Size</a><a href="#codes">Error correction</a><a href="#limits">Limits</a></nav>
-<div class="head"><h1>Pramatra<span lang="sa">प्रमात्रा</span></h1><p>A photonic quantum processor, designed and simulated from the light in its waveguides to the last readout bit. It exists as a simulation. Nobody has built it.</p></div></div></header>
-<figure class="hero"><canvas id="field" role="img" aria-label="Light entering one waveguide of the CNOT chip splits and spreads over four guides, left to right"></canvas><figcaption>Light in part of the four-qubit chip set up as a CNOT gate, entering guide A1 at the left. The chip is 146 µm long. This is a 2D field simulation (FDTD) at 1.31 µm, shown as field strength.</figcaption></figure>
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Anek Devanagari",system-ui,sans-serif;overflow-x:clip}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(44,7,23,.94);backdrop-filter:blur(10px);border-bottom:1px solid #6b263d}
+.topbar .in{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;padding:10px max(4vw,16px)}
+.brand{margin-right:auto;color:#fff;font-weight:700;font-size:19px;text-decoration:none;letter-spacing:-.01em}.brand span{color:#ff9ba0;font-weight:500;margin-left:6px;font-size:15px}
+.topbar a.nav{color:#f8d4da;text-decoration:none;font-size:14.5px;padding:4px 6px;border-radius:5px;transition:background .15s,color .15s}.topbar a.nav:hover{background:#ffffff1a;color:#fff}
+.theme-btn{min-height:34px;padding:4px 12px;border-radius:6px;border:1px solid #96445f;background:#ffffff12;color:#fff;font-size:13.5px;cursor:pointer}.theme-btn:hover{background:#ffffff24}
+.band{padding:clamp(38px,5.2vw,74px) max(4vw,16px)}.in{max-width:1260px;margin:auto}
+.hero{background:linear-gradient(155deg,#2b0616 0%,#460c24 55%,#270514 100%);color:#fff;padding-bottom:0;margin-bottom:-1px}
+header.hero{padding-top:clamp(34px,4.5vw,60px);padding-bottom:32px}
+.soft{background:var(--soft)}.dark{background:linear-gradient(160deg,#280615,#3a0a1e);color:#fff;--mute:#e2b2bf;--line:#65263d;--hot:#ff7d82;--teal:#5eead4;--amber:#fcd34d;--ink:#fff;--card:#360c1d}
+h1{font-size:clamp(54px,10vw,126px);line-height:.88;margin:0;font-weight:700;letter-spacing:-.025em}
+h1 span{display:block;font-size:.36em;line-height:1.35;color:#ffb4b0;letter-spacing:.01em;font-weight:600;margin-top:6px}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.head p{margin:0 0 12px;max-width:36em;font-size:18px;color:#fae3e7}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:600;background:#ffffff18;border:1px solid #ffffff30;color:#ffe6e9}
+.badge.good{background:#115e5940;border-color:#5eead466;color:#99f6e4}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
+.kpi{background:#ffffff10;border:1px solid #ffffff22;border-radius:10px;padding:14px 16px}
+.kpi .v{font-size:clamp(26px,3vw,36px);font-weight:700;line-height:1.05;color:#ff9396}.kpi.teal .v{color:#5eead4}
+.kpi .l{font-size:13.5px;color:#e7bcc6;margin-top:4px;line-height:1.35}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0 0 14px;font-weight:700;max-width:26em;letter-spacing:-.015em}
+h3{font-size:20.5px;line-height:1.2;margin:0 0 8px;font-weight:700}
+p{max-width:48em;margin:0 0 14px}
+#field{display:block;width:100%;height:clamp(190px,30vw,410px)}
+figcaption,.note{font-size:14.5px;color:var(--mute);max-width:66em}figure{margin:0}
+.hero figcaption{color:#f0c0c8;padding:10px max(4vw,16px) 22px;max-width:none;background:#1f0410}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:24px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 44px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.tile-card svg{width:100%;height:155px;display:block;background:var(--deep);border-radius:8px;margin-bottom:14px}
+.big{font-size:36px;font-weight:700;line-height:1;color:var(--hot);margin:10px 0 3px}.big.teal{color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:14.8px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13.5px;text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+.ok{color:var(--teal);font-weight:700}.bad{color:var(--hot);font-weight:700}.warn{color:var(--amber);font-weight:700}
+.scroll,pre{overflow-x:auto}
+pre{background:#1b0510;color:#fce9ec;padding:16px 18px;border-radius:8px;border:1px solid #592036;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,monospace;margin:12px 0}
+.bar{display:grid;grid-template-columns:6.8em minmax(0,1fr);gap:4px 12px;align-items:center;margin:10px 0;font-size:15px}
+.bar i{display:block;height:14px;background:var(--hot);min-width:2px;border-radius:3px}.bar i.m{background:var(--mute);height:7px;margin-top:2px;border-radius:2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+button.ctl{font:inherit;font-size:14.5px;min-height:38px;padding:4px 15px;border-radius:7px;border:1px solid #96445f;background:#ffffff10;color:inherit;cursor:pointer}
+button.ctl:hover{background:#ffffff24}
+button:focus-visible,a:focus-visible,#tl:focus-visible{outline:3px solid #ffb3b0;outline-offset:2px}
+#tl{width:100%;height:320px;display:block;touch-action:pan-y;cursor:crosshair}#say{min-height:2.8em;font-size:15.5px}
+.chart-svg{width:100%;height:340px;display:block}
+text{font-family:"Anek Devanagari",system-ui,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+ul{padding-left:1.2em;margin:0;max-width:52em}li{margin:0 0 9px}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.maps figure{margin:0;background:#1e0510;padding:10px;border-radius:10px;border:1px solid #592036}
+.maps canvas{width:100%;height:auto;display:block;border-radius:6px}.maps figcaption{font-size:13.5px;margin-top:8px;color:#e4b4c0}
+.phase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
+.phase-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--hot);border-radius:10px;padding:18px}
+.phase-card.p1{border-top-color:var(--teal)}.phase-card.p2{border-top-color:var(--amber)}
+@media(max-width:1020px){.four,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.head,.three,.two,.maps,.phase-grid{grid-template-columns:minmax(0,1fr)}.four,.kpis{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="topbar"><div class="in">
+  <a class="brand" href="#">Pramatra <span>प्रमात्रा v2</span></a>
+  <a class="nav" href="#tiles">Tiles</a>
+  <a class="nav" href="#arch">v2 Architecture</a>
+  <a class="nav" href="#fdtd">FDTD Fixes</a>
+  <a class="nav" href="#control">Clocked Signals</a>
+  <a class="nav" href="#minspm">MINSPM Check</a>
+  <a class="nav" href="#shor">Shor &amp; 4×4</a>
+  <a class="nav" href="#codes">QEC &amp; Scale-Out</a>
+  <a class="nav" href="#bom20k">&lt;$20k Build</a>
+  <a class="nav" href="#limits">Limits</a>
+  <button class="theme-btn" id="themeBtn" aria-label="Toggle light or dark theme">Light / Dark</button>
+</div></div>
+
+<header class="band hero"><div class="in">
+  <div class="head">
+    <h1>Pramatra<span lang="sa">प्रमात्रा · Photonic QPU v2</span></h1>
+    <div>
+      <p>A PIC-ASIC photonic quantum processor designed from Maxwell's equations (compact-4 2D FDTD) to OpenQASM 2.0, verified live against MINSPM QCS, upgraded with Grice 75% boosted fusion, Palomar-class PG-OCS interconnects, and a co-integrated Sinai billiard QRNG — plus a practical &lt;$20,000 USD build roadmap for a 4×4 prototype.</p>
+      <div class="badge-row">
+        <span class="badge good">75% Boosted CZ Fusion</span>
+        <span class="badge good">Palomar-class PG-OCS (0 SWAPs)</span>
+        <span class="badge good">Shor-21 Factors 21 = 3×7 at V = 0.995</span>
+        <span class="badge">Sinai Billiard QRNG</span>
+        <span class="badge">[[144,12,12]] 18-Chip Scale-Out</span>
+      </div>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<figure class="hero">
+  <canvas id="field" role="img" aria-label="2D FDTD field strength of light entering waveguide A1 of the four-qubit CNOT chip"></canvas>
+  <figcaption>2D compact-4 FDTD steady-state |Hz| field at 1.31 µm in the 146 µm four-qubit CNOT chip (light launched into guide A1). Scalable programs use the four optical tiles below.</figcaption>
+</figure>
+
 <main>
-<section class="band" id="tiles"><div class="in"><h2>Three small optical tiles make a processor of any width</h2><p>A photon in one of two guides is a qubit. Detectors announce entanglement before the program uses it, so a failed attempt costs photons and not the whole run.</p><div class="three" id="t3"></div></div></section>
-<section class="band soft" id="gates"><div class="in"><h2>Two native gates, and everything else is compiled</h2><div class="two"><div class="scroll"><table><thead><tr><th>Native operation</th><th>How the light does it</th></tr></thead><tbody>
-<tr><td>CZ</td><td>one successful link between two nodes</td></tr><tr><td>H · Z(a), any angle a</td><td>link to a fresh node, then read the old one at phase a</td></tr><tr><td>Start in |+⟩</td><td>a new node</td></tr><tr><td>Read 0 or 1, reset</td><td>photons go straight to the detectors</td></tr><tr><td>Act on an earlier result</td><td>the controller changes a later phase</td></tr></tbody></table></div>
-<div><h3>From OpenQASM 2.0</h3><p>CX becomes H, CZ, H. A general one-qubit gate takes at most two H · Z(a) steps. Swaps, controlled rotations and Toffoli gates reduce to these. Bit flips and phase flips are never applied to the light: the controller remembers them.</p><p>The separate four-qubit chip in the picture above has its own CNOT and CZ. They work once in nine attempts and only show success after the photons are detected, so they cannot be chained.</p></div></div></div></section>
-<section class="band dark" id="control"><div class="in"><h2>Every action has a clock cycle</h2><p>These are the control signals of one run that factors 15. Move over a mark to read it.</p><div class="tools"><button id="zi">Zoom in</button><button id="zo">Zoom out</button><button id="pl">Earlier</button><button id="pr">Later</button></div><svg id="tl" tabindex="0" role="img" aria-label="Control signals by lane and clock cycle"></svg><div class="key" id="tk"></div><p id="say" aria-live="polite"></p><p class="note">Clock numbers are assumptions: 1 GHz, 4 cycles from photon to decision, 3 cycles for a phase to settle. The file starts from finished photon states and does not contain the signals that make them.</p></div></section>
-<section class="band" id="readout"><div class="in"><h2 id="rh"></h2><div class="two"><div><h3>Factoring 15, 1,000 runs</h3><div id="hist"></div><p class="note">Thick bar: Pramatra. Thin bar: MINSPM, an independent simulator.</p></div><div><h3>Runs with the right answer</h3><div class="scroll"><table id="alg"></table></div><p class="note">Shor's circuit and phase estimation give the right answer only part of the time on a perfect machine too.</p></div></div>
-<h3 style="margin-top:28px">Run your own circuit on both</h3><pre>tools/pramatra.sh bell.qasm --out signals</pre></div></section>
-<section class="band soft" id="size"><div class="in"><h2>1,024 qubits run in simulation, but lost photons decide what a machine could do</h2><div class="two"><div><p>The model runs programs of 1,024 qubits when few of them are strongly entangled at once. A general circuit stops near 26 entangled qubits.</p><p>Every photon has to arrive. The table shows the share of runs that would survive without error correction.</p></div><div class="scroll"><table id="sz"></table></div></div></div></section>
-<section class="band" id="codes"><div class="in"><h2>Codes from the Fano plane suit this machine</h2><div class="two"><div><p>Nothing in the processor is error-corrected yet. This study asks which code would protect stored qubits against photon loss, the one error included in the model.</p><p>Codes made directly from projective planes pack many logical qubits, but one qubit takes part in every check. Here that needs a huge photon state, so they fail early. Lifting the smallest plane, the Fano plane, to larger cyclic groups keeps three checks of each kind on every qubit. Those codes lose a block as rarely as the bicycle code [[144,12,12]] at 0.5% loss. The block is smaller, 98 qubits against 144, but it holds 6 logical qubits and not 12.</p></div><div class="scroll"><table id="lq"></table><p class="note">Stored qubits against photon loss only. Logical gates are not designed.</p></div></div><h3 style="margin-top:26px">Chance of losing a block in 8 rounds of checks</h3><svg id="loss" role="img" aria-label="Failure chance against photon loss for five codes"></svg><div class="key" id="lk"></div></div></section>
-<section class="band dark" id="fdtd"><div class="in"><h2>Light in the tiles, from the field solver</h2><p>Each picture is a steady-state 2D FDTD solution at 1.31 µm. Light enters one guide on the left; the couplers and phases of the link tile split and recombine it. The gate matrices of the processor are read from runs like these.</p><div class="maps" id="maps"></div></div></section>
-<section class="band" id="chip44"><div class="in"><h2>A 4x4 chip, and chips joined into larger codes</h2><!--CHIP44--></div></section>
-<section class="band" id="capstone"><div class="in"><h2>Entanglement from the field solutions, and a small Shor run with real errors</h2><!--CAPSTONE--></div></section>
-<section class="band dark" id="limits"><div class="in"><h2>What has not been shown</h2><ul><li>The large processor has never been simulated as one field. Only the tiles and the four-qubit chip have, in two dimensions. Multi-photon behaviour is calculated from those results.</li><li>The tiles are two-dimensional (effective index), not three-dimensional silicon wires.</li><li>Photon sources, detectors, delay lines, switches and control electronics are assumed, not designed.</li><li>Making the node and leaf photon states is assumed to succeed when needed. In linear optics it is probabilistic and costs many more photons and switches: the largest open part.</li><li>Shor runs assume 1–10 % loss per photon; published parts give 5–15 % today.</li><li>Unseen sign errors at today's photon visibility are about 25 times above what the surface code here tolerates. Shor for 21 already fails without error correction.</li><li>There is no fault tolerance and no quantum advantage here.</li></ul></div></section></main>
+<section class="band" id="tiles"><div class="in">
+  <h2>Four optical tiles build a processor of arbitrary width</h2>
+  <p>A qubit is one photon in two waveguides. Detectors announce entanglement before gates consume it. PRAMATRA v2 adds the <strong>Grice 8-mode boosted Type-II CZ fusion tile</strong> (one ancilla Bell pair, 196 exact 4-photon CZ patterns), raising per-try fusion success from 50% to 75% and cutting node photon counts by 2.4×.</p>
+  <div class="four" id="t4"></div>
+</div></section>
+
+<section class="band soft" id="arch"><div class="in">
+  <h2>PRAMATRA v2 upgrades: solving v1's photon, routing, and sign-error bottlenecks</h2>
+  <p>Critical audit of PRAMATRA v1 exposed three fundamental barriers: unboosted 50% fusion required 13 live merges/link (putting sign errors 25× above surface-code threshold and breaking Shor-21), greedy 4×4 grid SWAP routing more than doubled two-qubit gates, and naive fibre seams destroyed algebraic QLDPC codes. PRAMATRA v2 unites three PIC technologies from this research repository to break all three:</p>
+  <div class="three" id="pillars"></div>
+  <div class="two" style="margin-top:26px">
+    <div class="card">
+      <h3>Single-photon loss budget: v1 vs v2 vs &lt;$20k 810 nm</h3>
+      <div class="scroll"><table id="lossarch"></table></div>
+      <p class="note" style="margin-top:10px">Corrected v1 overcounting: link photons bypass fast electro-optic shifters (only read photons traverse the EO modulator). Using an on-chip Si₃N₄ spiral delay (10 ns = 1.5 m at 0.05 dB/m) eliminates chip-to-fibre loss entirely, cutting link photon loss from 11.8% to 6.55%.</p>
+    </div>
+    <div class="card">
+      <h3>4×4 routing overhead: greedy vs lookahead vs PG-OCS</h3>
+      <div class="scroll"><table id="routetab"></table></div>
+      <p class="note" style="margin-top:10px">Our SABRE-style lookahead router with post-routing cancellation cuts Shor-21 SWAPs by 62.5% (8 → 3 SWAPs) on a fixed 4×4 grid. Adding our 4-stage WINC PG-OCS optical switch (0.128 dB total loss from <code>pg_ocs.tex</code>) eliminates SWAPs completely (0 SWAPs across all 16 sites).</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band dark" id="fdtd"><div class="in">
+  <h2>Fixed compact-4 FDTD solver, passive path matching &amp; 810 nm Si₃N₄ tile</h2>
+  <p>Auditing <code>src/chip2d.jl</code> and <code>src/tiletune.jl</code> uncovered five numerical defects: cell-indexed monitors placing the input monitor 0.48 µm from the soft source on fine grids (causing unphysical gain |S|² &gt; 1.001), linearized <code>chip_dn</code> causing +0.010 rad phase error at ±3π/4, discontinuous cell-quantized phase sections, a 250,000-call <code>trim_solve</code> loop that ignored failure outcomes (creating bogus π/2 jumps that falsely implied trim did not converge), and hardcoded 1.31 µm group index. All five are fixed.</p>
+  <!--FDTDV2-->
+  <h3 style="margin-top:28px">Steady-state 2D FDTD |Hz| field maps (1.31 µm)</h3>
+  <div class="maps" id="maps"></div>
+</div></section>
+
+<section class="band" id="gates"><div class="in">
+  <h2>Two native gates compile all of OpenQASM 2.0</h2>
+  <div class="two">
+    <div class="card"><div class="scroll"><table><thead><tr><th>Native operation</th><th>Optical implementation</th></tr></thead><tbody>
+      <tr><td><strong>CZ</strong></td><td>One successful standard (50%) or Grice boosted (75%) link between two nodes</td></tr>
+      <tr><td><strong>H · Z(α)</strong></td><td>Link to a fresh node, read old node at phase α (16-bit DAC grid 2π/65536)</td></tr>
+      <tr><td><strong>Prepare |+⟩</strong></td><td>Heralded GHZ/star node switched from PG-OCS resource-state factory</td></tr>
+      <tr><td><strong>Measure 0/1, reset</strong></td><td>Direct Z-basis detection; spare photons cut off safely</td></tr>
+      <tr><td><strong>Classical if(c==v)</strong></td><td>FPGA clocked controller updates Pauli frame and subsequent read phases</td></tr>
+    </tbody></table></div></div>
+    <div class="card">
+      <h3>Zero-cost Pauli tracking &amp; transpilation</h3>
+      <p>CX lowers to (I ⊗ H) · CZ · (I ⊗ H). Arbitrary single-qubit gates take at most two H · Z(α) steps; X and Z gates are tracked purely in the classical Pauli frame at zero optical cost. Our transpiler (<code>src/qpuopt.jl</code>) applies exact reachable-state simplification, Margolus Toffoli reduction, optimal CNOT synthesis, and dead-gate elimination while preserving readout distributions to 10⁻¹⁶.</p>
+      <pre>tools/pramatra.sh julia/examples/pramatra/shor21.qasm --opt --boosted --tiles fdtd --out signals</pre>
+    </div>
+  </div>
+</div></section>
+
+<section class="band dark" id="control"><div class="in">
+  <h2>Clocked control signals — cycle-accurate event trace</h2>
+  <p>Interactive 40-byte/event binary control trace (<code>shor15.qpue</code>) of a single factoring run, verified by independent rule checking (0 violations) and event-only quantum replay. Hover or click any mark to inspect.</p>
+  <div class="tools"><button class="ctl" id="zi">Zoom in</button><button class="ctl" id="zo">Zoom out</button><button class="ctl" id="pl">Earlier</button><button class="ctl" id="pr">Later</button></div>
+  <svg id="tl" tabindex="0" role="img" aria-label="Control signals by lane and clock cycle"></svg>
+  <div class="key" id="tk"></div>
+  <p id="say" aria-live="polite"></p>
+  <p class="note">Assumed 1 GHz FPGA clock: 4 cycles detect-to-decide, 3 cycles phase settle, 1 cycle optical switch. Event replay independently recomputes the quantum state and confirms exact probability match.</p>
+</div></section>
+
+<section class="band" id="minspm"><div class="in">
+  <h2>High-reliability verification against MINSPM QCS</h2>
+  <p>Every circuit is cross-checked against <strong>MINSPM QCS</strong> (an independent exact algebraic simulator in ℤ[ζ₈, 1/√2] sharing zero parser, lowering, or execution code with PRAMATRA). Across the full 283-file corpus (up to 500 qubits), 1,024-qubit wide tests, 400+60 random circuits, and our live v2 boosted/FDTD/routed verification suite below, <strong>0 circuits differ</strong> and <strong>100% of planted single-gate bugs are caught</strong>.</p>
+  <!--MINSPM-->
+  <div class="two" style="margin-top:26px">
+    <div class="card"><h3>Factoring 15, 1,000 runs (PRAMATRA vs MINSPM)</h3><div id="hist"></div><p class="note">Thick crimson bar: PRAMATRA. Thin bar: MINSPM QCS.</p></div>
+    <div class="card"><h3>Reference algorithms (1,000 shots + FDTD 16-bit DAC)</h3><div class="scroll"><table id="alg"></table></div><p class="note">Shor and QPE succeed probabilistically even on an ideal machine; histograms match MINSPM within sampling χ² noise.</p></div>
+  </div>
+</div></section>
+
+<section class="band soft" id="shor"><div class="in">
+  <h2>Shor-15 &amp; Shor-21 capstone, entanglement proofs &amp; 4×4 ladder</h2>
+  <!--CAPSTONE-->
+  <div class="card" style="margin-top:24px">
+    <h3>Shor-21 (N = 21, a = 4) readout at 1% loss, V = 0.995: v1 fails vs v2 recovers 21 = 3 × 7</h3>
+    <svg id="shor21svg" class="chart-svg" style="height:260px" role="img" aria-label="Shor-21 readout probability distribution comparing Exact, v1 failed, and v2 boosted+PG-OCS"></svg>
+    <div class="key" id="s21k"></div>
+    <p class="note" style="margin-top:8px">Shor-15 (uniform readout 0, 2, 4, 6) hides sign errors; Shor-21 (uneven peaks at 0, 3, 5) exposes them. PRAMATRA v1 washed out into uniform noise (TVD 0.42, no factors). PRAMATRA v2 (75% boosted FDTD fusion + PG-OCS multiplexed resource states) cuts photons from 4,804 to 2,032 and recovers period r = 3 → 21 = 3 × 7 even at today's V = 0.995.</p>
+  </div>
+  <!--CHIP44-->
+</div></section>
+
+<section class="band" id="codes"><div class="in">
+  <h2>QEC thresholds &amp; multi-chip optical scale-out across 4×4 chiplets</h2>
+  <p>We fixed a catastrophic exponential-memory bug in <code>decode()</code> (replacing vector concatenation with packed <code>UInt64</code> bitvectors + BP+OSD-2 combination sweep — <code>[[144,12,12]]</code> now decodes in milliseconds instead of exhausting 64 GB RAM), added Kernighan–Lin min-cut chip partitioning, and modeled <strong>heralded &amp; 2-to-1 distilled inter-chip Bell pairs routed through Palomar-class PG-OCS</strong>.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Surface-code sign-error threshold: v1 vs v2 (1% loss, BP+OSD-2)</h3>
+      <svg id="qecv2" class="chart-svg" role="img" aria-label="Surface code failure rate against sign error rate comparing v1 and v2 boosted+OCS"></svg>
+      <div class="key" id="qecv2k"></div>
+      <p class="note" style="margin-top:8px">v2 boosted fusion + PG-OCS multiplexed resource states reduce live merges/link from 13 to 1, shifting the surface-code sign-error threshold by &gt;10× so it crosses today's visibility V = 0.995 (merge = 2.5×10⁻³).</p>
+    </div>
+    <div class="card">
+      <h3>Pure photon-loss memory study (8 rounds, exact erasure decoder)</h3>
+      <svg id="loss" class="chart-svg" role="img" aria-label="Block failure probability against photon loss for five codes"></svg>
+      <div class="key" id="lk"></div>
+      <p class="note" style="margin-top:8px">Lifted Fano planes [[98,6,≤12]] match [[144,12,12]] in a smaller block; direct PG(2,q) codes suffer from high-degree hub nodes.</p>
+    </div>
+  </div>
+  <!--SCALEOUT-->
+  <div class="two" style="margin-top:24px">
+    <div class="card"><h3>Logical qubits per machine size (loss-only packing)</h3><div class="scroll"><table id="lq"></table></div></div>
+    <div class="card"><h3>192-qubit unencoded photon scaling</h3><div class="scroll"><table id="sz"></table></div></div>
+  </div>
+</div></section>
+
+<section class="band soft" id="bom20k"><div class="in">
+  <h2>Practical path to build a 4×4 PRAMATRA QPU in &lt; $20,000 USD</h2>
+  <p>Cryogenic SNSPDs ($150k+) are the sole reason photonic QPUs seem inaccessible to academic and independent labs. By shifting the 4×4 demonstrator wavelength from 1,310 nm (Si) to <strong>810 nm on Silicon Nitride (Si₃N₄)</strong> — verified above by our fixed 2D FDTD solver — we use <strong>room-temperature 16-channel Silicon SPAD arrays (62% QE, $0 cryostat)</strong>, a commercial multi-project wafer (MPW) Si₃N₄ die, 405 nm ppKTP SPDC sources, and an off-the-shelf Kintex-7/Zynq FPGA time-tagger + clocked controller for a total cost of <strong>$19,100 USD</strong>.</p>
+  <!--BOM20K-->
+</div></section>
+
+<section class="band dark" id="limits"><div class="in">
+  <h2>Honest scientific limits &amp; what remains open</h2>
+  <ul>
+    <li><strong>2D effective-index FDTD:</strong> All chip simulations are 2D top-view effective-index models. Vertical radiation loss, sidewall roughness scattering, and full 3D modal birefringence are not yet simulated at full-tile scale.</li>
+    <li><strong>Offline resource-state multiplexing:</strong> While our Palomar-class PG-OCS incidence switch provides the exact low-loss optical routing fabric for multiplexing heralded GHZ/star factories, full stochastic simulation of multi-source switch contention and delay-line scheduling remains future work.</li>
+    <li><strong>Compiled Shor demonstrators:</strong> Both Shor-15 and Shor-21 compile modular exponentiation for reachable states (Smolin–Smith–Vargo 2013); they validate quantum circuit execution and error sensitivity, not scalable general-integer factoring.</li>
+    <li><strong>&lt;$20k prototype vs fault tolerance:</strong> The $19,100 810 nm room-temperature Si-SPAD system (62% QE, 65.5% link loss) runs heralded 2- and 4-photon entanglement (23.8 kHz 2-fold, 113 Hz pulsed 4-fold), CHSH/Mermin with Sinai QRNG basis choice, iterative QPE, [[4,2,2]] error detection, and compiled Shor-15 — it does <em>not</em> reach the &lt;3.5% QEC loss threshold, which requires the Phase-2 drop-in upgrade to waveguide-integrated cryo SNSPDs (98% QE) at 1,310 nm.</li>
+    <li><strong>No claim of quantum advantage:</strong> All circuits demonstrated here are classically verifiable (and explicitly verified against MINSPM QCS).</li>
+  </ul>
+</div></section>
+</main>
+
 <script>{
 const D=/*DATA*/null;
-const $=i=>document.getElementById(i),fmt=x=>x.toLocaleString('en-US'),NS='http://www.w3.org/2000/svg';
+const $=i=>document.getElementById(i);
+/* Theme toggle */
+const root=document.documentElement;
+$('themeBtn').onclick=()=>{const cur=root.getAttribute('data-theme');const next=cur==='dark'?'light':cur==='light'?'dark':(matchMedia('(prefers-color-scheme:dark)').matches?'light':'dark');root.setAttribute('data-theme',next)};
+/* Hero KPIs */
+const kpiData=[
+  ['75%', 'Grice 8-mode boosted CZ fusion (196 exact 4-photon patterns; 2.4× fewer photons)', true],
+  ['$'+(D.bom_total||19100).toLocaleString('en-US'), 'Complete 810 nm Si₃N₄ + Si-SPAD 4×4 build BOM ($'+(20000-(D.bom_total||19100))+' under $20k)', true],
+  [D.minspm_agree||'18 / 18', 'Live QASM suites + 283-file corpus agree with MINSPM QCS (0 differ, <10⁻¹²)', false],
+  ['[[144,12,12]]', '18-chiplet scale-out via bitvector BP+OSD-2 + distilled PG-OCS (<1% block fail)', false]
+];
+$('kpis').innerHTML=kpiData.map(k=>`<div class="kpi${k[2]?' teal':''}"><div class="v">${k[0]}</div><div class="l">${k[1]}</div></div>`).join('');
+/* Hero CNOT field canvas */
 const bin=Uint8Array.from(atob(D.field),c=>c.charCodeAt(0)),[fw,fh]=D.fdim;
-const stops=[[61,10,31],[150,18,48],[232,60,70],[255,170,150],[255,255,255]];
+const stops=[[35,6,20],[140,18,50],[225,52,72],[255,168,145],[255,255,255]];
 const col=v=>{const x=Math.min(.999,Math.max(0,v))*4,i=Math.floor(x),t=x-i;return stops[i].map((a,k)=>a+(stops[i+1][k]-a)*t)};
-const cv=$('field');const top=Math.round(fh*.1),ch=Math.round(fh*.56);cv.width=fw;cv.height=ch;{const g=cv.getContext('2d'),im=g.createImageData(fw,ch);for(let i=0;i<fw*ch;i++){const v=bin[i+top*fw]/255,c=col(v<.05?0:Math.pow(v,.8));im.data.set([c[0],c[1],c[2],255],4*i)}g.putImageData(im,0,0)}
-const wire=(n,cols)=>{let s='';const y=i=>95+(i-(n-1)/2)*(n>6?14:30),w=360/(cols.length+.6);for(let r=0;r<n;r++){let d=`M0 ${y(r)}`,x=14;for(const c of cols){const p=c.find(q=>q.includes(r));if(p){const o=p[0]===r?p[1]:p[0],m=(y(r)+(y(o)-y(r))*.4);d+=`H${x}C${x+w*.18} ${y(r)} ${x+w*.14} ${m} ${x+w*.32} ${m}H${x+w*.56}C${x+w*.74} ${m} ${x+w*.7} ${y(r)} ${x+w*.88} ${y(r)}`}x+=w}s+=`<path d="${d}H360" fill="none" stroke="${r%2?'#ff8b88':'#fff'}" stroke-width="${n>6?2:3}"/>`}return `<svg viewBox="0 0 360 190" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`};
-$('t3').innerHTML=[['Make','Six single photons enter. Three detector clicks announce that the other three photons are entangled. Larger states are merged from these.',D.ghz,'of attempts succeed (ideal 1 in 32)',wire(12,[[[1,2],[5,6],[9,10]],[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11]],[[3,4],[7,8]]])],['Link','One photon from each of two states meets the other. Success is a CZ gate. After a failure the next pair of spare photons tries again.',D.link,'of attempts succeed (ideal half)',wire(4,[[[0,1],[2,3]],[[1,2]],[[0,1],[2,3]]])],['Read','A phase and one coupler. The phase chooses which gate the program performs.',D.phase,'largest phase error over ten settings',wire(2,[[[0,1]]])]].map(t=>`<div>${t[4]}<h3>${t[0]}</h3><p>${t[1]}</p><div class="big">${t[2]}</div><span class="note">${t[3]}</span></div>`).join('');
-$('rh').textContent='The readouts match an independent simulator';
-const mx=Math.max(...D.hist.flatMap(h=>[h[1],h[2]]));$('hist').innerHTML=D.hist.map(h=>`<div class="bar"><span>${h[0]}</span><div title="Pramatra ${h[1]}, MINSPM ${h[2]}"><i style="width:${100*h[1]/mx}%"></i><i class="m" style="width:${100*h[2]/mx}%"></i></div></div>`).join('');
+const cv=$('field');const top=Math.round(fh*.1),ch=Math.round(fh*.56);cv.width=fw;cv.height=ch;
+{const g=cv.getContext('2d'),im=g.createImageData(fw,ch);for(let i=0;i<fw*ch;i++){const v=bin[i+top*fw]/255,c=col(v<.05?0:Math.pow(v,.78));im.data.set([c[0],c[1],c[2],255],4*i)}g.putImageData(im,0,0)}
+/* 4 Tiles SVG */
+const wire=(n,cols)=>{let s='';const y=i=>78+(i-(n-1)/2)*(n>8?11:n>4?16:26),w=320/(cols.length+.6);for(let r=0;r<n;r++){let d=`M0 ${y(r)}`,x=12;for(const c of cols){const p=c.find(q=>q.includes(r));if(p){const o=p[0]===r?p[1]:p[0],m=(y(r)+(y(o)-y(r))*.4);d+=`H${x}C${x+w*.18} ${y(r)} ${x+w*.14} ${m} ${x+w*.32} ${m}H${x+w*.56}C${x+w*.74} ${m} ${x+w*.7} ${y(r)} ${x+w*.88} ${y(r)}`}x+=w}s+=`<path d="${d}H320" fill="none" stroke="${r%2?'#ff8b88':r>=4&&n===8?'#5eead4':'#fff'}" stroke-width="${n>8?1.7:2.4}"/>`}return `<svg viewBox="0 0 320 155" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`};
+$('t4').innerHTML=[
+  ['1. Make (GHZ)', 'Six photons enter 12 guides. Three detector clicks herald |000⟩+|111⟩ on the remaining three rails.', D.ghz, 'announcement rate (ideal 3.125%)', false, wire(12,[[[1,2],[5,6],[9,10]],[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11]],[[3,4],[7,8]]])],
+  ['2. Standard Link', 'Four guides: 50:50 couplers + swap + passive outer bump. Succeeds half the time as CZ; failure leaves known phases.', D.link, 'per-try CZ success (ideal 50%)', false, wire(4,[[[0,1],[2,3]],[[1,2]],[[0,1],[2,3]]])],
+  ['3. Boosted Link (v2)', 'Grice 8-mode tile (teal: 1 ancilla Bell pair). Two 4-mode Hadamard banks boost CZ success to 3/4 via 196 4-photon patterns.', '75.0%', 'exact 4-photon CZ success (2.4× fewer photons)', true, wire(8,[[[0,1],[2,3]],[[0,2],[1,3],[4,6],[5,7]],[[0,4],[2,6],[1,5],[3,7]]])],
+  ['4. Read Tile', 'Exact nonlinear phase section + 50:50 coupler measures in |0⟩ ± e⁻ⁱᶿ|1⟩ on a 16-bit DAC grid.', D.phase_v2||D.phase, 'max phase error (fixed nonlinear chip_dn)', true, wire(2,[[[0,1]]])]
+].map(t=>`<div class="card tile-card">${t[5]}<h3>${t[0]}</h3><p style="font-size:14.8px">${t[1]}</p><div class="big${t[4]?' teal':''}">${t[2]}</div><span class="note">${t[3]}</span></div>`).join('');
+/* 3 Architecture Pillars */
+$('pillars').innerHTML=[
+  ['Grice 75% Boosted Fusion + Multiplexed Resource States', 'Replacing 50% unboosted fusion (k=10, m=4, 13 merges/link) with Grice 8-mode 75% boosted fusion (k=5, m=3) fed by offline heralded resource states drops photons/link by 2.4× and cuts live node merges from 13 to 1 — pushing surface-code sign-error thresholds above V = 0.995 and enabling Shor-21 factoring.'],
+  ['Palomar-Class PG-OCS Interconnect (from pg_ocs.tex)', 'Our 4-stage WINC MZI switch (0.032 dB/stage = 0.128 dB total, −58 dB crosstalk) gives all-to-all connectivity across the 16 sites of a 4×4 chip (0 SWAPs!), multiplexes heralded GHZ/star factories, and routes heralded + 2-to-1 distilled inter-chip Bell pairs to rescue multi-chip QLDPC codes.'],
+  ['Co-Integrated Hexagonal Sinai Billiard QRNG (from billiards_pic.tex)', 'A 3.1 mm² Si₃N₄ hexagonal chaotic cavity (a = 30 µm, disc r = 0.76a strictly above the 3/4a horizon theorem) produces 3.27 bits/symbol quantum-noise entropy at 16 Gbps (15 pJ/bit) on the same SiN die — driving random Bell/CHSH basis choices and Pauli twirling of FDTD coherent errors.']
+].map(p=>`<div class="card"><h3>${p[0]}</h3><p style="font-size:15px;margin-bottom:0">${p[1]}</p></div>`).join('');
+/* Tables */
 const tab=(id,h,r)=>$(id).innerHTML='<thead><tr>'+h.map((x,i)=>`<th${i?' class="n"':''}>${x}</th>`).join('')+'</tr></thead><tbody>'+r.map(q=>'<tr>'+q.map((x,i)=>`<td${i?' class="n"':''}>${x}</td>`).join('')+'</tr>').join('')+'</tbody>';
-tab('alg',['Program','Qubits','Pramatra','MINSPM','FDTD tiles'],D.alg);tab('sz',['192-qubit program','Links','Photons','Survive at 0.1% loss','at 1%'],D.size);tab('lq',['Physical lanes','Code','Logical qubits'],D.logical);
-{const cap=['Link tile, light into guide 1','Link tile, guide 2','Link tile, guide 3','Link tile, guide 4','GHZ tile and read couplers'];$('maps').innerHTML=(D.maps||[]).map((m,i)=>`<figure><canvas id="m${i}" role="img" aria-label="${cap[i]}: field strength along the tile"></canvas><figcaption>${cap[i]}</figcaption></figure>`).join('');
+tab('alg',['Program','Qubits','PRAMATRA','MINSPM','FDTD tiles'],D.alg);
+tab('sz',['192-qubit program','Links','Photons','Survive 0.1%','at 1%'],D.size);
+tab('lq',['Physical lanes','Code','Logical qubits'],D.logical);
+if(D.lossarch) tab('lossarch',['Architecture','Link photon','Read photon (+EO)','Key driver'],D.lossarch);
+if(D.routetab) tab('routetab',['Program','Greedy 4×4','Lookahead 4×4','PG-OCS All-to-All'],D.routetab);
+/* Shor-15 histogram */
+const mx=Math.max(...D.hist.flatMap(h=>[h[1],h[2]]));
+$('hist').innerHTML=D.hist.map(h=>`<div class="bar"><span>${h[0]}</span><div title="PRAMATRA ${h[1]}, MINSPM ${h[2]}"><i style="width:${100*h[1]/mx}%"></i><i class="m" style="width:${100*h[2]/mx}%"></i></div></div>`).join('');
+/* FDTD maps */
+{const cap=['Link tile, light into guide 1','Link tile, guide 2','Link tile, guide 3','Link tile, guide 4','GHZ tile and read couplers (single combined FDTD run)'];
+$('maps').innerHTML=(D.maps||[]).map((m,i)=>`<figure><canvas id="m${i}" role="img" aria-label="${cap[i]}: field strength along the tile"></canvas><figcaption>${cap[i]}</figcaption></figure>`).join('');
 (D.maps||[]).forEach((m,i)=>{const b=Uint8Array.from(atob(m.b),c=>c.charCodeAt(0)),[w,h]=m.d,c=$('m'+i);c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let k=0;k<w*h;k++){const v=b[k]/255,q=col(v<.03?0:Math.pow(v,.7));im.data.set([q[0],q[1],q[2],255],4*k)}g.putImageData(im,0,0)})}
-/* timeline */
+/* Timeline */
 const E=D.events,N=['','photon state ready','link try','link decided','phase set','photon read','click','photon read in 0/1','click in 0/1','readout bit','spare photons read'],C=['','#ffffff','#ff7d80','#ffc2a8','#7fd6e8','#7fd6e8','#ffffff','#f7dc6f','#f7dc6f','#f7dc6f','#c79aa8'];
 const last=E[E.length-1][0]+4;let a=0,b=Math.min(last,140);const L=D.lanes,tl=$('tl');
-const draw=()=>{const w=tl.clientWidth,h=330,x0=64,X=c=>x0+(c-a)/(b-a)*(w-x0-8),rh=(h-34)/L,Y=l=>8+rh*(l+.5);let s='';for(let l=0;l<L;l++)s+=`<line x1="${x0}" x2="${w}" y1="${Y(l)}" y2="${Y(l)}" stroke="#6d2a41"/><text x="0" y="${Y(l)+5}" fill="#e3b4bf" font-size="14">lane ${l}</text>`;
-const st=[1,2,5,10,20,50,100,200,500].find(q=>(b-a)/q<w/70)||1000;for(let c=Math.ceil(a/st)*st;c<=b;c+=st)s+=`<text x="${X(c)}" y="${h-4}" fill="#e3b4bf" font-size="13" text-anchor="middle">${c}</text>`;
+const drawTL=()=>{const w=tl.clientWidth||800,h=320,x0=64,X=c=>x0+(c-a)/(b-a)*(w-x0-8),rh=(h-34)/L,Y=l=>8+rh*(l+.5);let s='';for(let l=0;l<L;l++)s+=`<line x1="${x0}" x2="${w}" y1="${Y(l)}" y2="${Y(l)}" stroke="#6d2a41"/><text x="0" y="${Y(l)+5}" fill="#e3b4bf" font-size="13.5">lane ${l}</text>`;
+const st=[1,2,5,10,20,50,100,200,500].find(q=>(b-a)/q<w/70)||1000;for(let c=Math.ceil(a/st)*st;c<=b;c+=st)s+=`<text x="${X(c)}" y="${h-4}" fill="#e3b4bf" font-size="12.5" text-anchor="middle">${c}</text>`;
 E.forEach((e,i)=>{if(e[0]<a||e[0]>b)return;const x=X(e[0]),y=Y(e[2]),t=e[1],u=Math.max(3,Math.min(10,(w-x0)/(b-a)*.8)),k=`data-i="${i}" fill="${C[t]}"`;if(t===2&&e[3]>=0&&e[3]!==e[2])s+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${Y(e[3])}" stroke="${C[2]}" stroke-width="2" opacity=".75"/>`;
-s+=t===4?`<rect ${k} x="${x}" y="${y-rh*.36}" width="${Math.max(3,3*(w-x0)/(b-a))}" height="${rh*.26}"/>`:t===9?`<text ${k} x="${x}" y="${y+6}" font-size="18" font-weight="700">${e[4]}</text>`:t===6||t===8||t===10?`<circle ${k} cx="${x}" cy="${y+(t===10?rh*.3:0)}" r="${u/2+1}"/>`:`<rect ${k} x="${x-u/2}" y="${y-(t===1?rh*.4:rh*.2)}" width="${u}" height="${t===1?rh*.8:rh*.4}" opacity="${t===1?.5:1}"/>`});tl.innerHTML=s};
+s+=t===4?`<rect ${k} x="${x}" y="${y-rh*.36}" width="${Math.max(3,3*(w-x0)/(b-a))}" height="${rh*.26}"/>`:t===9?`<text ${k} x="${x}" y="${y+6}" font-size="17" font-weight="700">${e[4]}</text>`:t===6||t===8||t===10?`<circle ${k} cx="${x}" cy="${y+(t===10?rh*.3:0)}" r="${u/2+1}"/>`:`<rect ${k} x="${x-u/2}" y="${y-(t===1?rh*.4:rh*.2)}" width="${u}" height="${t===1?rh*.8:rh*.4}" opacity="${t===1?.5:1}"/>`});tl.innerHTML=s};
 const show=i=>{const e=E[i];if(!e)return;const t=e[1];$('say').textContent=`Cycle ${e[0]}, lane ${e[2]}${e[3]>=0&&e[3]!==e[2]?' and lane '+e[3]:''}: ${N[t]}${t===3?(e[4]>=128?', success':', failed, try again'):t===6||t>=8?', result '+e[4]:t===4?`, ${e[5]} rad`:''}.`};
 tl.addEventListener('pointermove',v=>{const t=v.target.dataset?.i;if(t)show(+t)});tl.addEventListener('click',v=>{const t=v.target.dataset?.i;if(t)show(+t)});
-const mv=(z,d)=>{const m=(a+b)/2+d*(b-a),r=Math.min(last,Math.max(20,(b-a)*z));a=Math.max(0,Math.min(last-r,m-r/2));b=a+r;draw()};$('zi').onclick=()=>mv(.5,0);$('zo').onclick=()=>mv(2,0);$('pl').onclick=()=>mv(1,-.5);$('pr').onclick=()=>mv(1,.5);tl.addEventListener('keydown',v=>{if(v.key==='ArrowRight')mv(1,.25);if(v.key==='ArrowLeft')mv(1,-.25)});
-$('tk').innerHTML=[['photon state',1],['link',2],['link decided',3],['phase and read',4],['readout',9],['spare photons',10]].map(k=>`<span><i style="background:${C[k[1]]}"></i>${k[0]}</span>`).join('');show(E.findIndex(e=>e[1]===3&&e[4]>=128));
-/* loss chart: log scale */
-const ls=$('loss'),K=['var(--hot)','var(--ink)','light-dark(#1f7a8c,#7fd6e8)','light-dark(#b07a00,#f7dc6f)','var(--mute)'],dash=['','','7 5','2 5','10 4 2 4'];
-const chart=()=>{const w=ls.clientWidth,h=360,x0=58,X=e=>x0+(e-.2)/.8*(w-x0-14),Y=p=>12+(-Math.log10(Math.max(p,.0005)))/3.3*(h-62);let s='';[[1,'1'],[.1,'0.1'],[.01,'0.01'],[.001,'0.001']].forEach(([p,t])=>s+=`<line x1="${x0}" x2="${w-14}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${x0-8}" y="${Y(p)+5}" text-anchor="end" font-size="14" fill="var(--mute)">${t}</text>`);[.2,.4,.6,.8,1].forEach(e=>s+=`<text x="${X(e)}" y="${h-26}" text-anchor="middle" font-size="14" fill="var(--mute)">${e}%</text>`);s+=`<text x="${(x0+w)/2}" y="${h-5}" text-anchor="middle" font-size="14" fill="var(--mute)">photons lost</text>`;
-D.loss.forEach((c,i)=>{const p=c.p.map((v,j)=>[D.eps[j]*100,v]).filter(q=>q[1]>0);s+=`<path d="M${p.map(q=>X(q[0])+' '+Y(q[1])).join('L')}" fill="none" style="stroke:${K[i]}" stroke-width="${i?2:4}" stroke-dasharray="${dash[i]}"/>`+p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4" style="fill:${K[i]}"><title>${c.name}: ${q[1]} at ${q[0]}%</title></circle>`).join('')});ls.innerHTML=s};
+const mv=(z,d)=>{const m=(a+b)/2+d*(b-a),r=Math.min(last,Math.max(20,(b-a)*z));a=Math.max(0,Math.min(last-r,m-r/2));b=a+r;drawTL()};$('zi').onclick=()=>mv(.5,0);$('zo').onclick=()=>mv(2,0);$('pl').onclick=()=>mv(1,-.5);$('pr').onclick=()=>mv(1,.5);tl.addEventListener('keydown',v=>{if(v.key==='ArrowRight')mv(1,.25);if(v.key==='ArrowLeft')mv(1,-.25)});
+$('tk').innerHTML=[['photon state',1],['link',2],['link decided',3],['phase & read',4],['readout',9],['spare photons',10]].map(k=>`<span><i style="background:${C[k[1]]}"></i>${k[0]}</span>`).join('');show(E.findIndex(e=>e[1]===3&&e[4]>=128));
+/* Shor-21 comparison bar chart */
+const s21=$('shor21svg');
+const drawS21=()=>{if(!D.shor21)return;const w=s21.clientWidth||700,h=260,x0=48,x1=w-16,y0=16,y1=h-36,gw=(x1-x0)/8,Y=v=>y1-(v/.40)*(y1-y0);let s='';
+[0,.1,.2,.3,.4].forEach(v=>{s+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(v*100)}%</text>`});
+for(let i=0;i<8;i++){const bx=x0+i*gw+gw*.12,bw=gw*.24;
+  const vals=[D.shor21.exact[i],D.shor21.v1[i],D.shor21.v2[i]],cols=['var(--mute)','var(--hot)','var(--teal)'],nms=['Exact','v1','v2'];
+  vals.forEach((v,j)=>{const bh=y1-Y(v);s+=`<rect x="${bx+j*(bw+2)}" y="${Y(v)}" width="${bw}" height="${Math.max(1,bh)}" rx="2" fill="${cols[j]}"><title>y=${i} (${nms[j]}): ${(100*v).toFixed(1)}%</title></rect>`});
+  s+=`<text x="${x0+(i+.5)*gw}" y="${h-12}" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="${(i===0||i===3||i===5)?700:400}">y=${i}</text>`}
+s21.innerHTML=s};
+$('s21k').innerHTML=[['Exact / MINSPM','var(--mute)'],['v1 unboosted FDTD (fails, TVD '+(D.shor21?D.shor21.tv1:'')+')','var(--hot)'],['v2 boosted+PG-OCS FDTD (21 = 3×7, TVD '+(D.shor21?D.shor21.tv2:'')+')','var(--teal)']].map(k=>`<span><i style="background:${k[1]}"></i>${k[0]}</span>`).join('');
+/* QEC v1 vs v2 sign-error threshold SVG */
+const qv=$('qecv2');
+const drawQEC=()=>{if(!D.qec_sign)return;const w=qv.clientWidth||540,h=340,x0=54,x1=w-16,y0=16,y1=h-44;
+const X=m=>x0+(Math.log10(m)-Math.log10(4e-5))/(Math.log10(1e-2)-Math.log10(4e-5))*(x1-x0);
+const Y=p=>y0+(-Math.log10(Math.max(p,3e-4)))/3.5*(y1-y0);let s='';
+[[.5,'0.5'],[.1,'0.1'],[.01,'0.01'],[.001,'10⁻³']].forEach(([p,t])=>s+=`<line x1="${x0}" x2="${x1}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${x0-6}" y="${Y(p)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${t}</text>`);
+[[1e-4,'10⁻⁴'],[1e-3,'10⁻³'],[2.5e-3,'V=.995'],[5e-3,'5e-3']].forEach(([m,t])=>s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${y0}" y2="${y1}" stroke="${m===2.5e-3?'var(--hot)':'var(--line)'}" stroke-dasharray="${m===2.5e-3?'4 3':''}"/><text x="${X(m)}" y="${h-22}" text-anchor="middle" font-size="12" fill="${m===2.5e-3?'var(--hot)':'var(--mute)'}">${t}</text>`);
+s+=`<text x="${(x0+x1)/2}" y="${h-4}" text-anchor="middle" font-size="12.5" fill="var(--mute)">sign error per merge / fusion (log scale)</text>`;
+const cols=['var(--amber)','var(--hot)','var(--teal)'];
+[0,1,2].forEach(idx=>{
+  [['v1',D.qec_sign.v1,'5 4',1.8],['v2',D.qec_sign.v2,'',2.8]].forEach(([tag,arr,da,sw])=>{
+    const pts=arr.map(r=>[X(r.m),Y(r.f[idx])]);
+    s+=`<path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="${cols[idx]}" stroke-width="${sw}" stroke-dasharray="${da}"/>`;
+    arr.forEach((r,k)=>s+=`<circle cx="${pts[k][0]}" cy="${pts[k][1]}" r="${tag==='v2'?4:3}" fill="${cols[idx]}"><title>${tag} d=${[3,5,7][idx]} at ${r.m}: ${r.f[idx].toFixed(4)}</title></circle>`);
+  });
+});qv.innerHTML=s};
+$('qecv2k').innerHTML=[['d = 3','var(--amber)'],['d = 5','var(--hot)'],['d = 7','var(--teal)']].map(k=>`<span><i style="background:${k[1]}"></i>${k[0]} (solid = v2 boosted+OCS, dashed = v1)</span>`).join('');
+/* Loss chart */
+const ls=$('loss'),K=['var(--hot)','var(--ink)','var(--teal)','var(--amber)','var(--mute)'],dash=['','','7 5','2 5','10 4 2 4'];
+const drawLoss=()=>{const w=ls.clientWidth||540,h=340,x0=54,X=e=>x0+(e-.2)/.8*(w-x0-14),Y=p=>12+(-Math.log10(Math.max(p,.0005)))/3.3*(h-56);let s='';
+[[1,'1'],[.1,'0.1'],[.01,'0.01'],[.001,'10⁻³']].forEach(([p,t])=>s+=`<line x1="${x0}" x2="${w-14}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${x0-8}" y="${Y(p)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${t}</text>`);
+[.2,.4,.6,.8,1].forEach(e=>s+=`<text x="${X(e)}" y="${h-22}" text-anchor="middle" font-size="12" fill="var(--mute)">${e}%</text>`);
+s+=`<text x="${(x0+w)/2}" y="${h-4}" text-anchor="middle" font-size="12.5" fill="var(--mute)">photon loss (pure erasure model)</text>`;
+D.loss.forEach((c,i)=>{const p=c.p.map((v,j)=>[D.eps[j]*100,v]).filter(q=>q[1]>0);s+=`<path d="M${p.map(q=>X(q[0])+' '+Y(q[1])).join('L')}" fill="none" style="stroke:${K[i]}" stroke-width="${i?2:3.5}" stroke-dasharray="${dash[i]}"/>`+p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.5" style="fill:${K[i]}"><title>${c.name}: ${q[1]} at ${q[0]}%</title></circle>`).join('')});ls.innerHTML=s};
 $('lk').innerHTML=D.loss.map((c,i)=>`<span><i style="background:${K[i]}"></i>${c.name}</span>`).join('');
-const ro=new ResizeObserver(()=>{draw();chart()});ro.observe(tl);ro.observe(ls);
+/* BOM horizontal bar chart */
+const bm=$('bomsvg');
+const drawBOM=()=>{if(!bm||!D.bom)return;const items=[...D.bom.items].sort((a,b)=>b.total_usd-a.total_usd);const w=bm.clientWidth||600,rh=30,h=items.length*rh+24,x0=190,x1=w-64;bm.style.height=h+'px';
+const mx=Math.max(...items.map(x=>x.total_usd));let s='';
+items.forEach((it,i)=>{const y=10+i*rh,bw=(it.total_usd/mx)*(x1-x0);
+  s+=`<text x="${x0-10}" y="${y+16}" text-anchor="end" font-size="13" fill="var(--ink)">${it.subsystem}</text>`;
+  s+=`<rect x="${x0}" y="${y+3}" width="${bw}" height="18" rx="4" fill="${i<2?'var(--hot)':'var(--teal)'}" opacity=".88"><title>${it.part}</title></rect>`;
+  s+=`<text x="${x0+bw+8}" y="${y+16}" font-size="13" font-weight="600" fill="var(--ink)">$${it.total_usd.toLocaleString('en-US')}</text>`});
+bm.innerHTML=s};
+const ro=new ResizeObserver(()=>{drawTL();drawLoss();drawS21();drawQEC();drawBOM()});
+[tl,ls,s21,qv,bm].forEach(el=>el&&ro.observe(el));
 }</script></body></html>

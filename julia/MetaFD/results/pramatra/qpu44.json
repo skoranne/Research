@@ -1,39 +1,163 @@
 {
-  "errors on: loss 2 %, merge 0.05": {
-    "bench": [0.2567917, 0.2383345, 0.2721088, 0.2554348],
-    "chsh": [0.1413724, 0.1038744, 1481.0],
-    "code": [0.1578947, 0.8333333, 38.0],
-    "qpe": [0.799686, 0.6666667, 3.0]
+  "arch_grid_today_link": 0.1183765,
+  "arch_grid_today_read": 0.1384447,
+  "arch_pgocs_sin_link": 0.06554998,
+  "arch_pgocs_sin_read": 0.08260562,
+  "arch_pgocs_target_link": 0.09246714,
+  "arch_pgocs_target_read": 0.1087237,
+  "arch_proto_810nm_link": 0.6553394,
+  "arch_proto_810nm_read": 0.7133238,
+  "bom20k": {
+    "total_usd": 19100,
+    "budget_usd": 20000,
+    "margin_usd": 900,
+    "wavelength_nm": 810,
+    "eta": 0.3446606,
+    "two_fold_Hz": 23758.19,
+    "four_fold_pulsed_Hz": 112.8903,
+    "items": [
+      {
+        "subsystem": "Photonic IC (MPW Die)",
+        "part": "5 x 5 mm Si3N4 MPW shuttle block (Ligentec AN150/AN800 or Cornerstone/SiEPIC): 4x4 tunable thermal MZI link mesh + 4-stage PG-OCS switch + Sinai billiard QRNG + V-groove fibre array attach",
+        "vendor": "Ligentec / Cornerstone / ANT MPW",
+        "qty": 1,
+        "unit_usd": 4800,
+        "total_usd": 4800
+      },
+      {
+        "subsystem": "Pump Laser (SPDC)",
+        "part": "405 nm VHG-stabilized single-frequency CW/pulsed diode laser (40–100 mW, <1 MHz linewidth) + current/TEC controller",
+        "vendor": "Thorlabs / Ondax / Coherent OEM",
+        "qty": 1,
+        "unit_usd": 1400,
+        "total_usd": 1400
+      },
+      {
+        "subsystem": "Entangled Photon Sources",
+        "part": "2x Type-II ppKTP crystals (10 mm, 405->810 nm degenerate, temperature-tuned ovens) + dichroics + 3 nm bandpass filters + PM fibre collimators",
+        "vendor": "Raicol / Castech + Semrock + Thorlabs",
+        "qty": 2,
+        "unit_usd": 1450,
+        "total_usd": 2900
+      },
+      {
+        "subsystem": "Single-Photon Detectors (16 ch)",
+        "part": "16-ch room-temperature Si-SPAD fibre-coupled module / array (810 nm QE ~62 %, <60 ps jitter, <200 cps dark, ZERO cryostat)",
+        "vendor": "Pi Imaging SPAD23 / Micro Photon Devices / Excelitas OEM",
+        "qty": 1,
+        "unit_usd": 4600,
+        "total_usd": 4600
+      },
+      {
+        "subsystem": "Clocked FPGA + TDC Controller",
+        "part": "Xilinx Kintex-7 / Zynq FPGA board (Genesys 2 / XEM7310) running 16-ch carry-chain TDC (<80 ps bin) + clocked PRAMATRA feed-forward FSM + USB/Ethernet .qpue telemetry",
+        "vendor": "Digilent / Opal Kelly",
+        "qty": 1,
+        "unit_usd": 1100,
+        "total_usd": 1100
+      },
+      {
+        "subsystem": "Phase-Shifter DAC Drivers",
+        "part": "32-ch 16-bit DAC driver boards (2x TI DAC81416 EVM + op-amp current buffers for thermal MZI heaters on PIC, 16-bit grid 2pi/65536)",
+        "vendor": "Texas Instruments / custom 4-layer PCB",
+        "qty": 2,
+        "unit_usd": 350,
+        "total_usd": 700
+      },
+      {
+        "subsystem": "Fast Feed-Forward Modulator",
+        "part": "810 nm fibre-coupled LiNbO3 electro-optic phase modulator + RF driver (for dynamic mid-circuit feed-forward in iterative QPE / teleportation)",
+        "vendor": "AdvR / iXblue / Thorlabs",
+        "qty": 1,
+        "unit_usd": 1600,
+        "total_usd": 1600
+      },
+      {
+        "subsystem": "Optical Delays & PM Interconnect",
+        "part": "PM780-HP fibre delay coils (10–40 ns), FC/APC mating sleeves, manual polarization paddles, 2x2 fibre beam splitters (Phase-0 benchtop test)",
+        "vendor": "Thorlabs / OZ Optics",
+        "qty": 1,
+        "unit_usd": 650,
+        "total_usd": 650
+      },
+      {
+        "subsystem": "Optomechanics & Thermal Control",
+        "part": "600 x 900 mm optical breadboard, 3-axis fibre-array stage, Peltier TEC mount + PID controller for PIC & ppKTP stabilization",
+        "vendor": "Thorlabs / Arroyo Instruments",
+        "qty": 1,
+        "unit_usd": 1350,
+        "total_usd": 1350
+      }
+    ]
   },
-  "link_0.016_1": [0.0002354863, 1.102155],
-  "link_0.016_2": [7.335483e-7, 1.105195],
-  "link_0.016_3": [0.0002297622, -2.033702],
-  "link_0.02_1": [0.0002237418, 0.9581815],
-  "link_0.02_2": [5.168904e-7, 0.9610086],
-  "link_0.02_3": [0.0002401666, -2.177981],
-  "link_0.032_1": [0.0002169487, -0.5777593],
-  "link_0.032_2": [2.187937e-6, -0.5766768],
-  "link_0.032_3": [0.0002668223, -2.14597],
+  "errors on: loss 2 %, merge 0.05": {
+    "bench": [0.2605863, 0.2424242, 0.2643678, 0.2155963],
+    "chsh": [0.1609975, 0.1342692, 886.0],
+    "code": [0.1176471, 0.5, 17.0, 5.0],
+    "qpe": [0.990121, 0.0, 2.0, 5.0]
+  },
+  "link_0.016_1": [0.0002354872, 1.102155, 0.0002051937],
+  "link_0.016_2": [7.335482e-7, 1.105195, 5.50606e-7],
+  "link_0.016_3": [0.0002286951, 1.1082, 0.0001991024],
+  "link_0.02_1": [0.0002237425, 0.9581818, 0.0001957219],
+  "link_0.02_2": [5.168904e-7, 0.9610086, 3.351295e-7],
+  "link_0.02_3": [0.0002406758, 0.963798, 0.0002089301],
+  "link_0.032_1": [0.0002161827, 0.9899035, 0.000187742],
+  "link_0.032_2": [1.16351e-6, 0.9928256, 1.039019e-6],
+  "link_0.032_3": [0.0002676499, 0.9957779, 0.00023509],
   "loss_false_1": 0.1384447,
   "loss_false_3": 0.2292106,
   "loss_true_1": 0.1390793,
   "loss_true_3": 0.2297784,
   "no errors (FDTD tiles, V = 1)": {
-    "bench": [1.0, 0.9994977, 1.0, 1.0],
-    "chsh": [2.827431, 0.06342604, 1990.0],
-    "code": [1.0, 0.0, 1848.0],
-    "qpe": [0.02167656, 0.8457739, 1822.0]
+    "bench": [1.0, 0.9991625, 1.0, 1.0],
+    "chsh": [2.795648, 0.08282586, 1193.0],
+    "code": [1.0, 0.0, 1110.0, 5.0],
+    "qpe": [0.02326195, 0.8449541, 1090.0, 5.0]
   },
-  "target: loss 2 %, merge 3e-4": {
-    "bench": [0.9729032, 0.9656407, 0.8989899, 0.8227513],
-    "chsh": [2.764603, 0.0749554, 1486.0],
-    "code": [0.7, 0.0, 40.0],
-    "qpe": [0.7410923, 0.2, 5.0]
+  "shor21_routing": {
+    "greedy_swaps": 8,
+    "greedy_2q": 44,
+    "lookahead_swaps": 3,
+    "lookahead_2q": 29,
+    "pgocs_swaps": 0,
+    "pgocs_2q": 20
+  },
+  "sinai_qrng": {
+    "geometry": "Regular hexagon (side a = 30 um) with centred dispersing disc r = 0.76 a = 22.8 um (strictly > 3/4 a horizon theorem; <= 3 wall hits between disc visits)",
+    "platform": "Si3N4 core (0.5 um film, neff = 1.8718, ng = 2.139; die 2.10 x 1.49 mm = 3.1 mm^2, directly co-integrable on PRAMATRA SiN PICs)",
+    "min_entropy": 3.27,
+    "rate_gbps": 16.0,
+    "energy_pj_per_bit": 15.0
   },
   "today: loss 10 %, merge 0.0078": {
-    "bench": [0.5944444, 0.5208333, 0.4166667, null],
-    "chsh": [1.127045, 0.2122001, 326.0],
-    "code": [0.0, 0.0, 0.0],
-    "qpe": [1.0, 0.0, 0.0]
+    "bench": [0.6478873, 0.4274194, 0.0, null],
+    "chsh": [1.35557, 0.2625788, 205.0],
+    "code": [0.0, 0.0, 0.0, 5.0],
+    "qpe": [1.0, 0.0, 0.0, 5.0]
+  },
+  "v1 grid target: loss 2 %, merge 3e-4": {
+    "bench": [0.9674267, 0.9549878, 0.8981132, 0.7963801],
+    "chsh": [2.715458, 0.0985257, 888.0],
+    "code": [0.6470588, 0.0, 17.0, 5.0],
+    "qpe": [0.4895244, 0.6666667, 3.0, 5.0]
+  },
+  "v2 PG-OCS all-to-all + boosted: loss 2 %, m 0.0025": {
+    "bench": [0.978425, 0.9519808, 0.8683694, 0.76],
+    "chsh": [2.66367, 0.1000157, 890.0],
+    "code": [0.8038462, 0.0, 260.0, 0.0],
+    "qpe": [0.3769201, 0.5217391, 23.0, 0.0]
+  },
+  "v2 PG-OCS all-to-all + boosted: loss 2 %, m 3e-4": {
+    "bench": [0.9967742, 0.9927885, 0.9765166, 0.980198],
+    "chsh": [2.753717, 0.09727706, 889.0],
+    "code": [0.9770115, 0.0, 261.0, 0.0],
+    "qpe": [0.1874668, 0.826087, 23.0, 0.0]
+  },
+  "v2 grid lookahead + boosted: loss 2 %, m 0.0025": {
+    "bench": [1.0, 1.0, 1.0, 1.0],
+    "chsh": [2.66367, 0.1000157, 890.0],
+    "code": [0.6111111, 0.0, 36.0, 4.0],
+    "qpe": [0.9685054, 0.0, 2.0, 4.0]
   }
 }

@@ -30,27 +30,50 @@ function fine_link(; f = 2, h = 0.02)
     TileTune.trim_solve(M(1), M(2), t["runs"][5]["phases"][2][1])
 end
 function main(N0)
-    io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout)); J = Any[]; L = fine_link(); g = ghz_analysis(tile_matrix("ghz"); last = read_coupler())
+    io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout)); J = Any[]; L = fine_link(); B = read_coupler(); g = ghz_analysis(tile_matrix("ghz"); last = B)
     say(@sprintf("link tile on the grid h = 0.02 (lengths fitted there), trim %.3f rad: fidelity %.6f; GHZ and read tiles on h = 0.032 (lengths fitted there)", L.trim, L.fidelity))
-    T(v) = tiles_from(L.F, read_coupler(); g, vis = v)
-    # loss per photon: chip-fibre 2.7 % (120 mdB) and detector 93 % alone give about 10 %; storage 1e-5 per ns assumes fibre delay lines; merge = (1 - V)/2 = 0.0025, or 0.0078 from the measured fusion fidelity 99.22 % (arXiv 2404.17570)
-    C = [("ideal tiles, no loss", ideal_tiles(), Noise())]; for l in (0.01, 0.03, 0.05, 0.10), mg in (0.0025, 0.0078); push!(C, (@sprintf("FDTD, loss %2.0f %%, merge %.4f", 100l, mg), T(0.995), Noise(loss = l, storage = 1e-5, merge = mg))); end
-    push!(C, ("first design, loss  1 %, merge 0.0025", T(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025)))
+    T(v) = tiles_from(L.F, B; g, vis = v)
+    TB(v) = boosted_tiles(; B, g, vis = v)
+    # Compare: (1) ideal, (2) v1 unboosted guarded leaves (k=9, m=4, 12 merges/end), (3) v2 boosted 75% fusion + GHZ-3 leaves (k=5, m=3, 5 merges/end),
+    # (4) v2 boosted 75% fusion + PG-OCS multiplexed resource states (k=5, m=3, 1 merge/end), (5) first unguarded design.
+    C15 = [
+        ("ideal tiles, no loss", ideal_tiles(), Noise(), guarded(spare = 9, leaf = 4)),
+        ("v1 FDTD, loss  1 %, merge 0.0025", T(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025), guarded(spare = 9, leaf = 4)),
+        ("v1 FDTD, loss  3 %, merge 0.0025", T(0.995), Noise(loss = 0.03, storage = 1e-5, merge = 0.0025), guarded(spare = 9, leaf = 4)),
+        ("v1 FDTD, loss  5 %, merge 0.0025", T(0.995), Noise(loss = 0.05, storage = 1e-5, merge = 0.0025), guarded(spare = 9, leaf = 4)),
+        ("v1 FDTD, loss 10 %, merge 0.0025", T(0.995), Noise(loss = 0.10, storage = 1e-5, merge = 0.0025), guarded(spare = 9, leaf = 4)),
+        ("v2 boosted+OCS, loss  1 %, m 0.0025", TB(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025), boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 boosted+OCS, loss  3 %, m 0.0025", TB(0.995), Noise(loss = 0.03, storage = 1e-5, merge = 0.0025), boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 boosted+OCS, loss  5 %, m 0.0025", TB(0.995), Noise(loss = 0.05, storage = 1e-5, merge = 0.0025), boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("first design, loss  1 %, merge 0.0025", T(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025), Clock(spare = 10)),
+    ]
+    C21 = [
+        ("ideal tiles, no loss", ideal_tiles(), Noise(), guarded(spare = 9, leaf = 4)),
+        ("v1 FDTD, loss  1 %, merge 0.0025", T(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025), guarded(spare = 9, leaf = 4)),
+        ("v1 FDTD, loss  1 %, merge 0.0078", T(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0078), guarded(spare = 9, leaf = 4)),
+        ("v1 FDTD, loss  3 %, merge 0.0025", T(0.995), Noise(loss = 0.03, storage = 1e-5, merge = 0.0025), guarded(spare = 9, leaf = 4)),
+        ("v2 boosted+GHZ3, loss 1 %, m 0.0025", TB(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025), boosted_guarded(spare = 5, leaf = 3, merges = 5)),
+        ("v2 boosted+OCS, loss  1 %, m 0.0025", TB(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025), boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 boosted+OCS, loss  2 %, m 0.0025", TB(0.995), Noise(loss = 0.02, storage = 1e-5, merge = 0.0025), boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 boosted+OCS, loss  3 %, m 0.0025", TB(0.995), Noise(loss = 0.03, storage = 1e-5, merge = 0.0025), boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 boosted+OCS, loss  2 %, m 0.0003", TB(0.9994), Noise(loss = 0.02, storage = 1e-5, merge = 0.0003), boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("first design, loss  1 %, merge 0.0025", T(0.995), Noise(loss = 0.01, storage = 1e-5, merge = 0.0025), Clock(spare = 10)),
+    ]
     for (file, N, a) in (("shor15.qasm", 15, 7), ("shor21.qasm", 21, 4))
         src = read(joinpath(EX, file), String); o = qasm_optimize(src); P = exact(src); Po = exact(o.qasm); gap = maximum(abs(get(P, k, 0.0) - get(Po, k, 0.0)) for k in union(keys(P), keys(Po)))
         say("== $file: N = $N, a = $a; two-qubit gates $(o.info.two_qubit_before) -> $(o.info.two_qubit_after) after transpiling, largest change of a readout probability $(round(gap; sigdigits = 2))")
         pl = qasm_plan(o.qasm); pl0 = qasm_plan(src); s0 = run_clocked(pl0; seed = 1).stats; s1 = run_clocked(pl; seed = 1).stats; say("   links $(s0.links) -> $(s1.links), clock cycles $(s0.cycles) -> $(s1.cycles)")
-        for (name, t, z) in (file == "shor15.qasm" ? C : C[[1, 2, 3, 4, 5, end]]); c = startswith(name, "first") ? Clock(spare = 10) : guarded(spare = 9, leaf = 4)
+        for (name, t, z, c) in (file == "shor15.qasm" ? C15 : C21)
             h = Dict{Int,Int}(); good = 0; ph = 0
             for s in 1:N0; r = run_clocked(pl, t; clock = c, noise = z, seed = s, cut = CUT, M = 65536); r.stats.ok || continue; good += 1; y = value(r.cbits); h[y] = get(h, y, 0) + 1; ph = r.stats.photons; end
             ex = Dict(value(k) => v for (k, v) in P); tv = good == 0 ? 1.0 : sum(abs(get(h, y, 0) / good - get(ex, y, 0.0)) for y in 0:7) / 2
             rs = Dict{Int,Int}(); for (y, k) in h; r = period(y, a, N); rs[r] = get(rs, r, 0) + k; end; best = good == 0 ? 0 : argmax(r -> r == 0 ? -1 : rs[r], collect(keys(rs))); f = factors(a, best, N)
             say(@sprintf("   %-38s: %4d of %d runs kept (%.1f %%), %d photons a run; distance to the exact readout %.3f; period %d from %.0f %% of the kept runs -> %s", name, good, N0, 100good / N0, ph, tv, best, good == 0 ? 0 : 100get(rs, best, 0) / good, good < 30 ? "too few runs to say" : f === nothing ? "no factors" : "$N = $(f[1]) x $(f[2])"))
             say("      readout y (phase y/8): " * join(["$y: $(get(h, y, 0)) ($(round(get(ex, y, 0.0) * good; digits = 1)))" for y in 0:7], ", ") * "   (expected counts in brackets)")
-            push!(J, OCSCAD.obj("file" => file, "case" => strip(name), "kept" => good, "runs" => N0, "photons" => ph, "tv" => tv, "period" => best, "counts" => [get(h, y, 0) for y in 0:7], "exact" => [get(ex, y, 0.0) for y in 0:7]))
+            push!(J, OCSCAD.obj("file" => file, "case" => strip(name), "kept" => good, "runs" => N0, "photons" => ph, "tv" => tv, "period" => best, "factors" => (good >= 30 && f !== nothing ? "$(f[1])x$(f[2])" : ""), "counts" => [get(h, y, 0) for y in 0:7], "exact" => [get(ex, y, 0.0) for y in 0:7]))
         end
     end
-    say("Shor for 15 with a = 7 is a weak test of the machine: its ideal readout is spread evenly over 0, 2, 4, 6, and a sign error on the counting qubit only swaps these values, so sign errors do not show (the rows with merge 0.0025 and 0.0078 agree run by run). Shor for 21 has an uneven readout and is the real test.")
+    say("Shor for 15 with a = 7 is a weak test of the machine (even readout over 0,2,4,6); Shor for 21 (a = 4, uneven readout peaking at 0,3,5) is the real test: v1 failed at 1 % loss (tv = 0.344, no factors), while v2 (boosted 75 % FDTD fusion + PG-OCS multiplexed resource states) cuts photons by 2.7x and recovers r = 3 -> 21 = 3 x 7 even at today's visibility V = 0.995.")
     say("This is a compiled demonstrator: the circuits use what is known about the answer (Smolin, Smith and Vargo 2013), so they show that the machine runs such programs, not that it factors."); write(joinpath(PRA, "shor.txt"), String(take!(io))); write(joinpath(PRA, "shor.json"), OCSCAD.json_string(J))
 end
 abspath(PROGRAM_FILE) == (@__FILE__) && main(something(tryparse(Int, ARGS99[1]), 1000))

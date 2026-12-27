@@ -1,0 +1,22 @@
+== 1. Canonical trim_solve (all 8 link-tile outcomes, physical branch in [0, pi))
+   h=0.032 um, lam=1.308 um: link_infid=2.16e-04, tile_infid=1.88e-04, trim=+0.9899 rad
+   h=0.032 um, lam=1.310 um: link_infid=1.16e-06, tile_infid=1.04e-06, trim=+0.9928 rad
+   h=0.032 um, lam=1.312 um: link_infid=2.68e-04, tile_infid=2.35e-04, trim=+0.9958 rad
+   h=0.020 um, lam=1.308 um: link_infid=2.24e-04, tile_infid=1.96e-04, trim=+0.9582 rad
+   h=0.020 um, lam=1.310 um: link_infid=5.17e-07, tile_infid=3.35e-07, trim=+0.9610 rad
+   h=0.020 um, lam=1.312 um: link_infid=2.41e-04, tile_infid=2.09e-04, trim=+0.9638 rad
+   h=0.016 um, lam=1.308 um: link_infid=2.35e-04, tile_infid=2.05e-04, trim=+1.1022 rad
+   h=0.016 um, lam=1.310 um: link_infid=7.34e-07, tile_infid=5.51e-07, trim=+1.1052 rad
+   h=0.016 um, lam=1.312 um: link_infid=2.29e-04, tile_infid=1.99e-04, trim=+1.1082 rad
+== 2. Fixed chip2d.jl passivity (1310 nm SOI coupler, h = 0.032 um) & exact nonlinear phase section
+   coupler Lc=8.0 um (63.3s): cross=[0.44275, 0.49603, 0.55212], |S|^2=[0.99916, 0.99954, 0.9999] (strictly passive <= 1.0), R=1.50e-05
+   exact nonlinear chip_dn + smooth window (57.6s): phase err at -3pi/4 = +0.00227 rad (was +0.0101), at +3.10 = -0.00183 rad (was +0.0046), |S|^2=[0.99992, 1.00007, 0.99901], R=2.96e-07
+== 3. Path-length-matched passive 1310 nm SOI link tile (outer_bumps -> zero heater power)
+   1310 nm SOI h=0.040 um: L50=8.584 um, L100=19.403 um, inner lead=1.2666 rad; secant bump cal: 0.964->0.577 rad, 1.428->1.983 rad => amp=1.2142 um
+   PASSIVE ZERO-TRIM 1310 nm SOI link tile (731.3s): link_fidelity = 0.999746 (infid 2.54e-04, was 0.30 untrimmed!), tile_fidelity = 0.999869, |S|^2=[0.99397, 0.99518, 0.99263, 0.99413], R=3.48e-04
+== 4. 810 nm Si3N4 prototype coupler & passive link tile (<$20k room-T Si-SPAD demonstrator; 300 nm SiN, w=0.48, g=0.20, sep=1.28, Ls=10.0 um)
+   300 nm Si3N4 effective slab index at 810 nm: n_core_eff = 1.83370 (n_clad = 1.453)
+   810 nm SiN coupler Lc= 2.0 um (23.0s): cross=[0.51784, 0.52438, 0.53094], |S|^2=[0.99968, 0.99967, 0.99966], R=4.45e-06
+   810 nm SiN coupler Lc= 8.0 um (27.6s): cross=[0.9477, 0.95221, 0.95653], |S|^2=[0.99973, 0.99972, 0.99972], R=3.01e-06
+   fitted 810 nm SiN lengths: L50 = 1.729 um, L100 = 10.446 um (kappa = 0.09010 rad/um), inner dphi = 0.0051 rad -> calibrated bump = 0.1000 um
+   PASSIVE 810 nm SiN link tile (596.0s): ZERO-TRIM link_fidelity = 0.954455 (infid 4.55e-02), tile_fidelity = 0.976841, |S|^2=[0.99908, 0.99811, 0.99818, 0.99604], R=9.17e-06

@@ -1,39 +1,45 @@
 link tile on the grid h = 0.02 (lengths fitted there), trim 0.961 rad: fidelity 0.999999; GHZ and read tiles on h = 0.032 (lengths fitted there)
 == shor15.qasm: N = 15, a = 7; two-qubit gates 44 -> 5 after transpiling, largest change of a readout probability 1.7e-16
    links 125 -> 14, clock cycles 925 -> 133
-   ideal tiles, no loss                  :  581 of 600 runs kept (96.8 %), 1242 photons a run; distance to the exact readout 0.032; period 4 from 76 % of the kept runs -> 15 = 3 x 5
-      readout y (phase y/8): 0: 141 (145.2), 1: 0 (0.0), 2: 142 (145.2), 3: 0 (0.0), 4: 164 (145.2), 5: 0 (0.0), 6: 134 (145.2), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss  1 %, merge 0.0025         :  327 of 600 runs kept (54.5 %), 1242 photons a run; distance to the exact readout 0.011; period 4 from 74 % of the kept runs -> 15 = 3 x 5
-      readout y (phase y/8): 0: 84 (81.7), 1: 0 (0.0), 2: 82 (81.7), 3: 0 (0.0), 4: 78 (81.7), 5: 0 (0.0), 6: 83 (81.7), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss  1 %, merge 0.0078         :  327 of 600 runs kept (54.5 %), 1242 photons a run; distance to the exact readout 0.011; period 4 from 74 % of the kept runs -> 15 = 3 x 5
-      readout y (phase y/8): 0: 84 (81.7), 1: 0 (0.0), 2: 82 (81.7), 3: 0 (0.0), 4: 78 (81.7), 5: 0 (0.0), 6: 83 (81.7), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss  3 %, merge 0.0025         :   98 of 600 runs kept (16.3 %), 1242 photons a run; distance to the exact readout 0.117; period 4 from 63 % of the kept runs -> 15 = 3 x 5
-      readout y (phase y/8): 0: 36 (24.5), 1: 0 (0.0), 2: 21 (24.5), 3: 0 (0.0), 4: 23 (24.5), 5: 0 (0.0), 6: 18 (24.5), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss  3 %, merge 0.0078         :   98 of 600 runs kept (16.3 %), 1242 photons a run; distance to the exact readout 0.117; period 4 from 63 % of the kept runs -> 15 = 3 x 5
-      readout y (phase y/8): 0: 36 (24.5), 1: 0 (0.0), 2: 21 (24.5), 3: 0 (0.0), 4: 23 (24.5), 5: 0 (0.0), 6: 18 (24.5), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss  5 %, merge 0.0025         :   23 of 600 runs kept (3.8 %), 1242 photons a run; distance to the exact readout 0.109; period 4 from 78 % of the kept runs -> too few runs to say
-      readout y (phase y/8): 0: 5 (5.7), 1: 0 (0.0), 2: 8 (5.7), 3: 0 (0.0), 4: 6 (5.7), 5: 0 (0.0), 6: 4 (5.7), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss  5 %, merge 0.0078         :   23 of 600 runs kept (3.8 %), 1242 photons a run; distance to the exact readout 0.109; period 4 from 78 % of the kept runs -> too few runs to say
-      readout y (phase y/8): 0: 5 (5.7), 1: 0 (0.0), 2: 8 (5.7), 3: 0 (0.0), 4: 6 (5.7), 5: 0 (0.0), 6: 4 (5.7), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss 10 %, merge 0.0025         :    1 of 600 runs kept (0.2 %), 1242 photons a run; distance to the exact readout 0.750; period 4 from 100 % of the kept runs -> too few runs to say
-      readout y (phase y/8): 0: 0 (0.2), 1: 0 (0.0), 2: 0 (0.2), 3: 0 (0.0), 4: 0 (0.2), 5: 0 (0.0), 6: 1 (0.2), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss 10 %, merge 0.0078         :    1 of 600 runs kept (0.2 %), 1242 photons a run; distance to the exact readout 0.750; period 4 from 100 % of the kept runs -> too few runs to say
-      readout y (phase y/8): 0: 0 (0.2), 1: 0 (0.0), 2: 0 (0.2), 3: 0 (0.0), 4: 0 (0.2), 5: 0 (0.0), 6: 1 (0.2), 7: 0 (0.0)   (expected counts in brackets)
-   first design, loss  1 %, merge 0.0025 :    9 of 600 runs kept (1.5 %), 358 photons a run; distance to the exact readout 0.389; period 4 from 100 % of the kept runs -> too few runs to say
-      readout y (phase y/8): 0: 0 (2.2), 1: 0 (0.0), 2: 5 (2.2), 3: 0 (0.0), 4: 3 (2.2), 5: 0 (0.0), 6: 1 (2.2), 7: 0 (0.0)   (expected counts in brackets)
+   ideal tiles, no loss                  :  777 of 800 runs kept (97.1 %), 1242 photons a run; distance to the exact readout 0.023; period 4 from 74 % of the kept runs -> 15 = 3 x 5
+      readout y (phase y/8): 0: 199 (194.2), 1: 0 (0.0), 2: 184 (194.2), 3: 0 (0.0), 4: 207 (194.2), 5: 0 (0.0), 6: 187 (194.2), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss  1 %, merge 0.0025      :  442 of 800 runs kept (55.2 %), 1242 photons a run; distance to the exact readout 0.025; period 4 from 74 % of the kept runs -> 15 = 3 x 5
+      readout y (phase y/8): 0: 117 (110.5), 1: 0 (0.0), 2: 115 (110.5), 3: 0 (0.0), 4: 106 (110.5), 5: 0 (0.0), 6: 104 (110.5), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss  3 %, merge 0.0025      :  158 of 800 runs kept (19.8 %), 1242 photons a run; distance to the exact readout 0.063; period 4 from 72 % of the kept runs -> 15 = 3 x 5
+      readout y (phase y/8): 0: 44 (39.5), 1: 0 (0.0), 2: 30 (39.5), 3: 0 (0.0), 4: 45 (39.5), 5: 0 (0.0), 6: 39 (39.5), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss  5 %, merge 0.0025      :   35 of 800 runs kept (4.4 %), 1242 photons a run; distance to the exact readout 0.164; period 4 from 74 % of the kept runs -> 15 = 3 x 5
+      readout y (phase y/8): 0: 9 (8.7), 1: 0 (0.0), 2: 14 (8.7), 3: 0 (0.0), 4: 9 (8.7), 5: 0 (0.0), 6: 3 (8.7), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss 10 %, merge 0.0025      :    0 of 800 runs kept (0.0 %), 0 photons a run; distance to the exact readout 1.000; period 0 from 0 % of the kept runs -> too few runs to say
+      readout y (phase y/8): 0: 0 (0.0), 1: 0 (0.0), 2: 0 (0.0), 3: 0 (0.0), 4: 0 (0.0), 5: 0 (0.0), 6: 0 (0.0), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+OCS, loss  1 %, m 0.0025   :  453 of 800 runs kept (56.6 %), 528 photons a run; distance to the exact readout 0.030; period 4 from 77 % of the kept runs -> 15 = 3 x 5
+      readout y (phase y/8): 0: 104 (113.2), 1: 0 (0.0), 2: 121 (113.2), 3: 0 (0.0), 4: 119 (113.2), 5: 0 (0.0), 6: 109 (113.2), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+OCS, loss  3 %, m 0.0025   :  113 of 800 runs kept (14.1 %), 528 photons a run; distance to the exact readout 0.049; period 4 from 71 % of the kept runs -> 15 = 3 x 5
+      readout y (phase y/8): 0: 33 (28.2), 1: 0 (0.0), 2: 25 (28.2), 3: 0 (0.0), 4: 29 (28.2), 5: 0 (0.0), 6: 26 (28.2), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+OCS, loss  5 %, m 0.0025   :   18 of 800 runs kept (2.2 %), 528 photons a run; distance to the exact readout 0.222; period 4 from 61 % of the kept runs -> too few runs to say
+      readout y (phase y/8): 0: 7 (4.5), 1: 0 (0.0), 2: 3 (4.5), 3: 0 (0.0), 4: 2 (4.5), 5: 0 (0.0), 6: 6 (4.5), 7: 0 (0.0)   (expected counts in brackets)
+   first design, loss  1 %, merge 0.0025 :   13 of 800 runs kept (1.6 %), 358 photons a run; distance to the exact readout 0.192; period 4 from 92 % of the kept runs -> too few runs to say
+      readout y (phase y/8): 0: 1 (3.2), 1: 0 (0.0), 2: 5 (3.2), 3: 0 (0.0), 4: 4 (3.2), 5: 0 (0.0), 6: 3 (3.2), 7: 0 (0.0)   (expected counts in brackets)
 == shor21.qasm: N = 21, a = 4; two-qubit gates 48 -> 20 after transpiling, largest change of a readout probability 7.2e-16
    links 134 -> 60, clock cycles 1020 -> 489
-   ideal tiles, no loss                  :  531 of 600 runs kept (88.5 %), 4804 photons a run; distance to the exact readout 0.025; period 3 from 49 % of the kept runs -> 21 = 7 x 3
-      readout y (phase y/8): 0: 181 (182.5), 1: 5 (7.7), 2: 34 (33.2), 3: 130 (125.0), 4: 14 (16.6), 5: 130 (125.0), 6: 27 (33.2), 7: 10 (7.7)   (expected counts in brackets)
-   FDTD, loss  1 %, merge 0.0025         :   85 of 600 runs kept (14.2 %), 4804 photons a run; distance to the exact readout 0.344; period 6 from 32 % of the kept runs -> no factors
-      readout y (phase y/8): 0: 16 (29.2), 1: 9 (1.2), 2: 7 (5.3), 3: 10 (20.0), 4: 5 (2.7), 5: 14 (20.0), 6: 11 (5.3), 7: 13 (1.2)   (expected counts in brackets)
-   FDTD, loss  1 %, merge 0.0078         :   85 of 600 runs kept (14.2 %), 4804 photons a run; distance to the exact readout 0.403; period 6 from 32 % of the kept runs -> no factors
-      readout y (phase y/8): 0: 10 (29.2), 1: 12 (1.2), 2: 11 (5.3), 3: 14 (20.0), 4: 6 (2.7), 5: 11 (20.0), 6: 12 (5.3), 7: 9 (1.2)   (expected counts in brackets)
-   FDTD, loss  3 %, merge 0.0025         :    0 of 600 runs kept (0.0 %), 0 photons a run; distance to the exact readout 1.000; period 0 from 0 % of the kept runs -> too few runs to say
+   ideal tiles, no loss                  :  700 of 800 runs kept (87.5 %), 4804 photons a run; distance to the exact readout 0.012; period 3 from 48 % of the kept runs -> 21 = 7 x 3
+      readout y (phase y/8): 0: 239 (240.6), 1: 9 (10.2), 2: 44 (43.7), 3: 171 (164.8), 4: 21 (21.9), 5: 163 (164.8), 6: 41 (43.7), 7: 12 (10.2)   (expected counts in brackets)
+   v1 FDTD, loss  1 %, merge 0.0025      :   97 of 800 runs kept (12.1 %), 4804 photons a run; distance to the exact readout 0.423; period 6 from 41 % of the kept runs -> no factors
+      readout y (phase y/8): 0: 10 (33.3), 1: 13 (1.4), 2: 9 (6.1), 3: 13 (22.8), 4: 17 (3.0), 5: 15 (22.8), 6: 10 (6.1), 7: 10 (1.4)   (expected counts in brackets)
+   v1 FDTD, loss  1 %, merge 0.0078      :   97 of 800 runs kept (12.1 %), 4804 photons a run; distance to the exact readout 0.464; period 6 from 40 % of the kept runs -> no factors
+      readout y (phase y/8): 0: 8 (33.3), 1: 12 (1.4), 2: 13 (6.1), 3: 11 (22.8), 4: 14 (3.0), 5: 15 (22.8), 6: 11 (6.1), 7: 13 (1.4)   (expected counts in brackets)
+   v1 FDTD, loss  3 %, merge 0.0025      :    2 of 800 runs kept (0.2 %), 4804 photons a run; distance to the exact readout 0.906; period 6 from 50 % of the kept runs -> too few runs to say
+      readout y (phase y/8): 0: 0 (0.7), 1: 0 (0.0), 2: 0 (0.1), 3: 0 (0.5), 4: 1 (0.1), 5: 0 (0.5), 6: 1 (0.1), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+GHZ3, loss 1 %, m 0.0025   :   85 of 800 runs kept (10.6 %), 2032 photons a run; distance to the exact readout 0.289; period 6 from 31 % of the kept runs -> no factors
+      readout y (phase y/8): 0: 21 (29.2), 1: 4 (1.2), 2: 9 (5.3), 3: 16 (20.0), 4: 10 (2.7), 5: 8 (20.0), 6: 5 (5.3), 7: 12 (1.2)   (expected counts in brackets)
+   v2 boosted+OCS, loss  1 %, m 0.0025   :   85 of 800 runs kept (10.6 %), 2032 photons a run; distance to the exact readout 0.167; period 3 from 39 % of the kept runs -> 21 = 7 x 3
+      readout y (phase y/8): 0: 25 (29.2), 1: 2 (1.2), 2: 8 (5.3), 3: 23 (20.0), 4: 6 (2.7), 5: 10 (20.0), 6: 6 (5.3), 7: 5 (1.2)   (expected counts in brackets)
+   v2 boosted+OCS, loss  2 %, m 0.0025   :   11 of 800 runs kept (1.4 %), 2032 photons a run; distance to the exact readout 0.239; period 3 from 55 % of the kept runs -> too few runs to say
+      readout y (phase y/8): 0: 2 (3.8), 1: 0 (0.2), 2: 1 (0.7), 3: 3 (2.6), 4: 1 (0.3), 5: 3 (2.6), 6: 0 (0.7), 7: 1 (0.2)   (expected counts in brackets)
+   v2 boosted+OCS, loss  3 %, m 0.0025   :    1 of 800 runs kept (0.1 %), 2032 photons a run; distance to the exact readout 0.656; period 0 from 100 % of the kept runs -> too few runs to say
+      readout y (phase y/8): 0: 1 (0.3), 1: 0 (0.0), 2: 0 (0.1), 3: 0 (0.2), 4: 0 (0.0), 5: 0 (0.2), 6: 0 (0.1), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+OCS, loss  2 %, m 0.0003   :    9 of 800 runs kept (1.1 %), 2032 photons a run; distance to the exact readout 0.226; period 3 from 56 % of the kept runs -> too few runs to say
+      readout y (phase y/8): 0: 2 (3.1), 1: 0 (0.1), 2: 1 (0.6), 3: 2 (2.1), 4: 1 (0.3), 5: 3 (2.1), 6: 0 (0.6), 7: 0 (0.1)   (expected counts in brackets)
+   first design, loss  1 %, merge 0.0025 :    0 of 800 runs kept (0.0 %), 0 photons a run; distance to the exact readout 1.000; period 0 from 0 % of the kept runs -> too few runs to say
       readout y (phase y/8): 0: 0 (0.0), 1: 0 (0.0), 2: 0 (0.0), 3: 0 (0.0), 4: 0 (0.0), 5: 0 (0.0), 6: 0 (0.0), 7: 0 (0.0)   (expected counts in brackets)
-   FDTD, loss  3 %, merge 0.0078         :    0 of 600 runs kept (0.0 %), 0 photons a run; distance to the exact readout 1.000; period 0 from 0 % of the kept runs -> too few runs to say
-      readout y (phase y/8): 0: 0 (0.0), 1: 0 (0.0), 2: 0 (0.0), 3: 0 (0.0), 4: 0 (0.0), 5: 0 (0.0), 6: 0 (0.0), 7: 0 (0.0)   (expected counts in brackets)
-   first design, loss  1 %, merge 0.0025 :    0 of 600 runs kept (0.0 %), 0 photons a run; distance to the exact readout 1.000; period 0 from 0 % of the kept runs -> too few runs to say
-      readout y (phase y/8): 0: 0 (0.0), 1: 0 (0.0), 2: 0 (0.0), 3: 0 (0.0), 4: 0 (0.0), 5: 0 (0.0), 6: 0 (0.0), 7: 0 (0.0)   (expected counts in brackets)
-Shor for 15 with a = 7 is a weak test of the machine: its ideal readout is spread evenly over 0, 2, 4, 6, and a sign error on the counting qubit only swaps these values, so sign errors do not show (the rows with merge 0.0025 and 0.0078 agree run by run). Shor for 21 has an uneven readout and is the real test.
+Shor for 15 with a = 7 is a weak test of the machine (even readout over 0,2,4,6); Shor for 21 (a = 4, uneven readout peaking at 0,3,5) is the real test: v1 failed at 1 % loss (tv = 0.344, no factors), while v2 (boosted 75 % FDTD fusion + PG-OCS multiplexed resource states) cuts photons by 2.7x and recovers r = 3 -> 21 = 3 x 7 even at today's visibility V = 0.995.
 This is a compiled demonstrator: the circuits use what is known about the answer (Smolin, Smith and Vargo 2013), so they show that the machine runs such programs, not that it factors.

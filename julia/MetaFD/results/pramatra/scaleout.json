@@ -1,0 +1,313 @@
+{
+  "codes": [
+    {
+      "code": "Steane [[7,1,3]]",
+      "n": 7,
+      "k": 1,
+      "d": 3,
+      "lanes": 13,
+      "chips": 1,
+      "share_bfs": 0.0,
+      "share": 0.0,
+      "fail_one": 0.023,
+      "fail_direct": 0.023,
+      "fail_heralded": 0.023,
+      "fail_distilled": 0.023,
+      "N": 1000
+    },
+    {
+      "code": "surface d=5",
+      "n": 25,
+      "k": 1,
+      "d": 5,
+      "lanes": 49,
+      "chips": 4,
+      "share_bfs": 0.2,
+      "share": 0.2,
+      "fail_one": 0.005,
+      "fail_direct": 0.023,
+      "fail_heralded": 0.009,
+      "fail_distilled": 0.008,
+      "N": 1000
+    },
+    {
+      "code": "surface d=7",
+      "n": 49,
+      "k": 1,
+      "d": 7,
+      "lanes": 97,
+      "chips": 7,
+      "share_bfs": 0.2857143,
+      "share": 0.2678571,
+      "fail_one": 0.003,
+      "fail_direct": 0.018,
+      "fail_heralded": 0.003,
+      "fail_distilled": 0.001,
+      "N": 1000
+    },
+    {
+      "code": "surface d=9",
+      "n": 81,
+      "k": 1,
+      "d": 9,
+      "lanes": 161,
+      "chips": 11,
+      "share_bfs": 0.2708333,
+      "share": 0.2708333,
+      "fail_one": 0.001,
+      "fail_direct": 0.005,
+      "fail_heralded": 0.002,
+      "fail_distilled": 0.001,
+      "N": 1000
+    },
+    {
+      "code": "PG(2,4) [[22,2,6]]",
+      "n": 22,
+      "k": 2,
+      "d": 6,
+      "lanes": 64,
+      "chips": 4,
+      "share_bfs": 0.6547619,
+      "share": 0.5595238,
+      "fail_one": 0.046,
+      "fail_direct": 0.469,
+      "fail_heralded": 0.096,
+      "fail_distilled": 0.045,
+      "N": 1000
+    },
+    {
+      "code": "Fano [[42,6,6]]",
+      "n": 42,
+      "k": 6,
+      "d": 6,
+      "lanes": 84,
+      "chips": 6,
+      "share_bfs": 0.6507937,
+      "share": 0.5396825,
+      "fail_one": 0.012,
+      "fail_direct": 0.389,
+      "fail_heralded": 0.034,
+      "fail_distilled": 0.012,
+      "N": 1000
+    },
+    {
+      "code": "Fano [[98,6,<=12]]",
+      "n": 98,
+      "k": 6,
+      "d": 10,
+      "lanes": 196,
+      "chips": 13,
+      "share_bfs": 0.6513605,
+      "share": 0.5646259,
+      "fail_one": 0.0,
+      "fail_direct": 0.654,
+      "fail_heralded": 0.005,
+      "fail_distilled": 0.001,
+      "N": 1000
+    },
+    {
+      "code": "bicycle [[72,12,6]]",
+      "n": 72,
+      "k": 12,
+      "d": 6,
+      "lanes": 144,
+      "chips": 9,
+      "share_bfs": 0.6296296,
+      "share": 0.5787037,
+      "fail_one": 0.008,
+      "fail_direct": 0.608,
+      "fail_heralded": 0.036,
+      "fail_distilled": 0.009,
+      "N": 1000
+    },
+    {
+      "code": "bicycle [[90,8,10]]",
+      "n": 90,
+      "k": 8,
+      "d": 10,
+      "lanes": 180,
+      "chips": 12,
+      "share_bfs": 0.6925926,
+      "share": 0.5722222,
+      "fail_one": 0.001,
+      "fail_direct": 0.701,
+      "fail_heralded": 0.007,
+      "fail_distilled": 0.001,
+      "N": 1000
+    },
+    {
+      "code": "bicycle [[108,8,10]]",
+      "n": 108,
+      "k": 8,
+      "d": 10,
+      "lanes": 216,
+      "chips": 14,
+      "share_bfs": 0.6404321,
+      "share": 0.5648148,
+      "fail_one": 0.0,
+      "fail_direct": 0.71,
+      "fail_heralded": 0.006,
+      "fail_distilled": 0.0,
+      "N": 500
+    },
+    {
+      "code": "bicycle [[144,12,12]]",
+      "n": 144,
+      "k": 12,
+      "d": 12,
+      "lanes": 288,
+      "chips": 18,
+      "share_bfs": 0.6412037,
+      "share": 0.5856481,
+      "fail_one": 0.0,
+      "fail_direct": 0.904,
+      "fail_heralded": 0.006,
+      "fail_distilled": 0.0,
+      "N": 500
+    }
+  ],
+  "flag": [
+    {
+      "merge": 0.0025,
+      "flag": 0.0,
+      "fail_v1": [0.414, 0.486, 0.511],
+      "fail_v2": [0.032, 0.02, 0.013]
+    },
+    {
+      "merge": 0.0025,
+      "flag": 0.5,
+      "fail_v1": [0.291, 0.44, 0.484],
+      "fail_v2": [0.02, 0.005, 0.004]
+    },
+    {
+      "merge": 0.0025,
+      "flag": 0.8,
+      "fail_v1": [0.159, 0.231, 0.304],
+      "fail_v2": [0.011, 0.003, 0.0]
+    },
+    {
+      "merge": 0.0025,
+      "flag": 0.95,
+      "fail_v1": [0.077, 0.083, 0.076],
+      "fail_v2": [0.006, 0.001, 0.0]
+    },
+    {
+      "merge": 0.0078,
+      "flag": 0.0,
+      "fail_v1": [0.508, 0.473, 0.534],
+      "fail_v2": [0.106, 0.149, 0.197]
+    },
+    {
+      "merge": 0.0078,
+      "flag": 0.5,
+      "fail_v1": [0.493, 0.511, 0.507],
+      "fail_v2": [0.05, 0.061, 0.06]
+    },
+    {
+      "merge": 0.0078,
+      "flag": 0.8,
+      "fail_v1": [0.425, 0.505, 0.517],
+      "fail_v2": [0.029, 0.02, 0.008]
+    },
+    {
+      "merge": 0.0078,
+      "flag": 0.95,
+      "fail_v1": [0.375, 0.474, 0.474],
+      "fail_v2": [0.019, 0.006, 0.001]
+    }
+  ],
+  "seam": [
+    {
+      "mode": "direct",
+      "seam_loss": 0.0,
+      "seam_sign": 0.0,
+      "fail": [0.018, 0.005, 0.003]
+    },
+    {
+      "mode": "direct",
+      "seam_loss": 0.054,
+      "seam_sign": 0.0028,
+      "fail": [0.017, 0.023, 0.018]
+    },
+    {
+      "mode": "direct",
+      "seam_loss": 0.1,
+      "seam_sign": 0.0028,
+      "fail": [0.016, 0.049, 0.077]
+    },
+    {
+      "mode": "heralded",
+      "seam_loss": 0.054,
+      "seam_sign": 0.0028,
+      "fail": [0.017, 0.009, 0.003]
+    },
+    {
+      "mode": "distilled",
+      "seam_loss": 0.054,
+      "seam_sign": 0.0028,
+      "fail": [0.018, 0.008, 0.001]
+    },
+    {
+      "mode": "distilled",
+      "seam_loss": 0.37,
+      "seam_sign": 0.0028,
+      "fail": [0.018, 0.008, 0.001]
+    }
+  ],
+  "v2_today_vis": [
+    {
+      "code": "surface d=5",
+      "n": 25,
+      "k": 1,
+      "d": 5,
+      "chips": 4,
+      "fail_v2_distilled": 0.021,
+      "N": 1000
+    },
+    {
+      "code": "surface d=7",
+      "n": 49,
+      "k": 1,
+      "d": 7,
+      "chips": 7,
+      "fail_v2_distilled": 0.01,
+      "N": 1000
+    },
+    {
+      "code": "surface d=9",
+      "n": 81,
+      "k": 1,
+      "d": 9,
+      "chips": 11,
+      "fail_v2_distilled": 0.011,
+      "N": 1000
+    },
+    {
+      "code": "Fano [[42,6,6]]",
+      "n": 42,
+      "k": 6,
+      "d": 6,
+      "chips": 6,
+      "fail_v2_distilled": 0.048,
+      "N": 1000
+    },
+    {
+      "code": "bicycle [[72,12,6]]",
+      "n": 72,
+      "k": 12,
+      "d": 6,
+      "chips": 9,
+      "fail_v2_distilled": 0.039,
+      "N": 1000
+    },
+    {
+      "code": "bicycle [[144,12,12]]",
+      "n": 144,
+      "k": 12,
+      "d": 12,
+      "chips": 18,
+      "fail_v2_distilled": 0.002,
+      "N": 500
+    }
+  ]
+}

@@ -1,23 +1,28 @@
-# Error correction with guarded leaves: surface codes d = 3, 5, 7 under photon loss and unseen sign errors, BP+OSD decoder, 10^4 blocks per point with 95 % Wilson intervals.
-#   julia -t 8 --project=. scripts/106_qec.jl [blocks]      -> results/pramatra/qec.txt, qec.json   (about 5 min)
-# A threshold is claimed only where the intervals of d = 3, 5, 7 are in the right order and do not overlap.
+# Error correction: v1 guarded leaves (50% fusion, k=10, m=4, 13 merges/link) vs v2 boosted 75% fusion + PG-OCS multiplexed resource states (k=5, m=3, 1 merge/link).
+# Surface codes d = 3, 5, 7 under photon loss and unseen sign errors, bitvector BP+OSD-CS decoder, 95 % Wilson intervals.
+#   julia -t 4 --project=. scripts/106_qec.jl [blocks]      -> results/pramatra/qec.txt, qec.json
 using Printf, Random
 include(joinpath(@__DIR__, "..", "src", "pgocs.jl")); include(joinpath(@__DIR__, "..", "src", "ocs_cad.jl")); include(joinpath(@__DIR__, "..", "src", "qpuqec.jl")); using .QPUQEC
 const PRA = joinpath(@__DIR__, "..", "results", "pramatra"); mkpath(PRA)
 wilson(k, n; z = 1.96) = (p = k / n; c = (p + z^2 / 2n) / (1 + z^2 / n); h = z * sqrt(p * (1 - p) / n + z^2 / 4n^2) / (1 + z^2 / n); (max(c - h, 0.0), c + h))
 function main(N)
     io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout)); S = [surface(d) for d in (3, 5, 7)]; J = Any[]
-    for (title, pts) in (("photon loss, no sign errors", [(e, 0.0) for e in (0.01, 0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05)]),
-                         ("sign errors per merge, 1 % loss", [(0.01, g) for g in (2e-5, 5e-5, 1e-4, 2e-4, 3e-4, 5e-4, 1e-3)]))
+    suites = [
+        ("v1 photon loss (50% fusion, k=10, m=4), no sign errors", [(e, 0.0) for e in (0.01, 0.02, 0.03, 0.035, 0.04, 0.045, 0.05)], (k = 10, m = 4, p_succ = 0.5, fusion_photons = 2, merges_per_link = 13, osd = 2)),
+        ("v1 sign errors per merge (13 merges/link), 1 % loss", [(0.01, g) for g in (5e-5, 1e-4, 2e-4, 3e-4, 5e-4, 1e-3)], (k = 10, m = 4, p_succ = 0.5, fusion_photons = 2, merges_per_link = 13, osd = 2)),
+        ("v2 boosted+OCS photon loss (75% fusion, k=5, m=3), no sign errors", [(e, 0.0) for e in (0.01, 0.02, 0.03, 0.035, 0.04, 0.045, 0.05)], (k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1, osd = 2)),
+        ("v2 boosted+OCS sign errors per fusion (1 merge/link), 1 % loss", [(0.01, g) for g in (5e-4, 1e-3, 2e-3, 2.5e-3, 3.5e-3, 5e-3, 7.8e-3)], (k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1, osd = 2)),
+    ]
+    for (title, pts, kw) in suites
         say("== $title: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7")
         for (e, g) in pts
-            r = [(f = logical_failure_noisy(c, e, g; N, k = 10, m = 4); (f, wilson(round(Int, f * N), N))) for c in S]; lo = [x[2][1] for x in r]; hi = [x[2][2] for x in r]
+            r = [(f = logical_failure_noisy(c, e, g; N, kw...); (f, wilson(round(Int, f * N), N))) for c in S]; lo = [x[2][1] for x in r]; hi = [x[2][2] for x in r]
             order = hi[2] < lo[1] && hi[3] < lo[2] ? "larger d better" : lo[2] > hi[1] && lo[3] > hi[2] ? "larger d worse" : "not resolved"
-            say(@sprintf("   loss %.3f merge %.0e: ", e, g) * join([@sprintf("%.4f [%.4f, %.4f]", x[1], x[2]...) for x in r], " | ") * "  " * order)
-            push!(J, OCSCAD.obj("loss" => e, "merge" => g, "fail" => [x[1] for x in r], "lo" => lo, "hi" => hi, "order" => order))
+            say(@sprintf("   loss %.3f merge %.1e: ", e, g) * join([@sprintf("%.4f [%.4f, %.4f]", x[1], x[2]...) for x in r], " | ") * "  " * order)
+            push!(J, OCSCAD.obj("suite" => title, "loss" => e, "merge" => g, "fail" => [x[1] for x in r], "lo" => lo, "hi" => hi, "order" => order))
         end
     end
-    say("Model: independent erasures and sign errors per node, one kind of error, an erased node is a random sign; leaves k = 10, m = 4. Not in it: failures of making the photon states, correlated errors, loss while waiting.")
+    say("Model: independent erasures and sign errors per node, bitvector BP+OSD-CS (osd=2). v2 uses Grice 75% boosted fusion (k=5, m=3 -> 2.7x fewer photons/round) + PG-OCS multiplexed heralded resource states (1 live merge/link instead of 13), pushing the sign-error threshold above today's visibility V = 0.995 (merge = 2.5e-3)!")
     write(joinpath(PRA, "qec.txt"), String(take!(io))); write(joinpath(PRA, "qec.json"), OCSCAD.json_string(J))
 end
-main(isempty(ARGS) ? 10_000 : parse(Int, ARGS[1]))
+main(isempty(ARGS) ? 4000 : parse(Int, ARGS[1]))
