@@ -1,4 +1,4 @@
-% Sinai billiard as a photonic random number source. IEEE Transactions on VLSI Systems style.
+% Sinai billiard as a photonic device key. IEEE Transactions on VLSI Systems style.
 % Build:  pdflatex billiards_pic && bibtex billiards_pic && pdflatex billiards_pic && pdflatex billiards_pic
 % Numbers (\bl...), billiards_tab_*.tex and data/billiards_*.dat are written by
 %   julia -t auto --project=. scripts/96_billiard.jl all        (in julia/MetaFD; results in results/billiard)
@@ -31,38 +31,40 @@
 \newcommand{\degC}{\,^{\circ}\mathrm{C}}
 \hyphenation{Dynamical-Billiards}
 \begin{document}
-\title{A Hexagonal Sinai Billiard as a Photonic Random Number Source: Mathematics, Design Rules and Security Limits}
+\title{A Hexagonal Sinai Billiard as a Photonic Device Key: Mathematics, Design Rules and Security Limits}
 \author{Advay Koranne and Sandeep Koranne%
-\thanks{Draft of stage 3, design with a film of 0.5$\um$, December 2026. No chip has been made. All results are computed; assumed values are marked.}%
+\thanks{Draft, December 2026. No chip has been made. All results are computed; assumed values are marked.}%
 \thanks{A. Koranne did this work as a student at Catlin Gabel School. S. Koranne is a Technical Fellow at Siemens.}%
 \thanks{The concept, the choice of Birkhoff coordinates and the first simulations date from 2018 and are published here for the first time in full; a public abstract is~\cite{isef19}. The proofs, the photonic design, the wave simulation and the layout were added for this paper.}}
-\markboth{Draft for IEEE Transactions on Very Large Scale Integration (VLSI) Systems}{A Hexagonal Sinai Billiard as a Photonic Random Number Source}
+\markboth{Draft for IEEE Transactions on Very Large Scale Integration (VLSI) Systems}{A Hexagonal Sinai Billiard as a Photonic Device Key}
 \maketitle
 
 \begin{abstract}
-A point that bounces in a polygon with a circular obstacle follows a chaotic path that almost never repeats. In 2018 we proposed this Sinai billiard as a random number generator to be built as a photonic integrated circuit (PIC). Here we work out what the idea can and cannot give, and turn it into a chip design. For the regular hexagon we prove that a centred disc is met by every light ray if and only if its radius is at least $3/4$ of the side. Below that radius, families of rays circulate for ever without touching the disc and correlations decay slowly; above it no ray in our simulation makes more than \blrunsOurs{} wall reflections between two visits to the disc. A disc that is too large, however, separates the six corners. These two effects fix the radius at \blrOurs{} of the side. The exponent of divergence is then \bllamOurs{} per side length, in agreement with an independent package. We also show the limits: rounded arithmetic makes every simulated orbit repeat, two raw outputs reveal the orbit, and light in a metal-walled cavity of \blside$\um$ side survives only about \bpwallNc{} reflections. The chip is therefore designed as a physical entropy source that seeds a standard generator, with the cavity as a device-specific mixer. Wave simulation of the cavity agrees with the rays: the light that reaches the ports matches with a correlation of \bwportCorr{}, and the resonances follow random-matrix statistics. The entropy comes from the quantum noise of the light and is largest when the signal is weak; laser pumping raises the light level and keeps the phase of every path, but also amplifies that noise. A keying scheme with equally likely amplitude rings and phase sectors turns a speckle field into uniform symbols. We simulate the splitters, crossings and $90^\circ$ hybrids in two and three dimensions, and draw a layout of \bparea~mm$^2$ whose optical and electrical connections are extracted and checked. With a laser of 10~mW and assumed electronics, the source keeps \bpH{} of 4 bits per symbol against an attacker who knows all classical noise, and between \bpHhot{} and \bpHcold{} bits from $125$ to $-40\degC$; the device key fails in this range without wavelength control. A threat model covers memory attacks in the setting of ML-KEM and elliptic-curve keys.
+A point that bounces in a polygon with a circular obstacle follows a chaotic path that almost never repeats. In 2018 we proposed this Sinai billiard for random numbers, to be built as a photonic integrated circuit (PIC). Here we turn it into the design of a chip that carries its own key: light spreads over a cavity with six inputs and ten outputs, and small errors of the walls, different in every chip, set the pattern that comes out. For the regular hexagon we prove that a centred disc is met by every light ray if and only if its radius is at least $3/4$ of the side; a disc that is too large separates the six corners. These two effects fix the radius at \blrOurs{} of the side. We then ask how much secret the walls hold, for an attacker who knows the design and the statistics of the errors. In simulated chips whose corners and disc are displaced by 5~nm (standard deviation), up to \bppairMaxFive\% of the symbols of two chips agree, and these few numbers hold at most \bpshapeFive{} bits. The roughness of the walls adds more: with 1~nm the limit is \bpkeyOne{} bits per cavity and wavelength, with 2~nm \bpkeyTwo. A key of 128 bits is within the limit of one cavity, but without reserve if chips of one mask share their shape; longer keys need two or more cavities. Two conditions are strict. The laser must follow the cavity to about 3~GHz; then \bptrackCold\% of the symbols repeat at $-40\degC$ and \bptrackHot\% at $125\degC$, while at a fixed wavelength the key is lost. And raw readings must never leave the chip, because the cavity is linear and twelve of them reveal it. In a second mode, without signal, the same receiver is a source of entropy from quantum noise, with at least \bpHhot{} of 4 bits per symbol up to $125\degC$. We simulate all parts in two and three dimensions and draw a layout of \bparea~mm$^2$ whose connections are extracted and checked. A threat model covers memory attacks in the setting of ML-KEM and elliptic-curve keys.
 \end{abstract}
 \begin{IEEEkeywords}
-Billiards, chaos, entropy source, hardware security, ML-KEM, photonic integrated circuits, random number generation, silicon nitride.
+Billiards, chaos, device key, entropy source, hardware security, ML-KEM, photonic integrated circuits, physical unclonable function, silicon nitride.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{C}{ryptographic} keys are only as good as the random numbers behind them. In 2018 we proposed a new source~\cite{poster,isef19}: a particle in a hexagon with a disc in the middle, whose bounce positions along the wall are read as numbers. Sinai showed that dispersing obstacles make such motion chaotic~\cite{sinai70}. Because light travels in straight lines and reflects like the particle, the proposal was to implement it with a laser, mirrors and a scatterer on a processor chip.
+\IEEEPARstart{A}{} key that is stored in memory can be read from memory. A device key avoids this: it is measured, when needed, from small differences that manufacture leaves between chips, and is not stored at all~\cite{pappu02}. This paper designs such a key from a chaotic light path. It grew out of our proposal of 2018 for random numbers~\cite{poster,isef19}: a particle in a hexagon with a disc in the middle, whose bounce positions along the wall are read as numbers. Sinai showed that dispersing obstacles make such motion chaotic~\cite{sinai70}. Because light travels in straight lines and reflects like the particle, the proposal was to implement it with a laser, mirrors and a scatterer on a processor chip. The same chaos that makes the path unpredictable makes the light sensitive to the exact shape of the walls, and that is what a device key needs.
 
 This paper develops that proposal in three parts: the mathematics (Section~\ref{sec:math}), the design of the photonic integrated circuit (Section~\ref{sec:pic}), and simulation with implementation data (Section~\ref{sec:sim}). Section~\ref{sec:sec} treats the security claims. Our contributions are:
 \begin{itemize}
 \item an exact rule for the obstacle: in a hexagon of side $a$ every ray meets a centred disc if and only if $r\ge\tfrac34a$ (Theorem~\ref{thm:horizon}); no centred disc does this in a square or an equilateral triangle;
-\item to our knowledge the first proposal and the first design of a PIC random number source based on a Sinai billiard;
+\item to our knowledge the first proposal and the first design of a PIC based on a Sinai billiard;
 \item a second rule from corner-to-corner mixing, which together with the first fixes the design at $r=\blrOurs a$;
 \item measured limits of the billiard as an algorithm: cycle length in finite precision, and prediction from two outputs;
 \item an equiprobable amplitude and phase shift keying of the cavity field, read by balanced detectors;
 \item a wave solver with walls that cut the grid, checked against exact results, which compares light with rays in the same cavity;
+\item the number of secret bits that the walls of one chip hold, from \bpcopies{} simulated cavities and a reciprocity formula that replaces one simulation per chip by one per port;
+\item the conditions under which the chip repeats its key from $-40$ to $125\degC$;
 \item the entropy that is left when the attacker knows the cavity, and the effect of laser pumping on it;
 \item parts simulated in three dimensions, a checked layout, a noise budget and temperature corners of the chip;
-\item an architecture that separates physical entropy, device-specific mixing and standard post-processing, with a threat model for memory attacks.
+\item an architecture that keeps device key, physical entropy and standard post-processing apart, with a threat model for memory attacks.
 \end{itemize}
 
-\emph{Prior work.} A pseudo-random generator in software, which computes the collisions of a billiard, was published in 2017~\cite{charif17}. It has no optical implementation. Our claim to be first concerns the PIC. Requirements for chaos-based ciphers are collected in~\cite{al06}. Chaotic lasers~\cite{uchida08,kim21} and quantum noise~\cite{hcge17} give physical random bits at high rates. Optical scattering as a device-specific one-way function goes back to~\cite{pappu02}. A chaotic silicon cavity about 30~micrometres wide has been used as a physical unclonable function~\cite{grubel17,bosworth20}, and chaotic waves in silicon for key exchange~\cite{difalco19}. These are chaotic cavities on a chip, but not billiards with a closed obstacle rule, and not used as random number generators there. Wave chaos in cavities is reviewed in~\cite{cw15}.
+\emph{Prior work.} A pseudo-random generator in software, which computes the collisions of a billiard, was published in 2017~\cite{charif17}. It has no optical implementation. Our claim to be first concerns the PIC. Requirements for chaos-based ciphers are collected in~\cite{al06}. Chaotic lasers~\cite{uchida08,kim21} and quantum noise~\cite{hcge17} give physical random bits at high rates. Optical scattering as a device-specific one-way function goes back to~\cite{pappu02}. A chaotic silicon cavity about 30~micrometres wide has been used as a physical unclonable function~\cite{grubel17,bosworth20}, and chaotic waves in silicon for key exchange~\cite{difalco19}. A device key from a chaotic cavity is therefore not new. New here are the billiard with a rule for its obstacle, the coherent reading of the whole matrix, and the count of secret bits against an attacker who knows the design. Wave chaos in cavities is reviewed in~\cite{cw15}.
 
 \emph{Status.} Section~\ref{sec:math} is proved unless marked as a sketch, and the results of Section~\ref{sec:sim} are computed. Entries marked \assumed{} are assumptions. No chip has been fabricated, and there is no process for this chip; the layout follows assumed rules.
 
@@ -258,14 +260,14 @@ solves it with gain, up to small terms from the change of the wave number and fr
 The loss of our cavity corresponds to about \bpwallCm~cm$^{-1}$, walls included as in Section~\ref{sec:walls}. Silicon nitride has no gain at 940~nm. Erbium-doped nitride amplifiers~\cite{liu22} work near 1550~nm and need a waveguide of tens of centimetres, so their gain per length is far too small. A bonded III--V gain layer, as in hybrid lasers~\cite{fang06}, is the candidate. We computed the mode of a membrane with three wells of 8~nm, 20~nm above the film. The cavity uses the field normal to the chip, for which common compressively strained wells have little gain; wells under tension are needed~\cite{ahn88}. With 1500~cm$^{-1}$ in the wells\assumed{}, a membrane of 100~nm gives \bplayerThin~cm$^{-1}$ and one of 150~nm \bplayerThick~cm$^{-1}$, against about \bplayerNeed~cm$^{-1}$ for lasing. On this estimate only the thicker membrane can reach the threshold; gain below it still lengthens the life of the light. The membrane raises the effective index from \bpneff{} to between \bplayerIdxThin{} and \bplayerIdxThick{} and draws the light out of the film, so a pumped cavity needs its own design of walls and openings. The chip below is not pumped.
 
 \subsection{Three ways to use the chip}
-A passive cavity with fixed input gives a fixed output. Where uncertainty enters decides what the chip is (Table~\ref{tab:modes}). We make the entropy source the main mode.
+A passive cavity with fixed input gives a fixed output. Where uncertainty enters decides what the chip is (Table~\ref{tab:modes}). The device key is the main mode. The entropy source uses the same receiver without signal and supplies the random numbers that a protocol needs besides the key.
 
 \begin{table}[t]
 \caption{Modes of operation}\label{tab:modes}\centering\footnotesize
 \begin{tabular}{@{}L{1.45cm}L{2.15cm}L{4.2cm}@{}}\toprule
 Mode & Uncertainty from & What it needs\\\midrule
+Device key (PUF) & fabrication variation & repeatable output: wavelength lock, error correction~\cite{dodis08}; the output field of a linear cavity is linear in the input field and can be learned from enough pairs, as other device functions have been~\cite{ruhrmair10}, so nonlinearity or a hidden challenge is required~\cite{bosworth20}; we hide the challenge\\
 Entropy source & shot noise, laser phase noise & noise model, min-entropy estimate (SP 800-90B~\cite{sp90b}), health tests, conditioning\\
-Device key (PUF) & fabrication variation & repeatable output: wavelength lock, error correction~\cite{dodis08}; the output field of a linear cavity is linear in the input field and can be learned from enough pairs, as other device functions have been~\cite{ruhrmair10}, so nonlinearity or a hidden challenge is required~\cite{bosworth20}\\
 Seeded generator & secret seed only & the same repeatability, and cryptographic post-processing; no advantage over a standard generator in software\\\bottomrule
 \end{tabular}
 \end{table}
@@ -527,7 +529,7 @@ One reading needs a ring comparison, two sign bits, one magnitude comparison and
 Table~\ref{tab:bom} lists the parts. The sum of the assumed electrical figures is \bpmW~mW: \bpmWlaser~mW for the laser, \bpmWamp~mW for the amplifiers and \bpmWadc~mW for the converters, or \bppJ~pJ per bit of min-entropy without the hash. The heaters are off in the entropy mode. In the device-key mode they are a burden: with this field direction, one heater needs \bpheatP~mW for half a wave and warms its guide by \bpheatK~K for a full wave, so six use about \bpheatSix~W on average.
 
 \begin{table}[t]
-\caption{Bill of materials for one source. Basis: S simulated here, L from the literature, A assumed. No part has a vendor quotation}\label{tab:bom}\centering\footnotesize
+\caption{Bill of materials for one chip. Basis: S simulated here, L from the literature, A assumed. No part has a vendor quotation}\label{tab:bom}\centering\footnotesize
 \begin{tabular}{@{}L{2.45cm}cL{3.75cm}c@{}}\toprule
 Part & Count & Data & Basis\\\midrule
 Laser die, 940 nm & 1 & 20 mW, half of it coupled; must feed the field normal to the chip, so tensile wells, a die on its side or a rotator & A\\
@@ -543,8 +545,8 @@ Silicon photodiode & 40 & \bpresp~A/W, on oxide & L, A\\
 Amplifier & 20 & 5 k$\Omega$, 500 MHz, 5 mW & A\\
 Converter & 20 & 8 bits, 3 mW & A\\
 Symbols, health tests & 10 & \bpgates{} gates, \bpff{} flip-flops & S\\
-Wavelength lock & 1 & only for the device key & A\\
-Hash, DRBG & 1 & standard blocks~\cite{sp90a,sp90b,sp90c} & A\\\bottomrule
+Wavelength lock & 1 & to the cavity, within 3~GHz; not designed & A\\
+Error correction, hash, DRBG & 1 & standard blocks~\cite{sp90a,sp90b,sp90c} & A\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -553,10 +555,10 @@ Table~\ref{tab:corner} gives both modes from $-40$ to $125\degC$. The cavity is 
 
 \emph{Entropy mode.} The min-entropy stays between \bpHhot{} and \bpHcold{} bits. The amplifier noise grows with temperature and nothing else matters much. This mode passes at all corners.
 
-\emph{Device-key mode.} This mode fails at every corner but $25\degC$. With a free-running laser (0.07~nm/K\assumed) few symbols survive. Even at a fixed wavelength only \bplockCold\% are equal at $-40\degC$ and \bplockHot\% at $125\degC$. To keep 90\% of the symbols the light may drift by \bptolGHz~GHz, or the chip by \bptolK~K at a fixed wavelength. The laser must follow the cavity, not a fixed line. The matrices remain similar after several line widths because short paths carry much of the power; the symbols change nevertheless.
+\emph{Device-key mode.} With a laser that does not follow the cavity this mode fails at every corner but $25\degC$. If the laser runs free (0.07~nm/K\assumed) few symbols survive. Even at a fixed wavelength only \bplockCold\% are equal at $-40\degC$ and \bplockHot\% at $125\degC$. If the laser follows the cavity exactly, only the loss of the copper changes, and \bptrackCold\% and \bptrackHot\% are equal. The lock is therefore part of the design. It needs a reference in the same film, such as a small resonator, so that both shift alike; we have not simulated it. An error of the lock of 3, 10 and 30~GHz leaves \bplockEqThree\%, \bplockEqTen\% and \bplockEqThirty\% of the symbols equal, and 3~GHz correspond to \bplockK~K at a fixed wavelength.
 
 \begin{table*}[t]
-\caption{Temperature corners. Shift in line widths of the simulated cavity, similarity of the transfer matrix to the one at $25\degC$, and equal symbols for equal challenges (chance: 6\%); then the entropy mode}\label{tab:corner}\centering\footnotesize
+\caption{Temperature corners. Shift in line widths of the simulated cavity, similarity of the transfer matrix to the one at $25\degC$, and equal symbols for equal challenges (chance: 6\%), without a lock to the cavity; then the entropy mode}\label{tab:corner}\centering\footnotesize
 \begin{tabular}{ccccccccc}\toprule
  & \multicolumn{3}{c}{device key, laser free\assumed} & \multicolumn{3}{c}{device key, wavelength fixed} & \multicolumn{2}{c}{entropy mode}\\
 $^{\circ}$C & shift & similarity & equal (\%) & shift & similarity & equal (\%) & shot over other noise (dB) & bits of 4\\\midrule
@@ -564,46 +566,88 @@ $^{\circ}$C & shift & similarity & equal (\%) & shift & similarity & equal (\%) 
 \end{tabular}
 \end{table*}
 
-\emph{Process.} A film that is 5~nm thicker shifts the cavity by \bpfilmFive{} line widths and leaves \bpfilmFiveEq\% equal symbols. We also simulated copies whose corners and disc radius are displaced at random, one copy for each size of error. With a standard deviation of 5, 10 and 20~nm the similarity is \bpsimFive, \bpsimTen{} and \bpsimTwenty, and \bpeqFive\%, \bpeqTen\% and \bpeqTwenty\% of the symbols are equal; the order shows how much single copies scatter. The numerical method itself reaches only \bpgridEq\% equal symbols when its grid is shifted, so errors near 2~nm (\bpeqTwo\%) cannot be judged. Copies at normal tolerances thus differ, but not completely: a copy good to 5~nm predicts part of the key.
+\emph{Process.} A film that is 5~nm thicker shifts the cavity by \bpfilmFive{} line widths and leaves \bpfilmFiveEq\% equal symbols at a fixed wavelength. A laser that follows the cavity removes most of this shift, so we do not count film thickness as secret.
+
+\subsection{How much secret the walls hold}\label{sec:key}
+The secret is the $10\times6$ matrix $H$ that takes the six inputs to the ten readings. The guides outside the cavity add a phase to each row and column that drifts with temperature. We remove these phases and the total power, which leaves 104 real numbers. The attacker knows the design, its matrix and the statistics of the errors.
+
+\emph{Shape.} We simulated 16 chips for each size of error, with the twelve coordinates of the corners and the radius of the disc displaced at random (Table~\ref{tab:copies}). Two chips at 5~nm share \bppairFive\% of their symbols on average and \bppairMaxFive\% in the worst pair, far above the chance level of 6\%. Displacements of 20~nm bring this down to \bppairTwenty\%. The symbols thus differ, but there are only 13 numbers behind them. A rereading measures each to \bpresolve~nm or better, so they hold at most \bpshapeFive{} bits at 5~nm and \bpshapeTwenty{} at 20~nm. Larger errors of the shape hardly help.
+
+\begin{table}[t]
+\caption{Equal symbols of chips with displaced corners and disc, for equal challenges (16 chips each; chance: 6\%), and the most that the 13 displacements can hold}\label{tab:copies}\centering\footnotesize
+\begin{tabular}{@{}ccccc@{}}\toprule
+Error & chip and & two chips, & two chips, & secret\\
+(nm) & design (\%) & mean (\%) & largest (\%) & bits\\\midrule
+5 & \bpdesignFive & \bppairFive & \bppairMaxFive & \bpshapeFive\\
+10 & \bpdesignTen & \bppairTen & \bppairMaxTen & \bpshapeTen\\
+20 & \bpdesignTwenty & \bppairTwenty & \bppairMaxTwenty & \bpshapeTwenty\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Roughness.} Etched walls are also rough, and roughness has many more degrees of freedom. A wall displaced into the metal by a small $d(s)$ changes the transfer from feed $f$ to reading $p$ by
+\begin{equation}\label{eq:recip}
+\delta H_{pf}=\frac{i\omega}{2}\int d(s)\,g_p(s)\,g_f(s)\,ds ,
+\end{equation}
+where $g_q$ is the slope of the field at the wall for unit light in port $q$. This follows from reciprocity. Sixteen simulations, one per port, thus give the response to every small displacement. For twelve chips with 2~nm of roughness, simulated directly, \eqref{eq:recip} has the right size (ratio \bpkeyScale) and misses \bpkeyDiff\% of the change. We assume an exponential correlation over 50~nm\assumed{} and count only waves up to twice the wavenumber of the light.
+
+\emph{Bits.} We take the change of $H$ as a Gaussian signal and the error of a rereading as Gaussian noise. The secret then cannot exceed $\sum_k\tfrac12\log_2(1+\lambda_k/v)$ bits, with $\lambda_k$ the variances of the signal along its principal directions and $v$ the noise per direction. The noise contains the error of the lock, the change of the copper loss over the whole temperature range, and the shot and amplifier noise of \bpkeyFrames{} readings per feed at 1\% of the laser power. These \bpkeyAll{} frames take \bpkeyTime$\,\mu$s at the assumed rate. Table~\ref{tab:key} gives the result.
+
+\begin{table}[t]
+\caption{Upper limit of the secret bits of one cavity at one wavelength, for a laser that follows the cavity within 1 to 30~GHz}\label{tab:key}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccccccc@{}}\toprule
+Roughness & \multicolumn{4}{c}{roughness only} & \multicolumn{4}{c}{with 5 nm in shape}\\
+rms (nm)\assumed & 1 & 3 & 10 & 30 & 1 & 3 & 10 & 30\\\midrule
+\tabin{billiards_tab_key.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+With 1~nm of roughness and a lock within 3~GHz the limit is \bpkeyOne{} bits, which is above 128. A key of 256 bits is just within the limit at 2~nm (\bpkeyTwo{} bits), which leaves no reserve. The bits of cavities with independent walls add up, so a chip should have two or more; our layout has one. Correlation lengths of 20 and 100~nm change the \bpkeyTwo{} bits to \bpkeyLcShort{} and \bpkeyLcLong.
+
+Four warnings belong to these figures. (i) They are limits for an ideal code; a real error-correcting code and hash~\cite{dodis08} yield fewer bits. (ii) Displacements of 5~nm are no longer small: for the disc, 1~nm already deviates from \eqref{eq:recip} by \bpkeyDisc\%. (iii) A part of shape and roughness comes from the mask and repeats from chip to chip. If the whole shape is known to the attacker, the columns ``roughness only'' apply. At 1~nm they give \bproughOne{} bits, too few for a key of 128 bits from one cavity. (iv) With 2~nm of roughness alone, two chips still agree in \bpkeyRoughEq\% of the 4-bit symbols. The key must therefore be formed from the measured difference to the design, averaged over the frames, and not from single symbols.
 
 \section{Security}\label{sec:sec}
 \subsection{What may be claimed}
-A generator is judged by its entropy and by its cryptographic processing. We follow SP 800-90B for the noise source, SP 800-90A for the deterministic generator, and SP 800-90C~\cite{sp90c} for their combination. The cavity adds two things: it makes the noise and the signal of many readings depend on one physical object, and it provides a device-specific map that is hard to copy. It does not by itself give computational security.
+A device key is judged by three questions. Is it different in every chip? Section~\ref{sec:key} bounds the secret: up to \bpkeyOne{} bits per cavity with walls rough by 1~nm. Does it repeat? Yes from $-40$ to $125\degC$ if the laser follows the cavity, and not otherwise. Can it be learned? The cavity is linear, so whoever sees twelve pairs of input and raw output knows the matrix and every later answer. The chip is therefore a device key only, not a circuit that answers public challenges. The challenge is fixed inside the chip, the readings go through error correction and a hash, and only results of operations with the key leave it. Helper data for the error correction are public and cost secret bits.
+
+The entropy source is judged separately. We follow SP 800-90B for the noise source, SP 800-90A for the deterministic generator, and SP 800-90C~\cite{sp90c} for their combination. Here the cavity adds no entropy. In neither mode does it give computational security by itself.
 
 \subsection{Cold boot and other memory attacks}
 DRAM keeps its contents for seconds to minutes without power, longer when cooled, and keys can be read from it~\cite{halderman09}; memory scrambling did not stop this~\cite{yitbarek17}. Table~\ref{tab:threat} states where secrets are in our design.
 
 \begin{table}[t]
-\caption{Threat model for secrets of the random source. Basis as in Table~\ref{tab:bom}}\label{tab:threat}\centering\footnotesize
+\caption{Threat model for the device key and the random source. Basis as in Table~\ref{tab:bom}}\label{tab:threat}\centering\footnotesize
 \begin{tabular}{@{}L{1.55cm}L{2.8cm}L{2.75cm}c@{}}\toprule
 Attack & What helps & What remains & Basis\\\midrule
 Cold boot of DRAM & light in the cavity is gone in less than 1~ps; no seed file or entropy pool in DRAM; keys can be drawn when needed & keys that software copies to DRAM are as exposed as before & S, L\\
 Read-out of on-chip registers & raw symbols overwritten each frame; generator reseeded often & registers of ADC, hash and generator hold secrets for some cycles & A\\
 Disk or firmware theft & device key is not stored & helper data are public; the reading circuit can be used by whoever holds the chip & A\\
-Model building & challenge never leaves the chip; output is hashed & a linear cavity can be learned if raw input and output leak & S\\
-Constant light in the cavity & mean of each quadrature is subtracted & offset below 0.1 photon must be shown & S\\
-Light injection, cooling, supply & health tests, power monitor; entropy holds from $-40$ to $125\degC$ & injection needs a test on hardware & S, A\\
+Model building & challenge and readings never leave the chip; output is hashed & twelve leaked raw pairs reveal the key for ever & S\\
+Making a copy & walls would have to match to about \bpresolve~nm in shape and also in roughness & chips of one mask share a part of their errors & S, A\\
+Constant light in the cavity (entropy mode) & mean of each quadrature is subtracted & offset below 0.1 photon must be shown & S\\
+Light injection, cooling, supply & health tests, power monitor; entropy holds from $-40$ to $125\degC$, the key only with the lock & injection needs a test on hardware & S, A\\
 Electrical side channel & few digital steps before hashing & detectors and converters leak as other circuits do & A\\\bottomrule
 \end{tabular}
 \end{table}
 
-The advantage is real but narrow. The optical state cannot be frozen and read later, and nothing about it needs to be kept in memory. After detection, the numbers are electronic and need the usual protection. A complete defence keeps the whole key operation inside the chip.
+The advantage is real but narrow. With the power off the key exists only as the shape of the walls. The optical state cannot be frozen and read later, and nothing about it needs to be kept in memory. After detection, the numbers are electronic and need the usual protection. A complete defence keeps the whole key operation inside the chip.
 
 \subsection{Use in ML-KEM, elliptic curves and key sharing}
-ML-KEM~\cite{fips203} draws two 32-byte values for key generation and one for encapsulation from an approved generator, whose strength must match the parameter set. A few hundred bits per key are needed, so rate is no obstacle: one seed takes \bpframesSeed{} frames, or about 20~ns at the assumed frame rate.
+The device key can wrap other keys, so that these are stored only in encrypted form, or it can serve as the fixed secret from which a private key is derived. This fits ML-KEM, whose private key can be rebuilt from a 64-byte seed. That seed must come from an approved generator, so the device key should protect it and not replace it. ML-KEM~\cite{fips203} draws two 32-byte values for key generation and one for encapsulation from an approved generator, whose strength must match the parameter set. A few hundred bits per key are needed, so rate is no obstacle: one seed takes \bpframesSeed{} frames, or about 20~ns at the assumed frame rate.
 
 Elliptic-curve schemes need secret scalars and, for signatures, nonces, where a small bias can reveal the key. A good source removes that weakness. It does not protect against a quantum computer, which breaks the discrete logarithm itself~\cite{shor97}. Better random numbers do not change this, and long-lived secrets call for ML-KEM.
 
-For key sharing, two chips cannot produce the same key from their cavities, since no two cavities are alike. The source supplies the random input to a key-encapsulation protocol. The device key can serve to authenticate the chip after enrolment.
+For key sharing, two chips cannot produce the same key from their cavities, since no two cavities are alike. They share a key through an encapsulation protocol. The device key protects the private key that authenticates each chip, and the entropy mode supplies the random input.
 
 \subsection{From concept to product}
-Four questions decide whether this becomes a commercial chip. (i) \emph{Geometry.} The horizon rule and the corner rule fixed one shape. The space of polygons with obstacles is large, and the algebraic geometry behind Section~\ref{sec:math} organises it: orbit closures of translation surfaces are defined by linear equations in natural coordinates~\cite{emm15}, so special tables such as ours form a list that can be searched for better mixing at a given loss. (ii) \emph{Light source.} A bonded gain layer could serve as laser and as pump (Section~\ref{sec:pump}). (iii) \emph{Nonlinearity.} It is needed only for the device-key mode, where it must defeat the linear attack of Section~\ref{sec:entropy}. (iv) \emph{Qualification.} Health tests, a noise model and an entropy assessment under SP 800-90B are required for validation. These are directions, not results.
+Five questions decide whether this becomes a commercial chip. (i) \emph{Geometry.} The horizon rule and the corner rule fixed one shape. The space of polygons with obstacles is large, and the algebraic geometry behind Section~\ref{sec:math} organises it: orbit closures of translation surfaces are defined by linear equations in natural coordinates~\cite{emm15}, so special tables such as ours form a list that can be searched for better mixing at a given loss. (ii) \emph{Light source.} A bonded gain layer could serve as laser and as pump (Section~\ref{sec:pump}). (iii) \emph{Nonlinearity.} It would allow public challenges, because it could defeat the linear attack of Section~\ref{sec:entropy}; the hidden challenge used here does without it. (iv) \emph{Qualification.} The key needs measured statistics of real walls, over many chips, wafers and years; no simulation replaces them. For the entropy mode, health tests, a noise model and an entropy assessment under SP 800-90B are required for validation. (v) \emph{Lock.} The laser must follow the cavity within a few gigahertz, over $165$~K. These are directions, not results.
 
 \subsection{Other possible advantages}
 The mixing takes about a picosecond and no switching energy, and the ten readings are parallel. Removing or probing the metal walls changes the pattern, which may reveal tampering. The total cost is likely set by laser, converters and hash. In the budget of Section~\ref{sec:budget} the power goes to the laser, the amplifiers and the converters; the cavity needs none. Detection of tampering has not been quantified.
 
 \section{Conclusion}
-A Sinai billiard in a hexagon is a sound basis for a photonic random source if it is used for what it does. The disc must have at least three quarters of the side as radius, or some light never meets it; it should not be much larger, or the corners separate. Orbits of the ideal billiard almost never repeat, but orbits in a computer do, light in the cavity dies after about \bpwallNc{} reflections, and raw outputs can be predicted. The secure use is a physical entropy source, read by equiprobable keying and followed by standard conditioning, for ML-KEM keys, for elliptic-curve scalars while these are in use, and for key sharing by encapsulation. Its state does not exist in memory, which removes one target of cold boot attacks and leaves others. Wave simulation confirms the ray picture for bundles of rays and shows where the entropy comes from: from quantum noise, not from the cavity. The layout and the corners show what the chip needs: diodes in silicon on oxide, laser light with its field normal to the chip, and subtraction of the light that the tap lets through. With these, the entropy mode holds from $-40$ to $125\degC$. The device key does not, unless the laser follows the cavity. Three-dimensional simulation showed that metal walls lose more light than Fresnel's formula says; a nitride film of 0.5$\um$ recovers enough reflections for the light to spread. The next steps are a simulation of the whole cavity in three dimensions, a process and a test chip.
+A Sinai billiard in a hexagon can serve as a device key on a photonic chip, within limits that we can state. The disc must have at least three quarters of the side as radius, or some light never meets it; it should not be much larger, or the corners separate. Light then lasts for about \bpwallNc{} reflections, just enough to reach all corners. The matrix that takes the inputs to the outputs differs from chip to chip, but fewer secrets are behind it than its 60 complex entries suggest. Errors in the shape give at most \bpshapeFive{} bits at 5~nm. Rough walls raise the limit to \bpkeyOne{} bits at 1~nm, of which \bproughOne{} remain if chips of one mask share their shape. A key of 128 bits is thus at the edge of what one cavity can hold, and a chip should have two or more. The key repeats from $-40$ to $125\degC$ only if the laser follows the cavity, and it stays secret only if raw readings never leave the chip, because the cavity is linear.
+
+Without signal the same receiver is an entropy source, whose randomness comes from quantum noise and not from the cavity. Together the two modes supply what ML-KEM and elliptic-curve protocols need inside the chip, and with the power off no secret is left in memory. The next steps are the wavelength lock, measured roughness of real walls, the whole cavity in three dimensions, a process and a test chip.
 
 \section*{Acknowledgment}
 The authors used an AI system for programming, simulation and drafting.
