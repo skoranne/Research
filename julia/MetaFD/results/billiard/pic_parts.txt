@@ -1,11 +1,11 @@
 # parts
-Top-view model, E normal to the chip: core index 1.7258, guide 0.45 um, oxide 1.452. Loss out of the plane is not in it: losses are lower bounds.
-  split2   step 0.030 um: loss 0.16 dB, strongest over weakest output 0.00 dB, reflection -45 dB, field left 7e-05
-  split2   step 0.020 um: loss 0.16 dB, strongest over weakest output 0.00 dB, reflection -45 dB, field left 6e-05
-  split6   step 0.030 um: loss 0.19 dB, strongest over weakest output 0.37 dB, reflection -50 dB, field left 2e-03
-  split6   step 0.020 um: loss 0.19 dB, strongest over weakest output 0.39 dB, reflection -49 dB, field left 2e-03
-  split10  step 0.030 um: loss 0.23 dB, strongest over weakest output 0.25 dB, reflection -51 dB, field left 1e-03
-  coupler  step 0.030 um: loss 0.15 dB, strongest over weakest output 0.90 dB, reflection -65 dB, field left 4e-03
-  coupler  step 0.020 um: loss 0.15 dB, strongest over weakest output 0.89 dB, reflection -60 dB, field left 3e-03
-  step 0.030 um: 90-degree bend 0.037 dB; crossing 0.096 dB, side arm -48 dB, back -45 dB; opening in the wall: reflection 0.0012, overlap with the assumed port mode 0.919
-  step 0.020 um: 90-degree bend 0.039 dB; crossing 0.095 dB, side arm -48 dB, back -49 dB; opening in the wall: reflection 0.0010, overlap with the assumed port mode 0.919
+Top-view model, E normal to the chip: core index 1.8718, guide 0.38 um, oxide 1.452. Loss out of the plane is not in it: losses are lower bounds.
+  split2   step 0.030 um: loss 0.06 dB, strongest over weakest output 0.02 dB, reflection -49 dB, field left 5e-05
+  split2   step 0.020 um: loss 0.06 dB, strongest over weakest output 0.00 dB, reflection -49 dB, field left 5e-05
+  split6   step 0.030 um: loss 0.25 dB, strongest over weakest output 0.49 dB, reflection -55 dB, field left 7e-04
+  split6   step 0.020 um: loss 0.25 dB, strongest over weakest output 0.50 dB, reflection -52 dB, field left 6e-04
+  split10  step 0.030 um: loss 0.25 dB, strongest over weakest output 0.69 dB, reflection -60 dB, field left 1e-03
+  coupler  step 0.030 um: loss 0.08 dB, strongest over weakest output 0.07 dB, reflection -72 dB, field left 3e-03
+  coupler  step 0.020 um: loss 0.09 dB, strongest over weakest output 0.06 dB, reflection -63 dB, field left 3e-03
+  step 0.030 um: 90-degree bend 0.016 dB; crossing 0.021 dB, side arm -47 dB, back -44 dB; opening in the wall: reflection 0.0004, overlap with the assumed port mode 0.946
+  step 0.020 um: 90-degree bend 0.012 dB; crossing 0.019 dB, side arm -47 dB, back -45 dB; opening in the wall: reflection 0.0003, overlap with the assumed port mode 0.946

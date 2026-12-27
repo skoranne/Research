@@ -4,7 +4,7 @@
 # gain and entropy need ports; raywave needs `96_billiard.jl lyapunov`. Writes results/billiard/<section>.txt and keys_<section>.toml; `tex` turns them into
 # LaTeX/billiards_wave_numbers.tex, tables and LaTeX/data/billiards_*.dat. Run the sections separately: on a busy 8-core machine with
 # 4 to 9 threads each, exact, levels, gain and nist take 3 to 5 min, ports 8, kerr about 15, raywave about 30 (most of it for the shortest wavelength), the others below 1.
-# Units: side = 1, index of the medium = 1; one unit of time is 30 um x 2.083 / c = 0.21 ps for the group. Two-dimensional model with the effective index.
+# Units: side = 1, index of the medium = 1; one unit of time is 30 um x 2.139 / c = 0.21 ps for the group. Two-dimensional model with the effective index.
 ENV["GKSwstype"] = "100"
 using MetaFD, Printf, TOML, Random, Statistics, FFTW, SpecialFunctions, JLD2, KernelAbstractions, Plots
 for f in ("billiard.jl", "billiard_wave.jl", "billiard_nist.jl"); include(joinpath(@__DIR__, "..", "src", f)); end
@@ -15,7 +15,7 @@ function section(f, name)
 end
 keysof(n) = TOML.parsefile(joinpath(OUT, "keys_$n.toml"))
 tmap(f, xs) = (o = Vector{Any}(undef, length(xs)); Threads.@threads :dynamic for i in eachindex(xs); o[i] = f(xs[i]); end; [o...])
-const LAM0 = 0.94; const NEFF = 1.726; const NG = 2.083; const SIDE = 30.0; const LAM = LAM0 / NEFF / SIDE; const OM = 2π / LAM; const NM = bl_metal_n(:Cu, LAM0); const WALL = bw_metal(NEFF, NM, OM)
+const LAM0 = 0.94; const NEFF = 1.872; const NG = 2.139; const SIDE = 30.0; const LAM = LAM0 / NEFF / SIDE; const OM = 2π / LAM; const NM = bl_metal_n(:Cu, LAM0); const WALL = bw_metal(NEFF, NM, OM)
 const T76 = bl_regular(6, 0.76); const PW = 1 / SIDE
 const FEEDS = [BWPort(k + 0.22, PW) for k in 0:5]; const READS = [[BWPort(k + 0.78, PW) for k in 0:5]; [BWPort(k + 0.40, PW) for k in (0, 1, 3, 4)]]; const PORTS = [FEEDS; READS]
 fit(x, y) = (m = mean(x); b = sum((x .- m) .* (y .- mean(y))) / sum(abs2, x .- m); (b, mean(y) - b * m))
@@ -158,7 +158,7 @@ kerr() = section("kerr") do say, K
     function run1(χ); C = BWCavity(T76, LAM / 11; wall = WALL, ports = PORTS, chi = χ); S = BWState(C); o = zeros(16); a = zeros(16); n = round(Int, 10 / C.dt); Y = zeros(n, 10); m = 0.0; id = findall(vec(C.G.inside))
         for i in 1:n; t = (i - 1) * C.dt; a[1] = exp(-((t - 2) / 0.75)^2) * cos(OM * (t - 2)); bw_step!(S, C, a, o); Y[i, :] = o[7:16]; if i % 50 == 0; e = mean(((S.u[I] - S.um[I]) / C.dt)^2 for I in id); m = max(m, e); end; end; Y, m; end
     y0, e0 = run1(0.0); for d in (1e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2); y, e = run1(d / 0.75 / e0); push!(D, 0.75d / 0.75 / e0 * e); push!(Q, abs(dot(y, y0)) / norm(y) / norm(y0)); say(@sprintf("  dn/n = %.1e: similarity %.4f, intensity in nitride %.1e W/cm2", D[end], Q[end], D[end] * NEFF / n2 / 1e4)); end
-    K["dn"] = D; K["sim"] = Q; i = findfirst(<(0.5), Q); K["half"] = i === nothing ? NaN : exp(log(D[i-1]) + (0.5 - Q[i-1]) / (Q[i] - Q[i-1]) * log(D[i] / D[i-1])); K["half_W"] = K["half"] * NEFF / n2 / 1e4; K["power_W"] = K["half_W"] * 1e4 * 30e-6 * 0.3e-6
+    K["dn"] = D; K["sim"] = Q; i = findfirst(<(0.5), Q); K["half"] = i === nothing ? NaN : exp(log(D[i-1]) + (0.5 - Q[i-1]) / (Q[i] - Q[i-1]) * log(D[i] / D[i-1])); K["half_W"] = K["half"] * NEFF / n2 / 1e4; K["power_W"] = K["half_W"] * 1e4 * 30e-6 * 0.5e-6
     say(@sprintf("  similarity one half at dn/n = %.1e, that is %.1e W/cm2 in nitride (n2 = %.1e m2/W)", K["half"], K["half_W"], n2)); C = BWCavity(T76, LAM / 11; chi = 3e-3 / 0.375 / OM^2); p = bw_pulse(0.4375, 0.7578, cos(0.7), sin(0.7), 0.04, 0.05, LAM); S = BWState(C, (x, y) -> p(x, y, 0.0), (x, y) -> p(x, y, -C.dt)); e0 = bw_energy(S, C); m = 0.0
     for i in 1:3000; bw_step!(S, C); i % 500 == 0 && (m = max(m, abs(bw_energy(S, C) / e0 - 1))); end; K["drift"] = m; say(@sprintf("  mirror cavity with Kerr medium, 3000 steps: relative change of the energy %.1e", m))
 end

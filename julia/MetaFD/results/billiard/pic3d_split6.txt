@@ -1,3 +1,3 @@
 # split6
-  h 0.05, hz 0.05: loss [0.226], spread [0.1435], back -53.03, outputs [0.1551, 0.16, 0.1598, 0.1596, 0.16, 0.1548], field left 2e-03; 16 M cells, 5910 steps, 141 s
-  h 0.04, hz 0.0375: loss [0.2188], spread [0.1791], back -52.1865, outputs [0.1551, 0.1606, 0.1604, 0.1605, 0.1601, 0.1541], field left 2e-03; 33 M cells, 7555 steps, 483 s
+  h 0.05, hz 0.05: loss [0.3123], spread [0.1044], back -64.8993, outputs [0.1564, 0.1563, 0.1527, 0.1527, 0.1563, 0.1564], field left 5e-03; 19 M cells, 6681 steps, 229 s
+  h 0.04, hz 0.041666666666666664: loss [0.2926], spread [0.0953], back -76.2362, outputs [0.1569, 0.1578, 0.1547, 0.1543, 0.1563, 0.1548], field left 5e-03; 36 M cells, 8241 steps, 585 s

@@ -1,18 +1,18 @@
 # walls
 Film mode at a copper wall, degrees from the normal: Fresnel with the film index | wall that never ends | wall that ends 0.1 um above and below the film
-    0: 0.958 | 0.909 | 0.754
-   15: 0.960 | 0.903 | 0.752
-   30: 0.964 | 0.885 | 0.751
-   45: 0.971 | 0.847 | 0.778
-   55: 0.976 | 0.772 | 0.863
-   60: 0.979 | 0.647 | 0.951
-   70: 0.986 | 0.966 | 0.977
-   80: 0.993 | 0.985 | 0.988
-Mean over the directions of a chaotic cavity: Fresnel 0.9673; wall without end 0.8798; ending 0.5, 0.3, 0.1, 0 um above the film: 0.8804, 0.8638, 0.7966, 0.7118. Oxide takes light up to 57 degrees, the surface wave of the copper (index 1.496) at 60
-Collisions from the mean reflectance and the ports: 5.9 instead of 12.2
-  film of 0.2 um: mean reflectance 0.904, 6.9 collisions
-  film of 0.3 um: mean reflectance 0.880, 5.9 collisions
-  film of 0.4 um: mean reflectance 0.915, 7.5 collisions; what turns into the other field direction, which such a film also guides, is counted as lost
-  film of 0.5 um: mean reflectance 0.933, 8.6 collisions; what turns into the other field direction, which such a film also guides, is counted as lost
-  film of 0.6 um: mean reflectance 0.942, 9.3 collisions; what turns into the other field direction, which such a film also guides, is counted as lost
-Extra loss 0.383 per side. Decay 0.808 instead of 0.425 per side (269 /cm); light lasts 5.4 instead of 10.3 collisions; light at the readings x 0.38; 90 % of the symbols kept within 28.0 GHz; similarity of the transfer matrix at the carrier to the one with the smaller loss 0.97
+    0: 0.955 | 0.944 | 0.925
+   15: 0.957 | 0.942 | 0.919
+   30: 0.962 | 0.937 | 0.898
+   45: 0.969 | 0.930 | 0.863
+   55: 0.975 | 0.937 | 0.961
+   60: 0.978 | 0.974 | 0.974
+   70: 0.985 | 0.918 | 0.760
+   80: 0.992 | 0.980 | 0.978
+Mean over the directions of a chaotic cavity: Fresnel 0.9652; wall without end 0.9283; ending 0.5, 0.3, 0.1, 0 um above the film: 0.9282, 0.9269, 0.9064, 0.8613. Oxide takes light up to 51 degrees, the surface wave of the copper under oxide (index 1.496) at 53; lowest reflectance 0.21 at 65.5 degrees, a wave with index 1.703 along the wall
+Collisions from the mean reflectance and the ports: 8.3 instead of 11.9
+A film above 0.336 um also guides a mode with the field in the plane; what a wall turns into it is counted as lost
+  film of 0.3 um: mean reflectance 0.882, 6.0 collisions, into the second mode 0.000
+  film of 0.4 um: mean reflectance 0.910, 7.2 collisions, into the second mode 0.000
+  film of 0.5 um: mean reflectance 0.928, 8.3 collisions, into the second mode 0.012
+  film of 0.6 um: mean reflectance 0.939, 9.1 collisions, into the second mode 0.009
+Extra loss 0.161 per side. Decay 0.594 instead of 0.433 per side (198 /cm); light lasts 7.4 instead of 10.1 collisions; light at the readings x 0.63; 90 % of the symbols kept within 31.4 GHz; similarity of the transfer matrix at the carrier to the one with the smaller loss 0.99

@@ -1,6 +1,6 @@
 # Sinai billiard in a hexagonal photonic cavity (src/billiard.jl), stage 1: everything on the ray side and the scales of the cavity.
 #   julia -t auto --project=. scripts/96_billiard.jl [horizon|lyapunov|uniform|light|memory|precision|predict|sts|apsk|poster|tex|all]
-# Each section takes under a minute on 8 threads and writes results/billiard/<section>.txt and keys_<section>.toml; `tex` turns the keys into
+# `memory` needs keys_pic_walls.toml of `98_billiard_pic.jl walls`. Each section takes under a minute on 8 threads and writes results/billiard/<section>.txt and keys_<section>.toml; `tex` turns the keys into
 # LaTeX/billiards_numbers.tex, LaTeX/billiards_tab_*.tex and LaTeX/data/billiards_*.dat. No wave simulation here (stage 2).
 using MetaFD, Printf, TOML, Random, Statistics, FFTW, SpecialFunctions
 for f in ("fdtd2d_te.jl", "pic2d.jl", "billiard.jl"); include(joinpath(@__DIR__, "..", "src", f)); end
@@ -58,7 +58,8 @@ memory() = section("memory") do say, K
     say("   lag   ", join([@sprintf("r = %.2f: |p|   corner  ", r) for r in rs])); for (i, n) in enumerate(ns); say(@sprintf("  %4d   ", n), join([@sprintf("   %+.5f  %+.5f  ", K["p"][j][i], K["u"][j][i]) for j in eachindex(rs)])); end
     K["corner_time"] = map(5:7) do j; x = K["u"][j]; i = findall(k -> ns[k] >= 4 && x[k] > 0.02, eachindex(ns)); -1 / (([ones(length(i)) ns[i]] \ log.(x[i]))[2]); end
     say("  decay length of the corner signal in wall collisions (exponential fit above 0.02): ", join([@sprintf("%.2f: %.0f", r, c) for (r, c) in zip(rs[5:7], K["corner_time"])], ", "))
-    L = keysof("light"); q = 1 / L["bounces"][3]; K["share"] = tmap(r -> bl_corner_share(bl_regular(6, r), q; n = 400_000), rs); say(@sprintf("  light that enters anywhere in one corner region and ends with probability %.3f per collision: share per corner, the entry first", q)); for (r, x) in zip(rs, K["share"]); say(@sprintf("    r = %.2f: ", r), join([@sprintf("%.3f", v) for v in x], "  ")); end
+    q = 1 / keysof("pic_walls")["Nc"];      # life with the loss of the copper walls in three dimensions (98_billiard_pic walls), not by Fresnel's formula
+    K["share_q"] = q; K["share"] = tmap(r -> bl_corner_share(bl_regular(6, r), q; n = 400_000), rs); say(@sprintf("  light that enters anywhere in one corner region and ends with probability %.3f per collision: share per corner, the entry first", q)); for (r, x) in zip(rs, K["share"]); say(@sprintf("    r = %.2f: ", r), join([@sprintf("%.3f", v) for v in x], "  ")); end
 end
 
 precision() = section("precision") do say, K
@@ -94,7 +95,7 @@ light() = section("light") do say, K
     ne(n1, tk, lam) = pic_slab_mode(n1, lam < 1 ? 1.452 : 1.444, tk, lam; pol = :H).neff
     ng(f, lam; d = 1e-3) = f(lam) - lam * (f(lam + d) - f(lam - d)) / 2d
     sin_n(l) = sqrt(1 + 3.0249 / (1 - (0.1353406 / l)^2) + 40314 / (1 - (1239.842 / l)^2)); si_n(l) = sqrt(11.6858 + 0.939816 / l^2 + 0.00810461 * 1.1071^2 / (l^2 - 1.1071^2))     # Luke 2015; Li / Salzberg form
-    C = [("SiN 0.40 um, 1550 nm, Cu", sin_n, 0.40, 1.55, :Cu, 2.45e-5, "Ge-on-Si"), ("SiN 0.40 um, 1550 nm, Al", sin_n, 0.40, 1.55, :Al, 2.45e-5, "Ge-on-Si"), ("SiN 0.30 um, 940 nm, Cu", sin_n, 0.30, 0.94, :Cu, 2.45e-5, "silicon"), ("Si 0.22 um, 1550 nm, Cu", si_n, 0.22, 1.55, :Cu, 1.8e-4, "Ge-on-Si")]
+    C = [("SiN 0.40 um, 1550 nm, Cu", sin_n, 0.40, 1.55, :Cu, 2.45e-5, "Ge-on-Si"), ("SiN 0.40 um, 1550 nm, Al", sin_n, 0.40, 1.55, :Al, 2.45e-5, "Ge-on-Si"), ("SiN 0.50 um, 940 nm, Cu", sin_n, 0.50, 0.94, :Cu, 2.45e-5, "silicon"), ("Si 0.22 um, 1550 nm, Cu", si_n, 0.22, 1.55, :Cu, 1.8e-4, "Ge-on-Si")]
     L = keysof("lyapunov"); t = bl_regular(6, R1); lyap = L["len"][findfirst(==(R1), L["r"])]; a = 30.0; w = 16.0; K["side"] = a; K["ports"] = 16; K["port_width"] = w / 16; K["names"] = first.(C)
     say(@sprintf("Cavity: side %.0f um, disc radius %.1f um, 16 ports of %.0f um.", a, R1 * a, w / 16))
     for (nm, f, tk, lam, m, dn, det) in C

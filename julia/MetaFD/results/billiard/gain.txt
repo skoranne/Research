@@ -1,14 +1,15 @@
 # gain
-Pumped medium with power gain g per side. Losses 0.425 per side = 142 /cm at a side of 30 um; the slowest decay seen is 0.303: lasing starts near there.
+Pumped medium with power gain g per side. Losses 0.433 per side = 144 /cm at a side of 30 um; the slowest decay seen is 0.314: lasing starts near there.
   check: simulated response with g = 0.2 against exp(g t / 2) x the response without gain, eight sides: relative difference 1.1e-03
-  g = 0.00 (   0 /cm): light lasts 10 collisions, mean power at the readings x 1.00, frequency that halves the pattern correlation 0.422, similarity to the pattern without gain 1.00
-  g = 0.05 (  17 /cm): light lasts 12 collisions, mean power at the readings x 1.19, frequency that halves the pattern correlation 0.422, similarity to the pattern without gain 1.00
-  g = 0.10 (  33 /cm): light lasts 13 collisions, mean power at the readings x 1.44, frequency that halves the pattern correlation 0.317, similarity to the pattern without gain 0.99
-  g = 0.15 (  50 /cm): light lasts 16 collisions, mean power at the readings x 1.80, frequency that halves the pattern correlation 0.317, similarity to the pattern without gain 0.97
-  g = 0.20 (  67 /cm): light lasts 19 collisions, mean power at the readings x 2.35, frequency that halves the pattern correlation 0.211, similarity to the pattern without gain 0.93
+  g = 0.00 (   0 /cm): light lasts 10 collisions, mean power at the readings x 1.00, frequency that halves the pattern correlation 0.458, similarity to the pattern without gain 1.00
+  g = 0.05 (  17 /cm): light lasts 11 collisions, mean power at the readings x 1.19, frequency that halves the pattern correlation 0.458, similarity to the pattern without gain 1.00
+  g = 0.10 (  33 /cm): light lasts 13 collisions, mean power at the readings x 1.45, frequency that halves the pattern correlation 0.344, similarity to the pattern without gain 0.99
+  g = 0.15 (  50 /cm): light lasts 15 collisions, mean power at the readings x 1.81, frequency that halves the pattern correlation 0.344, similarity to the pattern without gain 0.98
+  g = 0.20 (  67 /cm): light lasts 19 collisions, mean power at the readings x 2.36, frequency that halves the pattern correlation 0.229, similarity to the pattern without gain 0.95
+  g = 0.25 (  83 /cm): light lasts 24 collisions, mean power at the readings x 3.32, frequency that halves the pattern correlation 0.229, similarity to the pattern without gain 0.88
 Saturation: narrow-band pulse (length 4 sides) in feed 1, g = 0.2, local saturation. Peak input over saturation level, energy gain at the readings, similarity to the unsaturated output
-       0: 1.718  1.0000
-       1: 1.595  0.9997
-      10: 1.315  0.9958
-     100: 1.093  0.9852
-    1000: 1.018  0.9768
+       0: 1.883  1.0000
+       1: 1.743  0.9998
+      10: 1.414  0.9964
+     100: 1.132  0.9863
+    1000: 1.027  0.9780

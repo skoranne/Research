@@ -1,2 +1,2 @@
 # hybrid
-  hybrid, step 0.030 um: loss 0.30 / 0.30 dB (signal / reference), quadratures -5.9 degrees from 90, gain ratio 0.988, reference left after subtraction -0.073 / 0.035, efficiency 0.928, reflection -47 dB
+  hybrid, step 0.030 um: loss 0.27 / 0.30 dB (signal / reference), quadratures -4.6 degrees from 90, gain ratio 1.029, reference left after subtraction -0.033 / 0.032, efficiency 0.936, reflection -50 dB

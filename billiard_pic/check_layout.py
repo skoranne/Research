@@ -47,10 +47,10 @@ def wiring(P, J):
         for x, t in ((x0, p), (x1, q)): ok += m1(x, y) == pad[t]; m1(x, y) == pad[t] or err.append(f"heater {h} not on {t}")
     return err, ok
 def heaters(P, J):
-    err = []; g = pieces(P[1, 0]); bb = [p.bounding_box() for p in g]
+    err = []; g = pieces(P[1, 0]); bb = [p.bounding_box() for p in g]; a, b = J["guide_width"] / 2 - 0.025, J["guide_width"] / 2 + 0.035      # just inside and just outside the edges
     for h, (x0, x1, y, _, _) in J["heaters"].items():
         for x in np.linspace(x0 + 5, x1 - 5, 61):
-            if not (where(g, bb, x, y + 0.2) and where(g, bb, x, y - 0.2) and not where(g, bb, x, y + 0.26) and not where(g, bb, x, y - 0.26)): err.append(f"heater {h} off its guide at {x:.0f}"); break
+            if not (where(g, bb, x, y + a) and where(g, bb, x, y - a) and not where(g, bb, x, y + b) and not where(g, bb, x, y - b)): err.append(f"heater {h} off its guide at {x:.0f}"); break
     return err
 def rules(f):
     if not os.path.exists(KL): return None
@@ -71,7 +71,7 @@ def plant(P, how):
     if how == "metal open": cut((11, 0), 800, 0, 806, 700)
     if how == "metal short": add((11, 0), 900, 500, 904, 600)
     if how == "missing cut": Q[12, 0].pop(10)
-    if how == "heater shifted": Q[1, 0] = [p.copy() for p in Q[1, 0]]; cut((1, 0), -400, 74, -390, 76); add((1, 0), -400.1, 75.175, -389.9, 75.625)
+    if how == "heater shifted": Q[1, 0] = [p.copy() for p in Q[1, 0]]; cut((1, 0), -400, 74, -390, 76); add((1, 0), -400.1, 75.4 - J["guide_width"] / 2, -389.9, 75.4 + J["guide_width"] / 2)
     if how == "guides too close": add((1, 0), -300, 125.6, -260, 126.05)
     return Q
 if __name__ == "__main__":

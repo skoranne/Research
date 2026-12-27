@@ -1,5 +1,9 @@
 # oblique
-Film mode at a copper wall without end, share reflected into the film mode: second-order Yee code at steps of 20, 10, 5 nm across the wall (CPU, 12 min), linear limit of the last two, matching of the waves
-   0.0 degrees: 0.9371, 0.9248, 0.9173; limit 0.9097; matching 0.9097
-  45.0 degrees: 0.9159, 0.8851, 0.8646; limit 0.8440; matching 0.8473
-  57.5 degrees: 0.8605, 0.7986, 0.7503; limit 0.7020; matching 0.6966
+Film mode at a copper wall without end, share reflected into the film mode: second-order Yee code at steps of 20, 10, 5 nm across the wall (CPU, 40 min with the scan), linear limit of the last two, matching of the waves
+   0.0 degrees: 0.9518, 0.9478, 0.9463; limit 0.9447; matching 0.9439
+  45.0 degrees: 0.9502, 0.9405, 0.9352; limit 0.9298; matching 0.9297
+The narrow dip where the light couples to a wave bound to the copper: its place moves with the grid
+  step 20 nm: 60: 0.988, 61: 0.524, 62: 0.868, 63: 0.919, 64: 0.959
+  step 10 nm: 61: 0.935, 62: 0.686, 63: 0.432, 64: 0.848, 65: 0.899
+  step  5 nm: 63: 0.694, 64: 0.302, 65: 0.714, 66: 0.852
+  matching: lowest 0.213 at 65.5 degrees

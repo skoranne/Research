@@ -5,8 +5,8 @@ using MetaFD, Random, Statistics, LinearAlgebra, SpecialFunctions, TOML
 addon("fdtd2d_te.jl"); addon("pic2d.jl"); addon("pic_trans.jl"); addon("billiard.jl"); addon("billiard_wave.jl"); addon("billiard_pic.jl")
 
 @testset "chip: boxes by mode propagation" begin
-    n1, n2 = bp_neff(), bp_ox(); @test n1 ≈ 1.7258 atol = 1e-4; @test 1.5e-5 < (bp_neff(0.94, 125.0) - n1) / 100 < 2.45e-5 && bp_neff(0.95) < n1
-    a, b = (pic_slab_mode(n1, n2, 0.95, 0.94; pol = :E, m).neff for m in 0:1); @test isnan(pic_slab_mode(n1, n2, 0.95, 0.94; pol = :E, m = 2).neff); Lp = 0.94 / 2(a - b); S = bp_mmi_map(0.95, [0.0, 2Lp, Lp], [-0.2, 0.2], [-0.2, 0.2]; wa = 0.45)      # two modes: bar at 2 L, crossed at L
+    n1, n2 = bp_neff(), bp_ox(); @test n1 ≈ 1.8718 atol = 1e-4; @test bp_neff(; t = 0.3) ≈ 1.7258 atol = 1e-4; @test 1.5e-5 < (bp_neff(0.94, 125.0) - n1) / 100 < 2.5e-5 && bp_neff(0.95) < n1
+    a, b = (pic_slab_mode(n1, n2, 0.7, 0.94; pol = :E, m).neff for m in 0:1); @test isnan(pic_slab_mode(n1, n2, 0.7, 0.94; pol = :E, m = 2).neff); Lp = 0.94 / 2(a - b); S = bp_mmi_map(0.7, [0.0, 2Lp, Lp], [-0.15, 0.15], [-0.15, 0.15]; wa = 0.35)      # two modes: bar at 2 L, crossed at L
     P = abs2.(S); @test P[1, 1, 2] ≈ P[1, 1, 1] rtol = 1e-9; @test P[2, 1, 3] ≈ P[1, 1, 1] rtol = 1e-6; @test S[:, :, 1] ≈ transpose(S[:, :, 1])
     for k in (:split6, :split10, :split2, :coupler, :hybrid); e = bp_ends(k); s = bp_mmi_map(BP[k].W, [BP[k].L], e...)[:, :, 1]; @test all(0.85 .< vec(sum(abs2, s; dims = 1)) .<= 1.0); end
     s = bp_mmi_map(BP.split6.W, [BP.split6.L], bp_ends(:split6)...)[:, 1, 1]; q = bp_split(s); @test s ≈ reverse(s) rtol = 1e-6; c = bp_mmi_map(BP.coupler.W, [BP.coupler.L], bp_ends(:coupler)...)[:, :, 1]; @test abs(abs(rad2deg(angle(c[1, 1] / c[2, 1]))) - 90) < 3
@@ -17,11 +17,11 @@ addon("fdtd2d_te.jl"); addon("pic2d.jl"); addon("pic_trans.jl"); addon("billiard
 end
 
 @testset "chip: FDTD of the parts" begin
-    b = -10log10(bp_bend(5.0; h = 0.04)); @test b ≈ 2.4026 rtol = 0.03                                                        # pic2d.jl, compact scheme: 2.4026 dB
-    @test 10log10(1 / bp_bend(10.0; h = 0.04)) ≈ 0.3297 rtol = 0.15                                                         # pic2d.jl: 0.3297 dB
+    old = (wg = 0.45, n1 = bp_neff(; t = 0.3), h = 0.04); b = -10log10(bp_bend(5.0; old...)); @test b ≈ 2.4026 rtol = 0.03                                                        # pic2d.jl, compact scheme: 2.4026 dB for a guide of 0.45 um in a film of 0.3 um
+    @test 10log10(1 / bp_bend(10.0; old...)) ≈ 0.3297 rtol = 0.15                                                         # pic2d.jl: 0.3297 dB
     e = bp_ends(:split2); q = bp_mmi(BP.split2.W, BP.split2.L, e...; h = 0.04); s = abs2.(q.S[:, 1]); m = bp_mmi_map(BP.split2.W, [BP.split2.L], e...)[:, 1, 1]
     @test s[1] ≈ s[2] rtol = 1e-2; @test 0.94 < sum(s) < 1 && abs(sum(s) - sum(abs2, m)) < 0.05 && q.R[1] < 1e-3 && q.residual < 1e-2
-    x = bp_crossing(BP.cross.wc, BP.cross.Lt; BP.cross.Lb, h = 0.04); @test x.through > 0.96 && x.side < 1e-4 && x.back < 1e-3; p = bp_port(; w = 1.0, h = 0.04); @test p.back < 5e-3; @test p.overlap ≈ 0.9194 atol = 1e-3
+    x = bp_crossing(BP.cross.wc, BP.cross.Lt; BP.cross.Lb, h = 0.04); @test x.through > 0.98 && x.side < 1e-4 && x.back < 1e-3; p = bp_port(; w = 1.0, h = 0.04); @test p.back < 5e-3; @test p.overlap ≈ 0.9463 atol = 1e-3
     golden("billiard_pic", "bend5_dB" => b, "split2_sum" => sum(s), "cross_through" => x.through, "port_overlap" => p.overlap; rtol = 1e-6)
 end
 
@@ -45,7 +45,7 @@ end
     let (wp, L) = BL_METALS[:Cu], E = 1.239841984 / 0.94, (f, g, _) = L[1]; dr(x) = f * wp^2 / (-E^2 - im * E * g * x); @test bp_copper(0.94, 1.39)^2 - bp_copper(0.94)^2 ≈ dr(1.39) - dr(1.0); end          # only the free electrons change
     @test bp_si(0.94) ≈ 183 && bp_si(0.93) ≈ 209.5 && bp_si(0.94, 125.0) > 183 > bp_si(0.94, -40.0)
     a = bp_gain_layer(0.1, 0.02); @test a.conf ≈ bp_gain_layer(0.1, 0.02; dx = 0.001).conf rtol = 0.05; @test a.neff > bp_neff() && bp_gain_layer(0.1, 0.02; N = 6).conf ≈ 2a.conf
-    let n = 1.0001, d = 0.1; z = bp_gain_layer(1e-9 + 0.05, 0.02; n3 = bp_ox(), N = 1); e = 1e-4; u(dn) = pic_stack_modes([(0.0, BP.t, bp_sin(0.94)), (0.15 + 0.02 + 0.025, 0.008, bp_ox() + dn)], bp_ox(), 0.94; nmodes = 1, dx = 0.002, window = (-1.6, 1.6), pol = :H).neff[1]
+    let n = 1.0001, d = 0.1; z = bp_gain_layer(1e-9 + 0.05, 0.02; n3 = bp_ox(), N = 1); e = 1e-4; u(dn) = pic_stack_modes([(0.0, BP.t, bp_sin(0.94)), (BP.t / 2 + 0.02 + 0.025, 0.008, bp_ox() + dn)], bp_ox(), 0.94; nmodes = 1, dx = 0.002, window = (-1.6, 1.6), pol = :H).neff[1]
         ey = bp_ox() / bp_neff(); @test 0.7 < z.conf / ((u(0.01) - u(-0.01)) / 0.02) < 1.0; end                                    # the index response counts both field components, the confinement only the normal one
     golden("billiard_pic", "gain_conf_100" => a.conf, "adc8_max" => maximum(p); rtol = 1e-6)
 end

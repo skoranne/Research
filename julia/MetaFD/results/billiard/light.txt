@@ -7,15 +7,15 @@ Cavity: side 30 um, disc radius 22.8 um, 16 ports of 1 um.
   SiN 0.40 um, 1550 nm, Al   neff 1.642 ng 1.964 R 0.9676 (oxide wall instead: 86 % lost per hit) detector Ge-on-Si
       12.2 collisions, 0.55 ps, Q 667, line width 290 GHz (120.3 K), 60 % of the light in the ports, 2314 modes, 32.5 GHz apart,
       wave packet spread after 6.3 collisions, 9.6 bits of stretching in a lifetime, 34 open channels, neck 3.18 um = 3.4 wavelengths
-  SiN 0.30 um, 940 nm, Cu    neff 1.726 ng 2.083 R 0.9673 (oxide wall instead: 81 % lost per hit) detector silicon
-      12.2 collisions, 0.58 ps, Q 1162, line width 275 GHz (73.2 K), 60 % of the light in the ports, 7171 modes, 17.7 GHz apart,
-      wave packet spread after 7.3 collisions, 9.6 bits of stretching in a lifetime, 59 open channels, neck 3.18 um = 5.8 wavelengths
+  SiN 0.50 um, 940 nm, Cu    neff 1.872 ng 2.139 R 0.9652 (oxide wall instead: 73 % lost per hit) detector silicon
+      11.9 collisions, 0.58 ps, Q 1162, line width 275 GHz (75.2 K), 59 % of the light in the ports, 8462 modes, 15.9 GHz apart,
+      wave packet spread after 7.5 collisions, 9.4 bits of stretching in a lifetime, 64 open channels, neck 3.18 um = 6.3 wavelengths
   Si 0.22 um, 1550 nm, Cu    neff 2.054 ng 3.948 R 0.9738 (oxide wall instead: 64 % lost per hit) detector Ge-on-Si
       13.2 collisions, 1.19 ps, Q 1450, line width 133 GHz (15.1 K), 65 % of the light in the ports, 3675 modes, 12.9 GHz apart,
       wave packet spread after 6.7 collisions, 10.4 bits of stretching in a lifetime, 42 open channels, neck 3.18 um = 4.2 wavelengths
 Temperature corners of the 940 nm cavity, shift from 25 C in line widths (first order; laser drift of 0.07 nm/K ASSUMED, 23.7 GHz/K; one line width per 11.6 K):
-   -40 C: cavity resonances -0.89, free-running laser -5.62, laser against cavity -4.74
-     0 C: cavity resonances -0.34, free-running laser -2.16, laser against cavity -1.82
+   -40 C: cavity resonances -0.86, free-running laser -5.62, laser against cavity -4.76
+     0 C: cavity resonances -0.33, free-running laser -2.16, laser against cavity -1.83
     25 C: cavity resonances +0.00, free-running laser +0.00, laser against cavity +0.00
-    85 C: cavity resonances +0.82, free-running laser +5.19, laser against cavity +4.37
-   125 C: cavity resonances +1.37, free-running laser +8.65, laser against cavity +7.28
+    85 C: cavity resonances +0.80, free-running laser +5.19, laser against cavity +4.39
+   125 C: cavity resonances +1.33, free-running laser +8.65, laser against cavity +7.32

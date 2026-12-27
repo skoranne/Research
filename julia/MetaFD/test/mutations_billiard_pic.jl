@@ -1,5 +1,6 @@
 # Mutations of src/billiard_pic.jl (parts, receiver, symbols and copies of the billiard chip), killed by test/t_billiard_pic.jl.
-for (n, a, b) in (("phase of the box modes halved", "cis.(2π / lam * L .* first.(M))", "cis.(π / lam * L .* first.(M))"),
+for (n, a, b) in (("guides of the coupler too close", "([-BP.coupler.d, BP.coupler.d], [-BP.coupler.d, BP.coupler.d])", "([-BP.coupler.d, BP.coupler.d], [-BP.coupler.d, BP.coupler.d] .* 0.5)"),
+                  ("phase of the box modes halved", "cis.(2π / lam * L .* first.(M))", "cis.(π / lam * L .* first.(M))"),
                   ("places of the guides off by half a pitch", "(i - (N + 1) / 2) * W / N", "(i - N / 2) * W / N"),
                   ("hybrid pairs swapped", "for (i, j) in ((1, 4), (2, 3))]; P", "for (i, j) in ((1, 3), (2, 4))]; P"),
                   ("reference residue as sum", "cm = [(P[1] - P[4]) / (P[1] + P[4])", "cm = [(P[1] + P[4]) / (P[1] + P[4])"),

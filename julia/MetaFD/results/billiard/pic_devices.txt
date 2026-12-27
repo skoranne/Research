@@ -1,7 +1,7 @@
 # devices
 Copies of the cavity: vertices and disc radius displaced at random, 9 points per wavelength, 22 sides of time.
-  same shape, shifted grid (error of the method): similarity 0.983, equal symbols 0.69
-  sigma  2 nm: similarity 0.99, equal symbols 0.79 (chance 0.0625)
-  sigma  5 nm: similarity 0.89, equal symbols 0.35 (chance 0.0625)
-  sigma 10 nm: similarity 0.95, equal symbols 0.53 (chance 0.0625)
-  sigma 20 nm: similarity 0.81, equal symbols 0.24 (chance 0.0625)
+  same shape, shifted grid (error of the method): similarity 0.993, equal symbols 0.78
+  sigma  2 nm: similarity 0.99, equal symbols 0.76 (chance 0.0625)
+  sigma  5 nm: similarity 0.78, equal symbols 0.24 (chance 0.0625)
+  sigma 10 nm: similarity 0.89, equal symbols 0.39 (chance 0.0625)
+  sigma 20 nm: similarity 0.53, equal symbols 0.10 (chance 0.0625)

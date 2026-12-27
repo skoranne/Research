@@ -1,14 +1,14 @@
 # corners
 Temperature. Laser free: 0.07 nm/K (assumed); locked: 940 nm. Shift in line widths, similarity of the transfer matrix to 25 C, equal symbols for equal challenges (chance: 0.0625), then the random mode: quantum over classical noise, bits per symbol
-   -40 C: free +2.09, 0.71, 0.10 | locked -0.42, 0.96, 0.50 | 11.4 dB, 3.22 bits; copper loss -0.011 per side
-     0 C: free +0.80, 0.93, 0.33 | locked -0.16, 0.99, 0.73 | 11.1 dB, 3.20 bits; copper loss -0.004 per side
-    25 C: free +0.00, 1.00, 1.00 | locked +0.00, 1.00, 1.00 | 10.8 dB, 3.18 bits; copper loss +0.000 per side
-    85 C: free -1.91, 0.68, 0.14 | locked +0.39, 0.97, 0.47 | 10.3 dB, 3.14 bits; copper loss +0.010 per side
-   125 C: free -3.18, 0.40, 0.04 | locked +0.65, 0.94, 0.36 | 9.7 dB, 3.10 bits; copper loss +0.016 per side
+   -40 C: free +2.87, 0.66, 0.15 | locked -0.64, 0.89, 0.34 | 12.5 dB, 3.31 bits; copper loss -0.011 per side
+     0 C: free +1.10, 0.57, 0.12 | locked -0.25, 0.98, 0.63 | 12.1 dB, 3.29 bits; copper loss -0.004 per side
+    25 C: free +0.00, 1.00, 1.00 | locked +0.00, 1.00, 1.00 | 11.9 dB, 3.27 bits; copper loss +0.000 per side
+    85 C: free -2.62, 0.72, 0.19 | locked +0.59, 0.93, 0.44 | 11.4 dB, 3.23 bits; copper loss +0.010 per side
+   125 C: free -4.36, 0.40, 0.08 | locked +0.99, 0.68, 0.17 | 10.7 dB, 3.19 bits; copper loss +0.017 per side
 Wavelength error at 25 C that keeps 90 % and 50 % of the symbols: 
-  28.0 and 204 GHz; at a fixed wavelength 90 % is kept within 7.0 K
+  31.4 and 237 GHz; at a fixed wavelength 90 % is kept within 7.2 K
 Process, laser at 940 nm: film thickness, all lengths of the cavity scaled
-  film +1 nm : +0.27 line widths, similarity 0.98, equal symbols 0.56
-  film +5 nm : +1.34 line widths, similarity 0.92, equal symbols 0.31
-  film -5 nm : -1.36 line widths, similarity 0.79, equal symbols 0.26
-  size +10 nm: +0.14 line widths, similarity 1.00, equal symbols 0.71
+  film +1 nm : +0.15 line widths, similarity 0.99, equal symbols 0.81
+  film +5 nm : +0.75 line widths, similarity 0.86, equal symbols 0.30
+  film -5 nm : -0.77 line widths, similarity 0.87, equal symbols 0.30
+  size +10 nm: +0.21 line widths, similarity 0.99, equal symbols 0.76

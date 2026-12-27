@@ -1,5 +1,5 @@
 # check
-Film: mode index 1.72597, slab equation 1.72583
-  guide, h 0.050, hz 0.0500: mode index 1.6112 (two-dimensional method 1.6220), power after 5 um 0.99999, reflection 2e-06, index error of the time stepping 6.3e-04; 1 M cells, 2198 steps, 7 s
-  guide, h 0.040, hz 0.0375: mode index 1.6094 (two-dimensional method 1.6220), power after 5 um 0.99999, reflection 3e-06, index error of the time stepping -2.5e-04; 2 M cells, 2810 steps, 8 s
-  guide, h 0.030, hz 0.0250: mode index 1.6090 (two-dimensional method 1.6220), power after 5 um 0.99999, reflection 4e-06, index error of the time stepping 8.1e-05; 6 M cells, 3922 steps, 28 s
+Film: mode index 1.87186, slab equation 1.87181
+  guide, h 0.050, hz 0.0500: mode index 1.7134 (two-dimensional method 1.7276), power after 5 um 1.00000, reflection 6e-07, index error of the time stepping 8.5e-04; 1 M cells, 2198 steps, 10 s
+  guide, h 0.040, hz 0.0417: mode index 1.7140 (two-dimensional method 1.7276), power after 5 um 1.00005, reflection 8e-07, index error of the time stepping 3.9e-04; 2 M cells, 2711 steps, 8 s
+  guide, h 0.030, hz 0.0250: mode index 1.7142 (two-dimensional method 1.7276), power after 5 um 1.00000, reflection 2e-06, index error of the time stepping -1.0e-03; 6 M cells, 3922 steps, 32 s

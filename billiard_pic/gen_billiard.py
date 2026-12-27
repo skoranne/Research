@@ -137,7 +137,7 @@ wgs = [p for p in cell.get_polygons() if (p.layer, p.datatype) == L["WG"]]; cell
 for p in gdstk.boolean(wgs, [], "or", precision=1e-3, layer=1, datatype=0): cell.add(p)
 lib = gdstk.Library(unit=1e-6, precision=1e-9); lib.add(cell); os.makedirs(os.path.dirname(PRE), exist_ok=True); lib.write_gds(PRE + ".gds", max_points=8000); cnt = {}
 for v in comps.values(): cnt[v] = cnt.get(v, 0) + 1
-info = dict(format="billiard-pic-layout/1", die_mm=[round((DIE[2] - DIE[0]) / 1e3, 3), round((DIE[3] - DIE[1]) / 1e3, 3)], area_mm2=round((DIE[2] - DIE[0]) * (DIE[3] - DIE[1]) / 1e6, 3), counts=cnt, pads=sum(p.startswith("pad.") for p in pins), pd_width=WD, heaters={**{f"phase.{n}": (XS0, XS1, y, "H" + n, "HG") for n, y in zip(feeds, YS)}, "tap": (to[0][0] + 50, xc - 50, yh, "HT", "HTG")}, rows=order, feeds=feeds, nets=nets, pins=pins,
+info = dict(format="billiard-pic-layout/1", die_mm=[round((DIE[2] - DIE[0]) / 1e3, 3), round((DIE[3] - DIE[1]) / 1e3, 3)], area_mm2=round((DIE[2] - DIE[0]) * (DIE[3] - DIE[1]) / 1e6, 3), counts=cnt, pads=sum(p.startswith("pad.") for p in pins), pd_width=WD, guide_width=WG, heaters={**{f"phase.{n}": (XS0, XS1, y, "H" + n, "HG") for n, y in zip(feeds, YS)}, "tap": (to[0][0] + 50, xc - 50, yh, "HT", "HTG")}, rows=order, feeds=feeds, nets=nets, pins=pins,
             crossings=xl, paths={k: dict(length=round(g.len, 1), bends=round(g.bend / (math.pi / 2), 2), crossings=sum(k in (c["a"], c["b"]) for c in xl)) for k, g in paths.items()})
 json.dump(info, open(PRE + ".json", "w"), indent=1)
 with open(PRE + ".toml", "w") as f:                                                              # the part that the link budget reads

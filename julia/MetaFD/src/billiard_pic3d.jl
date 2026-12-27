@@ -29,15 +29,25 @@ Mode of a guide of width `w` (`Inf`: the bare film) with E normal to the chip th
 profiles Eu, Ez, Hu, Hz [lateral, z] for a right-handed system (s, u, z), normalised to unit flux sum(Eu Hz - Ez Hu) = 1, with Ez > 0 in the middle.
 """
 function bp3_mode(w, half, nu, h, hz, nz; lam = BP.lam, n1 = bp_sin(lam), n2 = bp_ox(), guess = isinf(w) ? bp_neff(lam) : pic_slab_mode(bp_neff(lam), n2, w, lam; pol = :E).neff)
+    M, Q, k0 = bp3_operator(w, half, nu, h, hz, nz; lam, n1, n2); N = nu * nz; keep = [nu+1:N; N+1:2N]; U(j) = (j - 1) * h - half
+    F = lu(M - (k0 * guess)^2 * I); x = [zeros(N - nu); vec([(isinf(w) ? 1.0 : exp(-(U(j) / w)^2)) * exp(-4 * (k - 0.5) * hz) for j in 1:nu, k in 1:nz])]; b2 = 0.0
+    for _ in 1:12; y = F \ x; b2 = (k0 * guess)^2 + dot(x, x) / dot(x, y); x = y ./ norm(y); end; β = sqrt(b2); E = zeros(2N); E[keep] = x; H = Q * E ./ β; r(v, a) = reshape(v[(1:N) .+ a * N], nu, nz); Eu, Ez, Hu, Hz = r(E, 0), r(E, 1), r(H, 0), r(H, 1)
+    s = sum(Eu .* Hz) - sum(Ez .* Hu); g = sign(Ez[(nu+1)÷2, 1]) / sqrt(abs(s)); (n = β / k0, Eu = g .* Eu, Ez = g .* Ez, Hu = g .* Hu, Hz = g .* Hz, residual = norm(M * x - b2 * x) / b2, inplane = sum(abs2, Eu) / sum(abs2, Ez))
+end
+"Matrix whose eigenvalues are the squared propagation constants of the modes (Eu, Ez) with Ez even about the middle of the film, and the one that gives (Hu, Hz) x beta."
+function bp3_operator(w, half, nu, h, hz, nz; lam, n1, n2)
     k0 = 2π / lam; kf = round(Int, BP.t / 2 / hz); e1, e2 = n1^2, n2^2; f(u) = isinf(w) ? 1.0 : clamp((w / 2 - abs(u)) / h + 0.5, 0.0, 1.0); U(j) = (j - 1) * h - half; I2 = sparse(1.0I, nu, nu); Iz = sparse(1.0I, nz, nz); Du(A) = kron(Iz, A); Dz(A) = kron(A, I2)
     lay(k) = k <= kf ? 1.0 : k == kf + 1 ? 0.5 : 0.0; em(k) = (l = lay(k); l * e1 + (1 - l) * e2)
     xx = [1 / (f(U(j)) * em(k) + (1 - f(U(j))) * e2) for j in 1:nu, k in 1:nz]; yy = [1 / bp3_inv(f(U(j) + h / 2), 1.0, em(k), e2) for j in 1:nu, k in 1:nz]; zz = [(g = k <= kf ? f(U(j)) : 0.0; g * e1 + (1 - g) * e2) for j in 1:nu, k in 1:nz]
     (uf, ub) = isinf(w) ? (spzeros(nu, nu), spzeros(nu, nu)) : (bp3_dfwd(nu, h), bp3_dbwd(nu, h)); zf = bp3_dfwd(nz, hz; odd = true); zb = bp3_dbwd(nz, hz; even = true); V(a) = spdiagm(vec(a)); N = nu * nz; Id = sparse(1.0I, N, N)
     A = V(xx) * hcat(-Dz(zb), Du(ub)); P = vcat(Du(uf) * A / k0 + k0 * hcat(spzeros(N, N), Id), Dz(zf) * A / k0 - k0 * hcat(Id, spzeros(N, N)))                      # beta (Eu, Ez) = P (Hu, Hz)
     B = hcat(-Dz(zf), Du(uf)); Q = vcat(-Du(ub) * B / k0 - k0 * hcat(spzeros(N, N), V(zz)), -Dz(zb) * B / k0 + k0 * hcat(V(yy), spzeros(N, N)))                      # beta (Hu, Hz) = Q (Eu, Ez)
-    keep = [nu+1:N; N+1:2N]; M = (P * Q)[keep, keep]; F = lu(M - (k0 * guess)^2 * I); x = [zeros(N - nu); vec([(isinf(w) ? 1.0 : exp(-(U(j) / w)^2)) * exp(-4 * (k - 0.5) * hz) for j in 1:nu, k in 1:nz])]; b2 = 0.0
-    for _ in 1:12; y = F \ x; b2 = (k0 * guess)^2 + dot(x, x) / dot(x, y); x = y ./ norm(y); end; β = sqrt(b2); E = zeros(2N); E[keep] = x; H = Q * E ./ β; r(v, a) = reshape(v[(1:N) .+ a * N], nu, nz); Eu, Ez, Hu, Hz = r(E, 0), r(E, 1), r(H, 0), r(H, 1)
-    s = sum(Eu .* Hz) - sum(Ez .* Hu); g = sign(Ez[(nu+1)÷2, 1]) / sqrt(abs(s)); (n = β / k0, Eu = g .* Eu, Ez = g .* Ez, Hu = g .* Hu, Hz = g .* Hz, residual = norm(M * x - b2 * x) / b2, inplane = sum(abs2, Eu) / sum(abs2, Ez))
+    keep = [nu+1:N; N+1:2N]; ((P * Q)[keep, keep], Q, k0)
+end
+"Indices above that of the oxide of all modes of a guide of width `w` with Ez even about the middle of the film, whatever their direction of field (subspace iteration)."
+function bp3_guided(w; h = 0.04, hz = 0.05, half = 1.6, m = 6, lam = BP.lam, n1 = bp_sin(lam), n2 = bp_ox())
+    nu = 2round(Int, half / h) + 1; M, _, k0 = bp3_operator(w, (nu - 1) / 2 * h, nu, h, hz, round(Int, 1.6 / hz); lam, n1, n2); F = lu(M - (k0 * (n1 - 0.05))^2 * I); X = randn(Xoshiro(1), size(M, 1), 2m)
+    for _ in 1:40; X = Matrix(qr(F \ X).Q); end; sort([real(sqrt(v)) / k0 for v in eigvals(X' * (M * X)) .+ 0im if real(v) > (k0 * n2)^2]; rev = true)
 end
 
 # The carrier of the pulse is shifted so that the leapfrog step acts on it exactly as the wave number k0 of the mode solver.
@@ -136,7 +146,7 @@ end
 
 # ------------------------------------------------------------------ parts, geometry from the two-dimensional models
 "Slowest guided light travels a length `s` in this time (group index with a margin)."
-bp3_time(s) = 62 + 2.35s
+bp3_time(s) = 62 + 2.5s
 "Box of a splitter, coupler or hybrid: amplitudes S[output, input], reflected power, field left."
 function bp3_mmi(W, L, ins, outs; wa = BP.wa, h = 0.04, o...)
     f, Lx, Ly, src, mon = bp_mmi_geom(W, L, ins, outs; wa); hs = min(0.8, length(outs) > 1 ? (outs[2] - outs[1]) / 2 : 1.0); S = zeros(ComplexF64, length(outs), length(ins)); R = zeros(length(ins)); z = 0.0; info = nothing
@@ -166,10 +176,12 @@ function bp3_side(k0, ku, N, dz, s, e)
 end
 """
 Reference for bp3_wall without time stepping: the waves of the oxide, film, oxide stack on one side and of the wall (copper up to `zmetal`, oxide above) on the other are matched at the plane of the wall:
-(Yl + Yr) E = 2 Yl Ein. Film mode at `deg` from the normal, absorbing layer of 1 um above `top`, `dz` a divisor of half the film, wall infinitely thick. Returns the share reflected into the film mode.
+(Yl + Yr) E = 2 Yl Ein. Film mode at `deg` from the normal, absorbing layer of 1 um above `top`, `dz` a divisor of half the film, wall infinitely thick. Returns the share
+reflected into the film mode and `other`, the share that comes back in the second mode of the film (field in the plane, odd about the middle), which a film above 0.336 um guides.
 """
 function bp3_wall_exact(; deg = 0.0, zmetal = Inf, dz = 0.025, top = 1.0, t = BP.t, lam = BP.lam, n1 = bp_sin(lam), n2 = bp_ox(), nm = bl_metal_n(:Cu, lam))
     k0 = 2π / lam; N = round(Int, (top + 1.0) / dz); s(z) = 1 + 6im * max(0.0, z - top)^2; film(z) = complex(abs(z) < t / 2 ? n1^2 : n2^2); pick(β, n) = argmin(abs.(β ./ k0 .- n)); nf = bp_neff(lam; t)
     _, _, β0 = bp3_side(k0, 0.0, N, dz, s, film); nf = real(β0[pick(β0, nf)]) / k0; Yl, V, β = bp3_side(k0, k0 * nf * sind(deg), N, dz, s, film); Yr, _, _ = bp3_side(k0, k0 * nf * sind(deg), N, dz, s, z -> abs(z) < zmetal ? nm^2 : complex(n2^2))
-    m = pick(β, nf * cosd(deg)); E = V[:, m]; T = (Yl + Yr) \ (2 * (Yl * E)); (R = abs2((V \ (T - E))[m]), index = nf)
+    m = pick(β, nf * cosd(deg)); E = V[:, m]; T = (Yl + Yr) \ (2 * (Yl * E)); c = V \ (T - E); H = Yl * V; flux(i) = abs(real(sum(V[1:N-1, i] .* conj.(H[N+1:2N-1, i])) - sum(V[N:2N-1, i] .* conj.(H[1:N, i]))))
+    second = [real(b) / k0 for b in β0 if abs(imag(b)) < 1e-6k0 && n2 + 1e-3 < real(b) / k0 < nf - 1e-3]; other = sum(n -> n > nf * sind(deg) ? (i = pick(β, sqrt(n^2 - (nf * sind(deg))^2)); abs2(c[i]) * flux(i) / flux(m)) : 0.0, second; init = 0.0); (R = abs2(c[m]), index = nf, other = other)
 end
