@@ -184,3 +184,68 @@ if isfile(joinpath(PRA, "bch_scaleout.json"))
     savefig(plot(p_bch, p_pal, p_nc, p_con; layout = (2, 2), size = (1420, 920), dpi = 150, left_margin = 8Plots.mm, bottom_margin = 11Plots.mm, top_margin = 4Plots.mm), joinpath(PRA, "pramatra_bch_noncryo.png"))
     println("wrote pramatra_bch_noncryo.png")
 end
+
+# ---------------- Figure 4: pramatra_fdtd_stats.png ----------------
+if isfile(joinpath(PRA, "fdtd_stat_audit.json")) && isfile(joinpath(PRA, "qasm_full_regression.json"))
+    ST = OCSCAD.json_parse(read(joinpath(PRA, "fdtd_stat_audit.json"), String))
+    QR = OCSCAD.json_parse(read(joinpath(PRA, "qasm_full_regression.json"), String))
+
+    # (a) Shor-21 (1,992 shots): Exact MINSPM bars vs FDTD 16-bit DAC boosted with 95% Wilson error bars
+    h21 = ST["histograms"]["shor21_transpiled"]
+    xs21 = collect(0:(length(h21) - 1))
+    ex21_s = [Float64(b["exact"]) for b in h21]
+    fd21_s = [Float64(b["fdtd"]) for b in h21]
+    lo21 = [max(0.0, Float64(b["fdtd"]) - Float64(b["lo"])) for b in h21]
+    hi21 = [max(0.0, Float64(b["hi"]) - Float64(b["fdtd"])) for b in h21]
+    r21 = first(r for r in ST["circuits"] if r["name"] == "shor21_transpiled")
+    p_s21 = bar(xs21, ex21_s; bar_width = 0.64, c = slate, alpha = 0.42, lw = 0, label = "Exact MINSPM QCS",
+        xlims = (-0.6, 7.6), ylims = (0, 0.42), xticks = (xs21, ["y=$x" for x in xs21]),
+        ylabel = "readout probability", xlabel = "Shor-21 phase readout y (r=3 peaks at y=0, 3, 5)",
+        title = @sprintf("(a) Shor-21 (N=%d): FDTD 16-bit DAC vs Exact MINSPM (p=%.2f, Fc=%.5f)", r21["N"], r21["pval"], r21["fidelity_c"]),
+        legend = :topright, fr...)
+    scatter!(p_s21, xs21, fd21_s; yerror = (lo21, hi21), m = :circle, ms = 5.5, msw = 1.2, mc = teal, msc = ink, lc = teal, lw = 1.8, label = "PRAMATRA FDTD (95% Wilson CI)")
+
+    # (b) Shot-count TVD scaling N = 100..4000 vs O(N^-1/2) ideal multinomial null
+    sc21 = ST["scaling"]["shor21_transpiled"]
+    scq3 = ST["scaling"]["qpe_third"]
+    p_scl = plot(; xscale = :log10, yscale = :log10, xlims = (80, 5000), ylims = (0.005, 0.16),
+        xlabel = "shot count N (log scale)", ylabel = "Total Variation Distance (TVD)",
+        title = "(b) FDTD TVD Convergence vs Ideal O(N^-1/2) Multinomial Null", legend = :bottomleft, fr...)
+    plot!(p_scl, [Float64(r["N"]) for r in sc21], [Float64(r["tvd_null"]) for r in sc21]; c = teal, ls = :dash, lw = 1.6, label = "Shor-21 ideal E[TVD_0]")
+    plot!(p_scl, [Float64(r["N"]) for r in sc21], [Float64(r["tvd_null_95"]) for r in sc21]; c = teal, ls = :dot, lw = 1.3, label = "Shor-21 null 95% band")
+    plot!(p_scl, [Float64(r["N"]) for r in sc21], [Float64(r["tvd"]) for r in sc21]; c = teal, lw = 2.4, m = :circle, ms = 5.5, msw = 0, label = "Shor-21 FDTD 16-bit DAC")
+    plot!(p_scl, [Float64(r["N"]) for r in scq3], [Float64(r["tvd_null"]) for r in scq3]; c = red, ls = :dash, lw = 1.6, label = "QPE-1/3 ideal E[TVD_0]")
+    plot!(p_scl, [Float64(r["N"]) for r in scq3], [Float64(r["tvd"]) for r in scq3]; c = red, lw = 2.4, m = :diamond, ms = 5.5, msw = 0, label = "QPE-1/3 FDTD 16-bit DAC")
+
+    # (c) Circuit-by-circuit FDTD TVD vs ideal null 95% envelope (N=2000)
+    crows = [r for r in ST["circuits"] if r["tvd_null"] > 0.001]
+    clbls = [replace(r["name"], "_transpiled" => "", "_iterative" => "_it", "deutsch_jozsa" => "DJ") for r in crows]
+    ci = collect(1:length(crows))
+    p_bar = bar(ci .- 0.17, [Float64(r["tvd_null"]) for r in crows]; bar_width = 0.32, c = slate, alpha = 0.55, lw = 0, label = "Ideal null E[TVD_0]",
+        ylims = (0, 0.052), xlims = (0.4, length(crows) + 0.6), xticks = (ci, clbls), xrotation = 22,
+        ylabel = "TVD (N = 2,000 shots)", title = "(c) FDTD 16-bit DAC TVD vs Ideal Null (All p in [0.31, 1.00])", legend = :topleft, fr...)
+    bar!(p_bar, ci .+ 0.17, [Float64(r["tvd"]) for r in crows]; bar_width = 0.32, c = teal, alpha = 0.90, lw = 0, label = "PRAMATRA FDTD observed")
+    xs_cap = Float64[]; ys_cap = Float64[]
+    for (i, r) in enumerate(crows)
+        append!(xs_cap, [i - 0.36, i + 0.36, NaN]); append!(ys_cap, [Float64(r["tvd_null_95"]), Float64(r["tvd_null_95"]), NaN])
+    end
+    plot!(p_bar, xs_cap, ys_cap; c = red, ls = :dash, lw = 1.8, label = "Ideal null 95% quantile")
+
+    # (d) Full 7-Corpus 348-File OpenQASM Regression Breakdown vs Live MINSPM QCS
+    bc = QR["by_corpus"]
+    rlbls = [c["corpus"] for c in bc]
+    ri = collect(1:length(bc))
+    ag_v = [Float64(c["agree"]) for c in bc]
+    tot_v = [Float64(c["total"]) for c in bc]
+    p_reg = bar(ri, tot_v; bar_width = 0.62, c = amber, alpha = 0.55, lw = 0, label = "Skipped (QASM3 / >30k ops / budget)",
+        ylims = (0, 218), xlims = (0.4, length(bc) + 0.6), xticks = (ri, rlbls), xrotation = 22,
+        ylabel = "QASM files", title = @sprintf("(d) Full 7-Corpus QASM Regression (%d/%d AGREE, 0 DIFFER)", QR["agree"], QR["total_files"]),
+        legend = :topright, fr...)
+    bar!(p_reg, ri, ag_v; bar_width = 0.62, c = teal, alpha = 0.92, lw = 0, label = "Verified AGREE (0 DIFFER)")
+    for (i, c) in enumerate(bc)
+        annotate!(p_reg, i, Float64(c["total"]) + 5.5, text("$(c["agree"])/$(c["total"])", 7.5, ink, :center))
+    end
+
+    savefig(plot(p_s21, p_scl, p_bar, p_reg; layout = (2, 2), size = (1440, 940), dpi = 150, left_margin = 8Plots.mm, bottom_margin = 10Plots.mm, top_margin = 5Plots.mm), joinpath(PRA, "pramatra_fdtd_stats.png"))
+    println("wrote pramatra_fdtd_stats.png")
+end

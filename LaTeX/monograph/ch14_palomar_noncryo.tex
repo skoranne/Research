@@ -1,0 +1,75 @@
+% Chapter 14: Extended Palomar Scale-Out and Avoiding Cryogenic Waveguides
+\chapter[Palomar Scale-Out \& Non-Cryo 300\,K PIC]{Extended Palomar Scale-Out (1 $\to$ 512 Chiplets) and Avoiding Cryogenic Waveguides}
+\label{ch:noncryo}
+
+Two strategic questions govern any real hardware commitment for PRAMATRA: (1)~\emph{Exactly how many logical vs.\ physical qubits does PRAMATRA deliver today and as we scale out across our Palomar-class $\PG(2,q)$ / MEMS optical switch fabric?} and (2)~\emph{What are the exact quantitative implications of avoiding cryogenic waveguides by keeping the entire PIC at room temperature ($300$\,K)?}
+
+\section{Logical vs.\ Physical Qubit Inventory: 1 to 512 Chiplets}
+Because 2-to-1 distilled Bell seams suppress inter-chip sign error to $p_{\text{dist}} = 1.58\times10^{-5}$ while remaining immune up to $37\,\%$ channel loss, a single-hop Palomar-class $\PG(2,q)$ optical switch ($1.45\text{--}2.40\dB$ worst-case loss~\cite{pgocs}) --- optionally backed by a $0.8\text{--}1.5\dB$ 3D MEMS rack backplane (Chapter~\ref{ch:tiles}) --- scales modular $4\times4$ chiplets from \textbf{1 chiplet ($16$ lanes) to 512 chiplets ($8{,}192$ physical lanes, $384$ distance-12 logical qubits)} across six verified tiers (Table~\ref{tab:palomar_tiers_mono}, Figure~\ref{fig:bch_noncryo_mono}):
+\begin{itemize}[nosep]
+\item \textbf{Right now on 1 chiplet (Tier T0, 16 physical lanes):} \textbf{16 unencoded physical qubits}, \textbf{2 error-detecting logical qubits} ($[[4,2,2]]$ in 6 lanes), or \textbf{1 complete fault-tolerant logical qubit} (\textbf{Steane $[[7,1,3]]$}, 13 lanes, 0 optical seams).
+\item \textbf{Cluster to Drawer (T1--T3, 9--64 chiplets):} \textbf{10--12 logical qubits} on 8--9 chiplets ($144$ lanes: \code{GB-BCH} $[[62,10,{\le}8]]$ / Bicycle $[[72,12,6]]$); \textbf{12 distance-12 logical qubits} on 18 chiplets ($288$ lanes); and \textbf{48 distance-12 (or 84 distance-6 / 27 distance-21 Steane$\times$BCH-63) logical qubits} inside one 136-port Palomar $\PG(2,5)$ drawer ($64$ chiplets, $1{,}024$ lanes, only $41$\,W of 300\,K PIC heaters!).
+\item \textbf{Rack Super-Fabric (T5, 512 chiplets):} \textbf{384 distance-12 (or 672 distance-6) logical qubits} plus a dedicated distilled magic-state factory on $8{,}192$ physical lanes connected via a single-hop 969-port Palomar-hubbed $\PG(2,q)$ switch ($2.40\dB$, $328$\,W 300\,K heaters, 2 standard 42U racks).
+\end{itemize}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrlrrrrrl}\toprule
+\textbf{System Tier} & \textbf{Chips} & \textbf{Lanes} & \textbf{Palomar $\PG(2,q)$ / MEMS OCS} & \textbf{Ports} & \textbf{OCS dB} & \textbf{Log.\ ($d\!=\!3..6$)} & \textbf{Log.\ ($d\!=\!12$)} & \textbf{300\,K W} & \textbf{Footprint} \\ \midrule
+\textbf{T0}: Single $4\times4$ Chiplet & 1 & 16 & On-chip 4-stage WINC ($16\times16$) & 16 & 0.13 & \textbf{1} & 0 & 0.6\,W & Desktop / 1U \\
+\textbf{T1}: 9-Chiplet Cluster & 9 & 144 & Single $\PG(2,3)$ 13-hub OCS & 36 & 1.45 & \textbf{12} & 0 & 5.8\,W & 2U Chassis \\
+\textbf{T2}: 18-Chiplet FT Block & 18 & 288 & Partial Palomar $\PG(2,5)$ OCS & 72 & 2.19 & 24 & \textbf{12} & 11.5\,W & 4U Rack \\
+\textbf{T3}: 64-Chiplet Palomar Drawer & 64 & 1{,}024 & Full $136\times136$ Palomar $\PG(2,5)$ & 136 & 2.19 & 84 & \textbf{48} & 41.0\,W & 8U Half-Rack \\
+\textbf{T4}: 128-Chiplet Dual-Palomar & 128 & 2{,}048 & Dual $136\times136$ $\PG(2,5)$ + Baer & 272 & 2.19 & 168 & \textbf{96} & 82.0\,W & 16U Rack \\
+\textbf{T5}: 512-Chiplet Super-Fabric & 512 & 8{,}192 & 969-Port Palomar-Hubbed $\PG(2,q)$ & 969 & 2.40 & \textbf{672} & \textbf{384} & 328.0\,W & 2$\times$42U Racks \\
+\bottomrule\end{tabular}}
+\caption{Extended Palomar-class $\PG(2,q)$ OCS scale-out and logical vs.\ physical qubit inventory across 1 to 512 $4\times4$ chiplets (\code{scripts/114\_bch\_and\_scaleout.jl}).}\label{tab:palomar_tiers_mono}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\textwidth,height=0.66\textheight,keepaspectratio]{../julia/MetaFD/results/pramatra/pramatra_bch_noncryo.png}
+\caption{Quantum BCH QEC research, extended Palomar scale-out, and non-cryogenic 300\,K PIC analysis. (a)~Logical failure per qubit-round at $V=0.995$: plain high-weight \code{QBCH} struggles, whereas sparse \code{GB-BCH} ($w_c=6$) matches/beats Bicycle $[[72,12,6]]$. (b)~Physical lanes and logical qubits ($d=6$ and $d=12$) scaling from 1 to 512 chiplets via Palomar $\PG(2,q)$ OCS. (c)~Single-photon link loss of five thermal architectures against FBQC and guarded-leaf thresholds: Split-T non-cryo 300\,K $\SiN$ PIC + remote 2\,K SNSPD passes both thresholds without cryogenic waveguides. (d)~Concatenated 1-chip Steane $[[7,1,3]]\times$ Outer BCH block failure (zero intra-Steane seams; \code{Steane}$\times$\code{BCH} $[[63,27,7]]$ reaches $1.78\times10^{-6}$ at $m=10^{-4}$).}\label{fig:bch_noncryo_mono}\end{figure}
+
+\section{Quantitative Implications of Avoiding Cryogenic Waveguides (300\,K PIC)}
+Cooling an entire photonic integrated circuit (waveguides, 40-channel V-groove fibre arrays, thermal/EO phase shifters, and control interconnects) to $4$\,K introduces severe cryogenic packaging, differential thermal contraction, and refrigerator heat-load bottlenecks. Our quantitative loss, thermo-optic, and cryocooler analysis (\code{non\_cryo\_pic\_analysis()} in \code{src/qpu\_bch.jl}, Table~\ref{tab:noncryo_mono}, Figure~\ref{fig:bch_noncryo_mono}c) establishes an unequivocal architectural conclusion: \textbf{cryogenic waveguides are NOT required for fault-tolerant photonic quantum computing.}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrccrl}\toprule
+\textbf{Thermal Hardware Architecture} & \textbf{PIC} & \textbf{Det} & \textbf{Cryo WG?} & \textbf{Link Loss} & \textbf{FT?} & \textbf{Threshold \& Engineering Verdict} \\ \midrule
+All-300\,K ($810$\,nm $\SiN$ + Si-SPAD) & 300\,K & 300\,K & NO & $65.53\,\%$ & NO & Exceeds $50\,\%$ no-cloning bound; best $<$\$20k NISQ demo \\
+All-300\,K ($1310$\,nm + InGaAs SPAD) & 300\,K & 300\,K & NO & $74.93\,\%$ & NO & Worse loss + $\mu$s afterpulsing deadtime (breaks GHz FF) \\ \midrule
+\textbf{Split-T 300\,K $\SiN$ PIC + 2\,K SNSPD (OCS+Spiral)} & \textbf{300\,K} & 2\,K & \textbf{NO} & \textbf{9.75\,\%} & \textbf{YES} & \textbf{PASSES Shor-$(2,2)$ boosted FBQC ($10.4\,\%$ thr!)} \\
+\textbf{Split-T 300\,K $\SiN$ PIC + 2\,K SNSPD (Direct $0.05$\,dB)} & \textbf{300\,K} & 2\,K & \textbf{NO} & \textbf{3.25\,\%} & \textbf{YES} & \textbf{PASSES even plain guarded-leaf QEC ($3.5\,\%$ thr!)} \\ \midrule
+All-Cryo 4\,K PIC + wg-SNSPD (OCS+Spiral) & 4\,K & 4\,K & YES & $6.58\,\%$ & YES & Only $3.17\,\%$ lower loss at $1{,}000\times$ heater wall power \\
+\bottomrule\end{tabular}}
+\caption{Quantitative trade-off comparing non-cryogenic (300\,K) PIC vs.\ all-cryogenic (4\,K) PIC architectures.}\label{tab:noncryo_mono}
+\end{table}
+
+\paragraph{Four concrete engineering consequences of the Split-T non-cryogenic PIC architecture:}
+\begin{enumerate}[nosep]
+\item \textbf{Crosses fault-tolerance thresholds with zero cryogenic waveguides:} All-300\,K detectors ($65.5\,\%$ Si-SPAD; $74.9\,\%$ InGaAs SPAD) cannot cross fault tolerance. By contrast, keeping the entire $\SiN$ PIC, 32 thermal MZI switches, Palomar PG-OCS, Sinai QRNG, and fast EO shifters at \textbf{300\,K} and routing output single-mode fibres into a remote passive \textbf{2\,K SNSPD cryostat} ($98\text{--}99\,\%$ QE) pays only a single chip-to-fibre exit facet ($0.05\text{--}0.10\dB$) plus splice ($0.03\text{--}0.05\dB$):
+\begin{itemize}[nosep]
+  \item With the full 4-stage OCS + $10$\,ns $\SiN$ spiral ($0.10\dB$ two-tip exit facet), single-photon link loss is \textbf{$9.75\,\%$} --- only $3.17\,\%$ worse than an all-4\,K cryogenic PIC ($6.58\,\%$) --- cleanly \textbf{passing the $10.4\,\%$ raw-loss threshold of Shor-$(2,2)$-encoded boosted 6-ring FBQC~\cite{fbqc}}.
+  \item With a $0.05\dB$ adiabatic exit taper and $99\,\%$ remote SNSPD (direct nearest-neighbour), link loss is \textbf{$3.25\,\%$}, \textbf{passing even plain guarded-leaf QEC ($3.5\,\%$ threshold)} with zero cryogenic waveguides.
+\end{itemize}
+\item \textbf{$1{,}000\times$ cryocooler wall-power savings:} Thermal TiN heaters ($\sim20$\,mW each, $32$/chiplet) dissipate just \textbf{$41.0$\,W} at $300$\,K across a 64-chiplet Palomar drawer; placing those waveguides at $4$\,K (cryocooler COP $\approx 1{,}000$\,W/W) demands \textbf{$41{,}000$\,W (41\,kW)} of wall power or forces exotic cryogenic actuators.
+\item \textbf{$7.6\times$ better thermo-optic phase stability in $\SiN$ than silicon:} $\SiN$'s thermo-optic coefficient ($dn/dT = 2.45\times10^{-5}/\mathrm{K}$) is $7.59\times$ smaller than silicon ($1.86\times10^{-4}/\mathrm{K}$). Under standard $\pm10$\,mK Peltier TEC control, a $200\um$ $\SiN$ tile drifts by only \textbf{$2.35\times10^{-4}$\,rad} ($0.0118$\,rad/cm vs.\ $0.0892$\,rad/cm in Si), further isolated by the 66 deep oxide trenches in our GDSII.
+\item \textbf{Elimination of cryogenic fibre-packaging risk:} Cryo V-groove epoxy delamination vanishes; standard room-temperature CMOS DACs, RF EO drivers, MEMS switches, and FPGA TDCs sit centimetres from the PIC.
+\end{enumerate}
+
+\section{Committable 4-Phase PRAMATRA Engineering Roadmap (2027--2030+)}
+Table~\ref{tab:roadmap_mono} lays out our concrete, committable 4-phase engineering roadmap anchored directly on our verified GDSII ASICs, non-cryogenic 300\,K $\SiN$ PICs, and Palomar/MEMS optical switching fabric.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrp{4.3cm}p{5.2cm}}\toprule
+\textbf{Phase \& Horizon} & \textbf{Budget} & \textbf{Lanes} & \textbf{Logical Qubits} & \textbf{PIC / Detector Hardware} & \textbf{Committable Deliverable} \\ \midrule
+\textbf{Phase 0} (Q1 2027, 4 wks) & $\sim$\$6k & 4 & 0 (2--4q Bell) & Benchtop $810$\,nm ppKTP + Si-SPAD + Kintex-7 TDC & $23.8$\,kHz 2-fold, $>98\,\%$ HOM, $5\sigma$ CHSH in $<1$\,s, live \code{.qpue} telemetry \\
+\textbf{Phase 1} (Q2--Q3 2027, 4 mos) & \$19.1k & 16 & 2 err-detect ($[[4,2,2]]$) & $5\times5$\,mm $810$\,nm $\SiN$ ASIC (\code{pramatra\_4x4\_sin810.gds}, 300\,K) & Sinai-seeded CHSH, Mermin, QPE-1/3, $[[4,2,2]]$, Shor-15 verified live vs.\ MINSPM \\
+\textbf{Phase 2} (2028) & \$250k--\$400k & 144 & 1 (Steane) $\to$ 10--12 (\code{GB-BCH}/BB) & 1--9$\times$ 300\,K $1310$\,nm ASICs (\code{pramatra\_4x4\_1310.gds}) + 1 remote 2\,K SNSPD & Break-even Steane memory on 1 non-cryo chiplet; Shor-$(2,2)$ boosted fusion + heralded PG-OCS/MEMS links \\
+\textbf{Phase 3} (2029) & \$1.5M--\$2.5M & 1{,}024 & 12 $\to$ \textbf{48 ($d=12$)} & 18--64$\times$ 300\,K ASICs + $136\times136$ Palomar $\PG(2,5)$ / MEMS OCS & Multi-block FT logical memory ($1.4\times10^{-5}$/rnd at $V\ge0.995$) + teleported logical CZ \\
+\textbf{Phase 4} (2030+) & Rack scale & 8{,}192 & \textbf{384 ($d=12$)} / 672 ($d=6$) & 512$\times$ 300\,K ASICs + 969-port Palomar $\PG(2,q)$ fabric & FT Clifford+T algorithms + distilled magic-state factory on modular room-T PIC blades \\
+\bottomrule\end{tabular}}
+\caption{Committable 4-phase PRAMATRA roadmap from $<$\$20k room-temperature demonstrator to 384 distance-12 logical qubits using non-cryogenic 300\,K PICs.}\label{tab:roadmap_mono}
+\end{table}

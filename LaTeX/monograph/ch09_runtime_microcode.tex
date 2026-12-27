@@ -1,0 +1,112 @@
+% Chapter 9: The Clocked Runtime System, FPGA Controller, and 40-Byte .qpue Micro-Code
+\chapter[Clocked Runtime \& 40-Byte Micro-Code]{The Clocked Runtime System, FPGA Controller, and 40-Byte \code{.qpue} Micro-Code}
+\label{ch:runtime}
+
+Between compiled quantum circuits and physical optical pulses sits PRAMATRA's real-time clocked runtime system (\code{src/qpuclock.jl}). Rather than evaluating a static matrix product, \code{run\_clocked} simulates the processor \emph{exactly as the physical FPGA hardware operates}: cycle by cycle at a nominal $1$\,GHz clock, allocating tile ports, tracking hardware settle and detector delays, computing live 16-bit DAC phase words from detector clicks, and streaming every physical control action into a self-contained binary micro-code file (\code{.qpue}).
+
+\section{Hardware Timing Model and 1\,GHz FPGA Finite-State Machine}
+Hardware latencies are parameterized in \code{QPUClock.Clock} (in cycles at $f_{\text{clk}} = 1000$\,MHz, i.e., $1$\,ns/cycle):
+\begin{itemize}[nosep]
+\item \code{detect = 4} cycles ($4$\,ns): photon arrival at SPAD/SNSPD $\to$ carry-chain TDC timestamp $\to$ click decision available in FPGA logic.
+\item \code{settle = 3} cycles ($3$\,ns): 16-bit DAC word written $\to$ electro-optic phase shifter settled within phase tolerance.
+\item \code{route = 1} cycle ($1$\,ns): optical switch latency routing a stored node photon into a tile.
+\item \code{links = 8}, \code{reads = 8}: parallel link-tile and read-tile bank widths (link tiles accept a new pair every cycle; each read tile is locked for \code{settle} cycles while its EO phase settles).
+\end{itemize}
+Figure~\ref{fig:runtime_fsm} shows the real-time FPGA controller dataflow and cycle-accurate pipeline timing for one guarded-leaf link and feed-forward read step.
+
+\begin{figure}[ht]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\footnotesize]
+  % Top: FPGA Controller Block Architecture
+  \begin{scope}[yshift=3.9cm]
+    \node[draw=pramdeep,fill=pramsoft,rounded corners=3pt,minimum width=3.1cm,minimum height=1.3cm,align=center] (plan) at (-0.2,0) {\textbf{Plan Queue}\\Ops (\code{:u, :cz, :meas})\\Classical \code{cbit[]}, \code{tbit[]}};
+    \node[draw=teal!70!black,fill=teal!8,rounded corners=3pt,minimum width=3.5cm,minimum height=1.3cm,align=center] (pf) at (4.1,0) {\textbf{Pauli Frame Engine}\\Per-lane $(x_q,\phi_q)$\\Timestamps $(t_l, t_\phi, t_x)$\\$\theta = (-1)^x\alpha - \phi - \phi_a$};
+    \node[draw=orange!80!black,fill=orange!10,rounded corners=3pt,minimum width=3.3cm,minimum height=1.3cm,align=center] (sched) at (8.7,0) {\textbf{Tile Arbiter}\\Free pools \code{lfree[8]}, \code{rfree[8]}\\16-bit \code{dac16($\theta-\pi/2$)}\\Emit 40B \code{Event}};
+    \node[draw=blue!70!black,fill=blue!8,rounded corners=3pt,minimum width=2.8cm,minimum height=1.3cm,align=center] (pic) at (13.6,0) {\textbf{PRAMATRA PIC}\\Link/Read Tiles\\16-ch TDC Clicks\\\code{HERALD/CLICK}};
+    \draw[->,thick] (plan) -- (pf);
+    \draw[->,thick] (pf) -- (sched);
+    \draw[->,thick] (sched) -- node[above,font=\tiny]{DAC/MUX} (pic);
+    \draw[->,thick,pramcrimson] (pic.south) -- ++(0,-0.55) -| node[pos=0.25,below,font=\tiny,color=pramcrimson]{4-cycle TDC herald \& click feedback} (pf.south);
+  \end{scope}
+
+  % Bottom: Cycle-accurate timeline (cycles 0..17, matching actual shor15.tsv!)
+  \node[anchor=west,font=\bfseries\color{pramdeep}] at (-1.5,1.85) {Cycle-Accurate Pipeline Timing (1\,GHz FPGA Clock, \code{detect=4}, \code{settle=3}, \code{route=1}):};
+  \draw[->,thick,pramslate] (-1.2,0) -- (14.6,0) node[right,font=\scriptsize]{cycle (ns)};
+  \foreach \c in {0,1,5,6,10,13,17} {
+    \draw[pramslate] ({-1.0+\c*0.88},0.08) -- ({-1.0+\c*0.88},-0.08) node[below,font=\scriptsize]{\c};
+  }
+  % Events as pipeline blocks
+  \draw[fill=blue!15,draw=blue!70!black] (-1.0,0.2) rectangle (-0.12,0.75) node[midway,font=\tiny]{\code{NODE}};
+  \draw[fill=teal!20,draw=teal!70!black] (-0.12,0.2) rectangle (0.76,0.75) node[midway,font=\tiny]{\code{LINK} 1};
+  \draw[->,dashed,pramslate] (0.76,0.47) -- node[above,font=\tiny]{detect (4)} (3.40,0.47);
+  \draw[fill=orange!25,draw=pramamber] (3.40,0.2) rectangle (4.28,0.75) node[midway,font=\tiny]{fail};
+  \draw[fill=teal!20,draw=teal!70!black] (4.28,0.2) rectangle (5.16,0.75) node[midway,font=\tiny]{\code{LINK} 2};
+  \draw[->,dashed,pramslate] (5.16,0.47) -- node[above,font=\tiny]{detect (4)} (7.80,0.47);
+  \draw[fill=teal!35,draw=teal!80!black] (7.80,0.2) rectangle (8.68,0.75) node[midway,font=\tiny\bfseries]{CZ ok};
+  \draw[fill=violet!22,draw=violet!70!black] (7.80,0.85) rectangle (10.44,1.35) node[midway,font=\tiny]{\code{PHASE} settle (3 cyc)};
+  \draw[fill=pramcrimson!22,draw=pramcrimson] (10.44,0.85) rectangle (11.32,1.35) node[midway,font=\tiny]{\code{READ}};
+  \draw[->,dashed,pramcrimson] (11.32,1.10) -- node[above,font=\tiny]{detect (4)} (13.96,1.10);
+  \draw[fill=pramcrimson!35,draw=pramcrimson] (13.96,0.85) rectangle (14.84,1.35) node[midway,font=\tiny\bfseries]{\code{CLICK}};
+\end{tikzpicture}}
+\caption{PRAMATRA 1\,GHz FPGA clocked runtime controller architecture (top) and cycle-accurate pipeline timing diagram (bottom, reproducing the exact cycle-0..17 trace of \code{shor15.tsv}: try~1 fails at cycle~5, retry at cycle~6 succeeds at cycle~10, \code{PHASE} settles cycles~10--13, \code{READ} fires at cycle~13, and \code{CLICK}+\code{SPARE} update the Pauli frame at cycle~17).}\label{fig:runtime_fsm}
+\end{figure}
+
+\section{Hybrid Sparse/Dense Live-Lane State Engine (\code{Live\{K\}})}
+To simulate circuits up to $1{,}024$ qubits cleanly on a workstation without allocating $2^{1024}$ amplitudes, the runtime's internal quantum simulator \code{Live\{K\}} tracks \emph{only currently alive lanes} (\code{slot[q]} $\ge 0$), dynamically switching between two exact representations (\code{settle!}):
+\begin{itemize}[nosep]
+\item \textbf{Sparse key-amplitude list (\code{keys::Vector\{K\}}, \code{amps::Vector\{ComplexF64\}}):} Uses bit-packed basis keys \code{UInt64} ($n\le 64$), \code{UInt128} ($n\le 128$), or \code{Key\{W\}} ($W=\lceil n/64\rceil$ for arbitrary width up to $n>1000$). Drops amplitudes below cutoff \code{cut} ($10^{-26}$ ideal, $10^{-8}$ FDTD) and accumulates their exact discarded weight in \code{stats.dropped}.
+\item \textbf{Dense state vector (\code{psi::Vector\{ComplexF64\}}):} Automatically promotes when $3 \le L \le 26$ and nonzero density exceeds $1/8$ (using multi-threaded in-place \code{apply1!} and \code{applyd!} kernels), and automatically demotes back to sparse list when $L \ge 14$ and density drops below $1/64$.
+\end{itemize}
+To respect classical causality strictly, each lane $q$ carries three independent clock watermarks: $t_l[q]$ (when its current node is born/linked), $t_\phi[q]$ (when its residual phase $\phi_q$ is known), and $t_x[q]$ (when its Pauli flip $x_q$ is known). A feed-forward \code{PHASE} command cannot issue before $\max(t_l[q], t_\phi[q], t_x[q], \text{rfree}[j])$, and any classically conditioned operation \code{if(c==v)} advances all three watermarks to at least $\max_{c\in\text{cond}} t_{\text{bit}}[c]$.
+
+\section{The 40-Byte Binary \code{.qpue} Micro-Code Specification}
+When \code{run\_clocked} executes with \code{trace = true}, it writes a portable little-endian binary micro-code stream (\code{.qpue}, plus a human-readable tab-separated \code{.tsv} mirror) directly consumable by FPGA hardware playback benches or verification tools.
+
+\paragraph{Binary file header (32 bytes + 8-byte-padded JSON metadata).}
+Bytes \code{0..7}: ASCII magic \code{"QPUEVT01"}; bytes \code{8..11}: \code{UInt32} record size (\code{40}); bytes \code{12..15}: \code{UInt32} lane count; bytes \code{16..23}: \code{UInt64} event count; bytes \code{24..27}: \code{UInt32} clock frequency in MHz; bytes \code{28..31}: \code{UInt32} JSON metadata byte length; followed by space-padded JSON metadata and contiguous 40-byte \code{Event} records (Table~\ref{tab:qpue_layout}).
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrllp{6.6cm}}\toprule
+\textbf{Offset} & \textbf{Bytes} & \textbf{Type} & \textbf{Field} & \textbf{Hardware Semantics} \\ \midrule
+\code{0x00} & 8 & \code{UInt64} & \code{cycle} & 1\,GHz FPGA clock cycle ($1$\,ns resolution) \\
+\code{0x08} & 8 & \code{Float64} & \code{phase} & Logical equatorial angle $\alpha$ or $\theta$ in radians (on \code{LINK}: $\pi/2$) \\
+\code{0x10} & 4 & \code{UInt32} & \code{node} & Primary photonic node ID (1-based; unique per GHZ/leaf birth) \\
+\code{0x14} & 4 & \code{UInt32} & \code{node2} & Partner node ID (on \code{BOND}: parent; on \code{BIT}: 1-based \code{cbit} index) \\
+\code{0x18} & 4 & \code{UInt32} & \code{step} & Program step index correlating hardware micro-ops to compiled plan \\
+\code{0x1C} & 2 & \code{UInt16} & \code{lane} & Primary logical lane (0-based; \code{0xffff} = none) \\
+\code{0x1E} & 2 & \code{UInt16} & \code{lane2} & Partner logical lane (0-based; \code{lane2 == lane} for $J(\alpha)$ hop) \\
+\code{0x20} & 2 & \code{UInt16} & \code{tile} & Physical link-tile or read-tile index ($0..7$; \code{0xffff} = none) \\
+\code{0x22} & 2 & \code{UInt16} & \code{try\_} & Link attempt \# ($1..k$), node photon multiplicity, or spare count \\
+\code{0x24} & 2 & \code{UInt16} & \code{dac} & Exact 16-bit DAC register word: $\lfloor \frac{(\theta_{\text{drive}} \bmod 2\pi)}{2\pi} \cdot 65536 \rceil \bmod 65536$ \\
+\code{0x26} & 1 & \code{UInt8} & \code{type} & Opcode $1..12$ (Table~\ref{tab:qpue_opcodes}) \\
+\code{0x27} & 1 & \code{UInt8} & \code{result} & Click pattern + $128\cdot\text{link\_ok}$ (\code{127}=lost), detector bit, or logical bit \\
+\bottomrule\end{tabular}
+\caption{Exact byte-level layout of the 40-byte PRAMATRA \code{.qpue} micro-code instruction (\code{struct Event}).}\label{tab:qpue_layout}
+\end{table}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rllp{9.2cm}}\toprule
+\textbf{Op} & \textbf{Mnemonic} & \textbf{Direction} & \textbf{Hardware Action \& Protocol Semantics} \\ \midrule
+1 & \code{NODE} & Controller $\to$ Switch & Allocate pre-heralded GHZ node (or guarded leaf) of \code{try\_} photons onto \code{lane}. \\
+2 & \code{LINK} & Controller $\to$ Link Tile & Route photons from \code{node} and \code{node2} into link tile \code{tile} (try \# \code{try\_}). \\
+3 & \code{HERALD} & TDC $\to$ Controller & Link click decision after \code{detect} cycles: bit~7 $=1$ ($\ge128$) denotes $\CZ$ success; bits $0..6$ select pattern ID; \code{127} flags a lost photon in guarded-leaf mode. \\
+4 & \code{PHASE} & Controller $\to$ DAC & Program 16-bit DAC on read tile \code{tile} to $\code{dac16}(\theta - \pi/2)$; tile locked for \code{settle} cycles. \\
+5 & \code{READ} & Controller $\to$ Read Tile & Release photon of \code{node} into settled read tile \code{tile} at equatorial angle $\theta$. \\
+6 & \code{CLICK} & TDC $\to$ Controller & Equatorial read detector click (\code{result} $\in\{0,1\}$) after \code{detect} cycles. \\
+7 & \code{READZ} & Controller $\to$ Z-Det & Route photon of \code{node} (or pruned leaf) directly to computational $\{0,1\}$ detectors. \\
+8 & \code{CLICKZ} & TDC $\to$ Controller & Computational-basis click (\code{result} $\in\{0,1\}$) after \code{detect} cycles. \\
+9 & \code{BIT} & Controller $\to$ Host & Emit final Pauli-corrected logical bit $b = k \oplus x_q$ to classical register \code{node2}. \\
+10 & \code{SPARE} & TDC $\to$ Controller & Simultaneous readout of \code{try\_} unused photons of \code{node}: $X$-parity (with \code{READ}) or common $Z$-bit (with \code{READZ}). \\
+11 & \code{BOND} & Resource Factory & Declare guarded leaf \code{node} born $\CZ$-bonded to parent \code{node2} (guarded-leaf mode). \\
+12 & \code{GONE} & TDC $\to$ Controller & Record \code{try\_} leaf photons lost/consumed during equatorial promotion before cutting the broken leaf pair off cleanly in $Z$. \\
+\bottomrule\end{tabular}}
+\caption{The 12-opcode PRAMATRA micro-code instruction set (\code{EVENT\_NAMES} in \code{src/qpuclock.jl}).}\label{tab:qpue_opcodes}
+\end{table}
+
+\section{Hardware Causality Checking and Event-Only Quantum Replay}
+Two completely independent verifiers audit every \code{.qpue} micro-code trace \emph{without seeing the original OpenQASM program}:
+\begin{enumerate}[nosep]
+\item \textbf{Causal Hardware Rule Checker (\code{check\_events(ev, clock)}):} Verifies 12 strict physical invariants on the time-ordered event stream: monotonic clock cycles; no node created twice or linked before birth; no link tile double-booked on the same cycle; no retry launched before the previous try's \code{detect + route} latency elapses; no \code{PHASE} written before all causal herald clicks, preceding lane clicks, and partner $\CZ$ clicks have arrived; exact bit-for-bit equality \code{e.dac == dac16(drive(PHASE, e.phase))}; no read tile double-booked during its \code{settle} window; no \code{READ} before \code{settle} completes; no lost leaf promoted; no node read twice; every \code{SPARE} photon accounted for simultaneously with its parent read; and exact photon-number conservation across every born node!
+\item \textbf{Independent Event-Only Quantum Replay (\code{replay(ev, tiles)}):} Instantiates a fresh quantum state containing one physical qubit per \code{NODE} event, applies the tile operators dictated solely by \code{HERALD} click patterns, rotates each read node by the exact phase recorded in \code{PHASE}, projects onto the recorded \code{CLICK}/\code{CLICKZ} outcomes, asserts that every emitted \code{BIT} follows mathematically from the recorded clicks, asserts zero unread photons at termination, and confirms that the independently computed path log-probability matches \code{run\_clocked} to $<10^{-6}$! Across our 348-file OpenQASM regression (Chapter~\ref{ch:stats}), \textbf{177 complete circuits} passed both \code{check\_events} ($0$ violations) and full \code{replay}.
+\end{enumerate}

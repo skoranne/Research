@@ -1,0 +1,156 @@
+% Chapter 4: Photonic Primitives, Boosted Fusion, and Optical Switching (WINC PG-OCS vs. MEMS vs. EO)
+\chapter[Photonic Tiles, Boosted Fusion \& Optical Switching]{Photonic Tiles, Grice Boosted Fusion, and Optical Switching (WINC PG-OCS vs.\ MEMS vs.\ EO)}
+\label{ch:tiles}
+
+\section{The Four Optical Tiles of PRAMATRA v2}
+Every photonic quantum program on PRAMATRA compiles onto just four compact, FDTD-verified integrated optical tiles (Figure~\ref{fig:tiles_mono}, Table~\ref{tab:tiles_mono}):
+
+\begin{figure}[ht]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=0.50cm,y=0.38cm,>=Latex,font=\footnotesize]
+\newcommand{\bs}[4]{\draw[fill=blue!12,draw=blue!60!black] (#1,#2-0.15) rectangle (#1+0.55,#3+0.15); \node at (#1+0.27,{(#2+#3)/2}) {\tiny #4};}
+% 1. GHZ tile
+\begin{scope}
+\node[anchor=south] at (2.4,11.8) {\textbf{1. GHZ tile} ($p=1/32$)};
+\foreach \y in {0,...,11} \draw[gray!70] (0,\y) -- (4.8,\y);
+\foreach \y in {1,2,5,6,9,10} \fill (0,\y) circle (1.8pt);
+\foreach \y in {1,5,9} {\bs{0.5}{\y}{\y+1}{$\frac12$}}
+\foreach \y in {0,2,4,6,8,10} {\bs{1.7}{\y}{\y+1}{$\frac12$}}
+\foreach \y in {3,7} {\bs{2.9}{\y}{\y+1}{$\frac12$}}
+\foreach \y in {0,3,4,7,8,11} \draw[fill=red!22,draw=red!65!black] (4.8,\y-0.25) arc (-90:90:0.25) -- cycle;
+\foreach \y in {1,2,5,6,9,10} \draw[->] (4.8,\y) -- (5.35,\y);
+\draw[blue!60!black,dashed] (4.2,0) -- (4.2,-0.8) -- (6.0,-0.8) -- (6.0,11.6) -- (4.2,11.6) -- (4.2,11);
+\end{scope}
+% 2. Standard Link tile
+\begin{scope}[shift={(8.0,6.5)}]
+\node[anchor=south] at (2.6,3.5) {\textbf{2. Standard link} ($p=50\,\%$)};
+\foreach \y/\l in {3/A0,2/A1,1/B0,0/B1} {\draw[gray!70] (0,\y) -- (5.1,\y); \node[left] at (0,\y) {\tiny\l};}
+\bs{0.35}{0}{1}{$\frac12$}\bs{0.35}{2}{3}{$\frac12$}
+\draw[fill=orange!25] (1.35,-0.25) rectangle (2.05,0.25); \node at (1.7,-0.85) {\tiny $\pi/2$};
+\bs{2.45}{1}{2}{1}
+\draw[teal!70!black,thick] (2.4,3) sin (2.75,3.45) cos (3.1,3);
+\draw[teal!70!black,thick] (2.4,0) sin (2.75,-0.45) cos (3.1,0);
+\bs{3.65}{0}{1}{$\frac12$}\bs{3.65}{2}{3}{$\frac12$}
+\foreach \y in {0,...,3} \draw[fill=red!22,draw=red!65!black] (5.1,\y-0.25) arc (-90:90:0.25) -- cycle;
+\end{scope}
+% 3. Read tile
+\begin{scope}[shift={(8.4,1.2)}]
+\node[anchor=south] at (2.0,1.6) {\textbf{3. Read tile} (fast EO)};
+\foreach \y in {0,1} \draw[gray!70] (0,\y) -- (3.6,\y);
+\draw[fill=orange!28] (0.5,-0.28) rectangle (1.5,0.28); \node at (1.0,-0.9) {\tiny $\theta(t)$};
+\bs{2.2}{0}{1}{$\frac12$}
+\foreach \y in {0,1} \draw[fill=red!22,draw=red!65!black] (3.6,\y-0.25) arc (-90:90:0.25) -- cycle;
+\end{scope}
+% 4. Grice 8-mode Boosted Fusion tile
+\begin{scope}[shift={(17.2,1.2)}]
+\node[anchor=south] at (4.5,8.2) {\textbf{4. Grice 8-mode boosted link} ($p=75\,\%$, v2)};
+\foreach \y/\l in {7/A0,6/A1,5/B0,4/B1,3/C0,2/C1,1/D0,0/D1} {\draw[gray!70] (0,\y) -- (9.0,\y); \node[left] at (0,\y) {\tiny\l};}
+\draw[teal!70!black,thick] (-0.95,3.15) -- (-1.2,3.15) -- (-1.2,-0.15) -- (-0.95,-0.15);
+\node[left,teal!70!black] at (-1.2,1.5) {\tiny $\ket{\Phi^+}$};
+\bs{0.4}{6}{7}{$\frac12$}\bs{0.4}{4}{5}{$\frac12$}
+\draw[fill=orange!25] (1.3,3.75) rectangle (1.95,4.25); \node at (1.62,3.25) {\tiny $\pi/2$};
+\bs{0.4}{2}{3}{$\frac12$}\bs{0.4}{0}{1}{$\frac12$}
+\draw[fill=teal!15,draw=teal!65!black] (2.4,4.7) rectangle (4.0,7.3); \node at (3.2,6.0) {\tiny $H_2$/swap};
+\draw[fill=teal!15,draw=teal!65!black] (2.4,-0.3) rectangle (4.0,3.3); \node at (3.2,1.5) {\tiny ancilla};
+\draw[fill=blue!16,draw=blue!70!black] (4.7,4.7) rectangle (6.7,7.3); \node[align=center] at (5.7,6.0) {\tiny $H_4$\\(even)};
+\draw[fill=blue!16,draw=blue!70!black] (4.7,-0.3) rectangle (6.7,3.3); \node[align=center] at (5.7,1.5) {\tiny $H_4$\\(odd)};
+\draw[gray!60,dashed] (4.0,5.0) -- (4.7,2.8); \draw[gray!60,dashed] (4.0,2.8) -- (4.7,5.0);
+\foreach \y in {0,...,7} \draw[fill=red!22,draw=red!65!black] (9.0,\y-0.25) arc (-90:90:0.25) -- cycle;
+\end{scope}
+\end{tikzpicture}}
+\caption{The four integrated photonic tiles of PRAMATRA~v2: GHZ resource generator ($p=1/32$), passive path-matched standard link tile ($p=50\,\%$), fast electro-optic read tile, and Grice 8-mode 75\,\% boosted Type-II $\CZ$ fusion tile.}\label{fig:tiles_mono}
+\end{figure}
+
+\begin{itemize}[nosep]
+\item \textbf{GHZ-3 Tile ($12$ waveguides):} Six single photons enter six interior rails; three heralding detector pairs announce $\ket{000}+\ket{111}$ on the remaining three dual-rail qubits with ideal probability $1/32 = 3.125\,\%$ (FDTD \GhzP, fidelity \GhzF)~\cite{varnava}.
+\item \textbf{Standard 4-Mode Link Tile ($p = 50\,\%$):} Interferes one photon from node~$A$ with one photon from node~$B$ through two 50:50 couplers, a $\pi/2$ phase, a full crossing $L_{100}$ (flanked by passive \code{outer\_bumps}), and two output 50:50 couplers. Four click patterns implement exact $\CZ$ ($p = 1/2$); four patterns measure both photons in the $Y$-basis ($p=1/2$), leaving known $\pm\pi/2$ phases so the link can be retried cleanly.
+\item \textbf{Read Tile ($2$ waveguides):} A single fast electro-optic phase shifter set to $\theta(t) - \pi/2$ followed by a 50:50 directional coupler projects a dual-rail photon onto $\frac{1}{\sqrt2}(\ket{0} \pm e^{-i\theta(t)}\ket{1})$. Crucially, \emph{only read photons traverse fast electro-optic shifters}; link photons traverse passive waveguides only.
+\item \textbf{Grice 8-Mode 75\,\% Boosted Type-II $\CZ$ Fusion Tile (\code{src/oneway.jl}):} To surpass the fundamental $50\,\%$ unboosted linear-optical Bell-measurement ceiling, PRAMATRA~v2 injects one auxiliary Bell pair $\ket{\Phi^+}_{CD} = \frac{1}{\sqrt2}(\ket{5,7}+\ket{6,8})$ into four additional waveguides alongside the two signal qubits $(A_0,A_1,B_0,B_1)$~\cite{grice2011,ewert2014}. Constructing the $8\times8$ unitary solely from FDTD 50:50 couplers $B$ (\code{boosted\_link\_matrix}):
+\begin{equation}
+  H_2 = S^\dagger B S^\dagger, \qquad H_4 = H_2 \otimes H_2, \qquad
+  P_8 = H_2 \oplus B \oplus I_4, \qquad
+  U_8 = (H_4^{\text{even}} \oplus H_4^{\text{odd}})\, P_8,
+\end{equation}
+and evaluating all $\binom{8+4-1}{4} = 330$ four-photon Fock click patterns via exact $4\times4$ permanents (\code{boosted\_link\_outcomes}) verifies:
+\begin{align}
+  p_{\text{link}} &= \mathbf{0.750000}\quad\text{(196 click patterns $\to$ 4 Clifford $\CZ$ classes)}, \nonumber\\
+  p_{\text{fail}} &= \mathbf{0.250000}\quad\text{(22 equator patterns $\to$ 2 separable classes)},\qquad p_{\text{other}} = \mathbf{0}.
+\end{align}
+All 218 nonzero patterns collapse cleanly onto 6 Clifford equivalence classes sharing the exact same 40-byte \code{.qpue} control format as standard tiles. Boosting $p_{\text{link}}$ from $50\,\%$ to $75\,\%$ reduces guarded-leaf size from $(k=10, m=4)$ ($41$ photons/link end) to $(k=5, m=3)$ ($16$ photons/link end) --- cutting total Shor-21 photons $2.36\times$ ($4{,}804 \to 2{,}032$) and foliated QEC photons $2.7\times$ ($206 \to 76$/node-round)!
+\end{itemize}
+
+\begin{table}[ht]\centering\small\resizebox{\textwidth}{!}{\begin{tabular}{lll}\toprule
+\textbf{Canonical FDTD Tile Metric ($1.31\um$ SOI)} & \textbf{FDTD Value} & \textbf{Ideal} \\ \midrule
+GHZ tile: announcement probability / announced fidelity & \GhzP\ / \GhzF & 0.03125 / 1 \\
+GHZ tile: wrong-rail single-photon flip probability & $\GhzFlip$ & 0 \\
+Standard link tile ($p$) / Grice boosted link tile ($p$, exact permanent) & \LinkP\ / 0.750000 & 0.50 / 0.75 \\
+Link tile gate infidelity ($h=0.032 / 0.020 / 0.016\um$, canonical trim) & $1.16\times10^{-6}$ / $5.17\times10^{-7}$ / $7.34\times10^{-7}$ & 0 \\
+Link tile impossible click pairs (recognized, discarded) & $\LinkOdd$ & 0 \\
+Fidelity at $\pm2$\,nm bandwidth edges ($1.308, 1.312\um$): link / GHZ & \LinkFedge\ / \GhzFedge & 1 / 1 \\
+\bottomrule\end{tabular}}
+\caption{Canonical $1310$\,nm FDTD tile metrics (all 8 link outcomes verified across three grid spacings).}\label{tab:tiles_mono}
+\end{table}
+
+\section{Optical Switching Fabrics: Integrated WINC PG-OCS vs.\ MEMS OCS vs.\ Fast EO}
+A scalable photonic QPU requires optical switching across \emph{three distinct timescales and network tiers} --- (1)~sub-nanosecond per-cycle feed-forward and resource-state multiplexing, (2)~microsecond circuit/routing reconfiguration across the 16 sites of a $4\times4$ chiplet, and (3)~millisecond rack-level inter-chiplet QEC topology programming, spare-chiplet failover, and optical calibration loopbacks. No single switch physics optimizes all three simultaneously. Table~\ref{tab:switch_compare} contrasts the three switching technologies integrated into the PRAMATRA system architecture.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.0cm}p{3.4cm}p{3.6cm}p{3.6cm}}\toprule
+\textbf{Property} & \textbf{Fast Electro-Optic ($\LN / \BTO$)} & \textbf{Integrated WINC PG-OCS (Thermo-Optic $\SiN$)} & \textbf{3D/2D MEMS Optical Circuit Switch (Polatis / Palomar)} \\ \midrule
+Switching speed & \textbf{$<1$\,ns} ($>1$\,GHz feed-forward) & $5\text{--}50\,\mu\mathrm{s}$ (thermal TiN) & $1\text{--}25\,\mathrm{ms}$ (electrostatic / piezo mirror) \\
+Insertion loss & $0.08\text{--}0.10\dB$/shifter ($\BTO$); $0.8\dB$ fibre LN & \textbf{$0.032\dB$/stage} ($0.128\dB$ 4-stage; $2.19\dB$ 136-port) & \textbf{$0.8\text{--}1.5\dB$} end-to-end (up to $384\times384$ ports!) \\
+Optical crosstalk & $-25\text{ to }-35\dB$ & \textbf{$-58.1\dB$} (WINC MZI) & \textbf{$<-60\dB$} (free-space beam) \\
+Wavelength band & Narrow / pol-sensitive & Broadband WINC ($1260\text{--}1360$\,nm or $810$\,nm) & \textbf{Ultra-broadband ($780\text{--}1650$\,nm, dual 810 \& 1310\,nm!)} \\
+Static hold power & $\sim10\text{--}50$\,mW + RF driver & $\sim15\text{--}20$\,mW / MZI (300\,K only) & \textbf{$\approx 0$\,mW static} (capacitive / latched MEMS) \\
+Monolithic on PIC? & Hybrid bonded ($\BTO$/LNOI) & \textbf{YES (taped out in GDSII)} & Off-chip rack backplane / benchtop fibre switch \\
+\textbf{Role in PRAMATRA} & Read tile $\theta(t)$ \& GHz resource-factory mux & On-chip $4\times4$ 0-SWAP mesh \& $136\times136$ $\PG(2,5)$ hub & Rack-level inter-drawer backplane, spare-chiplet failover, calibration \& dual-band lab routing \\
+\bottomrule\end{tabular}}
+\caption{Engineering trade-off across the three optical switching technologies in PRAMATRA: fast electro-optic modulators, integrated Palomar-class WINC PG-OCS~\cite{pgocs}, and 3D/2D MEMS optical circuit switches~\cite{palomar_google,mems_ocs}.}\label{tab:switch_compare}
+\end{table}
+
+\paragraph{Why MEMS Optical Circuit Switches complement --- rather than replace --- integrated WINC PG-OCS and fast EO.}
+Free-space 3D MEMS mirror switches (such as Google's Palomar optical circuit switch~\cite{palomar_google} or commercial piezo-actuated Polatis/Calient matrices~\cite{mems_ocs}) cannot switch photons cycle-by-cycle at $1$\,GHz (their $1\text{--}25$\,ms actuation is $10^6\times$ too slow for single-photon feed-forward). Yet MEMS switches provide three decisive advantages at the \textbf{inter-chiplet and rack backplane} layer:
+\begin{enumerate}[nosep]
+\item \textbf{Ultra-low, wavelength-agnostic loss ($0.8\text{--}1.5\dB$ across $136\text{--}384$ ports):} Because our 2-to-1 distilled inter-chip Bell seams absorb up to $37\,\%$ ($2.0\dB$) single-pass channel loss with zero logical penalty (Chapter~\ref{ch:qec}), a single-hop 3D MEMS Palomar backplane connects 64--512 room-temperature $4\times4$ PRAMATRA chiplets with near-zero static power and $<-60\dB$ crosstalk, allowing the exact same switch rack to carry both $810$\,nm Phase-1 calibration channels and $1310$\,nm Phase-2/3 fault-tolerant entanglement links!
+\item \textbf{Zero-power static code reconfiguration and defect bypass:} When executing a bivariate bicycle $[[144,12,12]]$ block across 18 chiplets or a concatenated Steane$\times$BCH $[[63,27,7]]$ block across 63 chiplets, inter-chip stabilizer connectivity is \emph{quasi-static} for the duration of a logical memory epoch (millions of $1$\,GHz QEC rounds). A MEMS backplane establishes the required projective-plane incidence topology once in $\sim10$\,ms, holds it at $\approx 0$\,W, and transparently reroutes around any failed chiplet or detector channel in milliseconds without manual fibre repatching.
+\item \textbf{Monolithic WINC PG-OCS inside the chiplet:} Inside each $5\times5$\,mm die, a 4-stage wavelength-insensitive directional-coupler (WINC) MZI switch ($0.032\dB$/stage $= 0.128\dB$ total, $-58.1\dB$ crosstalk~\cite{pgocs}) eliminates nearest-neighbour grid SWAPs across all 16 qubit sites (\textbf{0 SWAPs}) while fitting monolithically on silicon nitride with 66 deep oxide thermal isolation trenches.
+\end{enumerate}
+
+\section{Co-Integrated Hexagonal Sinai Billiard PIC QRNG}
+PRAMATRA~v2 co-integrates our FDTD-validated \textbf{Hexagonal Sinai Billiard PIC Quantum Random Number Generator}~\cite{sinaiqrng} directly onto the same $5\times5$\,mm $\SiN$ die (Figure~\ref{fig:sys_arch_mono}):
+\begin{itemize}[nosep]
+\item \textbf{Chaotic microcavity geometry:} Regular hexagonal $\SiN$ cavity of side $a = 30\um$ with centred copper-walled dispersing disc of radius $r = 0.76\,a = 22.8\um$, strictly exceeding the $3/4\,a$ finite-horizon theorem so every optical trajectory scatters off the dispersing disc within at most 3 wall reflections (guaranteed hyperbolic chaos, zero trapped whispering-gallery modes).
+\item \textbf{Verified performance:} Footprint $2.10\times1.49\,\mathrm{mm} = 3.1\,\mathrm{mm}^2$ (compact core integrated in Zone~D of our ASIC), $3.27$\,bits/symbol min-entropy ($3.19\text{--}3.31$ across $20\text{--}60^\circ$C), $16$\,Gbps output via 4 balanced $90^\circ$ hybrid photodiodes at $15$\,pJ/bit ($10$\,mW CW pump).
+\item \textbf{Three QPU system roles:} (i)~independent spacelike basis selection for CHSH and Mermin Bell-inequality certification; (ii)~high-speed randomized compiling (Pauli twirling), converting coherent FDTD phase/coupler bias into benign stochastic Pauli errors for BP+OSD-2 decoding; and (iii)~physical unclonable function (PUF) hardware attestation of each chiplet.
+\end{itemize}
+
+\begin{figure}[ht]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\footnotesize]
+\tikzset{
+  box/.style={draw=#1!65!black,fill=#1!10,rounded corners=3pt,inner sep=6pt,align=center,line width=0.8pt},
+  chip/.style={draw=blue!60!black,fill=blue!6,rounded corners=3pt,inner sep=6pt,align=center,line width=0.8pt}
+}
+\node[chip,minimum width=4.3cm,minimum height=3.4cm] (chip1) at (0,0.3) {};
+\node[anchor=north,font=\footnotesize\bfseries,blue!50!black,yshift=-3pt] at (chip1.north) {PRAMATRA $4\times4$ Chiplet (300\,K)};
+\foreach \ix in {0,1,2,3} {\foreach \iy in {0,1,2,3} {\fill[blue!70!black] ({-1.15+\ix*0.76}, {-0.25+\iy*0.48}) circle (2.2pt);}}
+\node[anchor=south,font=\tiny,align=center,yshift=3pt] at (chip1.south) {16 qubit sites $\cdot$ 4-stage WINC OCS\\Grice 75\,\% tile $\cdot$ $\SiN$ spiral delays};
+
+\node[box=teal,minimum width=4.9cm,minimum height=1.85cm] (ocs) at (6.5,1.15) {\textbf{Palomar $\PG(2,q)$ / MEMS Backplane}\\On-chip WINC ($0.032\dB$/stg, 0 SWAPs)\\Rack MEMS / $\PG(2,5)$ ($1.4\text{--}2.2\dB$, 0\,W)\\Distilled Bell seams ($p=1.6\times10^{-5}$)};
+
+\node[box=orange,minimum width=4.9cm,minimum height=1.35cm] (qrng) at (6.5,-1.15) {\textbf{Hexagonal Sinai Billiard QRNG}\\$a=30\um, r=0.76a$ $\cdot$ Co-integrated $\SiN$\\$16$\,Gbps $\cdot$ $3.27$\,bits/sym $\cdot$ $15$\,pJ/bit};
+
+\node[box=violet,minimum width=4.3cm,minimum height=1.45cm] (fpga) at (0,-3.15) {\textbf{Clocked 1\,GHz FPGA + TDC}\\16-bit DAC ($2\pi/65536$) $\cdot$ Pauli frame\\\code{.qpue} micro-code $\cdot$ BP+OSD-2};
+
+\node[chip,minimum width=4.0cm,minimum height=3.3cm] (chip2) at (13.0,0.3) {\textbf{Modular Rack Array}\\[2pt]9 chips: $[[72,12,6]]$ / GB-BCH\\18 chips: $[[144,12,12]]$\\64 chips: 1 Palomar Drawer\\512 chips: 384 logical ($d\!=\!12$)\\[3pt]\textcolor{teal!70!black}{\tiny Remote passive 2\,K SNSPDs}};
+
+\draw[->,thick,teal!70!black] (chip1.east |- ocs.west) -- node[above,font=\tiny]{16 ports} (ocs.west);
+\draw[->,thick,teal!70!black] (ocs.east) -- node[above,font=\tiny]{heralded /} node[below,font=\tiny]{distilled Bell} (chip2.west |- ocs.east);
+\draw[->,thick,orange!70!black] (qrng.south) |- node[pos=0.78,below,font=\tiny]{Bell bases / Pauli twirling} (fpga.east);
+\draw[<->,thick,violet!70!black] (chip1.south) -- node[right,font=\tiny]{clicks / $\theta(t)$} (fpga.north);
+\draw[->,thick,blue!60!black,dashed] ($(fpga.north east)+(-0.3,0)$) -- ++(0,1.25) -| ($(ocs.west)+(-0.45,-0.55)$) -- ($(ocs.west)+(0,-0.55)$);
+\node[font=\tiny,blue!60!black,anchor=south east] at ($(fpga.north east)+(-0.35,0.65)$) {OCS/MEMS cfg};
+\end{tikzpicture}}
+\caption{PRAMATRA~v2 modular system architecture combining room-temperature $4\times4$ $\SiN$ chiplets, on-chip WINC PG-OCS, rack-level Palomar/MEMS optical circuit switching, co-integrated Sinai QRNG, 1\,GHz FPGA controller, and remote passive 2\,K SNSPDs.}\label{fig:sys_arch_mono}
+\end{figure}

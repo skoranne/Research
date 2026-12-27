@@ -1,0 +1,51 @@
+% Appendix A: Complete 32-Gate OpenQASM 2.0 Lowering Reference
+\chapter[32-Gate OpenQASM Lowering Reference]{Complete OpenQASM 2.0 Gate Set and PRAMATRA Lowering Reference}
+\label{app:gates}
+
+Table~\ref{tab:all_32_gates} documents all 32 standard OpenQASM~2.0 (\code{qelib1.inc}) gates parsed by \code{gui/server/qc\_qasm.jl}, their exact arities, basis decompositions emitted by \code{qc\_lower}, and native PRAMATRA optical link counts prior to transpiler simplification (\code{src/qpuopt.jl}). User-defined \code{gate} macros expand recursively inline (up to depth 40) into these primitives.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{llrlp{6.5cm}r}
+\caption{Complete 32-gate OpenQASM~2.0 library supported by PRAMATRA (\code{QC\_ARITY} \& \code{qc\_lower}).}\label{tab:all_32_gates}\\
+\toprule
+\textbf{Gate} & \textbf{Syntax} & \textbf{Arity} & \textbf{Category} & \textbf{Exact Basis Lowering (\code{qc\_lower})} & \textbf{2q Links} \\ \midrule
+\endfirsthead
+\toprule
+\textbf{Gate} & \textbf{Syntax} & \textbf{Arity} & \textbf{Category} & \textbf{Exact Basis Lowering (\code{qc\_lower})} & \textbf{2q Links} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\code{id} & \code{id q} & $(1,0)$ & Identity & $\emptyset$ (dropped) & 0 \\
+\code{z} & \code{z q} & $(1,0)$ & Pauli/Diag & $Z(\pi)$ (zero-cost phase buffer) & 0 \\
+\code{s} & \code{s q} & $(1,0)$ & Clifford/Diag & $Z(+\pi/2)$ & 0 \\
+\code{sdg} & \code{sdg q} & $(1,0)$ & Clifford/Diag & $Z(-\pi/2)$ & 0 \\
+\code{t} & \code{t q} & $(1,0)$ & Non-Clifford & $Z(+\pi/4)$ & 0 \\
+\code{tdg} & \code{tdg q} & $(1,0)$ & Non-Clifford & $Z(-\pi/4)$ & 0 \\
+\code{rz} & \code{rz($\theta$) q} & $(1,1)$ & Diag rot. & Snaps multiples of $\pi/4$ to Clifford+T, else \code{rz($\theta$)} & 0 \\
+\code{u1, p} & \code{u1($\lambda$) q} & $(1,1)$ & Phase gate & Same as \code{rz($\lambda$)} up to global phase $e^{i\lambda/2}$ & 0 \\
+\code{h} & \code{h q} & $(1,0)$ & Clifford & Native $J(0) = H$ (1 teleportation step) & 0 \\
+\code{x} & \code{x q} & $(1,0)$ & Pauli & $H Z(\pi) H$ (fuses with neighbours; $\le 2$ steps) & 0 \\
+\code{y} & \code{y q} & $(1,0)$ & Pauli & $S^\dagger X S$ (fuses to $\le 2$ steps) & 0 \\
+\code{sx} & \code{sx q} & $(1,0)$ & $\sqrt{X}$ & $H S H$ & 0 \\
+\code{sxdg} & \code{sxdg q} & $(1,0)$ & $\sqrt{X}^\dagger$ & $H S^\dagger H$ & 0 \\
+\code{rx} & \code{rx($\theta$) q} & $(1,1)$ & $X$-rot. & $H\, R_z(\theta)\, H$ & 0 \\
+\code{ry} & \code{ry($\theta$) q} & $(1,1)$ & $Y$-rot. & $S^\dagger H\, R_z(\theta)\, H S$ & 0 \\
+\code{u2} & \code{u2($\phi,\lambda$) q} & $(1,2)$ & 1q Euler & \code{u3($\pi/2, \phi, \lambda$)} $\to$ 1 step $Z(\phi) J(\lambda)$ & 0 \\
+\code{u3, u, U} & \code{u3($\theta,\phi,\lambda$) q} & $(1,3)$ & Universal 1q & $R_z(\lambda) \to R_y(\theta) \to R_z(\phi)$ ($\le 2$ $J$ steps) & 0 \\ \midrule
+\code{cz} & \code{cz a,b} & $(2,0)$ & Native 2q & Native fusion link $\CZ_{a,b}$ & \textbf{1} \\
+\code{cx, CX} & \code{cx a,b} & $(2,0)$ & Entangling & $H_b\,\CZ_{a,b}\,H_b$ & \textbf{1} \\
+\code{cy} & \code{cy a,b} & $(2,0)$ & Entangling & $S^\dagger_b\,\CX_{a,b}\,S_b$ & 1 \\
+\code{ch} & \code{ch a,b} & $(2,0)$ & Ctrl-$H$ & $H_b S^\dagger_b \CX_{a,b} H_b T_b \CX_{a,b} T_b H_b S_b X_b S_a$ & 2 \\
+\code{crz} & \code{crz($\theta$) a,b} & $(2,1)$ & Ctrl-$R_z$ & $R_z(\theta/2)_b\,\CX_{a,b}\,R_z(-\theta/2)_b\,\CX_{a,b}$ & 2 \\
+\code{cry} & \code{cry($\theta$) a,b} & $(2,1)$ & Ctrl-$R_y$ & $R_y(\theta/2)_b\,\CX_{a,b}\,R_y(-\theta/2)_b\,\CX_{a,b}$ & 2 \\
+\code{crx} & \code{crx($\theta$) a,b} & $(2,1)$ & Ctrl-$R_x$ & $U_1(\pi/2)_b\,\CX_{a,b}\,U_3(-\theta/2,0,0)_b\,\CX_{a,b}\,U_3(\theta/2,-\pi/2,0)_b$ & 2 \\
+\code{cu1, cp} & \code{cp($\lambda$) a,b} & $(2,1)$ & Ctrl-phase & $U_1(\lambda/2)_a\,\CX_{a,b}\,U_1(-\lambda/2)_b\,\CX_{a,b}\,U_1(\lambda/2)_b$ & 2 \\
+\code{cu3} & \code{cu3($\theta,\phi,\lambda$) a,b} & $(2,3)$ & Ctrl-$U_3$ & $2\,\CX + 4$ single-qubit rotations (exact Barenco) & 2 \\
+\code{rzz} & \code{rzz($\theta$) a,b} & $(2,1)$ & Ising $ZZ$ & $\CX_{a,b}\, U_1(\theta)_b\, \CX_{a,b}$ & 2 \\
+\code{swap} & \code{swap a,b} & $(2,0)$ & Permutation & $\CX_{a,b}\,\CX_{b,a}\,\CX_{a,b}$ (\textbf{0 links via PG-OCS!}) & 3 (0) \\ \midrule
+\code{ccx} & \code{ccx a,b,c} & $(3,0)$ & Toffoli & $6\,\CX + 7\,T/T^\dagger + 2\,H$ (\textbf{3 via Margolus} when $c=0$) & 6 (3) \\
+\code{ccz} & \code{ccz a,b,c} & $(3,0)$ & Ctrl-$\CZ$ & $H_c\,\code{ccx}_{a,b,c}\,H_c$ & 6 (3) \\
+\code{cswap} & \code{cswap a,b,c} & $(3,0)$ & Fredkin & $\CX_{c,b}\,\code{ccx}_{a,b,c}\,\CX_{c,b}$ (transpiles via Pass~2/3) & 8 ($\downarrow$) \\ \midrule
+\code{measure/reset/if} & Dynamic control & -- & Non-unitary & \code{READZ}/\code{CLICKZ}/\code{BIT}, lane \code{restart!}, \code{cbit} watermark & 0 \\
+\end{longtable}
+\end{center}

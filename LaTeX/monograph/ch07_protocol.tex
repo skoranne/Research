@@ -1,0 +1,60 @@
+% Chapter 7: The PRAMATRA Measurement-Based Protocol and Guarded-Leaf Execution
+\chapter[Measurement-Based Protocol \& Guarded Leaves]{The PRAMATRA Measurement-Based Protocol and Guarded-Leaf Execution}
+\label{ch:protocol}
+
+Unlike circuit-model superconducting QPUs where microwave pulses rotate static qubits in place, PRAMATRA executes computation by consuming pre-heralded photonic entanglement through a deterministic feed-forward protocol (\code{src/oneway.jl}, \code{src/qpuleaf.jl}, \code{src/qpuclock.jl}). This chapter derives the exact Pauli-frame equations, the guarded-leaf loss-protection protocol, and the hardware noise channel.
+
+\section{Node State Representation and Pauli-Frame Feed-Forward}
+Each active logical lane $q \in \{1,\dots,n\}$ holds one physical photonic \textbf{node} --- a multi-photon GHZ-like state $\ket{0\dots0}+\ket{1\dots1}$ carrying one logical dual-rail value plus spare photons (or guarded leaves) for entangling links. At every clock cycle, the classical FPGA controller maintains a per-lane \textbf{Pauli frame} $(x_q, \phi_q) \in \{0,1\}\times\mathbb{R}$ such that the physical photonic state on the optical waveguides equals
+\begin{equation}
+  \ket{\psi_{\text{phys}}} = \left(\bigotimes_{q=1}^n Z_q(\phi_q)\, X_q^{x_q}\right)\ket{\psi_{\text{log}}}.
+  \label{eq:pauli_frame}
+\end{equation}
+Tracking $(x_q, \phi_q)$ classically means that random detector clicks \emph{never} corrupt the logical state and \emph{never} require active bit-flip recovery hardware:
+\begin{enumerate}[nosep]
+\item \textbf{Executing $J(\alpha) = H Z(\alpha)$ on lane $q$:} The controller links lane $q$'s old node to a fresh $\ket{+}$ node via a $\CZ$ fusion link (yielding known residual phases $\phi_a, \phi_b$ from the herald pattern) and sets the read tile on the old node to
+\begin{equation}
+  \theta_q = (-1)^{x_q}\alpha - \phi_q - \phi_a \pmod{2\pi}.
+  \label{eq:read_angle}
+\end{equation}
+Because the 50:50 directional coupler inside the read tile introduces an intrinsic $-\pi/2$ phase, the actual 16-bit DAC driving the electro-optic phase shifter receives $\theta_{\text{DAC}} = \theta_q - \pi/2$ (\code{drive(PHASE, phase)} in \code{src/qpuclock.jl}). When the read detector reports click $s \in \{0,1\}$ (XORed with the parity $p_{\text{spare}}$ of any unused node photons measured in the $X$-basis so they cannot carry away logical information), the Pauli frame updates instantaneously in one clock cycle:
+\begin{equation}
+  x_q^{\text{new}} \leftarrow s \oplus p_{\text{spare}}, \qquad \phi_q^{\text{new}} \leftarrow \pi x_q^{\text{old}} + \phi_b.
+  \label{eq:frame_j}
+\end{equation}
+\item \textbf{Executing $\CZ_{q,r}$ between lanes $q$ and $r$:} A fusion link between node $q$ and node $r$ adds herald phases $(\phi_a,\phi_b)$ and commutes the Pauli flips $(x_q, x_r)$ through $\CZ$ using $\CZ\,(X_q^{x_q}\otimes X_r^{x_r}) = (Z_q^{\pi x_r}\otimes Z_r^{\pi x_q})(X_q^{x_q}\otimes X_r^{x_r})\,\CZ$:
+\begin{equation}
+  \phi_q \leftarrow \phi_q + \phi_a + \pi x_r, \qquad \phi_r \leftarrow \phi_r + \phi_b + \pi x_q,
+  \label{eq:frame_cz}
+\end{equation}
+leaving $(x_q, x_r)$ unchanged!
+\item \textbf{Terminal or mid-circuit computational readout (\code{READZ}):} Reading lane $q$'s final photon directly in the $\{0,1\}$ rail basis yields raw detector bit $k\in\{0,1\}$; the true logical readout bit emitted to the classical register is simply $b_q = k \oplus x_q$.
+\item \textbf{Bounded node degree (\code{maxcz = 4}):} To prevent any single node from requiring unbounded photon multiplicity during high-degree fan-out (e.g., QFT or Bernstein--Vazirani controls), the controller enforces at most 4 $\CZ$ links per node; before a fifth $\CZ$, \code{idle!(m, q)} inserts two identity hops $J(0)\,J(0) = H^2 = I$, transferring the logical qubit cleanly onto a fresh node.
+\end{enumerate}
+
+\section{Guarded-Leaf Protocol for Real-Photon Loss Protection}
+In PRAMATRA's initial (unguarded) design, every retry of a probabilistic link spent one of the parent node's own photons directly. Under physical loss $\varepsilon$, losing \emph{any single photon} of an $N$-photon GHZ node traces out that photon and projects the parent into a maximally mixed state with an unknown $Z$-sign error, ending the computation immediately (on Shor-15 at $1\,\%$ loss, only $13/800 = 1.6\,\%$ of unguarded runs survived!).
+
+PRAMATRA~v2 implements \textbf{guarded leaves} (\code{src/qpuleaf.jl}), adapted from the counterfactual tree-code principle of Varnava, Browne, and Rudolph~\cite{varnava2006}:
+\begin{itemize}[nosep]
+\item Each parent node keeps only \textbf{one photon} of its own. For every planned link, the node is born bonded via $\CZ$ to $k$ \textbf{guarded leaves}, each a small $m_\ell$-photon GHZ state $\ket{0\dots0}+\ket{1\dots1}$ (with Grice 75\,\% boosted fusion: $k = 5, m_\ell = 3 \Rightarrow 16$ photons/link end; vs.\ v1 unboosted $k = 10, m_\ell = 4 \Rightarrow 41$ photons/link end).
+\item All $k$ pairs of leaves across the two parent nodes enter $k$ parallel link tiles simultaneously at cycle $t$.
+\item \textbf{Safe loss pruning:} If a leaf pair fails fusion, is not needed (because an earlier pair succeeded), or loses \emph{any} photon in the 4-photon boosted fusion tile (heralded as \code{HERALD result = 127}), the controller cuts both leaves off by reading their remaining $m_\ell - 1$ photons directly in the computational $Z$-basis (\code{READZ}). Any \emph{single} surviving photon among the $m_\ell - 1$ reveals the leaf's $Z$-value $a\in\{0,1\}$, which applies a known phase $\pi a$ to the parent node and completely shields the parent from the lost photon!
+\item \textbf{Equatorial bridge promotion:} One leaf pair that heralded a successful $\CZ$ link is promoted by reading its remaining photons sequentially in the equatorial basis (\code{PHASE}/\code{READ}), implementing the exact identity:
+\begin{equation}
+  \sum_{a,b\in\{0,1\}} (-1)^{Aa + ab + bB + s a + t b} = 2\,(-1)^{(A+s)(B+t)} \propto \CZ_{A,B}\, Z_A^{\pi t}\, Z_B^{\pi s}.
+\end{equation}
+If a photon is lost before the final leaf photon, that pair is immediately cut off in $Z$ (\code{GONE} event) and the controller promotes the next successful leaf pair!
+\end{itemize}
+
+\section{Hardware Noise Model and Merge-Error Amplification}
+Physical imperfections are modeled in \code{QPUClock.Noise(loss, storage, merge)}:
+\begin{equation}
+  p_{\text{gone}}(\Delta c) = 1 - (1 - \varepsilon_{\text{loss}})(1 - \varepsilon_{\text{storage}})^{\Delta c}, \qquad
+  p_{\text{odd}}(M_{\text{merges}}) = \frac{1 - (1 - 2m)^{M_{\text{merges}}}}{2},
+\end{equation}
+where $\Delta c$ is the cycle storage delay, $m \approx (1 - V)/2$ is the unseen $Z$-sign error probability per two-photon fusion/merge at HOM visibility $V$, and $M_{\text{merges}}$ is the number of live unheralded merges required to assemble each link end. Crucially:
+\begin{itemize}[nosep]
+\item In \textbf{PRAMATRA~v1} (serial unboosted $k=10, m_\ell=4$), $M_{\text{merges}} = k + m_\ell - 1 = \mathbf{13}$ per link end ($78$ merges per data qubit per QEC round!), multiplying $m = 2.5\times10^{-3}$ ($V=0.995$) into a catastrophic $p_{\text{odd}} \approx 3.1\,\%$ per link end!
+\item In \textbf{PRAMATRA~v2} (Grice 75\,\% boosted fusion fed by pre-heralded resource states multiplexed through our Palomar-class PG-OCS), $M_{\text{merges}} = \mathbf{1}$ live merge per link end, slashing effective sign error by $13\times$, rescuing Shor-21 at $V=0.995$, and pushing the surface-code threshold $15\times$ rightward (Chapters~\ref{ch:shor} and~\ref{ch:qec}).
+\end{itemize}

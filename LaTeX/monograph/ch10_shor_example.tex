@@ -1,0 +1,136 @@
+% Chapter 10: Complete Worked Example — Shor's Factoring Algorithm (N = 15 and N = 21)
+\chapter[Shor's Algorithm Worked Example]{Complete Worked Example: Shor's Algorithm ($N=15$ and $N=21$)}
+\label{ch:shor}
+
+To connect every layer of this monograph --- Bloch-sphere gates, OpenQASM transpilation, $4\times4$ lookahead/PG-OCS mapping, 40-byte \code{.qpue} micro-code, FDTD tile execution, and MINSPM QCS cross-validation --- we trace \textbf{Shor's quantum factoring algorithm}~\cite{shor1994} end to end for both $N = 15$ ($a = 7$, order $r = 4$) and the much more demanding stress test $N = 21$ ($a = 4$, order $r = 3$).
+
+\section{Mathematical Structure: Order Finding and Continued Fractions}
+Factoring an odd composite integer $N$ reduces via number theory to finding the multiplicative order $r$ of a coprime base $a \in \{2,\dots,N-2\}$, i.e., the smallest positive integer $r$ such that $a^r \equiv 1 \pmod{N}$:
+\begin{itemize}[nosep]
+\item For $N = 15, a = 7$: $7^1=7,\, 7^2=4,\, 7^3=13,\, 7^4 \equiv 1 \pmod{15} \Rightarrow r = 4$. Since $r$ is even and $7^2 = 4 \not\equiv -1 \pmod{15}$, $\gcd(7^2 \pm 1, 15) = \gcd(4 \pm 1, 15) = \{3, 5\} \Rightarrow \mathbf{15 = 3 \times 5}$.
+\item For $N = 21, a = 4$: $4^1=4,\, 4^2=16,\, 4^3 = 64 \equiv 1 \pmod{21} \Rightarrow r = 3$. Although $r=3$ is odd, noting $a = 4 = 2^2$ gives $a^{r/2} = 2^3 = 8 \not\equiv \pm 1 \pmod{21}$, so $\gcd(8 - 1, 21) = 7$ and $\gcd(8 + 1, 21) = 3 \Rightarrow \mathbf{21 = 7 \times 3}$.
+\end{itemize}
+Quantum phase estimation (QPE) extracts $r$ by preparing an eigenstate superposition of the modular multiplication unitary $U_a\ket{y} = \ket{ay \bmod N}$ (whose eigenvalues are $e^{2\pi i s/r}$ for $s = 0,\dots,r-1$) and estimating the phase $s/r$ to $t$ bits ($t=3$ here, using \emph{one} recycled counting qubit \code{q[0]} with iterative semiclassical inverse QFT via mid-circuit \code{measure}, \code{reset}, and classically conditioned \code{if(c0==1) u1(-pi/2)} feed-forward!). Measuring integer $y \in \{0,\dots,7\}$ yields the estimate $y/8 \approx s/r$, whose denominator $r$ is recovered classically by the continued-fraction algorithm:
+\begin{itemize}[nosep]
+\item \textbf{Why Shor-15 ($r=4$) is an easy test:} Because $r=4$ divides $2^3 = 8$ exactly, ideal readout probabilities are uniform over $y \in \{0, 2, 4, 6\}$ ($25\,\%$ each, $0\,\%$ on odd $y$). Random $Z$-sign errors on the counting qubit merely permute $\{0,2,4,6\} \to \{0,2,4,6\}$, hiding noise!
+\item \textbf{Why Shor-21 ($r=3$) is the genuine photonic stress test:} Because $r=3$ does \emph{not} divide $8$, constructive interference produces a sharply non-uniform readout spectrum peaked at $y \in \{0,\, 3,\, 5\}$ ($P(0) = 34.37\,\%$, $P(3) = P(5) = 23.55\,\%$, vs.\ $P(1)=P(7)=1.46\,\%$, $P(4)=3.13\,\%$, $P(2)=P(6)=6.25\,\%$). Unseen fusion sign errors flatten these peaks into uniform noise (destroying the continued-fraction convergents $3/8 \to 1/3$ and $5/8 \to 2/3$), exposing every imperfection in FDTD tiles, photon visibility, and merge amplification!
+\end{itemize}
+
+\section{From Raw OpenQASM 2.0 to Transpiled Circuit and \code{.qpue} Micro-Code}
+Listing~\ref{lst:shor15_raw} shows the verbatim raw OpenQASM~2.0 source for Shor-15 (\code{julia/examples/pramatra/shor15.qasm}), and Listing~\ref{lst:shor15_opt} shows the exact OpenQASM~2.0 emitted automatically by our 6-pass transpiler (\code{qasm\_optimize}); the complete Shor-21 source and transpiled listing appear in Appendix~\ref{app:shor_traces}.
+
+\noindent\begin{minipage}[t]{0.47\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,caption={Raw \code{shor15.qasm} (44 2q gates).},label={lst:shor15_raw}]
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[1]; qreg y[4];
+creg c0[1]; creg c1[1]; creg c2[1];
+x y[0];
+h q[0]; h q[0];
+measure q[0] -> c0[0]; reset q[0];
+h q[0];
+cswap q[0],y[0],y[2];
+cswap q[0],y[1],y[3];
+if(c0==1) u1(-pi/2) q[0];
+h q[0];
+measure q[0] -> c1[0]; reset q[0];
+h q[0];
+cswap q[0],y[0],y[1];
+cswap q[0],y[1],y[2];
+cswap q[0],y[2],y[3];
+cx q[0],y[0]; cx q[0],y[1];
+cx q[0],y[2]; cx q[0],y[3];
+if(c0==1) u1(-pi/4) q[0];
+if(c1==1) u1(-pi/2) q[0];
+h q[0];
+measure q[0] -> c2[0];
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,caption={Transpiled \code{shor15} (5 2q, $\Delta p\!=\!1.7\!\times\!10^{-16}$).},label={lst:shor15_opt}]
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[1]; qreg y[4];
+creg c0[1]; creg c1[1]; creg c2[1];
+x y[0];
+measure q[0] -> c0[0]; reset q[0];
+h q[0];
+cx q[0],y[2];
+cx y[2],y[0];
+if(c0==1) sdg q[0];
+h q[0];
+measure q[0] -> c1[0]; reset q[0];
+h q[0];
+h y[1]; t y[1]; h y[1]; s y[1];
+cx y[0],y[1];
+sdg y[1]; h y[1]; t y[1]; h y[1]; s y[1];
+cx q[0],y[1];
+cx q[0],y[3];
+if(c0==1) tdg q[0];
+if(c1==1) sdg q[0];
+h q[0];
+measure q[0] -> c2[0];
+\end{lstlisting}
+\end{minipage}
+
+Observe precisely how the transpiler transformed Listing~\ref{lst:shor15_raw} into Listing~\ref{lst:shor15_opt} using zero problem-specific heuristics:
+\begin{enumerate}[nosep]
+\item \textbf{Pass 4} cancelled \code{h q[0]; h q[0];} in Round~1 right before \code{measure q[0] -> c0[0]}.
+\item \textbf{Pass 2} tracked the reachable set starting from $\ket{y}=\ket{0001}$: in Round~2, \code{y[1]} and \code{y[3]} are both identically $0$ (eliminating \code{cswap q[0],y[1],y[3]}!), while \code{y[0]}=1 and \code{y[2]}=0 collapse \code{cswap q[0],y[0],y[2]} to \code{cx q[0],y[2]; cx y[2],y[0]}.
+\item \textbf{Pass 3} applied Margolus's 3-CNOT Toffoli reduction on zero-initialized \code{y[1]} in Round~3, and \textbf{Pass 6} trimmed unmeasured trailing work-register operations --- compressing two-qubit gates \textbf{$44 \to 5$} ($8.8\times$) and links \textbf{$125 \to 14$} ($8.9\times$).
+\end{enumerate}
+
+\paragraph{Trace through real compiled \code{.qpue} micro-code.}
+Executing Listing~\ref{lst:shor15_opt} on PRAMATRA~v2 with FDTD 16-bit DAC boosted guarded leaves (\code{spare=7, leaf=3}, seed 42) emits \textbf{1,552 binary micro-code events spanning 197 clock cycles ($197$\,ns at $1$\,GHz)} with \textbf{0 \code{check\_events} violations} and classical readout \code{cbits = 110} ($y = 6 \Rightarrow 6/8 = 3/4 \Rightarrow r = 4 \Rightarrow 15 = 3\times 5$!). Table~\ref{tab:shor15_trace_excerpt} reproduces verbatim lines from the actual generated \code{results/pramatra/shor15\_boosted\_trace.tsv} showing (top) parallel guarded-leaf firing at cycles 0--5 and (bottom) final feed-forward \code{PHASE}/\code{READ} and logical \code{BIT} emission at cycles 190--197.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrlrrrrrrrll}\toprule
+\textbf{cyc} & \textbf{ns} & \textbf{opcode} & \textbf{l1} & \textbf{l2} & \textbf{n1} & \textbf{n2} & \textbf{tile} & \textbf{try} & \textbf{phase (rad)} & \textbf{DAC16} & \textbf{res / meaning} \\ \midrule
+0 & 0.0 & \code{NODE} & 0 & - & 1 & 0 & - & 1 & 0.000 & 0 & Parent node 1 on lane 0 (\code{q[0]}) \\
+0 & 0.0 & \code{NODE} & 3 & - & 2 & 0 & - & 1 & 0.000 & 0 & Parent node 2 on lane 3 (\code{y[2]}) \\
+0 & 0.0 & \code{NODE}/\code{BOND} & 0 & - & 3..15 & 1 & - & 3 & 0.000 & 0 & 7 GHZ-3 guarded leaves bonded to node 1 \\
+1 & 1.0 & \code{LINK} & 0 & 3 & 3 & 4 & 0 & 1 & $+1.571$ & 16384 & Leaf pair 1 enters boosted tile 0 ($\pi/2$) \\
+1 & 1.0 & \code{LINK} & 0 & 3 & 5..15 & 6..16 & 1..6 & 2..7 & $+1.571$ & 16384 & Leaf pairs 2--7 fire in parallel on tiles 1--6 \\
+5 & 5.0 & \code{HERALD} & 0 & 3 & 3 & 4 & 0 & 1 & 0.000 & 0 & Pair 1 fails ($<128$); pair 2 succeeds ($\ge128$)! \\
+5 & 5.0 & \code{PHASE} & 0 & - & 5 & 0 & 0 & 0 & $-1.571$ & 32768 & Bridge leaf 5 read phase ($\theta-\pi/2=-\pi$) \\
+\multicolumn{12}{c}{$\cdots$ \emph{(steps 2--16: Round 2 readout \code{c1=1}, Round 3 Margolus + conditional \code{sdg q[0]})} $\cdots$} \\
+190 & 190.0 & \code{PHASE} & 0 & - & 182 & 0 & 0 & 0 & $-1.571$ & 32768 & Final $H$ equatorial read phase on \code{q[0]} \\
+190 & 190.0 & \code{READZ} & 0 & - & 242 & 0 & - & 0 & 0.000 & 0 & Final computational $Z$-read of node 242 \\
+193 & 193.0 & \code{READ} & 0 & - & 182 & 0 & 0 & 0 & $-1.571$ & 32768 & Settled after 3 cycles $\to$ release photon \\
+194 & 194.0 & \code{CLICKZ} & 0 & - & 242 & 0 & - & 0 & 0.000 & 0 & Raw Z-detector click $k=1$ (4-cycle TDC) \\
+197 & 197.0 & \code{CLICK} & 0 & - & 182 & 0 & 0 & 0 & 0.000 & 0 & Equatorial click $s=0$ $\to$ Pauli flip $x_0=0$ \\
+197 & 197.0 & \code{BIT} & 0 & - & 242 & 3 & - & 0 & 0.000 & 0 & \textbf{Emit \code{c2[0]} $= 1\oplus 0 = 1$ ($\Rightarrow y=\text{110}_2 = 6$!)} \\
+\bottomrule\end{tabular}}
+\caption{Verbatim excerpt from PRAMATRA~v2 boosted FDTD micro-code trace \code{shor15\_boosted\_trace.tsv} ($1{,}552$ events, $197$\,ns, $0$ causality violations).}\label{tab:shor15_trace_excerpt}
+\end{table}
+
+\section{Shor-15 and Shor-21 Execution Results: PRAMATRA v1 vs.\ v2 FDTD}
+Figure~\ref{fig:fdtd_shor_mono} and Table~\ref{tab:shor_mono} present the complete Shor-15 and Shor-21 benchmark results executed on FDTD tiles with 16-bit DAC phase grids (\code{scripts/105\_shor.jl}). At $1\,\%$ single-photon loss and today's Hong--Ou--Mandel visibility $V = 0.995$ ($m = 0.0025$), \textbf{PRAMATRA~v1 failed Shor-21 completely} ($\TVD = 0.423$, $4{,}804$ photons/run, spectrum washed flat, bogus period $r=6 \to$ no factors). Upgrading to \textbf{PRAMATRA~v2 (Grice 75\,\% boosted FDTD fusion + Palomar PG-OCS multiplexed resource states)} slashes photon demand $2.36\times$ to $2{,}032$ photons, drops $\TVD$ from $0.423 \to \mathbf{0.167}$, restores the $r=3$ peaks at $y \in \{0, 3, 5\}$, and cleanly factors $\mathbf{21 = 7 \times 3}$!
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.92\textwidth,height=0.66\textheight,keepaspectratio]{../julia/MetaFD/results/pramatra/pramatra_fdtd.png}
+\caption{Top: steady-state 2D compact-4 FDTD $|H_z|$ fields of the link tile (all four waveguide inputs) and GHZ+read tiles at $1.31\um$. Bottom left: canonical 8-outcome link infidelity across $h = 0.032, 0.020, 0.016\um$. Bottom right: Shor-21 ($N=21, a=4$) readout distribution at $1\,\%$ loss and $V=0.995$: v1 unboosted fails ($\TVD=0.423$, no factors), whereas v2 boosted+PG-OCS recovers the $r=3$ peaks at $y\in\{0,3,5\}$ ($\TVD=0.167$) and factors $21 = 7\times3$.}\label{fig:fdtd_shor_mono}
+\end{figure}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrl}\toprule
+\textbf{Program} & \textbf{Machine / Noise (FDTD, 16-bit DAC, 800 shots)} & \textbf{Photons} & \textbf{Kept} & \textbf{TVD} & \textbf{Period} & \textbf{Factors} \\ \midrule
+Shor-15 ($a=7$) & Ideal tiles, no loss & 1{,}242 & 97.1\,\% & 0.023 & 4 & $15 = 3\times5$ \\
+Shor-15 ($a=7$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0025$ & 1{,}242 & 55.2\,\% & 0.025 & 4 & $15 = 3\times5$ \\
+Shor-15 ($a=7$) & \textbf{v2 boosted+OCS FDTD, $1\,\%$ loss, $m=0.0025$} & \textbf{528} & \textbf{56.6\,\%} & 0.030 & 4 & $\mathbf{15 = 3\times5}$ \\
+Shor-15 ($a=7$) & v2 boosted+OCS FDTD, $3\,\%$ loss, $m=0.0025$ & 528 & 14.1\,\% & 0.049 & 4 & $15 = 3\times5$ \\
+Shor-15 ($a=7$) & Unguarded v0 baseline, $1\,\%$ loss, $m=0.0025$ & 358 & 1.6\,\% & 0.192 & 4 & too few runs (13) \\ \midrule
+Shor-21 ($a=4$) & Ideal tiles, no loss & 4{,}804 & 87.5\,\% & 0.012 & 3 & $21 = 7\times3$ \\
+Shor-21 ($a=4$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0025$ ($V\!=\!0.995$) & 4{,}804 & 12.1\,\% & 0.423 & 6 & \emph{fails (no factors)} \\
+Shor-21 ($a=4$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0078$ & 4{,}804 & 12.1\,\% & 0.464 & 6 & \emph{fails (no factors)} \\
+Shor-21 ($a=4$) & v2 boosted+GHZ3 FDTD, $1\,\%$ loss, $m=0.0025$ & 2{,}032 & 10.6\,\% & 0.289 & 6 & \emph{no factors} \\
+Shor-21 ($a=4$) & \textbf{v2 boosted+OCS FDTD, $1\,\%$ loss, $m=0.0025$ ($V\!=\!0.995$)} & \textbf{2{,}032} & \textbf{10.6\,\%} & \textbf{0.167} & \textbf{3} & $\mathbf{21 = 7\times3}$ \\
+\bottomrule\end{tabular}}
+\caption{Shor-15 and Shor-21 readout and factor-recovery summary on FDTD tiles with 16-bit phase grids (\code{scripts/105\_shor.jl}).}\label{tab:shor_mono}
+\end{table}
+
+\begin{auditbox}{Compiled Factoring Demonstrators (Smolin--Smith--Vargo 2013)}
+Both \code{shor15.qasm} and \code{shor21.qasm} encode modular multiplication on the known reachable cyclic subgroup ($\{1,7,4,13\}$ and $\{1,4,16\}$), as in all small-scale experimental Shor demonstrations~\cite{smolin2013}. Our transpiler uses \emph{only} the circuit text and preserves the full quantum state; nevertheless, these circuits serve as high-sensitivity benchmarks of coherent photonic quantum execution rather than demonstrations of scalable classical-beating integer factorization.
+\end{auditbox}

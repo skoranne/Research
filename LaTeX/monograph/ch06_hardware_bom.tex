@@ -1,0 +1,96 @@
+% Chapter 6: Hardware Engineering, Lasers, PIC, MEMS, and Bill of Materials
+\chapter[Hardware Subsystems, Lasers, MEMS \& BOM]{Hardware Subsystems, Lasers, PIC, MEMS, and Detailed Bill of Materials}
+\label{ch:bom}
+
+A frequent criticism of photonic quantum computing is that even a small laboratory prototype appears to require a \$200,000+ cryogenic superconducting nanowire single-photon detector (SNSPD) refrigerator before a single Bell state can be measured. This chapter presents the complete physical hardware engineering of PRAMATRA across every subsystem --- \textbf{pump lasers, nonlinear SPDC crystals, photonic integrated circuits, MEMS and integrated optical switches, fast modulators, single-photon detectors, and FPGA/TDC electronics} --- culminating in an actionable, itemized \textbf{\$19,100~USD ($<$\$20k)} Bill of Materials for a room-temperature $4\times4$ prototype and a clear hardware bridge to Phase-2 fault tolerance.
+
+\section{Subsystem-by-Subsystem Hardware Engineering}
+
+\subsection{Pump Lasers and Coherence Requirements}
+The photon-pair source determines two-photon Hong--Ou--Mandel visibility $V$, which directly governs both Shor-21 accuracy and QEC sign-error thresholds. Our Phase-1 $810$\,nm demonstrator uses a \textbf{$405$\,nm Volume-Holographic-Grating (VHG) stabilized single-frequency diode laser} ($40\text{--}100$\,mW, $<1$\,MHz linewidth, integrated TEC temperature lock; Thorlabs / Ondax / Coherent OEM, \$1,400):
+\begin{itemize}[nosep]
+\item \textbf{Why VHG stabilization is non-negotiable:} Standard Fabry--Perot $405$\,nm laser diodes mode-hop across $\sim1$\,nm ($\sim1.8$\,THz), smearing the joint spectral amplitude (JSA) of down-converted photon pairs and collapsing HOM visibility below $80\,\%$. A VHG-locked diode holds a single longitudinal mode ($<1$\,MHz linewidth, coherence length $>100$\,m), locking the SPDC sum-frequency constraint $\omega_s + \omega_i = \omega_p$ to parts in $10^9$.
+\item \textbf{CW vs.\ pulsed operation:} In CW mode ($15$\,mW pump per crystal), each ppKTP crystal generates $\sim2.0\times10^5$ pairs/s for high-rate 2-fold CHSH tests ($23.8$\,kHz detected). For 4-photon multi-pair experiments (Mermin, Grover, $[[4,2,2]]$, compiled Shor-15), modulating the diode at $f_{\text{rep}} = 80$\,MHz (short $\sim100$\,ps pulses via bias-tee / gain-switching) synchronizes independent pair births within the detector timing window while keeping pair emission probability $p_{\text{pair}} = 0.01$ (suppressing multi-pair contamination $g^{(2)}(0) < 0.02$).
+\item \textbf{Phase-2/3 $1310$\,nm upgrade:} Fault-tolerant $1310$\,nm operation upgrades the pump to a $655$\,nm / $775$\,nm mode-locked fibre/Ti:sapphire or telecom-pumped pulsed laser driving multiplexed PPLN waveguides or deterministic InAs/GaAs quantum-dot single-photon sources.
+\end{itemize}
+
+\subsection{Nonlinear SPDC Pair Sources, Dichroics, and Spectral Filtering}
+Two $10$\,mm \textbf{Type-II periodically poled potassium titanyl phosphate (ppKTP)} crystals (poling period $\Lambda \approx 10\um$, $405\,\mathrm{nm}\to 810\,\mathrm{nm}+810\,\mathrm{nm}$ degenerate orthogonal-polarization down-conversion; Raicol / Castech) sit inside $\pm0.05^\circ$C Peltier temperature-tuned ovens:
+\begin{itemize}[nosep]
+\item Temperature tuning shifts the quasi-phase-matching degeneracy point by $\sim0.04\,\mathrm{nm/K}$, bringing signal and idler wavelengths into exact degeneracy at $810.00$\,nm.
+\item Long-pass dichroic mirrors strip the residual $405$\,nm pump ($>60\dB$ rejection), followed by \textbf{$3$\,nm FWHM Semrock bandpass filters} ($0.30\dB$ insertion loss) that erase frequency-correlation side lobes (matching our 1D nonlinear FDTD purity study in Chapter~\ref{ch:fdtd}: spectral purity $>96\,\%$) before coupling into polarization-maintaining PM780-HP single-mode fibres via aspheric collimators.
+\end{itemize}
+
+\subsection{Photonic Integrated Circuit (PIC): $300$\,nm $\SiN$ vs.\ $220$\,nm SOI}
+Shifting the Phase-1 prototype to \textbf{$810$\,nm on $300$\,nm low-pressure CVD $\SiN$ in $\SiO$} (commercial MPW runs at Ligentec AN150/AN800, Cornerstone, or SiEPIC/ANT; $5\times5$\,mm die including V-groove fibre-array attach for \$4,800) provides four simultaneous advantages:
+\begin{enumerate}[nosep]
+\item \textbf{Optical transparency:} Silicon absorbs strongly below $1100$\,nm (bandgap $1.12$\,eV), making $810$\,nm impossible on SOI; $\SiN$ is transparent from $400$\,nm to $2300$\,nm with waveguide propagation loss $<0.05\dB/\mathrm{m}$ in annealed low-confinement spirals.
+\item \textbf{Zero two-photon absorption and $7.6\times$ better thermal stability:} $\SiN$'s thermo-optic coefficient ($dn/dT = 2.45\times10^{-5}/\mathrm{K}$) is $7.59\times$ lower than silicon ($1.86\times10^{-4}/\mathrm{K}$), yielding $2.35\times10^{-4}$\,rad drift per $200\um$ tile under $\pm10$\,mK Peltier TEC control (Chapter~\ref{ch:noncryo}).
+\item \textbf{Identical logical architecture:} The $5\times5$\,mm die (\code{pramatra\_4x4\_sin810.gds}) integrates the exact same 4-stage Palomar WINC PG-OCS, 4 passive-matched link tiles, Grice 8-mode boosted tile, 8 EO read tiles, 4 delay spirals, and Hexagonal Sinai Billiard QRNG as the scalable $1310$\,nm die (\code{pramatra\_4x4\_1310.gds}).
+\item \textbf{Zero-cryostat room-temperature Si-SPAD compatibility:} Operating at $810$\,nm unlocks \$4,600 room-temperature silicon SPAD arrays ($62\,\%$ QE), eliminating the \$150k--\$250k cryostat for Phase~1!
+\end{enumerate}
+
+\subsection{MEMS Switches, Integrated WINC PG-OCS, and Fast Electro-Optic Modulators}
+As analyzed in Chapter~\ref{ch:tiles}, PRAMATRA partitions optical switching cleanly by physical timescale:
+\begin{itemize}[nosep]
+\item \textbf{Fast Feed-Forward Modulator (GHz, read tiles):} On the Phase-1 benchtop unit, dynamic mid-circuit feed-forward (required for iterative QPE and teleportation) is provided by a commercial \textbf{$810$\,nm fibre-coupled $\LN$ electro-optic phase modulator + RF driver} ($V_\pi \approx 2.5$\,V, $>1$\,GHz bandwidth, $0.80\dB$ insertion loss; AdvR / iXblue / Thorlabs, \$1,600). In Phase~2/3 ($1310$\,nm), hybrid-bonded $\BTO$ or thin-film LNOI phase shifters integrated directly into Zone~C of the ASIC reduce read-photon EO loss to $0.08\text{--}0.10\dB$~\cite{psiq2024}.
+\item \textbf{On-Chip 4-Stage WINC PG-OCS ($\mu$s, 32 TiN heaters):} Driven by two off-the-shelf 16-channel, 16-bit DAC evaluation boards (\textbf{TI DAC81416 EVM} + 4-layer op-amp current-buffer PCB, \$700 total), setting every MZI phase on the exact $2\pi/65536$ discrete grid.
+\item \textbf{Off-Chip MEMS Optical Circuit Switch (ms, Phase-2/3 multi-chiplet rack):} In multi-chiplet clusters (9--512 chiplets), a commercial 3D MEMS Palomar-class OCS ($0.8\text{--}1.5\dB$ loss, $<-60\dB$ crosstalk, $\approx 0$\,W static hold, dual-band $810/1310$\,nm transparent) provides the reconfigurable optical backplane connecting chiplet trunks, injecting calibration laser sweeps onto PCM ports \code{W17}--\code{W19}, and bypassing failed chiplets with zero manual re-cabling.
+\end{itemize}
+
+\subsection{Single-Photon Detectors, FPGA Carry-Chain TDC, and Optical Delays}
+\begin{itemize}[nosep]
+\item \textbf{16-Channel Room-Temperature Si-SPAD Array (\$4,600):} Fibre-coupled silicon avalanche photodiode module (Pi Imaging SPAD23 / Micro Photon Devices / Excelitas OEM): $62\,\%$ QE at $810$\,nm, $<60$\,ps FWHM timing jitter, $<200$\,cps dark counts, $20\text{--}40$\,ns dead time, and \textbf{\$0 cryostat}.
+\item \textbf{Clocked FPGA + 16-Channel TDC Controller (\$1,100):} Xilinx Kintex-7 / Zynq development board (Digilent Genesys~2 or Opal Kelly XEM7310) implementing 16 tapped carry-chain time-to-digital converters ($<80$\,ps bin width), the clocked PRAMATRA Pauli-frame finite-state machine (Chapter~\ref{ch:runtime}), SPI/parallel DAC control, fast EOM trigger outputs, and USB-3 / Gigabit Ethernet streaming of binary \code{.qpue} event traces for live cross-validation against MINSPM QCS.
+\item \textbf{Optical Delays \& Optomechanics (\$2,000 combined):} Spools of PM780-HP polarization-maintaining fibre ($10\text{--}40$\,ns buffering matching FPGA detect-to-decide latency), FC/APC sleeves, polarization paddles, $2\times2$ fibre beam splitters for Phase-0 HOM testing, $600\times900$\,mm breadboard, 3-axis V-groove stage, and Peltier TEC PID controller.
+\end{itemize}
+
+\section{Single-Photon Loss Budgets Across Four Hardware Architectures}
+A subtle bug in PRAMATRA~v1 charged every photon for a fast electro-optic modulator. Separating \emph{link photons} (which never enter a read tile) from \emph{read photons} produces the exact hardware loss budgets in Table~\ref{tab:loss_arch_mono} (\code{loss\_budget\_arch} in \code{src/qpu44.jl}).
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrl}\toprule
+\textbf{$4\times4$ Hardware Architecture} & \textbf{Link Photon} & \textbf{Read Photon} & \textbf{Dominant Loss Breakdown} \\ \midrule
+v1 $4\times4$ grid ($1310$\,nm, published parts~\cite{psiq2024}) & $11.84\,\%$ & $13.84\,\%$ & SNSPD ($6.60\,\%$), chip--fibre ($5.38\,\%$), fast EO ($2.28\,\%$) \\
+v2 PG-OCS ($1310$\,nm, 2-tip fibre loop) & $9.25\,\%$ & $10.87\,\%$ & 2-tip facet ($4.50\,\%$), 4-stage WINC ($2.90\,\%$), wg-SNSPD ($2.00\,\%$) \\
+v2 PG-OCS ($1310$\,nm, $10$\,ns $\SiN$ spiral) & \textbf{6.55\,\%} & \textbf{8.26\,\%} & 4-stage WINC ($2.90\,\%$), wg-SNSPD ($2.00\,\%$), spiral ($1.71\,\%$) \\
+Split-T Non-Cryo 300\,K $\SiN$ + 2\,K SNSPD (OCS+Spiral) & \textbf{9.75\,\%} & $11.4\,\%$ & 2-tip exit ($2.28\,\%$), WINC ($2.90\,\%$), SNSPD ($2.00\,\%$), spiral ($1.71\,\%$) \\
+Split-T Non-Cryo 300\,K $\SiN$ + 2\,K SNSPD (Direct) & \textbf{3.25\,\%} & $5.0\,\%$ & Adiabatic exit ($1.14\,\%$), splice ($0.69\,\%$), 99\,\% SNSPD ($1.00\,\%$) \\
+Sub-\$20k prototype ($810$\,nm $\SiN$, room-T) & $65.53\,\%$ & $71.33\,\%$ & Si-SPAD $62\,\%$ QE ($38.0\,\%$), $2\times$ edge coupler ($30.8\,\%$) \\
+\bottomrule\end{tabular}}
+\caption{Single-photon loss budgets separating link photons from read photons across cryogenic, non-cryogenic Split-T, and sub-\$20k benchtop $4\times4$ architectures.}\label{tab:loss_arch_mono}
+\end{table}
+
+\section{Itemized Sub-\$20,000 USD Bill of Materials and Coincidence Rate Budget}
+Table~\ref{tab:bom20k_mono} gives the complete itemized Bill of Materials for the room-temperature $810$\,nm $\SiN$ $4\times4$ PRAMATRA QPU prototype totaling \textbf{\$19,100~USD} (\$900 contingency under \$20,000).
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{6.3cm}lrr}\toprule
+\textbf{Subsystem} & \textbf{Readily Available Component / MPW Specification} & \textbf{Vendors} & \textbf{Qty} & \textbf{USD} \\ \midrule
+Photonic IC (MPW Die) & $5\times5$\,mm $\SiN$ MPW block (\code{pramatra\_4x4\_sin810.gds}): $4\times4$ thermal MZI mesh + 4-stage PG-OCS + Sinai QRNG + V-groove attach & Ligentec / Cornerstone / ANT & 1 & \$4,800 \\
+Single-Photon Detectors & 16-ch room-temperature fibre-coupled Si-SPAD array ($810$\,nm QE $62\,\%$, $<60$\,ps jitter, $<200$\,cps dark; \$0 cryostat) & Pi Imaging SPAD23 / MPD / Excelitas & 1 & \$4,600 \\
+Entangled Pair Sources & $2\times$ Type-II ppKTP crystals ($10$\,mm, $405\to810$\,nm, ovens) + dichroics + $3$\,nm BP filters + PM collimators & Raicol / Castech + Semrock + Thorlabs & 2 & \$2,900 \\
+Fast Feed-Forward EOM & $810$\,nm fibre-coupled $\LN$ electro-optic phase modulator + RF driver (dynamic feed-forward / iterative QPE) & AdvR / iXblue / Thorlabs & 1 & \$1,600 \\
+Pump Laser (SPDC) & $405$\,nm VHG-stabilized single-frequency CW/pulsed diode laser ($40\text{--}100$\,mW, $<1$\,MHz linewidth) + TEC controller & Thorlabs / Ondax / Coherent & 1 & \$1,400 \\
+Optomechanics \& TEC & $600\times900$\,mm breadboard, 3-axis fibre-array stage, Peltier TEC mount + PID controller & Thorlabs / Arroyo & 1 & \$1,350 \\
+Clocked FPGA + TDC & Xilinx Kintex-7 / Zynq board (Genesys~2 / XEM7310): 16-ch $<80$\,ps carry-chain TDC + PRAMATRA FSM + \code{.qpue} & Digilent / Opal Kelly & 1 & \$1,100 \\
+Phase-Shifter DACs & 32-ch 16-bit DAC driver boards ($2\times$ TI DAC81416 EVM + heater buffers; $2\pi/65536$ phase grid) & Texas Instruments + 4L PCB & 2 & \$700 \\
+Optical Delays \& PM & PM780-HP fibre delay coils ($10\text{--}40$\,ns), FC/APC sleeves, paddles, $2\times2$ fibre BS (Phase-0 test) & Thorlabs / OZ Optics & 1 & \$650 \\ \midrule
+\multicolumn{4}{l}{\textbf{TOTAL $4\times4$ PRAMATRA PROTOTYPE BOM (Budget: \$20,000~USD; Contingency Margin: \$900)}} & \textbf{\$19,100} \\
+\bottomrule\end{tabular}}
+\caption{Itemized sub-\$20,000~USD Bill of Materials for the room-temperature $810$\,nm $\SiN$ $4\times4$ PRAMATRA QPU (\code{bom\_20k()}).}\label{tab:bom20k_mono}
+\end{table}
+
+\paragraph{Coincidence rate budget and experimental runtime.}
+With single-photon system transmission $\eta = 1 - 0.6553 = 34.47\,\%$ (Table~\ref{tab:loss_arch_mono}), $R_{\text{pair}} = 2.0\times10^5$\,pairs/s CW, and $f_{\text{rep}}=80$\,MHz pulsed ($p_{\text{pair}}=0.01$):
+\begin{equation}
+  R_{\text{2-fold}} = R_{\text{pair}}\,\eta^2 = \mathbf{23{,}758\,\mathrm{Hz}}, \qquad
+  R_{\text{4-fold, pulsed}} = f_{\text{rep}}\,p_{\text{pair}}^2\,\eta^4 = \mathbf{112.9\,\mathrm{Hz}}.
+\end{equation}
+A $5\sigma$ CHSH Bell violation completes in $<0.1$\,s; $5\sigma$ 4-photon Mermin, Grover, iterative QPE-1/3, $[[4,2,2]]$ error detection, and compiled Shor-15 histograms accumulate thousands of valid coincidences in minutes.
+
+\begin{auditbox}{Honest Capability Boundary of the \$19.1k Demonstrator}
+Because room-temperature Si-SPAD link loss ($65.5\,\%$) exceeds the $50\,\%$ erasure no-cloning bound, the \$19,100 unit is a genuine programmable 4--6 photon NISQ QPU demonstrator --- \emph{not} a fault-tolerant computer. As Chapter~\ref{ch:noncryo} proves quantitatively, reaching fault tolerance in Phase~2 does \emph{not} require cooling the photonic chip: swapping only the external detectors to a passive $2$\,K fibre-coupled SNSPD cryostat while keeping the $1310$\,nm $\SiN$ PIC and Palomar/MEMS switches at $300$\,K drops link loss to $9.75\,\%$ (or $3.25\,\%$ direct), crossing fault-tolerant QEC thresholds while reusing the exact same PIC architecture, FPGA runtime, QASM compiler, and BP+OSD-2 decoder.
+\end{auditbox}

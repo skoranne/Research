@@ -1,0 +1,251 @@
+% Chapter 2: Qubits, the Bloch Sphere, and Dual-Rail Photonic Gates
+\chapter[Qubits, Bloch Sphere, and Dual-Rail Gates]{Qubits, the Bloch Sphere, and Dual-Rail Photonic Gates}
+\label{ch:bloch}
+
+Readers arriving from photonics, electrical engineering, ASIC design, or classical software often find quantum-computing notation opaque because texts jump straight into abstract operator algebras. This chapter develops every quantum concept required by PRAMATRA from first principles, tying every mathematical symbol directly to waveguides, beam splitters, optical phase shifters, and single-photon detectors.
+
+\section{From Classical Bits to Quantum Bits (Qubits)}
+A classical digital bit occupies one of two mutually exclusive states: $0$ or $1$. In a photonic circuit, the physical analogue is a single photon placed into one of two parallel optical waveguides, called \emph{rail~0} and \emph{rail~1} (\textbf{dual-rail encoding}):
+\begin{equation}
+  \ket{0} \equiv \ket{1_{\text{rail 0}},\, 0_{\text{rail 1}}} = \begin{pmatrix} 1 \\ 0 \end{pmatrix}, \qquad
+  \ket{1} \equiv \ket{0_{\text{rail 0}},\, 1_{\text{rail 1}}} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}.
+\end{equation}
+Here the Dirac \emph{ket} $\ket{\cdot}$ simply denotes a column vector in a two-dimensional complex vector space $\mathbb{C}^2$, and the \emph{bra} $\bra{\psi} = \ket{\psi}^\dagger$ denotes its conjugate-transpose row vector.
+
+Because a single photon is a quantized electromagnetic wave packet, passing it through an integrated directional coupler (beam splitter) splits its wave amplitude coherently across \emph{both} waveguides simultaneously. The general pure state of one qubit is a normalized linear \textbf{superposition}:
+\begin{equation}
+  \ket{\psi} = \alpha\ket{0} + \beta\ket{1} = \begin{pmatrix} \alpha \\ \beta \end{pmatrix}, \qquad \alpha,\beta \in \mathbb{C}, \qquad |\alpha|^2 + |\beta|^2 = 1.
+  \label{eq:qubit_state}
+\end{equation}
+When detectors sit at the ends of rail~0 and rail~1 (a \emph{computational-basis} or $Z$-basis measurement), \textbf{Born's rule} states that the photon clicks exclusively in one detector: rail~0 fires with probability $P(0) = |\alpha|^2 = |\braket{0}{\psi}|^2$ and rail~1 fires with probability $P(1) = |\beta|^2 = |\braket{1}{\psi}|^2$. Immediately after detection, the state collapses to the detected basis vector.
+
+\begin{intuitionbox}{Global Phase vs.\ Relative Phase}
+Multiplying the entire state vector by a unit complex number $e^{i\gamma}$ produces $\ket{\psi'} = e^{i\gamma}\ket{\psi}$, which changes \emph{no} measurement probability in \emph{any} basis ($|e^{i\gamma}\alpha|^2 = |\alpha|^2$). Global phase $e^{i\gamma}$ is physically unobservable. By contrast, the \textbf{relative phase} $\phi = \arg(\beta/\alpha)$ between rail~0 and rail~1 is directly observable: when the two waveguides recombine at a second 50:50 directional coupler, constructive interference routes the photon to output~0 if $\phi = 0$, whereas destructive interference routes it to output~1 if $\phi = \pi$! Every quantum algorithm --- including Shor's factoring algorithm --- works by steering relative phases so wrong answers interfere destructively and right answers interfere constructively.
+\end{intuitionbox}
+
+\section{The Bloch Sphere: Geometry of a Single Qubit}
+Because $|\alpha|^2 + |\beta|^2 = 1$ removes one real degree of freedom from the four real numbers in $(\alpha,\beta)\in\mathbb{C}^2$, and discarding unobservable global phase removes a second, \emph{every pure single-qubit state has exactly two real parameters}: a polar angle $\theta \in [0,\pi]$ and an azimuthal angle $\phi \in [0, 2\pi)$:
+\begin{equation}
+  \ket{\psi(\theta,\phi)} = \cos\!\left(\frac{\theta}{2}\right)\ket{0} + e^{i\phi}\sin\!\left(\frac{\theta}{2}\right)\ket{1}.
+  \label{eq:bloch_param}
+\end{equation}
+Equation~\eqref{eq:bloch_param} maps every pure single-qubit state bijectively onto the surface of a unit sphere in $\mathbb{R}^3$ called the \textbf{Bloch sphere} (Figure~\ref{fig:bloch_sphere}), with Cartesian Bloch vector
+\begin{equation}
+  \vec{r} = (r_x, r_y, r_z) = \bigl(\sin\theta\cos\phi,\; \sin\theta\sin\phi,\; \cos\theta\bigr), \qquad r_k = \bra{\psi}\sigma_k\ket{\psi}, \quad \|\vec{r}\| = 1,
+\end{equation}
+where $\sigma_x = X$, $\sigma_y = Y$, $\sigma_z = Z$ are the Pauli matrices.
+
+\begin{figure}[htbp]\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[scale=2.55,>=Latex,font=\small]
+  % Sphere shading & outline
+  \shade[ball color=blue!6!white,opacity=0.65] (0,0) circle (1);
+  \draw[pramslate!80,thick] (0,0) circle (1);
+
+  % Equator (xy-plane) ellipse
+  \draw[pramslate!55,dashed] (1,0) arc (0:180:1 and 0.30);
+  \draw[pramslate!75,thick] (-1,0) arc (180:360:1 and 0.30);
+
+  % Meridian plane of state |psi> at phi ~ 38 deg
+  \draw[pramteal!45,dashed] (0,1) arc (90:270:0.42 and 1);
+  \draw[pramteal!65,thin] (0,-1) arc (-90:90:0.42 and 1);
+
+  % Coordinate axes (3D projection: x forward-left, y right, z up)
+  \draw[->,thick,pramslate] (0,0) -- (0,1.28) node[above] {$+z\;\ket{0}$};
+  \draw[dashed,pramslate!60] (0,0) -- (0,-1.18) node[below] {$-z\;\ket{1}$};
+  \draw[->,thick,pramslate] (0,0) -- (-0.68,-0.46) node[below left] {$+x\;\ket{+}$};
+  \draw[dashed,pramslate!60] (0,0) -- (0.58,0.39) node[above right,font=\footnotesize] {$-x\;\ket{-}$};
+  \draw[->,thick,pramslate] (0,0) -- (1.26,0) node[right] {$+y\;\ket{+i}$};
+  \draw[dashed,pramslate!60] (0,0) -- (-1.14,0) node[left,font=\footnotesize] {$-y\;\ket{-i}$};
+
+  % Cardinal state dots
+  \fill[pramdeep] (0,1) circle (1.2pt);
+  \fill[pramdeep] (0,-1) circle (1.2pt);
+  \fill[pramdeep] (-0.49,-0.26) circle (1.0pt);
+  \fill[pramdeep] (0.49,0.26) circle (1.0pt);
+  \fill[pramdeep] (1,0) circle (1.0pt);
+  \fill[pramdeep] (-1,0) circle (1.0pt);
+
+  % State vector |psi>
+  \coordinate (P) at (0.37, 0.72);
+  \coordinate (Pxy) at (0.37, -0.20);
+  \draw[->,very thick,pramcrimson] (0,0) -- (P) node[above right,font=\footnotesize\bfseries,color=pramcrimson] {$\ket{\psi(\theta,\phi)}$};
+  \fill[pramcrimson] (P) circle (1.5pt);
+
+  % Projection lines onto equator
+  \draw[dotted,thick,pramcrimson!80] (P) -- (Pxy);
+  \draw[dashed,thick,pramcrimson!80] (0,0) -- (Pxy);
+  \fill[pramcrimson!75] (Pxy) circle (1.0pt);
+
+  % Polar angle theta arc
+  \draw[->,thick,pramteal] (0,0.40) arc (90:62:0.40);
+  \node[color=pramteal,font=\footnotesize\bfseries] at (0.12,0.47) {$\theta$};
+
+  % Azimuthal angle phi arc on equator
+  \draw[->,thick,pramamber] (-0.27,-0.18) arc (-146:-28:0.35 and 0.14);
+  \node[color=pramamber,font=\footnotesize\bfseries] at (0.04,-0.29) {$\phi$};
+
+  % Rotation sense annotations around axes
+  \draw[->,pramteal!85,thick] (0.18,1.08) arc (0:250:0.18 and 0.06);
+  \node[right,font=\scriptsize,color=pramteal] at (0.20,1.10) {$R_z(\lambda)$ (phase)};
+  \draw[->,pramamber!90,thick] (1.08,0.14) arc (90:320:0.06 and 0.14);
+  \node[above,font=\scriptsize,color=pramamber] at (1.16,0.16) {$R_y(\theta)$};
+
+  % Legend / mixed-state note box cleanly separated on right
+  \node[draw=pramslate!50,fill=white,rounded corners=2pt,align=left,font=\scriptsize,anchor=north west] at (1.96,1.02) {%
+    \textbf{Six Cardinal States:}\\
+    North pole: $\ket{0}$ ($P(0)=1$)\\
+    South pole: $\ket{1}$ ($P(1)=1$)\\
+    $+x$: $\ket{+} = \tfrac{1}{\sqrt2}(\ket{0}+\ket{1})$\\
+    $-x$: $\ket{-} = \tfrac{1}{\sqrt2}(\ket{0}-\ket{1})$\\
+    $+y$: $\ket{+i} = \tfrac{1}{\sqrt2}(\ket{0}+i\ket{1})$\\
+    $-y$: $\ket{-i} = \tfrac{1}{\sqrt2}(\ket{0}-i\ket{1})$\\[4pt]
+    \textbf{Key Geometry:}\\
+    $\bullet$ Orthogonal states sit \emph{antipodal}\\
+    \phantom{$\bullet$ }($180^\circ$ apart, not $90^\circ$!)\\
+    $\bullet$ Surface $\|\vec{r}\|=1$: pure states\\
+    $\bullet$ Interior $\|\vec{r}\|<1$: noisy/mixed\\
+    $\bullet$ Center $\vec{r}=\vec{0}$: maximally mixed\\
+    \phantom{$\bullet$ }($\rho = I/2$, zero coherence)
+  };
+\end{tikzpicture}}
+\caption{The Bloch sphere representation of a single dual-rail photonic qubit. Every lossless single-qubit gate $U\in SU(2)$ is a rigid 3D rotation of the Bloch vector $\vec{r}$ about some axis $\hat{n}$ by angle $\alpha$: $R_{\hat{n}}(\alpha) = \exp(-i\frac{\alpha}{2}\hat{n}\cdot\vec{\sigma})$. Photon distinguishability or decoherence shrinks $\|\vec{r}\|$ inside the sphere toward the maximally mixed center.}\label{fig:bloch_sphere}
+\end{figure}
+
+Three geometric facts about the Bloch sphere immediately demystify all single-qubit quantum gates:
+\begin{enumerate}[nosep]
+\item \textbf{Antipodal orthogonality:} Because of the half-angle $\theta/2$ in \eqref{eq:bloch_param}, orthogonal quantum states ($\braket{\psi}{\psi_\perp}=0$) lie at \emph{opposite poles} ($180^\circ$ apart on the sphere, not $90^\circ$): $\ket{0}$ sits at $+z$ ($\theta=0$) and $\ket{1}$ at $-z$ ($\theta=\pi$); $\ket{+}$ sits at $+x$ and $\ket{-}$ at $-x$.
+\item \textbf{Every lossless single-qubit gate is a 3D rotation:} Any $2\times2$ unitary matrix $U$ ($U^\dagger U = I$) acts on the Bloch vector as a rigid $\mathrm{SO}(3)$ rotation by angle $\alpha$ about unit axis $\hat{n}=(n_x,n_y,n_z)$:
+\begin{equation}
+  R_{\hat{n}}(\alpha) = \exp\!\left(-i\frac{\alpha}{2}\hat{n}\cdot\vec{\sigma}\right) = \cos\!\left(\frac{\alpha}{2}\right) I - i\sin\!\left(\frac{\alpha}{2}\right)\bigl(n_x X + n_y Y + n_z Z\bigr).
+\end{equation}
+In particular: $X = i R_x(\pi)$ flips north and south poles ($\ket{0}\leftrightarrow\ket{1}$); $Z = i R_z(\pi)$ rotates $180^\circ$ around the equator ($\ket{+}\leftrightarrow\ket{-}$); $S = e^{i\pi/4}R_z(\pi/2)$ is a $90^\circ$ equatorial turn; $T = e^{i\pi/8}R_z(\pi/4)$ is a $45^\circ$ equatorial turn; and the \textbf{Hadamard gate} $H = \frac{1}{\sqrt2}\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$ is a $180^\circ$ rotation about the diagonal axis $(\hat{x}+\hat{z})/\sqrt2$, swapping the $z$- and $x$-axes ($\ket{0}\leftrightarrow\ket{+}$, $\ket{1}\leftrightarrow\ket{-}$).
+\item \textbf{Noise shrinks the Bloch vector:} A noisy or partially entangled qubit is described by a $2\times2$ density matrix $\rho = \frac{1}{2}(I + \vec{r}\cdot\vec{\sigma})$ with $\|\vec{r}\| \le 1$. Dephasing (e.g., from imperfect Hong--Ou--Mandel visibility $V < 1$) shrinks the equatorial components $(r_x, r_y) \to V(r_x, r_y)$ toward the vertical $z$-axis while leaving populations $(1\pm r_z)/2$ unchanged.
+\end{enumerate}
+
+\section{Physical Realization: Dual-Rail MZI vs.\ One-Way Teleportation}
+How does an optical chip move a dual-rail photon to an arbitrary point $(\theta, \phi)$ on the Bloch sphere? There are two complementary realizations used in PRAMATRA (Figure~\ref{fig:mzi_bloch}):
+
+\paragraph{1. Direct spatial MZI (used inside the $2\times2$ chip and read/switch tiles).}
+A directional coupler of 50:50 splitting ratio acts on rails $(0,1)$ with scattering matrix $B_{50} = \frac{1}{\sqrt2}\begin{psmallmatrix}1 & i \\ i & 1\end{psmallmatrix} = R_x(-\pi/2)$. A thermo-optic or electro-optic phase shifter on rail~1 applies $P(\varphi) = \operatorname{diag}(1, e^{i\varphi}) = e^{i\varphi/2} R_z(\varphi)$. Cascading two 50:50 couplers with internal phase $\theta_{\text{int}}$ and output phase $\phi_{\text{out}}$ forms a Mach--Zehnder Interferometer (MZI):
+\begin{equation}
+  U_{\text{MZI}}(\theta_{\text{int}}, \phi_{\text{out}})
+  = P(\phi_{\text{out}})\, B_{50}\, P(\theta_{\text{int}})\, B_{50}
+  = i e^{i\theta_{\text{int}}/2}
+  \begin{pmatrix}
+    \sin(\theta_{\text{int}}/2) & \cos(\theta_{\text{int}}/2) \\
+    e^{i\phi_{\text{out}}}\cos(\theta_{\text{int}}/2) & -e^{i\phi_{\text{out}}}\sin(\theta_{\text{int}}/2)
+  \end{pmatrix}.
+  \label{eq:mzi_su2}
+\end{equation}
+Thus $\theta_{\text{int}}$ directly controls the \textbf{latitude} ($\theta$) on the Bloch sphere by routing optical power continuously between rail~0 and rail~1, while $\phi_{\text{out}}$ directly sets the \textbf{longitude} ($\phi$) by delaying rail~1 relative to rail~0! Adding an input phase $\lambda_{\text{in}}$ yields the universal OpenQASM~2.0 gate \code{u3($\theta,\phi,\lambda$)}~\cite{clements}.
+
+\begin{figure}[ht]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\footnotesize]
+  % Left: Direct Dual-Rail MZI
+  \begin{scope}
+    \node[anchor=south,font=\bfseries\color{pramdeep}] at (3.2,2.15) {(a) Direct Spatial MZI (Dual-Rail Qubit)};
+    \draw[thick,blue!70!black] (0,1.4) -- (6.4,1.4);
+    \draw[thick,pramcrimson] (0,0.4) -- (6.4,0.4);
+    \node[left] at (0,1.4) {rail 0 ($\ket{0}$)};
+    \node[left] at (0,0.4) {rail 1 ($\ket{1}$)};
+    % input phase lambda
+    \draw[fill=orange!28,draw=pramamber] (0.5,0.18) rectangle (1.3,0.62);
+    \node at (0.9,0.4) {$\lambda$};
+    % first 50:50 coupler
+    \draw[fill=blue!12,draw=blue!70!black] (1.7,0.22) rectangle (2.5,1.58);
+    \node[align=center] at (2.1,0.9) {\scriptsize 50:50\\$B_{50}$};
+    % internal phase theta
+    \draw[fill=orange!28,draw=pramamber] (2.9,0.18) rectangle (3.7,0.62);
+    \node at (3.3,0.4) {$\theta$};
+    % second 50:50 coupler
+    \draw[fill=blue!12,draw=blue!70!black] (4.1,0.22) rectangle (4.9,1.58);
+    \node[align=center] at (4.5,0.9) {\scriptsize 50:50\\$B_{50}$};
+    % output phase phi
+    \draw[fill=orange!28,draw=pramamber] (5.3,0.18) rectangle (6.1,0.62);
+    \node at (5.7,0.4) {$\phi$};
+    \node[below,font=\scriptsize,align=center,color=pramslate] at (3.2,-0.32) {One MZI reaches every point $(\theta,\phi)$ on the Bloch sphere:\\$\theta$ sets latitude (power split), $\phi$ sets longitude (relative phase).};
+  \end{scope}
+
+  % Right: PRAMATRA Measurement-Based One-Way Step J(alpha) = H Z(alpha)
+  \begin{scope}[shift={(9.3,0)}]
+    \node[anchor=south,font=\bfseries\color{pramdeep}] at (3.4,2.15) {(b) PRAMATRA One-Way Step $J(\alpha) = H Z(\alpha)$};
+    \node[circle,draw=blue!70!black,fill=blue!10,minimum size=0.85cm,align=center] (old) at (0.8,1.15) {$\ket{\psi}$\\[-2pt]\tiny old};
+    \node[circle,draw=pramteal,fill=pramteal!12,minimum size=0.85cm,align=center] (new) at (4.7,1.15) {$\ket{+}$\\[-2pt]\tiny fresh};
+    \draw[very thick,pramteal] (old) -- node[above=2pt,font=\scriptsize\bfseries]{$\CZ$ fusion link} node[below=2pt,font=\scriptsize]{50\,\% / 75\,\% boosted} (new);
+    % Read tile on old node
+    \draw[->,thick,pramcrimson] (old.south) -- (0.8,0.22);
+    \node[draw=pramcrimson,fill=pramsoft,rounded corners=2pt,font=\scriptsize,align=center,anchor=north] (rd) at (0.8,0.22) {Read tile at $\theta(t)$\\click $s\in\{0,1\}$};
+    % Output state
+    \draw[->,very thick,pramteal] (new.east) -- (5.5,1.15) node[right,align=left,font=\scriptsize\bfseries,color=pramteal] {$X^s H Z(\alpha)\ket{\psi}$\\[-1pt]\color{pramslate}\tiny ($s$ tracked in FPGA)};
+    \node[below,font=\scriptsize,align=center,color=pramslate] at (4.8,-0.32) {Euler theorem: $U = Z(a)\,H\,Z(b)\,H\,Z(c)$\\$\Rightarrow$ ANY 1q gate takes $\le 2$ steps $J(c), J(b)$!};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Two complementary physical implementations of single-qubit Bloch-sphere rotations in PRAMATRA: (a)~direct spatial Mach--Zehnder interferometer (used in the $2\times2$ chip and switch matrix) and (b)~PRAMATRA's scalable measurement-based teleportation step $J(\alpha) = H Z(\alpha)$ (requiring only one fast EO phase shifter on the read tile).}\label{fig:mzi_bloch}
+\end{figure}
+
+\paragraph{2. Measurement-based Euler teleportation (PRAMATRA's scalable native gate).}
+In PRAMATRA's scalable clocked processor (\code{src/oneway.jl}, \code{src/qpuclock.jl}), single-qubit gates are not applied by cascading bulky MZI chains along a single photon's path; instead, each qubit lives on an entangled GHZ node and hops to a fresh node $\ket{+}$ via a $\CZ$ fusion link followed by a single-photon equatorial read at angle $\alpha$ (Figure~\ref{fig:mzi_bloch}b):
+\begin{equation}
+  \text{Measure old node in } \bigl\{\ket{0} \pm e^{-i\alpha}\ket{1}\bigr\}/\sqrt2 \;\text{ (click } s\in\{0,1\}\text{)}
+  \quad\Longrightarrow\quad
+  \ket{\psi_{\text{new}}} = X^s H Z(\alpha)\ket{\psi_{\text{old}}}.
+  \label{eq:oneway_step}
+\end{equation}
+We call $J(\alpha) \equiv H Z(\alpha)$ PRAMATRA's \textbf{native one-qubit step}. Because every $U\in SU(2)$ admits the exact \textbf{Hadamard--Z Euler decomposition} implemented in \code{OneWay.euler(U)}:
+\begin{equation}
+  U \;\propto\; Z(a)\,H\,Z(b)\,H\,Z(c) \;=\; Z(a)\,J(b)\,J(c),
+  \label{eq:hz_euler}
+\end{equation}
+and diagonal phases $Z(a)$ commute straight through subsequent $\CZ$ links (Wait: $Z(a)$ on lane $q$ commutes with $\CZ_{q,r}$ because both are diagonal in the computational basis!), PRAMATRA executes:
+\begin{itemize}[nosep]
+\item \textbf{0 steps (0 photons!)} for any pure diagonal gate ($I, Z, S, S^\dagger, T, T^\dagger, R_z(\theta), U_1(\lambda)$): it simply accumulates into the waiting phase buffer;
+\item \textbf{1 step (1 link + 1 read)} for any gate of the form $Z(a) H Z(c)$ (including $H$, $U_2(\phi,\lambda)$);
+\item \textbf{at most 2 steps (2 links + 2 reads)} for \emph{any} arbitrary single-qubit rotation $U \in SU(2)$ ($X, Y, R_x, R_y, \sqrt{X}, U_3(\theta,\phi,\lambda)$), with multiple consecutive single-qubit gates fused into a single $2\times2$ matrix before decomposition!
+\end{itemize}
+
+\section{Entanglement, Hong--Ou--Mandel Interference, and Two-Qubit Gates}
+Single-qubit rotations move each qubit independently on its own Bloch sphere, which can always be simulated trivially on a laptop. The power of quantum computation arises from \textbf{entanglement}: multi-qubit states in $(\mathbb{C}^2)^{\otimes n}$ that cannot be factored as tensor products $\ket{\psi_1}\otimes\ket{\psi_2}$. The canonical maximally entangled two-qubit \emph{Bell states} are
+\begin{equation}
+  \ket{\Phi^\pm} = \frac{\ket{00} \pm \ket{11}}{\sqrt2}, \qquad
+  \ket{\Psi^\pm} = \frac{\ket{01} \pm \ket{10}}{\sqrt2}.
+\end{equation}
+Measuring qubit~1 of $\ket{\Phi^+}$ produces a completely random outcome ($50\,\%$ $\ket{0}$, $50\,\%$ $\ket{1}$, so its reduced Bloch vector is $\vec{r}=\vec{0}$ at the center of the sphere!), yet instantaneously fixes qubit~2 to the identical bit regardless of distance.
+
+In PRAMATRA, entanglement is created by \textbf{Hong--Ou--Mandel (HOM) two-photon quantum interference}~\cite{hom}: when two \emph{indistinguishable} photons (identical wavelength, polarization, arrival time, and spatial mode) enter the two inputs of a 50:50 directional coupler, the amplitude for both photons to exit separate ports vanishes identically ($\frac{1}{\sqrt2}\cdot\frac{1}{\sqrt2} + \frac{i}{\sqrt2}\cdot\frac{i}{\sqrt2} = \frac{1}{2} - \frac{1}{2} = 0$), forcing the photons to bunch together into the same output waveguide! In our 4-mode link tile (standard 50\,\%) and 8-mode Grice boosted link tile (75\,\%), interfering one photon from qubit node~$A$ with one photon from qubit node~$B$ projects the remaining node photons into the exact \textbf{controlled-$Z$ ($\CZ$)} entangled state:
+\begin{equation}
+  \CZ = \operatorname{diag}(1,\, 1,\, 1,\, -1) = \ketbra{0}{0}\otimes I + \ketbra{1}{1}\otimes Z.
+\end{equation}
+The universal controlled-NOT gate ($\CNOT$ / \code{cx}) follows immediately by conjugating the target qubit with Hadamards:
+\begin{equation}
+  \CX_{a,b} = (I_a \otimes H_b)\,\CZ_{a,b}\,(I_a \otimes H_b).
+\end{equation}
+Together, $\{J(\alpha),\, \CZ\}$ is strictly \textbf{universal for quantum computation}~\cite{rb,dk}: any $n$-qubit unitary in $SU(2^n)$ can be compiled to exact precision using only $\CZ$ fusion links and equatorial $J(\alpha)$ reads!
+
+\section{Overview of OpenQASM 2.0 Gates Supported by PRAMATRA}
+PRAMATRA's OpenQASM~2.0 front-end (\code{gui/server/qc\_qasm.jl}) natively parses \textbf{32 standard \code{qelib1.inc} gates} plus arbitrary recursive user-defined \code{gate} macros, register broadcasting, \code{measure}, \code{reset}, and classically controlled \code{if(creg == val)} statements. Table~\ref{tab:core_gates} summarizes the core gates, their Bloch-sphere geometry, and their optical cost on PRAMATRA; the complete 32-gate reference (including exact lowering formulas for every controlled rotation and three-qubit gate) is tabulated in Appendix~\ref{app:gates}.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllrr}\toprule
+\textbf{Gate} & \textbf{QASM} & \textbf{Matrix / Definition} & \textbf{Bloch Sphere Action} & \textbf{Native Lowering} & \textbf{PRAMATRA Cost} \\ \midrule
+Identity & \code{id q} & $I$ & No rotation & $\emptyset$ & 0 links \\
+Pauli-$Z$ & \code{z q} & $\operatorname{diag}(1,-1)$ & $180^\circ$ about $z$ & $Z(\pi)$ & 0 links (frame) \\
+Phase $S, S^\dagger$ & \code{s, sdg q} & $\operatorname{diag}(1,\pm i)$ & $\pm 90^\circ$ about $z$ & $Z(\pm\pi/2)$ & 0 links (phase) \\
+Non-Clifford $T, T^\dagger$ & \code{t, tdg q} & $\operatorname{diag}(1,e^{\pm i\pi/4})$ & $\pm 45^\circ$ about $z$ & $Z(\pm\pi/4)$ & 0 links (phase) \\
+Phase rot. & \code{rz($\lambda$), u1, p} & $\operatorname{diag}(1, e^{i\lambda})$ & $\lambda$ about $z$ (longitude) & $Z(\lambda)$ & 0 links (phase) \\
+Hadamard & \code{h q} & $\tfrac{1}{\sqrt2}\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$ & $180^\circ$ about $\tfrac{\hat{x}+\hat{z}}{\sqrt2}$ & $J(0)$ & 1 link + 1 read \\
+Pauli-$X$ & \code{x q} & $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ & $180^\circ$ about $x$ ($\ket{0}\leftrightarrow\ket{1}$) & $J(0)\,J(\pi)$ (or frame) & $\le 2$ steps (0 fused) \\
+Pauli-$Y$ & \code{y q} & $\begin{psmallmatrix}0&-i\\i&0\end{psmallmatrix}$ & $180^\circ$ about $y$ & $S^\dagger X S$ & $\le 2$ steps \\
+$X/Y$ rot. & \code{rx($\theta$), ry($\theta$)} & $e^{-i\frac{\theta}{2}X},\; e^{-i\frac{\theta}{2}Y}$ & $\theta$ about $x$ or $y$ (latitude) & $H Z(\theta) H$ / $S^\dagger H Z(\theta) H S$ & 2 steps (fused) \\
+Universal 1q & \code{u3($\theta,\phi,\lambda$)} & $Z(\phi)R_y(\theta)Z(\lambda)$ & Arbitrary $SU(2)$ rotation & $Z(a)\,J(b)\,J(c)$ & $\le 2$ steps \\ \midrule
+Controlled-$Z$ & \code{cz a,b} & $\operatorname{diag}(1,1,1,-1)$ & Entangling phase on $\ket{11}$ & Native $\CZ$ fusion & \textbf{1 link} \\
+Controlled-NOT & \code{cx a,b} & $\ketbra{0}{0}\!\otimes\! I + \ketbra{1}{1}\!\otimes\! X$ & Flip target if control $=1$ & $H_b\,\CZ_{a,b}\,H_b$ & 1 link (+ fused $H$) \\
+Ctrl-Phase & \code{cu1($\lambda$), cp} & $\operatorname{diag}(1,1,1,e^{i\lambda})$ & Conditional phase on $\ket{11}$ & $2\,\CX + 3\,Z(\pm\lambda/2)$ & 2 links \\
+SWAP & \code{swap a,b} & Exchange qubits $a\leftrightarrow b$ & State swap & $3\,\CX$ (or 0 via PG-OCS!) & 3 links (0 w/ OCS) \\
+Toffoli & \code{ccx a,b,c} & Flip $c$ iff $a=b=1$ & Universal reversible logic & $6\,\CX + 7\,T/T^\dagger$ (3 via Margolus!) & 6 links (3 Margolus) \\
+Fredkin & \code{cswap a,b,c} & Swap $b,c$ iff $a=1$ & Controlled routing & $\CX_{c,b}\cdot\code{ccx}\cdot\CX_{c,b}$ & 8 links (transpiled $\downarrow$) \\
+\bottomrule\end{tabular}}
+\caption{Core OpenQASM~2.0 gates supported by PRAMATRA, their geometric action on the Bloch sphere, and their native photonic compilation cost. Adjacent single-qubit gates always fuse into at most two $J(\alpha)$ steps; see Appendix~\ref{app:gates} for the complete 32-gate specification.}\label{tab:core_gates}
+\end{table}

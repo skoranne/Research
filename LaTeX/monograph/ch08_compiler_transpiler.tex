@@ -1,0 +1,86 @@
+% Chapter 8: OpenQASM Compiler, Six-Pass Transpiler, and Routing
+\chapter[OpenQASM Compiler, Transpiler \& Routing]{OpenQASM Compiler, Six-Pass Transpiler, and Routing}
+\label{ch:compiler}
+
+In a photonic measurement-based processor, every two-qubit gate consumes an entire probabilistic fusion link (32 photons in v2 boosted guarded-leaf mode; 82 photons in v1), whereas single-qubit diagonal phases cost \emph{zero} photons and consecutive single-qubit rotations always fuse into at most two $J(\alpha)$ steps. Consequently, PRAMATRA's compilation stack (\code{gui/server/qc\_qasm.jl}, \code{src/qpuopt.jl}, \code{src/qpu44.jl}, \code{src/qpuclock\_qasm.jl}) is engineered around one dominant objective function: \textbf{aggressively minimize two-qubit entangling links and peak simultaneous live lanes while preserving exact quantum state semantics (to $10^{-16}$)}.
+
+\section{End-to-End Compilation Pipeline}
+Figure~\ref{fig:compiler_pipeline} illustrates the complete compilation flow from human-written OpenQASM~2.0 source to cycle-accurate 40-byte \code{.qpue} hardware micro-code.
+
+\begin{figure}[ht]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\footnotesize,node distance=0.55cm]
+\tikzset{
+  stage/.style={draw=#1!70!black,fill=#1!8,rounded corners=3pt,minimum width=3.15cm,minimum height=1.55cm,align=center,inner sep=4pt,line width=0.8pt},
+  sub/.style={draw=pramslate!55,fill=gray!5,rounded corners=2pt,font=\scriptsize,align=left,inner sep=4pt}
+}
+% Top row: Frontend -> Transpiler -> Router -> Scheduler
+\node[stage=blue] (S1) {\textbf{1. OpenQASM Parser}\\(\code{qc\_parse})\\32 \code{qelib1} gates\\recursive \code{gate} macros\\broadcast, \code{if}, \code{reset}};
+\node[stage=teal,right=of S1] (S2) {\textbf{2. 6-Pass Transpiler}\\(\code{qasm\_optimize})\\Reachable set, Margolus\\MITM \code{cx}, dead-gate\\$\Delta p < 10^{-15}$};
+\node[stage=orange,right=of S2] (S3) {\textbf{3. Chip Mapper}\\(\code{route\_qasm\_opt})\\SABRE lookahead ($4\times4$)\\or 0-SWAP PG-OCS\\0 grid violations};
+\node[stage=violet,right=of S3] (S4) {\textbf{4. Native Lowering}\\(\code{qasm\_plan})\\$\CX \to H\,\CZ\,H$\\Lazy \code{exec\_order}\\min \code{peak\_lanes}};
+
+% Bottom row: Phase Grid -> Clocked FSM -> Event Stream -> Independent Replay
+\node[stage=pramcrimson,below=1.0cm of S4] (S5) {\textbf{5. Phase Grid / Euler}\\(\code{compile\_grid})\\$U=Z(a)J(b)J(c)$\\$2\pi/65536$ 16-bit DAC\\non-zero preserved};
+\node[stage=pramdeep,left=of S5] (S6) {\textbf{6. 1\,GHz FPGA FSM}\\(\code{run\_clocked})\\Pauli frame $(x,\phi)$\\Guarded leaves\\FDTD / boosted tiles};
+\node[stage=teal,left=of S6] (S7) {\textbf{7. \code{.qpue} Micro-Code}\\40-byte records\\12 hardware opcodes\\cycle-sorted binary\\+ TSV human view};
+\node[stage=blue,left=of S7] (S8) {\textbf{8. Dual Verification}\\\code{check\_events} (12 rules)\\\code{replay} (events only)\\vs.\ live \code{MINSPMQCS}\\$\max|\Delta p| \le 10^{-12}$};
+
+\draw[->,very thick,pramslate] (S1) -- (S2);
+\draw[->,very thick,pramslate] (S2) -- (S3);
+\draw[->,very thick,pramslate] (S3) -- (S4);
+\draw[->,very thick,pramslate] (S4) -- (S5);
+\draw[->,very thick,pramslate] (S5) -- (S6);
+\draw[->,very thick,pramslate] (S6) -- (S7);
+\draw[->,very thick,pramslate] (S7) -- (S8);
+\end{tikzpicture}}
+\caption{End-to-end PRAMATRA compilation, transpilation, routing, micro-code generation, and independent verification pipeline.}\label{fig:compiler_pipeline}
+\end{figure}
+
+\section{Stage 1: OpenQASM 2.0 Front-End and Basis Lowering (\code{qc\_qasm.jl})}
+The parser \code{qc\_parse(src; maxq, ops)} performs full lexical analysis, comment stripping (preserving source line numbers for diagnostics), recursive-descent arithmetic evaluation of parameter expressions (\code{pi}, \code{sin}, \code{cos}, \code{exp}, \code{ln}, \code{sqrt}, \code{\^{}}), register broadcasting (e.g., \code{h q;} expands across every qubit in \code{q}), inline recursive expansion of arbitrary user \code{gate} definitions (depth limit 40), and classical control extraction (\code{if(creg == val)} attached to any gate, \code{measure}, or \code{reset}).
+
+Each parsed gate lowers via \code{qc\_lower} (exact up to global phase) into the canonical 10-gate intermediate basis $\{\code{h, x, z, s, sdg, t, tdg, cz, cx, rz($\theta$)}\}$, snapping every $\pi/4$-multiple rotation into exact Clifford+T named gates via \code{qc\_rz\_named}. Appendix~\ref{app:gates} lists the exact lowering formula for all 32 supported gates.
+
+\section{Stage 2: The Six-Pass Photonic Transpiler (\code{src/qpuopt.jl})}
+\code{qasm\_optimize(src; most\_states=4096)} emits valid OpenQASM~2.0 (so \emph{any} external simulator such as MINSPM QCS can verify exact equivalence directly!) by iterating six semantics-preserving passes up to 8 convergence rounds:
+\begin{enumerate}[nosep]
+\item \textbf{Pass 1 --- High-level macro expansion:} Rewrites \code{cswap a,b,c} $\to$ \code{cx c,b; ccx a,b,c; cx c,b}, \code{swap a,b} $\to$ 3\,\code{cx}, and \code{ccz} $\to$ \code{h c; ccx; h c}, while keeping \code{cu1, cp, ccx, cx, cz} intact so Pass~2 can exploit their control structure before decomposition.
+\item \textbf{Pass 2 --- Exact reachable-set propagation (\code{qo\_reach}):} Starting from $\ket{0\dots0}$ (a single-row Boolean matrix $B$), the transpiler tracks the exact set of computational basis states with potentially nonzero support while $|B| \le 4{,}096$ (branching conservatively on \code{h} and \code{if}-guarded gates, and cleanly abandoning tracking if $|B|$ exceeds the cap or a non-classical rotation enters). Whenever the reachable set is known:
+\begin{itemize}[nosep]
+  \item a diagonal phase (\code{z, s, t, rz}) on a qubit that is always $0$ vanishes;
+  \item a controlled phase (\code{cz, cu1, cp}) with an always-$0$ control vanishes, and with an always-$1$ control simplifies to a zero-link single-qubit \code{u1};
+  \item for \code{cx} or \code{ccx}, \code{qo\_sum} searches for the smallest affine $\mathbb{F}_2$-linear combination (up to 2 control qubits plus optional constant $1$) matching the control function $f = B_{:,a}$ or $B_{:,a} \land B_{:,b}$ across all reachable rows --- collapsing a 6-CNOT \code{ccx} into 0, 1, or 2 \code{cx} gates with \emph{zero} knowledge of the answer!
+\end{itemize}
+\item \textbf{Pass 3 --- Margolus 3-CNOT Toffoli reduction:} Whenever a \code{ccx a,b,y} cannot be linearized by Pass~2, yet Pass~2 proves its target qubit $y$ is always $0$ on the reachable set prior to the gate, \code{qo\_reach} substitutes \textbf{Margolus's relative-phase Toffoli}~\cite{margolus}:
+\begin{equation}
+  R_y\!\left(\tfrac{\pi}{4}\right)_y \cdot \CX_{b,y} \cdot R_y\!\left(\tfrac{\pi}{4}\right)_y \cdot \CX_{a,y} \cdot R_y\!\left(-\tfrac{\pi}{4}\right)_y \cdot \CX_{b,y} \cdot R_y\!\left(-\tfrac{\pi}{4}\right)_y,
+\end{equation}
+which differs from exact \code{ccx} only by a $-1$ phase on $\ket{101}$ (unreachable when $y=0$!), cutting link cost in half ($6 \to 3$ \code{cx} gates) with $0$ state error.
+\item \textbf{Pass 4 --- Commuting inverse cancellation and phase merging (\code{qo\_cancel}):} Scans backward past syntactically commuting gates (\code{qc\_commute}: disjoint qubits, diagonal-with-diagonal, diagonal on control of \code{cx}, \code{x} on target of \code{cx}) to cancel inverse pairs (\code{h/h}, \code{x/x}, \code{z/z}, \code{cx/cx}, \code{cz/cz}) and fuse adjacent diagonal rotations into minimal named Clifford+T gates.
+\item \textbf{Pass 5 --- Bidirectional meet-in-the-middle CNOT synthesis (\code{qo\_linear}, \code{qo\_shortest}):} Identifies maximal contiguous runs of \code{cx} and \code{x} gates touching $\le 6$ qubits and represents each qubit's action across the reachable states as a packed 64-bit column vector. A bidirectional breadth-first search from input columns $a$ and output columns $b$ (budget 400,000 states) finds the \emph{provably shortest} CNOT sequence implementing the exact same linear map on the reachable subspace, restoring flipped columns with single-qubit \code{x} gates.
+\item \textbf{Pass 6 --- Backward liveness dead-gate elimination (\code{qo\_dead}):} For circuits with measurements, sweeps backward from the end of the circuit tracking the live set of qubits feeding any measurement, stripping trailing gates on unmeasured ancillae (such as uncomputation garbage after the counting register is read).
+\end{enumerate}
+
+\noindent\textbf{Verified impact:} On \code{shor15.qasm}, the 6-pass transpiler compresses $44 \to 5$ two-qubit gates ($125 \to 14$ links, $925 \to 133$ cycles, max probability shift $1.7\times10^{-16}$); on \code{shor21.qasm}, it compresses $48 \to 20$ two-qubit gates ($134 \to 60$ links, $1020 \to 489$ cycles, max shift $7.2\times10^{-16}$). Every pass preserves the exact quantum state (never reducing circuits to classical coin flips~\cite{smolin2013}).
+
+\section{Stage 3: SABRE-Style Lookahead $4\times4$ Router vs.\ 0-SWAP PG-OCS}
+When targeting a planar nearest-neighbour $4\times4$ grid without an optical switch, \code{route\_qasm\_opt(src, Grid(4,4))} (\code{src/qpu44.jl}) improves substantially over greedy routing (\code{route\_qasm}):
+\begin{itemize}[nosep]
+\item Evaluates 4 interaction-weighted initial placements seeded at different interior grid sites (including sites 5, 6, 9, and center).
+\item For every non-adjacent two-qubit gate $(q_1, q_2)$, evaluates all adjacent SWAP moves on \emph{either} endpoint that strictly reduce Manhattan distance $d(p_1, p_2)$, scoring each candidate by a linearly decaying lookahead weight $\sum_{i=1}^8 (9-i)\,d(p_{f_{i,1}}, p_{f_{i,2}})$ over the next 8 two-qubit gates (inspired by SABRE~\cite{sabre}).
+\item Applies adjacency-preserving \code{qo\_cancel} post-routing and asserts \code{isempty(grid\_violations(pl, Grid(4,4)))}.
+\end{itemize}
+Across transpiled benchmarks, \code{route\_qasm\_opt} cuts Shor-21 SWAPs by \textbf{$62.5\,\%$ ($8 \to 3$ SWAPs; $44 \to 29$ two-qubit gates)} and cuts QPE-1/3 and $[[4,2,2]]$ from $5 \to 4$ SWAPs. Across the full 348-file OpenQASM regression (Chapter~\ref{ch:stats}), \textbf{96 circuits} were routed onto the $4\times4$ grid with \textbf{0 grid violations} and max deviation $2.64\times10^{-13}$ vs.\ live MINSPM QCS! Enabling our on-chip 4-stage Palomar WINC PG-OCS ($0.128\dB$) drops routing SWAPs to \textbf{0} ($20$ two-qubit gates on Shor-21).
+
+\section{Stage 4: Native Lowering, Minimum-Width Scheduling, and 16-Bit Phase Grids}
+Finally, \code{qasm\_plan(src)} converts every \code{cx a,b} into \code{h b; cz a,b; h b} and runs \textbf{lazy minimum-live-width scheduling} (\code{exec\_order}):
+\begin{itemize}[nosep]
+\item Builds a DAG over qubit and classical-bit resource queues so operations sharing a qubit or classical register strictly preserve program order while disjoint operations reorder freely.
+\item Always pops ready single-qubit gates, measurements, and resets first; when choosing among ready two-qubit $\CZ$ gates, selects the gate minimizing $\Delta L = \sum_{q\in\{a,b\}}\bigl(\mathbb{I}[\neg\text{alive}_q] - \mathbb{I}[\text{last\_2q}_q]\bigr)$ (preferring gates that close out dying lanes before waking new ones).
+\item Records \code{ends[k]} (lanes immediately measured and freed after op $k$) and \code{flush[k]} (lanes whose buffered $2\times2$ single-qubit matrix $P_q$ is immediately Euler-decomposed into $J(\alpha)$ steps).
+\end{itemize}
+Thanks to lazy lane allocation and minimum-width scheduling, a \textbf{1,024-qubit GHZ state or 1,024-qubit Bernstein--Vazirani circuit executes with only 2 physical lanes alive simultaneously} (\code{peak\_lanes = 2})!
+
+\paragraph{16-bit DAC phase grid (\code{compile\_grid}, \code{grid\_round}).}
+Real hardware drives phase shifters from finite-resolution DACs ($M = 65{,}536 = 2^{16}$, step $2\pi/65536 \approx 9.59\times10^{-5}$\,rad). \code{grid\_round(t, M)} rounds each program phase individually \emph{before} accumulation and never rounds a nonzero phase to zero (snapping tiny angles to $\pm 2\pi/M$ with sign preserved). Because all dynamic Pauli-frame corrections are integer multiples of $\pi/2$ ($16{,}384$ DAC ticks), \emph{every runtime phase setting lands identically on the 16-bit DAC grid}. Even a 10-bit grid ($M=1024$) preserves fidelity $\ge\GridThousandMin$ across all \GridAll\ corpus circuits!
