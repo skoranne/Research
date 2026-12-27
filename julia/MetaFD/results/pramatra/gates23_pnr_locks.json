@@ -1,0 +1,132 @@
+{
+  "gate2_aperiodic_source": [
+    {
+      "ratio": 0.25,
+      "sinc_V": 0.9994345,
+      "sinc_herald": 0.257027,
+      "sinc_loss_dB": 5.900212,
+      "apod_V": 0.9999916,
+      "apod_herald": 0.3490247,
+      "apod_loss_dB": 4.571439
+    },
+    {
+      "ratio": 0.5,
+      "sinc_V": 0.9793153,
+      "sinc_herald": 0.4107046,
+      "sinc_loss_dB": 3.864704,
+      "apod_V": 0.9997047,
+      "apod_herald": 0.562817,
+      "apod_loss_dB": 2.496328
+    },
+    {
+      "ratio": 1.0,
+      "sinc_V": 0.8635754,
+      "sinc_herald": 0.5794096,
+      "sinc_loss_dB": 2.370143,
+      "apod_V": 0.9987528,
+      "apod_herald": 0.8056966,
+      "apod_loss_dB": 0.9382849
+    },
+    {
+      "ratio": 2.0,
+      "sinc_V": 0.5964295,
+      "sinc_herald": 0.6686254,
+      "sinc_loss_dB": 1.748171,
+      "apod_V": 0.9977059,
+      "apod_herald": 0.9385201,
+      "apod_loss_dB": 0.2755643
+    },
+    {
+      "ratio": 4.0,
+      "sinc_V": 0.3447833,
+      "sinc_herald": 0.7508574,
+      "sinc_loss_dB": 1.244425,
+      "apod_V": 0.9972352,
+      "apod_herald": 0.9834959,
+      "apod_loss_dB": 0.07227443
+    }
+  ],
+  "gate2_pnr_upgraded_grice": [
+    {
+      "tile": "MMI-SiN Grice FDTD",
+      "detector": "TES/PNR-SNSPD (98%, 0.5% PNR, p_pair=0.001)",
+      "p_pair": 0.001,
+      "p_true_cz": 0.634313,
+      "p_heralded_erasure": 0.1544245,
+      "unheralded_err_given_cz": 0.0004018418,
+      "pass_ft": true
+    },
+    {
+      "tile": "MMI-SiN Grice FDTD",
+      "detector": "TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.002)",
+      "p_pair": 0.002,
+      "p_true_cz": 0.629153,
+      "p_heralded_erasure": 0.161292,
+      "unheralded_err_given_cz": 0.0008291345,
+      "pass_ft": true
+    },
+    {
+      "tile": "MMI-SiN Grice FDTD",
+      "detector": "TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.005)",
+      "p_pair": 0.005,
+      "p_true_cz": 0.6215423,
+      "p_heralded_erasure": 0.1706413,
+      "unheralded_err_given_cz": 0.001958318,
+      "pass_ft": false
+    },
+    {
+      "tile": "Bilayer-Overpass Grice FDTD",
+      "detector": "TES/PNR-SNSPD (98%, 0.5% PNR, p_pair=0.001)",
+      "p_pair": 0.001,
+      "p_true_cz": 0.6558956,
+      "p_heralded_erasure": 0.125539,
+      "unheralded_err_given_cz": 0.0004018502,
+      "pass_ft": true
+    },
+    {
+      "tile": "Bilayer-Overpass Grice FDTD",
+      "detector": "TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.002)",
+      "p_pair": 0.002,
+      "p_true_cz": 0.6505602,
+      "p_heralded_erasure": 0.1326411,
+      "unheralded_err_given_cz": 0.0008291516,
+      "pass_ft": true
+    },
+    {
+      "tile": "Bilayer-Overpass Grice FDTD",
+      "detector": "TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.005)",
+      "p_pair": 0.005,
+      "p_true_cz": 0.6426906,
+      "p_heralded_erasure": 0.1423098,
+      "unheralded_err_given_cz": 0.001958405,
+      "pass_ft": false
+    }
+  ],
+  "gate3_locks_twirl": {
+    "spiral_pid": {
+      "open_rms_rad": 1.238787,
+      "closed_rms_rad": 0.003092785,
+      "suppression_x": 400.5408
+    },
+    "pdk_thermal_fot": {
+      "P_pi_mW": 67.93934,
+      "xt_10um": 8.937193e-8,
+      "xt_10um_dB": -70.48799
+    },
+    "pdk_thermal_fdx": {
+      "P_pi_mW": 66.45698,
+      "xt_10um": 8.411955e-8,
+      "xt_10um_dB": -70.75103
+    },
+    "ensemble_yield_pct": 99.9,
+    "median_worst_infid": 0.0001192997,
+    "p95_worst_infid": 0.0001658883,
+    "p05_worst_V_seam": 0.9913593,
+    "twirl_L100_coh": 0.03329048,
+    "twirl_L100_twirl": 0.01008368,
+    "twirl_L100_ratio": 3.301422,
+    "twirl_L200_coh": 0.1101312,
+    "twirl_L200_twirl": 0.01998127,
+    "twirl_L200_ratio": 5.511722
+  }
+}
