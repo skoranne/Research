@@ -183,7 +183,10 @@ function pic_port_profile(sim::PICSim, axis::Symbol, centre, width, n_core, n_cl
             u = us[i] - c[k]
             abs(u) <= halfspan || continue
             phi[t, k] = md.profile(u)
-            sim.pol == :H && (wt[t, k] = abs(u) <= wd[k] / 2 ? 1 / n_core^2 : 1 / n_clad^2)
+            if sim.pol == :H
+                f_in = max(min(u + sim.h / 2, wd[k] / 2) - max(u - sim.h / 2, -wd[k] / 2), 0.0) / sim.h
+                wt[t, k] = f_in / n_core^2 + (1.0 - f_in) / n_clad^2
+            end
         end
     end
     rng, phi, wt, ne

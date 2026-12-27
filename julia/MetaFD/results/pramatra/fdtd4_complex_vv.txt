@@ -1,0 +1,31 @@
+== 1A. Smooth 2D Plane-Wave Convergence Order (Yoshida-6 Time Stepping, Float64)
+   N=16 (h=0.0625): Compact-4 err=4.411e-04 | Yee-2 err=4.029e-02 (ratio=91x smaller!)
+   N=24 (h=0.0417): Compact-4 err=8.712e-05 | Yee-2 err=1.793e-02 (ratio=206x smaller!)
+   N=32 (h=0.0312): Compact-4 err=2.756e-05 | Yee-2 err=1.009e-02 (ratio=366x smaller!)
+   N=48 (h=0.0208): Compact-4 err=5.445e-06 | Yee-2 err=4.485e-03 (ratio=824x smaller!)
+   Observed Spatial Order: Compact-4 p=4.000 (theory 4.00) vs Yee-2 p=1.998 (theory 2.00)
+== 1B. Exact 9-Layer pi-Shifted High-Contrast Bragg Microcavity vs Analytic TMM (Delta_eps=6.0)
+   h=0.0240 um: Compact-4 dlam=2.905 nm, rms_T=0.0328, |R+T-1|=1.78e-03 | Yee-2 dlam=7.081 nm, rms_T=0.0777, |R+T-1|=1.21e-02
+   h=0.0120 um: Compact-4 dlam=0.323 nm, rms_T=0.0043, |R+T-1|=5.10e-04 | Yee-2 dlam=0.675 nm, rms_T=0.0081, |R+T-1|=3.28e-03
+   h=0.0060 um: Compact-4 dlam=0.043 nm, rms_T=0.0006, |R+T-1|=1.79e-04 | Yee-2 dlam=0.295 nm, rms_T=0.0036, |R+T-1|=8.58e-04
+   Sharp-Interface Bragg Order: Compact-4 p=2.87 vs Yee-2 p=2.21 (Compact-4 2.4x more accurate at h=0.024 um!)
+== 2. Complex Structure #1: Curved Racetrack Micro-Ring Add-Drop Resonator (R=1.9 um, Lc=4.0 um, 3 Grids: Compact-4 vs Yee-2)
+   h=0.044 um (grid (216, 342)): Compact-4 (18.9s) lam=1.2999 um (drift=-1.51 nm), FSR=25.6 nm (th=25.9), Q=217, maxSum=1.0249 | Yee-2 (8.4s) lam=1.2901 um (drift=-11.25 nm)
+   h=0.034 um (grid (269, 433)): Compact-4 (36.8s) lam=1.3007 um (drift=-0.70 nm), FSR=25.6 nm (th=25.9), Q=217, maxSum=1.0203 | Yee-2 (14.1s) lam=1.3097 um (drift=+8.28 nm)
+   h=0.026 um (grid (342, 556)): Compact-4 (70.6s) lam=1.3014 um (drift=+0.00 nm), FSR=25.6 nm (th=25.9), Q=260, maxSum=1.0220 | Yee-2 (32.3s) lam=1.3067 um (drift=+5.32 nm)
+== 3. Complex Structure #2: 10-Hole Photonic-Crystal Nanobeam Cavity (FDTD Compact-4 vs Yee-2 vs Independent 2D FDFD)
+   h=0.036 um (grid (125, 254)): Compact-4 (10.0s) lam_def=1.3703 um (drift=+0.75 nm), T_pk=0.562, SB=-25.8 dB, max(R+T)=0.9986 | Yee-2 (5.6s) lam_def=1.3785 um (drift=+9.01 nm)
+   h=0.026 um (grid (160, 339)): Compact-4 (16.4s) lam_def=1.3681 um (drift=-1.41 nm), T_pk=0.509, SB=-26.5 dB, max(R+T)=0.9975 | Yee-2 (7.1s) lam_def=1.3725 um (drift=+2.93 nm)
+   h=0.018 um (grid (216, 476)): Compact-4 (34.4s) lam_def=1.3695 um (drift=+0.00 nm), T_pk=0.489, SB=-26.7 dB, max(R+T)=0.9975 | Yee-2 (12.6s) lam_def=1.3716 um (drift=+2.10 nm)
+   Independent 2D Sparse-LU FDFD Cross-Solver (h=0.026 um, 14.2s): lam_def=1.3747 um (|FDFD - FDTD_fine|=5.21 nm, peak T=0.520, SB=-26.4 dB, rms_T=0.0993)
+== 4. Complex Structure #3: Asymmetric Tapered 4-Port Coupler (Full 4x4 S-Matrix Reciprocity, Passivity & 3-Grid Convergence)
+   h=0.044 um (grid (142, 440)): C4 (22.7s) ||S-S^T||=6.31e-03, sigMax=1.00006, dS_rel=0.1187 | Yee2 (14.0s) ||S-S^T||=6.16e-03, sigMax=1.00213, dS_rel=1.9687
+   h=0.032 um (grid (184, 593)): C4 (62.0s) ||S-S^T||=2.05e-03, sigMax=0.99975, dS_rel=0.0856 | Yee2 (41.4s) ||S-S^T||=2.64e-03, sigMax=0.99989, dS_rel=1.3080
+   h=0.024 um (grid (235, 781)): C4 (149.0s) ||S-S^T||=3.58e-03, sigMax=1.00007, dS_rel=0.0000 | Yee2 (98.5s) ||S-S^T||=3.54e-03, sigMax=1.00014, dS_rel=0.8229
+   Float32 vs Float64 max |S_f32 - S_f64| at h=0.032 um: 3.31e-06 (F32 time 58.3s vs F64 62.0s)
+== 5. Complex Structure #4: Full 3D Compact-4 Vector Maxwell FDTD (GF Fotonix Trapezoidal WG + 3D MMI Crossing + div H = 0)
+   3D GF Fotonix Trapezoid (theta_sw=87.5 deg, grid (90, 114, 46), h=0.044 um):
+     3D neff: 3D-FDE=2.5697 | 3D Compact-4=2.5622 (err=-0.0075, 22.5s) | 3D Yee-2=2.6112 (err=+0.0415, 13.6s)
+     3D Gauss Law ||div_f H||_inf / (max|H|/h): Float64 inhomogeneous box = 6.43e-16 | Float32 open WG = 9.43e-07
+     3D Plain 90-deg Crossing (22.7s): T=0.7682 (loss=1.146 dB), side XT=-12.1 dB, TE->TM excess=-22.1 dB
+     3D MMI   90-deg Crossing (22.3s): T=0.9002 (loss=0.456 dB), side XT=-15.0 dB, TE->TM excess=-23.1 dB
