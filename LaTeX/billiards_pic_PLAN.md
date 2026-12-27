@@ -8,10 +8,10 @@ Paper: `LaTeX/billiards_pic.tex`. Source of the idea: the poster "Pseudo-Random 
 |---|---|---|
 | Outer wall | regular hexagon, side 30 µm | of the three regular polygons that tile the plane, only the hexagon can be closed by a disc (triangle and square always keep free orbits) |
 | Disc radius | 0.76 of the side (22.8 µm) | free orbits exist below 3/4; far above it the six corners hardly exchange light (corner memory 5 collisions at 0.76, 38 at 0.84). The poster's 0.4 leaves free orbits. |
-| Walls | copper side walls | an oxide wall loses 81 % of the light per hit; Cu loses 3.3 % at 940 nm (bulk optical constants) |
-| Platform | 0.30 µm silicon nitride, 940 nm, silicon photodiodes | the detectors can then be ordinary CMOS image-sensor diodes; 1550 nm needs germanium |
+| Walls | copper side walls | an oxide wall loses 73 % of the light per hit; Cu loses 7 % of the film mode at 940 nm on average over the angles (bulk optical constants, stage 3g) |
+| Platform | 0.50 µm silicon nitride (0.30 µm until stage 3f), 940 nm, silicon photodiodes | silicon diodes detect 940 nm (in silicon on oxide, not in a bulk image sensor), 1550 nm needs germanium; a thinner film loses too much light at the metal, a thicker one gains nothing |
 | Reading | balanced (coherent), 2 rings x 8 phases | a CCD alone sees intensity only |
-| Role | entropy source first, device key second, seeded generator third | a passive linear cavity repeats its output for a repeated input, and light lives for only about 12 collisions |
+| Role | entropy source first, device key second, seeded generator third | a passive linear cavity repeats its output for a repeated input, and light lives for only about 8 collisions |
 
 Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when the work was done, 2018) and Sandeep Koranne (Technical Fellow, Siemens). "First" is claimed for the PIC only.
 
@@ -33,7 +33,8 @@ Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when
 | **3c. Corners** (done) | -40 to 125 C, laser free or fixed, film thickness, size, copies with displaced walls | sections `corners`, `devices` | met: entropy mode passes, device-key mode fails without a lock that follows the cavity |
 | **3d. Bill of materials, power, threat table** (done) | every row marked simulated, literature or assumed; noise budget; digital part in Verilog | paper, sections `budget`, `layer`, `rtl` | met; no vendor quotation, electrical figures assumed |
 | **3f. Parts and walls in three dimensions** (done) | all parts with the full Maxwell equations; film mode at a copper wall at all angles | `src/billiard_pic3d.jl`, `scripts/99_billiard_pic3d.jl`, `98_billiard_pic.jl walls`, `meep/billiard3d_meep.py` | met: guide index and copper wall agree with independent methods. Found: the wall reflects 0.88 of the film mode on average, not 0.967, so light lasts about 6 collisions, not 12, less than the 7 needed for full mixing |
-| 3e. Left open | cavity with a thicker film (0.5 um: 0.93, about 9 collisions) or other walls, with new parts; correlation between frames; hash and generator; real process rules; design of a pumped cavity | | before submission or tape-out |
+| **3g. Redesign for a film of 0.5 um** (done) | new guide (0.38 um), splitters, coupler, hybrid and crossing; cavity waves, layout, budget, corners and copies repeated | same files; `bp3_guided`, second mode in `bp3_wall_exact` | met: walls reflect 0.93, light lasts about 8 collisions (7.5 needed), 1.2 % per hit goes into the second mode of the film and is counted as lost |
+| 3e. Left open | whole cavity in three dimensions, with the second mode; correlation between frames; hash and generator; real process rules; design of a pumped cavity | | before submission or tape-out |
 
 ## Regression value for the FDTD code (stage 2, done)
 
@@ -47,14 +48,14 @@ Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when
 | Staircase walls spoil the fourth-order operator | solved: with cut walls k of the hexagon is off by 6e-6 at 40 cells per side (staircase: 0.8 %) | none needed |
 | The light carries no entropy by itself | `entropy.txt`: 4 bits per symbol without signal, 0.08 at 1000 photons per reading, zero without noise | run the entropy mode dark or weak; strong light only for the device key |
 | Ten readings of six phases are linearly dependent | four readings follow from the other six; twelve known pairs give the transfer matrix | challenge stays on chip; more feeds, or a nonlinear step after detection |
-| Few collisions before the light is gone | 12 to 14 collisions, spreading takes 6 to 7 | larger cavity, better mirror, fewer ports |
-| Corners unevenly lit | from one feed, 39 % ends in the same corner and 6 % in the opposite one | six feeds, one per corner |
+| Few collisions before the light is gone | about 8 collisions, spreading takes 7.5: hardly any margin | better mirror, fewer ports |
+| Corners unevenly lit | from one feed, 45 % ends in the same corner and 4 % in the opposite one | six feeds, one per corner |
 | Real copper with barrier metal is worse than bulk | not modelled | sweep the reflectance from 0.90 to 0.98 |
 | Kerr effect in nitride too weak | confirmed, `kerr.txt` | the claim stays linear; other material or saturable gain for a nonlinear mode |
 | Gain at 940 nm | nitride has none; about 100 /cm brings the cavity to lasing; a bonded 100 nm membrane gives about half of that but changes the index | pumped cavity as a design of its own |
 | Polarisation | the cavity needs the field normal to the chip; common 940 nm dies emit in the plane | tensile wells, die on its side, or a rotator |
 | Photodiode on bulk silicon | light leaves the guide downwards, 6 % absorbed near the surface | diode in silicon on oxide |
-| Challenge light in the entropy mode | the tap leaves about -26 dB, thousands of photons per reading | subtract the running mean of each quadrature; show that the offset stays below 0.1 photon |
+| Challenge light in the entropy mode | the tap leaves -47 dB, -42 dB with 20 nm width error, that is 29 to 80 photons per reading | subtract the running mean of each quadrature; show that the offset stays below 0.1 photon |
 | Temperature | one line width per 73 K for the cavity but per about 12 K for a free-running laser (0.07 nm/K assumed) | wavelength lock for the device-key mode; the entropy mode does not need it |
 | Ergodicity proof | the published local theorem covers the table class but not this table by name; our argument is a sketch | review by a specialist before submission |
 | Novelty | billiard-based generators (Charif 2017) and chaotic silicon cavities as device keys (Grubel 2017) exist | claim the horizon rule, the equiprobable keying, and the combined design |
