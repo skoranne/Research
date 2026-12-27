@@ -7,6 +7,8 @@ For the architecture and conventions see `CLAUDE.md`. Each part also has its own
 - `julia/MetaFD/gui/README.md`: Studio pages and solvers
 - `julia/MetaFD/test/TESTING.md`: test strategy
 
+Which tool is installed on which machine, how to set one up, and the rules of the shared GPU host: `ENVIRONMENT.md`.
+
 Paths below are relative to the repo root unless they start with `julia/MetaFD`, in which case the commands
 are run from `julia/MetaFD`.
 
