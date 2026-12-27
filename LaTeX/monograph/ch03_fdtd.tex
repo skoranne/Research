@@ -72,3 +72,29 @@ Because ultra-thin FD-SOI CMOS ($t_{\text{Si}}=5.5$\,nm, $t_{\text{UTBOX}}=10$\,
 \bottomrule\end{tabular}}
 \caption{Full-vectorial 3D trapezoidal FDE sign-off across all three JSON foundry PDKs, including etch bias, sidewall slope, Sellmeier dispersion, Payne--Lacey roughness loss, and $\pm3\sigma$ wafer corners (\code{scripts/120\_gate1\_mmi\_bilayer\_trident.jl}).}\label{tab:pdk_3d_corners}
 \end{table}
+
+\section{Fourth-Order Compact FDTD Verification \& Validation on Complex PIC Structures}
+\label{sec:fdtd4_vv}
+Validating a fourth-order compact FDTD engine on complex, high-contrast PIC ASIC geometries --- where sharp dielectric corners, curved resonators, and sub-wavelength air holes degrade naive smooth-media convergence --- requires an automated multi-pillar Verification \& Validation (V\&V) methodology rather than single-grid sanity checks. We built a reusable independent V\&V library (\code{src/fdtd\_vv.jl}), a 5-benchmark complex-structure study comparing Compact-4 against Yee-2 and independent cross-solvers (\code{scripts/123\_fdtd4\_complex\_vv.jl}, Figure~\ref{fig:fdtd4_vv_mono}, Table~\ref{tab:fdtd4_vv}), an automated CI test suite (\code{test/t\_fdtd\_vv.jl}, 21/21 passing), and mutation tests (\code{test/mutations\_fdtd\_vv.jl}) confirming planted FDTD/V\&V bugs are killed:
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.99\textwidth,height=0.66\textheight,keepaspectratio]{../julia/MetaFD/results/pramatra/pramatra_fdtd4_vv.png}
+\caption{Fourth-order compact FDTD Verification \& Validation on complex photonic structures (\code{scripts/123\_fdtd4\_complex\_vv.jl}). (a)~Spatial order verification: smooth 2D plane wave ($p=4.000$ Compact-4 vs.\ $1.998$ Yee-2; $824\times$ lower error at $N=48$) and 9-layer $\pi$-shifted Bragg microcavity vs.\ analytic TMM ($p=2.87$ vs.\ $2.21$). (b)~Exact analytic TMM vs.\ Compact-4 and Yee-2 FDTD on the 9-layer $\pi$-Bragg cavity ($h=12$\,nm). (c)~Curved racetrack micro-ring add-drop resonator ($R=1.9\um, L_c=4.0\um, Q\approx260$): coarse Compact-4 ($44$\,nm) holds $-1.51$\,nm resonance accuracy while coarse Yee-2 drifts $-11.25$\,nm ($7.5\times$ worse). (d)~10-hole photonic-crystal nanobeam cavity ($-26.7\dB$ bandgap + sharp cavity defect): Compact-4 FDTD cross-validated against our independent 2D sparse-LU FDFD Helmholtz solver. (e)~Explicitly asymmetric 4-port tapered directional coupler: Compact-4 complex S-matrix error ($16.6\times$ tighter than Yee-2 at $44$\,nm) and non-trivial Lorentz reciprocity $\|S-S^T\|_\infty = 2.05\times10^{-3}$. (f)~Full 3D Compact-4 vector Maxwell FDTD on GF Fotonix $87.5^\circ$ trapezoidal waveguide ($n_{\text{eff}}$ vs.\ 3D-FDE, $\|\nabla_f\cdot\mathbf{H}\| = 6.43\times10^{-16}$) and 3D Plain vs.\ 3D MMI $90^\circ$ crossing.}\label{fig:fdtd4_vv_mono}\end{figure}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{3.2cm}p{4.3cm}p{3.2cm}r}\toprule
+\textbf{Complex Structure / Benchmark} & \textbf{Independent Reference} & \textbf{Compact-4 FDTD} & \textbf{Yee-2 FDTD} & \textbf{C4 Win} \\ \midrule
+1A. Smooth 2D Plane Wave (Y6) & Exact $k=(2\pi,2\pi)$ & $p=\mathbf{4.000}$; $N=48$: $5.45\times10^{-6}$ & $p=1.998$; $4.49\times10^{-3}$ & $\mathbf{824\times}$ \\
+1B. 9-Layer $\pi$-Bragg Cavity ($\Delta\varepsilon=6$) & Analytic TMM & $p=\mathbf{2.87}$; $6$\,nm: $\mathbf{0.043}$\,nm, $|R+T-1|=1.8\times10^{-4}$ & $p=2.21$; $0.295$\,nm, $8.6\times10^{-4}$ & $\mathbf{6.9\times}$ \\
+2. Curved Racetrack Ring ($Q\approx260$) & 3-grid ref + $\text{FSR}_{\text{th}}=25.9$\,nm & $44$\,nm: $\mathbf{-1.51}$\,nm ($\text{FSR}=25.6$\,nm); $34$\,nm: $-0.70$\,nm & $44$\,nm: $-11.25$\,nm; $26$\,nm: $+5.32$\,nm & $\mathbf{7.5\text{--}11.8\times}$ \\
+3. 10-Hole PhC Nanobeam ($-26.7\dB$) & Indep.\ 2D Sparse-LU FDFD ($-26.4\dB$, $T_{\text{pk}}=0.520$) & $36$\,nm: $\mathbf{+0.75}$\,nm, $T_{\text{pk}}=0.562$, $\max(R+T)=0.9986$ & $36$\,nm: $+9.01$\,nm; $18$\,nm: $+2.10$\,nm & $\mathbf{12.0\times}$ \\
+4. Asymmetric 4-Port Coupler & Lorentz $\|S-S^T\|$, $\sigma_{\max}\le1$, F32 vs.\ F64 & $44$\,nm $dS=\mathbf{0.119}$; $32$\,nm $\|S-S^T\|=\mathbf{2.05\times10^{-3}}$, $\sigma_{\max}=0.99975$, F32 $3.3\times10^{-6}$ & $44$\,nm $dS=1.969$; $24$\,nm $dS=0.823$ & $\mathbf{16.6\times}$ \\
+5. 3D GF Fotonix $87.5^\circ$ WG + MMI Crossing & 3D-FDE $n_{\text{eff}}=2.5697$ & 3D $n_{\text{eff}}=\mathbf{2.5622}$ ($-0.0075$); $\|\nabla_f\cdot\mathbf{H}\|=\mathbf{6.43\times10^{-16}}$; 3D MMI $\mathbf{0.456\dB}$ (vs.\ $1.146\dB$ plain) & 3D $n_{\text{eff}}=2.6112$ ($+0.0415$) & $\mathbf{5.5\times}$ \\
+\bottomrule\end{tabular}}
+\caption{Quantitative fourth-order Compact-4 vs.\ Yee-2 V\&V across five increasingly complex 2D and 3D photonic structures (\code{scripts/123\_fdtd4\_complex\_vv.jl}).}\label{tab:fdtd4_vv}
+\end{table}
+
+\begin{engineeringbox}{Real Discretization Defect Caught by Non-Trivial Lorentz Reciprocity}
+Testing Lorentz reciprocity ($\|S - S^T\|_\infty$) on an explicitly asymmetric 4-port coupler with four mismatched waveguide widths ($0.40, 0.44, 0.44, 0.38\um$) --- where symmetric-coupler tests trivially cancel port-normalization bias --- immediately exposed a subtle staircasing bug in \code{pic\_port\_profile} (\code{src/pic2d.jl}), which weighted modal overlap by a binary step (\code{abs(u) <= w/2}) instead of exact sub-pixel cell-averaged $1/\varepsilon$. Replacing the binary step with exact 1D cell-overlap weighting eliminated the 2-cell jump, preserved 92/92 existing \code{t\_pic2d.jl} tests and goldens, and tightened asymmetric 4-port reciprocity to $2.05\times10^{-3}$ ($\sigma_{\max} = 0.99975$, $99.5\text{--}99.9\,\%$ column energy conservation).
+\end{engineeringbox}

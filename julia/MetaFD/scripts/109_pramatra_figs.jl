@@ -474,3 +474,107 @@ if isfile(joinpath(PRA, "gate1_pdk_fdtd.json")) && isfile(joinpath(PRA, "gates23
         joinpath(PRA, "pramatra_pdk_gates_verified.png"))
     println("wrote pramatra_pdk_gates_verified.png")
 end
+
+# ==============================================================================
+# Figure 7: Fourth-Order Compact FDTD Verification & Validation on Complex PIC Structures
+# ==============================================================================
+if isfile(joinpath(PRA, "fdtd4_complex_vv.json"))
+    VV = OCSCAD.json_parse(read(joinpath(PRA, "fdtd4_complex_vv.json"), String))
+    col7(hex) = Plots.parse(Plots.Colorant, hex)
+    c7_ink = col7(ink); c7_blue = col7(blue); c7_red = col7(red); c7_teal = col7(teal); c7_amber = col7(amber); c7_slate = col7(slate)
+
+    function log_rect7!(plt, x, w, y_lo, y_hi; fc, alpha = 0.88, label = "")
+        xs = [x - w / 2, x + w / 2, x + w / 2, x - w / 2]
+        ys = [y_lo, y_lo, y_hi, y_hi]
+        plot!(plt, Plots.Shape(xs, ys); fc = fc, fa = alpha, lw = 0, lc = :transparent, label = label)
+    end
+
+    # (a) Convergence Order: Smooth 2D Plane Wave (p=4.00 vs 2.00) & Sharp Bragg Cavity vs TMM (p=2.87 vs 2.21)
+    sm = VV["smooth_order_2d"]; bt = VV["bragg_tmm"]
+    hs_sm = Float64.(sm["hs"]); e4_sm = Float64.(sm["err_c4"]); e2_sm = Float64.(sm["err_yee2"])
+    hs_bt = [Float64(r["h"]) for r in bt["rows"]]
+    e4_bt = [Float64(r["c4_rms_T"]) for r in bt["rows"]]
+    e2_bt = [Float64(r["y2_rms_T"]) for r in bt["rows"]]
+    p7_a = plot(; xscale = :log10, yscale = :log10, xlims = (4.5e-3, 9e-2), ylims = (2e-6, 0.25),
+        xlabel = "grid step h (um)", ylabel = "relative L2 / TMM spectral error",
+        title = "(a) Order Verification: Smooth O(h^4) & Sharp Bragg", legend = :bottomright, fr...)
+    plot!(p7_a, hs_sm, e2_sm; c = c7_red, ls = :dash, lw = 2.0, m = :circle, ms = 4.5,
+        label = @sprintf("Smooth Yee-2 (p=%.2f)", Float64(sm["order_yee2"])))
+    plot!(p7_a, hs_sm, e4_sm; c = c7_teal, lw = 2.5, m = :square, ms = 5,
+        label = @sprintf("Smooth Compact-4 (p=%.2f)", Float64(sm["order_c4"])))
+    plot!(p7_a, hs_bt, e2_bt; c = c7_amber, ls = :dash, lw = 2.0, m = :diamond, ms = 4.5,
+        label = @sprintf("Bragg TMM Yee-2 (p=%.2f)", Float64(bt["order_yee2"])))
+    plot!(p7_a, hs_bt, e4_bt; c = c7_blue, lw = 2.5, m = :utriangle, ms = 5,
+        label = @sprintf("Bragg TMM Compact-4 (p=%.2f)", Float64(bt["order_c4"])))
+
+    # (b) Exact 9-Layer pi-Shifted Bragg Microcavity Spectrum (Exact TMM vs Compact-4 vs Yee-2 @ h=12nm)
+    l_bt = Float64.(bt["lams"])
+    p7_b = plot(; xlims = (1.13, 1.49), ylims = (-0.03, 1.08),
+        xlabel = "wavelength (um)", ylabel = "transmittance T",
+        title = "(b) 9-Layer pi-Bragg Microcavity vs Exact TMM", legend = :bottomright, fr...)
+    plot!(p7_b, l_bt, Float64.(bt["T_tmm"]); c = c7_ink, lw = 2.6, label = "Exact Analytic TMM")
+    plot!(p7_b, l_bt, Float64.(bt["T_c4"]);  c = c7_teal, lw = 2.0, ls = :dash, label = "Compact-4 FDTD (h=12nm)")
+    plot!(p7_b, l_bt, Float64.(bt["T_yee2"]); c = c7_red, lw = 1.6, ls = :dot, label = "Yee-2 FDTD (h=12nm)")
+
+    # (c) Complex Structure #1: Curved Racetrack Micro-Ring Add-Drop (Compact-4 vs Yee-2 Resonance Drift!)
+    rg = VV["microring_add_drop"]; l_rg = Float64.(rg["lams"])
+    r_c = rg["rows"][1] # h = 44 nm
+    p7_c = plot(; xlims = (1.26, 1.36), ylims = (-0.03, 1.08),
+        xlabel = "wavelength (um)", ylabel = "drop port transmission",
+        title = "(c) Curved Racetrack Ring (Q~260): C4 vs Yee-2", legend = :topright, fr...)
+    plot!(p7_c, l_rg, Float64.(rg["T_drop_c4_fine"]);   c = c7_ink, lw = 2.3, label = "Fine Compact-4 (h=26nm ref)")
+    plot!(p7_c, l_rg, Float64.(rg["T_drop_c4_coarse"]); c = c7_teal, lw = 2.0, ls = :dash,
+        label = @sprintf("Coarse C4 (44nm: %+.1fnm)", Float64(r_c["c4_drift_nm"])))
+    plot!(p7_c, l_rg, Float64.(rg["T_drop_y2_coarse"]); c = c7_red, lw = 1.6, ls = :dot,
+        label = @sprintf("Coarse Yee-2 (44nm: %+.1fnm)", Float64(r_c["y2_drift_nm"])))
+
+    # (d) Complex Structure #2: 10-Hole PhC Nanobeam Cavity (Compact-4 FDTD vs Independent 2D Sparse-LU FDFD!)
+    bg = VV["corrugated_bragg_cavity"]
+    p7_d = plot(; xlims = (1.24, 1.44), ylims = (-0.03, 1.05),
+        xlabel = "wavelength (um)", ylabel = "transmission T / reflection R",
+        title = "(d) 10-Hole PhC Nanobeam: FDTD vs 2D Sparse-LU FDFD", legend = :topleft, fr...)
+    plot!(p7_d, Float64.(bg["lams_fdtd"]), Float64.(bg["T_c4_fine"]); c = c7_teal, lw = 2.4, label = "Compact-4 FDTD T (h=18nm)")
+    plot!(p7_d, Float64.(bg["lams_fdtd"]), Float64.(bg["R_c4_fine"]); c = c7_blue, lw = 1.8, ls = :dash, label = "Compact-4 FDTD R (h=18nm)")
+    scatter!(p7_d, Float64.(bg["fdfd_lams"]), Float64.(bg["fdfd_T"]); c = c7_red, ms = 4.2, msw = 0.5, label = "Indep. 2D FDFD T (h=26nm)")
+    plot!(p7_d, Float64.(bg["fdfd_zoom_lams"]), Float64.(bg["fdfd_zoom_T"]); c = c7_red, lw = 1.6, ls = :dot, label = "FDFD defect zoom")
+
+    # (e) Complex Structure #3: Asymmetric 4-Port Coupler — S-Matrix Error & Non-Trivial Reciprocity
+    am = VV["asymmetric_mmi_4port"]["rows"]
+    alabs = [@sprintf("h=%.0fnm", 1e3 * Float64(r["h"])) for r in am]
+    p7_e = plot(; yscale = :log10, ylims = (5e-4, 8.0), xlims = (0.4, 3.6),
+        xticks = (1:3, alabs), ylabel = "relative S error / ||S - S^T||_inf",
+        title = "(e) Asymmetric 4-Port S-Matrix Error & Reciprocity", legend = :topright, fr...)
+    for i in 1:3
+        ec_v = max(Float64(am[i]["c4_dS_rel"]), 8e-4)
+        ey_v = max(Float64(am[i]["y2_dS_rel"]), 8e-4)
+        rc_v = max(Float64(am[i]["c4_rec_inf"]), 8e-4)
+        log_rect7!(p7_e, i - 0.22, 0.20, 5e-4, ey_v; fc = c7_red,   alpha = 0.85, label = i == 1 ? "Yee-2 ||dS||/||S||" : "")
+        i < 3 && log_rect7!(p7_e, i, 0.20, 5e-4, ec_v; fc = c7_teal, alpha = 0.90, label = i == 1 ? "Compact-4 ||dS||/||S||" : "")
+        log_rect7!(p7_e, i + 0.22, 0.20, 5e-4, rc_v; fc = c7_blue,  alpha = 0.90, label = i == 1 ? "C4 Reciprocity ||S-S^T||" : "")
+        annotate!(p7_e, i + 0.22, rc_v * 1.55, text(@sprintf("%.1e", rc_v), 6, ink, :center))
+        i < 3 && annotate!(p7_e, i - 0.22, ey_v * 1.45, text(@sprintf("%.2f", ey_v), 6, ink, :center))
+    end
+
+    # (f) Complex Structure #4: Full 3D Compact-4 GF Fotonix Trapezoid WG & 3D Plain vs MMI 90-deg Crossing
+    r3 = VV["fdtd_3d_trapezoid_mmi"]
+    xl3 = ["3D Plain\nLoss (dB)", "3D MMI\nLoss (dB)", "3D Plain\n|XT|/10", "3D MMI\n|XT|/10"]
+    yv3 = [Float64(r3["plain_loss_dB"]), Float64(r3["mmi_loss_dB"]),
+           -Float64(r3["plain_xt_dB"]) / 10.0, -Float64(r3["mmi_xt_dB"]) / 10.0]
+    p7_f = bar(1:4, yv3; bar_width = 0.54, fc = [c7_red, c7_teal, c7_amber, c7_blue], fa = 0.90, lw = 0,
+        xticks = (1:4, xl3), ylabel = "3D loss (dB) / |XT| (x10 dB)", ylims = (0, max(maximum(yv3) * 1.38, 3.8)),
+        title = "(f) 3D Compact-4 FDTD: Trapezoid WG & MMI Crossing", legend = false, fr...)
+    ann3 = [@sprintf("%.2fdB", Float64(r3["plain_loss_dB"])), @sprintf("%.2fdB", Float64(r3["mmi_loss_dB"])),
+            @sprintf("%.1fdB", Float64(r3["plain_xt_dB"])), @sprintf("%.1fdB", Float64(r3["mmi_xt_dB"]))]
+    for i in 1:4
+        annotate!(p7_f, i, yv3[i] + 0.22, text(ann3[i], 7, ink, :center))
+    end
+    annotate!(p7_f, 2.5, max(maximum(yv3) * 1.25, 3.4),
+        text(@sprintf("3D-FDE neff=%.3f | C4=%.3f | Yee2=%.3f | div(H)=%.1e",
+            Float64(r3["neff_fde_3d"]), Float64(r3["neff_c4"]), Float64(r3["neff_yee2"]), Float64(r3["div64_rel_max"])),
+            6, ink, :center))
+
+    savefig(plot(p7_a, p7_b, p7_c, p7_d, p7_e, p7_f; layout = (2, 3), size = (1660, 960), dpi = 150,
+        left_margin = 7Plots.mm, bottom_margin = 9Plots.mm, top_margin = 5Plots.mm),
+        joinpath(PRA, "pramatra_fdtd4_vv.png"))
+    println("wrote pramatra_fdtd4_vv.png")
+end
