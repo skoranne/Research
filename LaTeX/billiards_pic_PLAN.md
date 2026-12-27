@@ -15,7 +15,7 @@ Paper: `LaTeX/billiards_pic.tex`. Source of the idea: the poster "Pseudo-Random 
 
 Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when the work was done, 2018) and Sandeep Koranne (Technical Fellow, Siemens). "First" is claimed for the PIC only.
 
-**Still to confirm:** 940 nm nitride platform; coherent reading; entropy source as the main claim.
+**Confirmed by the user (2026-12-26):** 940 nm nitride platform with coherent reading. **Still to confirm:** entropy source as the main claim.
 
 ## Stages
 
@@ -29,10 +29,11 @@ Authors (settled 2026-12-26): Advay Koranne (student at Catlin Gabel School when
 | **2e. Randomness** (done) | five of the ten SP 800-90B estimators, conditional min-entropy, the whole SP 800-22 suite on 1000 x 10^6 bits, key flip as in Charif 2017 | `src/billiard_nist.jl`, sections `entropy`, `nist`, `keyflip` | NIST examples reproduced; control without noise gives zero |
 | 2f. Left open | other five SP 800-90B estimators (prediction, compression); dispersion, third dimension, rough walls | | before submission |
 | **3a. Layout** (done) | cavity, six feeds, ten readouts, hybrids, diodes, heaters, pads, 2.1 x 1.5 mm | `billiard_pic/` | met: 71 optical and 94 electrical connections traced from the GDS, no rule violation (assumed rules), eight planted faults caught |
-| **3b. Parts** (done) | splitters, tap, hybrid, bend, crossing, opening, heater | `src/billiard_pic.jl`, `scripts/98_billiard_pic.jl parts hybrid fine tolerance heater` | met: two grids; bends agree with `pic2d.jl` to 1 %. Two-dimensional: loss out of the plane open |
+| **3b. Parts** (done) | splitters, tap, hybrid, bend, crossing, opening, heater | `src/billiard_pic.jl`, `scripts/98_billiard_pic.jl parts hybrid fine tolerance heater` | met: two grids; bends agree with `pic2d.jl` to 1 %. Loss out of the plane: see 3f |
 | **3c. Corners** (done) | -40 to 125 C, laser free or fixed, film thickness, size, copies with displaced walls | sections `corners`, `devices` | met: entropy mode passes, device-key mode fails without a lock that follows the cavity |
 | **3d. Bill of materials, power, threat table** (done) | every row marked simulated, literature or assumed; noise budget; digital part in Verilog | paper, sections `budget`, `layer`, `rtl` | met; no vendor quotation, electrical figures assumed |
-| 3e. Left open | three-dimensional check of the parts; correlation between frames; hash and generator; real process rules; design of a pumped cavity | | before submission or tape-out |
+| **3f. Parts and walls in three dimensions** (done) | all parts with the full Maxwell equations; film mode at a copper wall at all angles | `src/billiard_pic3d.jl`, `scripts/99_billiard_pic3d.jl`, `98_billiard_pic.jl walls`, `meep/billiard3d_meep.py` | met: guide index and copper wall agree with independent methods. Found: the wall reflects 0.88 of the film mode on average, not 0.967, so light lasts about 6 collisions, not 12, less than the 7 needed for full mixing |
+| 3e. Left open | cavity with a thicker film (0.5 um: 0.93, about 9 collisions) or other walls, with new parts; correlation between frames; hash and generator; real process rules; design of a pumped cavity | | before submission or tape-out |
 
 ## Regression value for the FDTD code (stage 2, done)
 
