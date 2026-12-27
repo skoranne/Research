@@ -26,6 +26,7 @@ function main(N)
         p = chip_partition(c); s = seam_links(c, p); d = max(c.d, 2); n0 = c isa Code && length(c) > 100 ? N ÷ 4 : N
         f = logical_failure_noisy(c, 0.01, 1e-4; N = n0, k = K, T = d, part = seam ? p : nothing, seam_loss = seam ? 0.054 : 0.0, seam_sign = seam ? 0.0028 : 0.0); k = k_logical(c); sh = (sum(s.data) + sum(s.xcheck)) / (sum(c.HZ) + sum(c.HX))
         say(@sprintf("   %-22s %4d %3d %3d %5d %4d   %s %4.2f   %-28s %.2e   %6.1f", nm, length(c), k, c.d, lanes(c), maximum(p), seam ? "seams" : "one  ", sh, fmt(f, n0), f / (k * d), lanes(c) / k))
+        write(joinpath(PRA, "scaleout.txt"), String(copy(io.data[1:io.size])))      # saved after every row: a large code can run out of memory
         push!(C, OCSCAD.obj("code" => nm, "n" => length(c), "k" => k, "d" => c.d, "lanes" => lanes(c), "chips" => maximum(p), "seams" => seam, "share" => sh, "fail" => f, "N" => n0))
     end; J["codes"] = C
     say("Model: independent erasures and sign errors per node, one kind of error, an erased node is a random sign, leaves k = 10, m = 4; chips filled along the Tanner graph. Not in it: making the photon states, correlated errors, loss while waiting.")

@@ -1,0 +1,36 @@
+== loss of one photon, by part (published parts; a delay of 40 ns in fibre)
+   edge  site, 1 delay loop : 13.8 %  (detector 6.60 %, chip-fibre 5.38 %, fast shifter 2.28 %, couplers 0.12 %, guides 0.09 %, fibre delay 0.04 %)
+   edge  site, 3 delay loops: 22.9 %  (chip-fibre 15.28 %, detector 6.60 %, fast shifter 2.28 %, fibre delay 0.12 %, couplers 0.12 %, guides 0.09 %)
+   inner site, 1 delay loop : 13.9 %  (detector 6.60 %, chip-fibre 5.38 %, fast shifter 2.28 %, couplers 0.12 %, guides 0.09 %, crossings 0.07 %, fibre delay 0.04 %)
+   inner site, 3 delay loops: 23.0 %  (chip-fibre 15.28 %, detector 6.60 %, fast shifter 2.28 %, fibre delay 0.12 %, couplers 0.12 %, guides 0.09 %, crossings 0.07 %)
+== link tile on three grids, lengths fitted on each grid, trim solved (scripts/103_tiles2.jl tile)
+   h = 0.032 um, 1.308 um: infidelity 2.2e-04, trim -0.578 rad
+   h = 0.032 um, 1.310 um: infidelity 2.2e-06, trim -0.577 rad
+   h = 0.032 um, 1.312 um: infidelity 2.7e-04, trim -2.146 rad
+   h = 0.020 um, 1.308 um: infidelity 2.2e-04, trim 0.958 rad
+   h = 0.020 um, 1.310 um: infidelity 5.2e-07, trim 0.961 rad
+   h = 0.020 um, 1.312 um: infidelity 2.4e-04, trim -2.178 rad
+   h = 0.016 um, 1.308 um: infidelity 2.4e-04, trim 1.102 rad
+   h = 0.016 um, 1.310 um: infidelity 7.3e-07, trim 1.105 rad
+   h = 0.016 um, 1.312 um: infidelity 2.3e-04, trim -2.034 rad
+== no errors (FDTD tiles, V = 1)
+   CHSH                2.827 +- 0.063 (bound 2, ideal 2.828), 1990 runs kept of 2000 per setting
+   phase 1/3, 4 bits   distance 0.022 to exact, readout 5 or 6 in 84.6 % (exact 85.7 %), 5 swaps, 1822 runs kept
+   [[4,2,2]]           checks pass in 100.0 % of 1848 runs; logical error among them 0.0000
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 1.0000, 0.9995, 1.0000, 1.0000
+== target: loss 2 %, merge 3e-4
+   CHSH                2.765 +- 0.075 (bound 2, ideal 2.828), 1486 runs kept of 2000 per setting
+   phase 1/3, 4 bits   distance 0.741 to exact, readout 5 or 6 in 20.0 % (exact 85.7 %), 5 swaps, 5 runs kept
+   [[4,2,2]]           checks pass in 70.0 % of 40 runs; logical error among them 0.0000
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9729, 0.9656, 0.8990, 0.8228
+== today: loss 10 %, merge 0.0078
+   CHSH                1.127 +- 0.212 (bound 2, ideal 2.828), 326 runs kept of 2000 per setting
+   phase 1/3, 4 bits   distance 1.000 to exact, readout 5 or 6 in 0.0 % (exact 85.7 %), 5 swaps, 0 runs kept
+   [[4,2,2]]           checks pass in 0.0 % of 0 runs; logical error among them NaN
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.5944, 0.5208, 0.4167, NaN
+== errors on: loss 2 %, merge 0.05
+   CHSH                0.141 +- 0.104 (bound 2, ideal 2.828), 1481 runs kept of 2000 per setting
+   phase 1/3, 4 bits   distance 0.800 to exact, readout 5 or 6 in 66.7 % (exact 85.7 %), 5 swaps, 3 runs kept
+   [[4,2,2]]           checks pass in 15.8 % of 38 runs; logical error among them 0.8333
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.2568, 0.2383, 0.2721, 0.2554
+== Shor for 21 routed onto the grid: 8 swaps, 44 two-qubit gates
