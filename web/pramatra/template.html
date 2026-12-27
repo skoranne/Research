@@ -234,7 +234,13 @@ ul{padding-left:1.2em;margin:0;max-width:52em}li{margin:0 0 9px}
   <!--AUDIT256-->
 </div></section>
 
-<section class="band soft" id="bom20k"><div class="in">
+<section class="band soft" id="pdkgates"><div class="in">
+  <h2>FD-SOI / GF Fotonix Foundry JSON PDKs &amp; Verified Closure of All 5 Engineering Gates</h2>
+  <p>Grounded in GlobalFoundries' <strong>FDX Fusion</strong> 7nm-class FD-SOI roadmap (2028 Dresden non-EUV, 500 GHz RF, adaptive body biasing), CEA-Leti's 10/7 nm FD-SOI scaling data (<em>Solid-State Electronics</em> 2025, t<sub>Si</sub>=5.5 nm, t<sub>UTBOX</sub>=10 nm), and <strong>GF Fotonix 45SPCLO</strong> (160 nm Si / 2.0 µm BOX / bilayer SiN), our pure-Julia FDTD/FDE/thermal engine directly consumes foundry JSON process profiles (<code>pdk/*.json</code>, <code>src/pic_pdk.jl</code>) and verifies the closure of every hardware gate uncovered by the 256-qubit audit.</p>
+  <!--PDKGATES-->
+</div></section>
+
+<section class="band" id="bom20k"><div class="in">
   <h2>Practical path to build a 4×4 PRAMATRA QPU in &lt; $20,000 USD</h2>
   <p>Cryogenic SNSPDs ($150k+) are the sole reason photonic QPUs seem inaccessible to academic and independent labs. By shifting the Phase-1A 2-photon demonstrator wavelength from 1,310 nm (Si) to <strong>810 nm on passive Silicon Nitride (Si₃N₄)</strong> — verified above by our fixed 2D FDTD solver (zero-trim link fidelity 0.999690) — we use <strong>4× room-temperature reach-through Silicon SPADs (62% QE, $0 cryostat)</strong>, a commercial passive Si₃N₄ MPW die, a 405 nm VHG CW diode + 1× ppKTP crystal, and an off-the-shelf Kintex-7/Zynq FPGA time-tagger for <strong>$19,350 USD</strong> (Phase-1B adds +$95k sub-ps mode-locked pump + 12 SPADs for independent-source 4-photon fusion).</p>
   <!--BOM20K-->

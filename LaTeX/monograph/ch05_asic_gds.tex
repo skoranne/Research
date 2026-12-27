@@ -27,16 +27,16 @@ Table~\ref{tab:asic_gds_mono} summarizes both pure-Julia GDSII tape-outs and the
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrr}\toprule
 \textbf{ASIC GDSII Parameter / Sign-Off Check} & \textbf{810\,nm Passive $\SiN$ MPW} & \textbf{1,310\,nm SOI/$\SiN$ Hybrid EO} \\ \midrule
-Binary GDSII file (\code{pramatra\_asic/out/}) & \code{pramatra\_4x4\_sin810.gds} ($352.1$\,kB) & \code{pramatra\_4x4\_1310.gds} ($357.8$\,kB) \\
+Binary GDSII file (\code{pramatra\_asic/out/}) & \code{pramatra\_4x4\_sin810.gds} ($360.2$\,kB, 1{,}626 polys) & \code{pramatra\_4x4\_1310.gds} ($366.9$\,kB, 1{,}669 polys) \\
 Generator / verifier toolchain & Pure Julia (\code{gdsii.jl}, \code{gen/check/draw\_asic.jl}) & Pure Julia (\code{gdsii.jl}, \code{gen/check/draw\_asic.jl}) \\
-Platform & $300$\,nm $\SiN$ passive + TiN thermal MPW & $220$\,nm SOI / $\SiN$ + hybrid TFLN/BTO EO \\
+Foundry JSON PDK profile & \code{sin810\_mpw\_foundry.json} ($300$\,nm $\SiN$) & \code{gf\_fotonix\_45spclo\_fdsoi.json} (+FDX Fusion 3D) \\
 Die dimensions / area & $5.0\times5.0\,\mathrm{mm}$ ($25.0\,\mathrm{mm}^2$) & $5.0\times5.0\,\mathrm{mm}$ ($25.0\,\mathrm{mm}^2$) \\
 Waveguide width / coupler gap / FDTD pitch & $0.48\um$ / $0.20\um$ / $2.40\um$ & $0.40\um$ / $0.16\um$ / $1.60\um$ \\
 FDTD $L_{50}$ / $L_{100}$ / passive bump ($F$) & $\SinLfifty\um$ / $\SinLhundred\um$ / $\SinBump\um$ ($\SinF$) & $8.584\um$ / $19.403\um$ / $1.214\um$ ($\MatchedF$) \\
 Total WG length (loss-cal racetrack loop) & $124.69$\,mm ($27.27$\,mm) & $124.85$\,mm ($27.27$\,mm) \\
-Edge couplers (W + E, $127\um$ V-groove) & 40 (20 W + 20 E) & 40 (20 W + 20 E) \\
+Edge couplers (W + E, $127\um$ V-groove) & 40 \textbf{3-prong tridents} ($y\pm0.95\um$) & 40 \textbf{3-prong tridents} ($y\pm0.95\um$, $0.254\dB$ FDTD) \\
 Non-blocking $4\times4$ Benes WINC MZIs / WINC & 6 MZIs / 13 WINC couplers & 6 MZIs / 13 WINC couplers \\
-Exact $90^\circ$ circular-arc crossings & 10 (2 Benes + 8 Grice) & 10 (2 Benes + 8 Grice) \\
+$90^\circ$ crossings (Gate \#1 upgrade) & 10 \textbf{MMI-tapered} ($w_m=1.30\um$) & 10 \textbf{MMI + \code{SIN2} (3,0) bilayer overpass} \\
 Link / Grice 8-mode / Read (EO) / Loss Loop & 1 / 1 / 1 (thermal; off-chip EO) / 1 & 1 / 1 / 1 ($1.5$\,mm dual-GND GSG EO) / 1 \\
 Sinai QRNG / Routed PDs / $240\um$ Heaters / Pads & 1 (Cu+PD opt.) / 4 / 20 / 31 & 1 (Cu+PD opt.) / 4 / 19 / 33 \\
 \textbf{Optical LVS (\code{check\_asic.jl})} & \textbf{10/10 isolated macros, 0 faults} & \textbf{10/10 isolated macros, 0 faults} \\
@@ -52,7 +52,8 @@ Sinai QRNG / Routed PDs / $240\um$ Heaters / Pads & 1 (Cu+PD opt.) / 4 / 20 / 31
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llllp{6.2cm}}\toprule
 \textbf{GDS Layer} & \textbf{Name} & \textbf{Min W} & \textbf{Min S} & \textbf{Physical Function \& DRC Rule Coverage} \\ \midrule
-\code{(1, 0)} & \code{WG} & $0.34\um$ & $1.0\um$ & Optical waveguide core ($\ge0.15\um$ at edge taper tips; \code{WG.W.1/2, WG.S.1}) \\
+\code{(1, 0)} & \code{WG} & $0.34\um$ & $1.0\um$ & Optical waveguide core ($\ge0.15\um$ at 3-prong trident tips; \code{WG.W.1/2, WG.S.1}) \\
+\code{(3, 0)} & \code{SIN2} & $0.34\um$ & $1.0\um$ & Upper bilayer $\SiN$ vertical overpass bridge (\code{soi1310} Gate \#1 crossings) \\
 \code{(1,10/20/30)} & \code{TIP/CPLR/XING} & -- & -- & Exclusion markers for inverse tapers, directional couplers, $90^\circ$ crossings \\
 \code{(5, 0)} & \code{CU} & $0.28\um$ & -- & Sinai billiard metallic mirror wall (no core overlap: \code{CU.W.1, CU.WG.1}) \\
 \code{(10, 0)} & \code{HTR} & $2.0\um$ & $8.0\um$ & Resistive TiN thermal heaters ($240\um$ long; must sit on \code{WG}: \code{HTR.WG.1}) \\

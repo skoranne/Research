@@ -275,7 +275,7 @@ if isfile(joinpath(PRA, "fdtd_grice_3d.json")) && isfile(joinpath(PRA, "broadban
         xticks = (1:5, clabs), ylabel = "crossing loss (dB)", ylims = (0, 1.32),
         title = "(a) 2D & 3D 90-deg Crossing Loss (Labels: XT dB)", legend = false, fr...)
     for i in 1:5
-        annotate!(p_a, i, closs[i] + 0.065, text(@sprintf("%.2fdB\n-%.0fdB", closs[i], cxt[i]), 6.2, ink, :center))
+        annotate!(p_a, i, closs[i] + 0.08, text(@sprintf("%.2fdB\n-%.0fdB", closs[i], cxt[i]), 6, ink, :center))
     end
 
     # (b) Broadband JSA-Convolved FDTD Gate Infidelity vs Filter Bandwidth
@@ -311,7 +311,7 @@ if isfile(joinpath(PRA, "fdtd_grice_3d.json")) && isfile(joinpath(PRA, "broadban
     hline!(p_c, [0.50]; c = ink, ls = :dash, lw = 1.3)
     for i in eachindex(prows)
         elbl = i == 1 ? "0" : @sprintf("%.1e", punh[i])
-        annotate!(p_c, i, pcz[i] + 0.055, text(@sprintf("%.2f\ne=%s", pcz[i], elbl), 5.6, ink, :center))
+        annotate!(p_c, i, pcz[i] + 0.06, text(@sprintf("%.2f\ne=%s", pcz[i], elbl), 6, ink, :center))
     end
 
     # (d) Coherent vs Sinai-QRNG Pauli-Twirled Accumulation under 20 mrad Drift
@@ -345,11 +345,132 @@ if isfile(joinpath(PRA, "fdtd_grice_3d.json")) && isfile(joinpath(PRA, "broadban
         xticks = (1:length(ey), ylabs), ylabel = "16-chiplet ensemble yield (%)", ylims = (0, 112),
         title = "(f) 256-Lane (16-Chiplet) Ensemble Yield (500 Wafers)", legend = false, fr...)
     for i in eachindex(ey)
-        annotate!(p_f, i, yvals[i] + 4.5, text(@sprintf("%.1f%%", yvals[i]), 8.0, ink, :center))
+        annotate!(p_f, i, yvals[i] + 4.5, text(@sprintf("%.1f%%", yvals[i]), 8, ink, :center))
     end
 
     savefig(plot(p_a, p_b, p_c, p_d, p_e, p_f; layout = (2, 3), size = (1650, 960), dpi = 150,
         left_margin = 7Plots.mm, bottom_margin = 9Plots.mm, top_margin = 5Plots.mm),
         joinpath(PRA, "pramatra_scaleout256_verify.png"))
     println("wrote pramatra_scaleout256_verify.png")
+end
+
+# ==============================================================================
+# Figure 6: Foundry JSON PDK & 5-Gate Scale-Out Engineering Closure (6-Panel Pure Julia)
+# ==============================================================================
+if isfile(joinpath(PRA, "gate1_pdk_fdtd.json")) && isfile(joinpath(PRA, "gates23_pnr_locks.json")) &&
+   isfile(joinpath(PRA, "gates45_fiber_rtdec.json")) && isfile(joinpath(PRA, "multichip_system_sim.json"))
+    loadj6(fn) = OCSCAD.json_parse(read(joinpath(PRA, fn), String))
+    G1  = loadj6("gate1_pdk_fdtd.json")
+    G23 = loadj6("gates23_pnr_locks.json")
+    G45 = loadj6("gates45_fiber_rtdec.json")
+    MS6 = loadj6("multichip_system_sim.json")
+    col(hex) = Plots.parse(Plots.Colorant, hex)
+    c_ink = col(ink); c_blue = col(blue); c_red = col(red); c_teal = col(teal); c_amber = col(amber); c_slate = col(slate)
+
+    # Helper to draw crisp grouped bars on a log10 vertical axis using exact Shape polygons (avoids GR log-bar slant bug!)
+    function log_rect!(plt, x, w, y_lo, y_hi; fc, alpha = 0.88, label = "")
+        xs = [x - w / 2, x + w / 2, x + w / 2, x - w / 2]
+        ys = [y_lo, y_lo, y_hi, y_hi]
+        plot!(plt, Plots.Shape(xs, ys); fc = fc, fa = alpha, lw = 0, lc = :transparent, label = label)
+    end
+
+    # (a) JSON PDK 3D Trapezoidal FDE: +/-3sigma Coupler Beat Length L50 across Foundry Stacks
+    cr = G1["pdk_3d_corners"]
+    stacks = [
+        ("gf_fotonix_45spclo_fdsoi", "si_core",       "45SPCLO\n160nm Si"),
+        ("gf_fotonix_45spclo_fdsoi", "si_220_compat", "Fotonix\n220nm Si"),
+        ("gf_fotonix_45spclo_fdsoi", "sin1",          "45SPCLO\nSiN1"),
+        ("gf_fdx_fusion_beol_sin",   "sin1",          "FDX-Fusion\nBEOL SiN"),
+        ("sin810_mpw_foundry",       "sin1",          "SiN-810\nMPW"),
+    ]
+    l_nom = Float64[]; l_lo = Float64[]; l_hi = Float64[]; slabs = String[]; alps = Float64[]
+    for (pn, ly, lb) in stacks
+        rs = [r for r in cr if r["pdk"] == pn && r["layer"] == ly]
+        rn = first(r for r in rs if r["corner"] == "nom")
+        rf = first(r for r in rs if r["corner"] == "fast")
+        rw = first(r for r in rs if r["corner"] == "slow")
+        vn = Float64(rn["L50_3d_um"]); vlo = min(Float64(rf["L50_3d_um"]), Float64(rw["L50_3d_um"])); vhi = max(Float64(rf["L50_3d_um"]), Float64(rw["L50_3d_um"]))
+        push!(l_nom, vn); push!(l_lo, vn - vlo); push!(l_hi, vhi - vn); push!(slabs, lb); push!(alps, Float64(rn["loss_dB_cm"]))
+    end
+    p6_a = bar(1:5, l_nom; yerror = (l_lo, l_hi), bar_width = 0.54, fc = [c_amber, c_slate, c_teal, c_blue, c_teal],
+        fa = 0.88, lw = 0, msc = c_ink, xticks = (1:5, slabs), ylabel = "3D-FDE L50 (um, +/-3sigma)",
+        ylims = (0, 17.8), title = "(a) Foundry JSON PDK 3D-FDE L50 & Loss", legend = false, fr...)
+    for i in 1:5
+        annotate!(p6_a, i, l_nom[i] + l_hi[i] + 1.3, text(@sprintf("%.1fum\n%.2fdB/cm", l_nom[i], alps[i]), 6, ink, :center))
+    end
+
+    # (b) Gate #1: Grice 8-Mode Survival & Shor-21 TVD Recovery (Plain SOI -> MMI-SiN -> Bilayer Overpass)
+    g8 = G1["grice8_upgraded"]
+    g8_labs = ["BEFORE\nPlain SOI", "AFTER-A\nMMI-SiN", "AFTER-B\nBilayer SiN"]
+    g8_surv = [100 * Float64(r["surv"]) for r in g8]
+    g8_tvd  = [Float64(r["shor21_tvd"]) for r in g8]
+    g8_fid  = [Float64(r["cz_fidelity"]) for r in g8]
+    p6_b = bar(1:3, g8_surv; bar_width = 0.52, fc = [c_red, c_teal, c_blue], fa = 0.90, lw = 0,
+        xticks = (1:3, g8_labs), ylabel = "4-photon Grice survival (%)", ylims = (0, 122),
+        title = "(b) Gate #1: Grice 8-Mode & Shor-21 Recovery", legend = false, fr...)
+    for i in 1:3
+        annotate!(p6_b, i, g8_surv[i] + 9.0, text(@sprintf("%.1f%% | F=%.4f\nShor21 TVD=%.3f", g8_surv[i], g8_fid[i], g8_tvd[i]), 6, ink, :center))
+    end
+
+    # (c) Gate #2: Aperiodic Pure chi^(2) Source vs Periodic ppKTP (Purity V vs Heralding Efficiency)
+    sr = G23["gate2_aperiodic_source"]
+    p6_c = plot(; xlims = (20, 102), ylims = (0.30, 1.05), xlabel = "spectral filter heralding efficiency (%)",
+        ylabel = "heralded single-photon purity V", title = "(c) Gate #2: Aperiodic Pure Source Breaks Filter Wall",
+        legend = :bottomleft, fr...)
+    plot!(p6_c, [100 * Float64(r["sinc_herald"]) for r in sr], [Float64(r["sinc_V"]) for r in sr];
+        c = c_red, lw = 2.3, m = :circle, ms = 5, label = "Periodic ppKTP (sinc JSA)")
+    plot!(p6_c, [100 * Float64(r["apod_herald"]) for r in sr], [Float64(r["apod_V"]) for r in sr];
+        c = c_teal, lw = 2.6, m = :square, ms = 5.5, label = "Aperiodic pure (98.3%, V=0.997)")
+    hline!(p6_c, [0.995]; c = c_ink, ls = :dot, lw = 1.3, label = "FT purity target (V >= 0.995)")
+
+    # (d) Gate #3: 1-Hr Spiral Drift Lock (400.5x) & 1,000-Wafer 16-Chiplet 4-Lock Yield (0% -> 99.9%)
+    g3l = G23["gate3_locks_twirl"]
+    y_prog = [0.0, 0.2, 94.6, Float64(g3l["ensemble_yield_pct"])]
+    y_lbls = ["Fixed\nOpen-Loop", "Missing\nAny 1 Lock", "4-Lock\n(500w v1)", "4-Lock + PDK\n(1000w PI)"]
+    p6_d = bar(1:4, y_prog; bar_width = 0.54, fc = [c_red, c_amber, c_blue, c_teal], fa = 0.90, lw = 0,
+        xticks = (1:4, y_lbls), ylabel = "16-chiplet (256-lane) yield (%)", ylims = (0, 122),
+        title = "(d) Gate #3: 4-Lock 256-Lane Yield (400x PI Lock)", legend = false, fr...)
+    for i in 1:4
+        extra = i == 4 ? @sprintf("\nPI %.1fmrad", 1e3 * Float64(g3l["spiral_pid"]["closed_rms_rad"])) : ""
+        annotate!(p6_d, i, y_prog[i] + (i == 4 ? 9.5 : 5.5), text(@sprintf("%.1f%%%s", y_prog[i], extra), 7, ink, :center))
+    end
+
+    # (e) Gate #4: On-Demand vs Async Fiber-Buffered Palomar PG(2,5) OCS Wait Time (ns)
+    oq_old = MS6["ocs_queue_backlog"]
+    oq_new = G45["gate4_async_fiber_ocs"]
+    q_labs = ["Surf d=11\n(16ch)", "BB [[108]]\n(14ch)", "BB [[144]]\n(18ch)"]
+    old_w  = [Float64(first(r for r in oq_old if occursin(k, r["code"]))["dist_mean_ns"]) for k in ("Surface d=11", "108", "144")]
+    new_w  = [Float64(oq_new[1]["mean_wait_ns"]), Float64(oq_new[2]["mean_wait_ns"]), Float64(oq_new[3]["mean_wait_ns"])]
+    p6_e = plot(; yscale = :log10, ylims = (0.4, 900), xlims = (0.4, 3.6),
+        xticks = (1:3, q_labs), ylabel = "mean seam wait latency (ns, log)",
+        title = "(e) Gate #4: Async Fiber Buffer Eliminates Waits", legend = :topright, fr...)
+    for i in 1:3
+        log_rect!(p6_e, i - 0.18, 0.30, 0.4, old_w[i]; fc = c_red, alpha = 0.88, label = i == 1 ? "On-demand (87-100% timeouts)" : "")
+        log_rect!(p6_e, i + 0.18, 0.30, 0.4, new_w[i]; fc = c_teal, alpha = 0.92, label = i == 1 ? "Async fiber pool (0% timeouts, 0.11% loss)" : "")
+        annotate!(p6_e, i - 0.18, old_w[i] * 1.45, text(@sprintf("%.0fns", old_w[i]), 7, red, :center))
+        annotate!(p6_e, i + 0.18, new_w[i] * 1.55, text(@sprintf("%.1fns", new_w[i]), 7, teal, :center))
+    end
+    hline!(p6_e, [10.0]; c = c_ink, ls = :dot, lw = 1.4, label = "10 ns local SiN spiral cap")
+
+    # (f) Gate #5: Terhal Real-Time Decoder Backlog Ratio rho (CPU vs 4-Engine GF FDX Fusion 7nm ASIC)
+    dr = G45["gate5_rt_decoder"]
+    cpu_rho = Dict("Surface d=7 (7ch)" => 89.0, "Surface d=11 (16ch)" => 1578.0,
+                   "Bicycle [[72,12,6]]" => 483.0, "Bicycle [[108,8,10]]" => 1238.0, "Bicycle [[144,12,12]]" => 2553.0)
+    dlabs = ["Surf\nd=7", "Surf\nd=11", "BB\n[[72]]", "BB\n[[108]]", "BB\n[[144]]"]
+    rcpu  = [cpu_rho[r["code"]] for r in dr]
+    rasic = [Float64(r["rho_pipelined_4"]) for r in dr]
+    p6_f = plot(; yscale = :log10, ylims = (1e-3, 3e4), xlims = (0.4, 5.6),
+        xticks = (1:5, dlabs), ylabel = "backlog ratio rho (must be < 1)",
+        title = "(f) Gate #5: GF FDX Fusion 7nm 2-Tier ASIC Decoder", legend = :topright, fr...)
+    for i in 1:5
+        log_rect!(p6_f, i - 0.18, 0.30, 1e-3, rcpu[i]; fc = c_red, alpha = 0.85, label = i == 1 ? "Single-thread CPU BP+OSD-2" : "")
+        log_rect!(p6_f, i + 0.18, 0.30, 1e-3, rasic[i]; fc = c_teal, alpha = 0.92, label = i == 1 ? "GF FDX Fusion 7nm 2-Tier (4 eng)" : "")
+        annotate!(p6_f, i + 0.18, rasic[i] * 2.1, text(@sprintf("%.3f", rasic[i]), 6, teal, :center))
+    end
+    hline!(p6_f, [1.0]; c = c_ink, ls = :dash, lw = 1.6, label = "Terhal backlog wall (rho = 1)")
+
+    savefig(plot(p6_a, p6_b, p6_c, p6_d, p6_e, p6_f; layout = (2, 3), size = (1660, 960), dpi = 150,
+        left_margin = 7Plots.mm, bottom_margin = 9Plots.mm, top_margin = 5Plots.mm),
+        joinpath(PRA, "pramatra_pdk_gates_verified.png"))
+    println("wrote pramatra_pdk_gates_verified.png")
 end

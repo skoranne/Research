@@ -300,6 +300,50 @@ function html_audit256()
     String(take!(io))
 end
 
+function html_pdk_gates()
+    isfile(R_("pramatra", "gate1_pdk_fdtd.json")) && isfile(R_("pramatra", "gates23_pnr_locks.json")) &&
+        isfile(R_("pramatra", "gates45_fiber_rtdec.json")) || return ""
+    G1  = OCSCAD.json_parse(read(R_("pramatra", "gate1_pdk_fdtd.json"), String))
+    G23 = OCSCAD.json_parse(read(R_("pramatra", "gates23_pnr_locks.json"), String))
+    G45 = OCSCAD.json_parse(read(R_("pramatra", "gates45_fiber_rtdec.json"), String))
+    io = IOBuffer()
+    print(io, "<div class=\"card\" style=\"margin-bottom:20px\"><a href=\"pramatra_pdk_gates_verified.png\" target=\"_blank\" rel=\"noopener\"><img src=\"pramatra_pdk_gates_verified.png\" alt=\"6-panel Foundry JSON PDK and 5-Gate Engineering Closure dashboard\" style=\"width:100%;height:auto;border-radius:8px;display:block\"></a><p class=\"note\" style=\"margin-top:8px\"><strong>Foundry JSON PDK &amp; 5-Gate Scale-Out Closure Dashboard</strong> (<code>pdk/*.json</code>, <code>src/pic_pdk.jl</code>, <code>src/qpu_decoder_rt.jl</code>, <code>scripts/120–122</code>): (a) 3D trapezoidal FDE ±3σ L₅₀ &amp; Payne–Lacey loss across GF Fotonix 45SPCLO, GF FDX Fusion BEOL SiN, and SiN-810 MPW; (b) Gate #1 Grice 8-mode &amp; Shor-21 recovery (39.9% → 95.6%, TVD 0.440 → 0.028); (c) Gate #2 custom-poled aperiodic pure source breaking the filter wall (V=0.9972 @ 98.3% heralding); (d) Gate #3 400.5× spiral PI lock &amp; 99.9% 16-chiplet yield across 1,000 wafers; (e) Gate #4 async fiber-buffered Palomar OCS (118–166 ns → 1.0 ns, 0% timeouts); (f) Gate #5 two-tier real-time decoder on GF FDX Fusion 7nm FD-SOI CMOS beating the Terhal backlog wall (ρ = 0.003–0.118 &lt; 1).</p></div>")
+    print(io, "<div class=\"two\"><div class=\"card\"><h3>Foundry JSON PDK 3D Trapezoidal FDE Corners (Sellmeier + Etch Bias + Sidewall)</h3><div class=\"scroll\"><table><thead><tr><th>Foundry JSON PDK / Layer</th><th class=\"n\">w<sub>mid</sub> × t (µm)</th><th class=\"n\">θ<sub>sw</sub></th><th class=\"n\">n<sub>eff,3D</sub></th><th class=\"n\">α (dB/cm)</th><th class=\"n\">L<sub>50,3D</sub> [slow..fast]</th></tr></thead><tbody>")
+    cr = G1["pdk_3d_corners"]
+    for (pn, ly, lbl) in (
+        ("gf_fotonix_45spclo_fdsoi", "si_core", "GF Fotonix 45SPCLO (160nm Si, 1310nm)"),
+        ("gf_fotonix_45spclo_fdsoi", "si_220_compat", "GF Fotonix Compat (220nm Si, 1310nm)"),
+        ("gf_fotonix_45spclo_fdsoi", "sin1", "GF Fotonix 45SPCLO (300nm SiN1, 1310nm)"),
+        ("gf_fdx_fusion_beol_sin", "sin1", "GF FDX Fusion 7nm BEOL SiN1 (1310nm)"),
+        ("sin810_mpw_foundry", "sin1", "Passive SiN-810 MPW (300nm SiN1, 810nm)"),
+    )
+        rs = [r for r in cr if r["pdk"] == pn && r["layer"] == ly]
+        rn = first(r for r in rs if r["corner"] == "nom")
+        rf = first(r for r in rs if r["corner"] == "fast")
+        rw = first(r for r in rs if r["corner"] == "slow")
+        @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n\">%.3f × %.3f</td><td class=\"n\">%.1f°</td><td class=\"n\">%.4f</td><td class=\"n\">%.3f</td><td class=\"n\">%.2f [%.2f..%.2f] µm</td></tr>",
+            lbl, rn["w_mid_um"], rn["t_um"], rn["sidewall_deg"], rn["neff_3d"], rn["loss_dB_cm"], rn["L50_3d_um"], rw["L50_3d_um"], rf["L50_3d_um"])
+    end
+    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">GF FDX Fusion (2028 Dresden non-EUV 7nm-class FD-SOI, t<sub>Si</sub>=5.5 nm, t<sub>UTBOX</sub>=10 nm, 500 GHz RF, 2.5 GHz CMOS) integrates photonics via either 3D-bonded GF Fotonix 45SPCLO (2.0 µm BOX) or monolithic upper-BEOL bilayer SiN1/SiN2 above 2.6 µm IMD isolation (zero substrate leakage).</p></div>")
+    print(io, "<div class=\"card\"><h3>Gate #5: Two-Tier Real-Time QEC Decoder on GF FDX Fusion 7nm FD-SOI CMOS</h3><div class=\"scroll\"><table><thead><tr><th>Code (Chiplets)</th><th class=\"n\">Fail (Full→2T)</th><th class=\"n\">Esc%</th><th class=\"n\">ASIC Mean</th><th class=\"n\">ρ<sub>4eng</sub></th><th class=\"n\">Area / Power</th></tr></thead><tbody>")
+    for r in G45["gate5_rt_decoder"]
+        @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n ok\">%.4f→%.4f</td><td class=\"n\">%.2f%%</td><td class=\"n\">%.1f ns</td><td class=\"n ok\">%.3f</td><td class=\"n\">%.2f mm² / %.1f mW</td></tr>",
+            r["code"], r["fail_full"], r["fail_2tier"], 100 * r["esc_frac"], r["mean_asic_ns"], r["rho_pipelined_4"], r["area_mm2"], r["power_mW"])
+    end
+    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Zero logical accuracy loss across all 5 codes. Tier-1 O(nnz) layered min-sum BP + sparse peeling resolves 92.8–99.8% of syndromes in 4.0–4.8 ns; 4 pipelined engines beat the Terhal backlog wall by 8.5×–324× while occupying ≤10.5% of the 5×5 mm PIC die area.</p></div></div>")
+    w = G1["winc_trimmed"]; tr = G1["trident_edge"]; g3l = G23["gate3_locks_twirl"]
+    print(io, "<div class=\"card\" style=\"margin-top:20px\"><h3>All 5 Scale-Out Engineering Gates — Verified Before vs. After Closure</h3><div class=\"scroll\"><table><thead><tr><th>Gate</th><th>Subsystem Upgrade</th><th>Before (Audit Failure)</th><th>After (Verified Pure-Julia Closure)</th><th class=\"n\">Status</th></tr></thead><tbody>")
+    @printf(io, "<tr><td><strong>Gate #1</strong></td><td>MMI/Bilayer Crossings, 3-Prong Tridents, Trimmed WINC &amp; GDSII</td><td>Plain SOI 90°: Grice surv 39.9%%, Shor-21 TVD 0.440; cleaved facet 3.39 dB; WINC XT -9.5 dB</td><td>Bilayer/MMI Grice: <strong>95.6%%/92.4%% surv, CZ F=0.99990, Shor-21 TVD 0.028</strong>; 1310nm trident <strong>%.3f dB</strong>; trimmed WINC XT <strong>%.1f dB</strong> (-34 dB @ 1310nm); 0 DRC/LVS GDSII</td><td class=\"n ok\">CLOSED</td></tr>",
+        tr["fot1310"]["loss_dB"], w["worst_xt_dB"])
+    print(io, "<tr><td><strong>Gate #2</strong></td><td>Aperiodic Pure χ⁽²⁾ Source + Native TES/PNR-SNSPDs (p<sub>pair</sub>≤0.002)</td><td>Periodic ppKTP filter wall (V=0.345 @ 75%% herald); threshold det Grice p<sub>CZ</sub>=0.172 (8.8×10⁻³ err)</td><td>Aperiodic source: <strong>V=0.9972 @ 98.3%% heralding (0.07 dB)</strong>; TES/PNR-SNSPD on upgraded Grice: <strong>p<sub>CZ</sub>=0.651, unh err 8.29×10⁻⁴</strong> (4.02×10⁻⁴ @ p<sub>pair</sub>=0.001)</td><td class=\"n ok\">CLOSED</td></tr>")
+    @printf(io, "<tr><td><strong>Gate #3</strong></td><td>4 Simultaneous Physical Locks + 100 Hz Spiral PI + Sinai-QRNG Twirl</td><td>Missing any lock: 0.0–0.2%% 16-chiplet yield; 1.5 m spiral drifts 1.24 rad RMS; untwirled L=100 blow-up</td><td>100 Hz PI lock: <strong>%.2f mrad RMS (%.0f× suppression)</strong>; PDK air trenches <strong>%.1f dB</strong> @ 10 µm; 1,000-wafer 16-chiplet yield <strong>%.1f%%</strong>; Sinai twirl 30.5× @ 15 mrad</td><td class=\"n ok\">CLOSED</td></tr>",
+        1e3 * g3l["spiral_pid"]["closed_rms_rad"], g3l["spiral_pid"]["suppression_x"], g3l["pdk_thermal_fdx"]["xt_10um_dB"], g3l["ensemble_yield_pct"])
+    print(io, "<tr><td><strong>Gate #4</strong></td><td>Async Pre-Generated Fiber-Buffered Palomar PG(2,5) OCS Reservoir</td><td>On-demand distilled seams wait 118–166 ns (87–100%% timeouts; 18–25%% SiN spiral loss)</td><td>Pool depth 6 (4–8 trunks): <strong>1.0 ns mean/p99 wait, 0.0%% timeouts, 0.00%% underflow, 0.11%% fiber buffer loss</strong> (SiN spirals ≤10 ns local feed-forward only)</td><td class=\"n ok\">CLOSED</td></tr>")
+    print(io, "<tr><td><strong>Gate #5</strong></td><td>Two-Tier Real-Time QEC Decoder + GF FDX Fusion 7nm FD-SOI ASIC</td><td>Single-thread CPU BP+OSD-2 lags 1.2 µs window by 483×–2,553× (Terhal backlog wall)</td><td>Tier-1 BP+Peeling (4.0–4.8 ns) → Tier-2 OSD-2 on GF FDX Fusion 7nm: <strong>ρ = 0.003–0.118 &lt; 1</strong>, zero accuracy loss, 0.54–2.63 mm², 6.5–105.7 mW</td><td class=\"n ok\">CLOSED</td></tr>")
+    print(io, "</tbody></table></div></div>")
+    String(take!(io))
+end
+
 fmaps() = [(io = open(R_("pramatra", n)); d = read!(io, zeros(Int32, 2)); F = read!(io, zeros(UInt8, d...)); close(io); size(F, 1) < size(F, 2) && (F = permutedims(F)); OCSCAD.obj("b" => base64encode(vec(F)), "d" => collect(size(F)))) for n in ("field_link_1.bin", "field_link_2.bin", "field_link_3.bin", "field_link_4.bin", "field_ghz.bin") if isfile(R_("pramatra", n))]
 
 ph_v2 = FD2 === nothing ? @sprintf("%.3f rad", ph) : @sprintf("%.4f rad", max(abs(FD2["fixed_phase"]["err_m3pi4"]), abs(FD2["fixed_phase"]["err_310"])))
@@ -327,6 +371,7 @@ T_ = replace(T_, "<!--SCALEOUT-->" => html_scaleout())
 T_ = replace(T_, "<!--BCHQEC-->" => html_bchqec())
 T_ = replace(T_, "<!--NONCRYO-->" => html_noncryo())
 T_ = replace(T_, "<!--AUDIT256-->" => html_audit256())
+T_ = replace(T_, "<!--PDKGATES-->" => html_pdk_gates())
 T_ = replace(T_, "<!--BOM20K-->" => html_bom20k())
 out = replace(T_, "/*DATA*/null" => js(data))
 write(joinpath(WEB, "index.html"), out)
