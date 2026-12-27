@@ -119,3 +119,68 @@ end
 
 savefig(plot(p_qec, p_sc, p_loss, p_bom; layout = (2, 2), size = (1400, 920), dpi = 150, left_margin = 8Plots.mm, bottom_margin = 10Plots.mm, top_margin = 4Plots.mm), joinpath(PRA, "pramatra_qec_scaleout.png"))
 println("wrote pramatra_qec_scaleout.png")
+
+# ---------------- Figure 3: pramatra_bch_noncryo.png ----------------
+if isfile(joinpath(PRA, "bch_scaleout.json"))
+    BCH = OCSCAD.json_parse(read(joinpath(PRA, "bch_scaleout.json"), String))
+    # (a) Plain BCH vs Photonic BCH Variations vs Bicycle at V=0.995 (failure per logical qubit-round)
+    brows = BCH["bch_photonic_bench"]
+    pick_b = [r for r in brows if r["label"] in ("QBCH m=3 (Steane)", "QBCH m=4 (sparse)", "QBCH m=5 d=5 (sparse)",
+                                                  "GB-BCH N=15 (w_c=6)", "GB-BCH N=21 (w_c=6)", "GB-BCH N=31 (w_c=6)",
+                                                  "GB-BCH N=45 (w_c=6)", "Bicycle [[72,12,6]]", "Bicycle [[144,12,12]]")]
+    blb = [replace(r["label"], " (sparse)" => "", " (w_c=6)" => "", "Bicycle " => "BB ", "QBCH " => "BCH ") for r in pick_b]
+    bvals_v = [max(Float64(r["fail_per_log_rnd"]), 8e-6) for r in pick_b]
+    bcols = [startswith(r["label"], "QBCH") ? red : startswith(r["label"], "GB-BCH") ? teal : blue for r in pick_b]
+    yfl = 5e-6
+    p_bch = plot(; yscale = :log10, ylims = (yfl, 3e-2), xlims = (0.4, length(pick_b) + 0.6),
+        xticks = (1:length(pick_b), blb), xrotation = 26, ylabel = "failure / logical qubit-round",
+        title = "(a) BCH vs Photonic GB-BCH (w_c=6) vs Bicycle (V=0.995)", legend = :topright, fr...)
+    seen_leg = Set{String}()
+    for (i, (v, col, r)) in enumerate(zip(bvals_v, bcols, pick_b))
+        grp = startswith(r["label"], "QBCH") ? "Plain CSS BCH (w_c=4..12)" : startswith(r["label"], "GB-BCH") ? "Sparse GB-BCH (w_c=6)" : "Bivariate Bicycle (w_c=6)"
+        lab = (grp in seen_leg) ? "" : (push!(seen_leg, grp); grp)
+        plot!(p_bch, Shape([i - 0.34, i + 0.34, i + 0.34, i - 0.34], [yfl, yfl, v, v]); c = col, alpha = 0.88, lw = 0, label = lab)
+    end
+
+    # (b) Extended Palomar PG(2,q) Multi-Chip Scale-Out (Chiplets -> Physical Lanes & Logical Qubits)
+    tiers = BCH["palomar_tiers"]
+    tx = 1:length(tiers)
+    tlbls = ["T0\n1 chip\n(16 ln)", "T1\n9 chips\n(144 ln)", "T2\n18 chips\n(288 ln)", "T3\n64 chips\n(1024 ln)", "T4\n128 chips\n(2048 ln)", "T5\n512 chips\n(8192 ln)"]
+    p_pal = plot(; yscale = :log10, ylims = (0.7, 12000), xlims = (0.5, 6.5), xticks = (tx, tlbls),
+        ylabel = "count (log scale)", title = "(b) Palomar PG(2,q) OCS Scale-Out (1 to 512 Chiplets)", legend = :topleft, fr...)
+    plot!(p_pal, tx, [Float64(t["lanes"]) for t in tiers]; m = :square, ms = 5, c = slate, lw = 2.0, ls = :dash, label = "Physical lanes (16/chip)")
+    plot!(p_pal, tx, [Float64(t["logical_d3_6"]) for t in tiers]; m = :circle, ms = 5, c = blue, lw = 2.4, label = "Logical qubits (d=3..6)")
+    tx12 = [i for (i, t) in enumerate(tiers) if t["logical_d12"] > 0]
+    plot!(p_pal, tx12, [Float64(tiers[i]["logical_d12"]) for i in tx12]; m = :diamond, ms = 6, c = teal, lw = 2.6, label = "Logical qubits (d=12, BB-144)")
+
+    # (c) Non-Cryogenic (300 K) PIC vs All-Cryo Loss Budget vs QEC Thresholds
+    archs = BCH["non_cryo_pic"]["architectures"]
+    albs = ["All-300K\n810nm\nSi-SPAD", "All-300K\n1310nm\nInGaAs", "Split-T 300K\nPIC+2K SNSPD\n(OCS+Spiral)", "Split-T 300K\nPIC+2K SNSPD\n(Direct 0.05dB)", "All-Cryo 4K\nPIC+wg-SNSPD\n(OCS+Spiral)"]
+    avals = [100Float64(a["link_loss"]) for a in archs]
+    acols = [red, red, teal, teal, blue]
+    p_nc = plot(; ylims = (0, 82), xlims = (0.4, 5.6), xticks = (1:5, albs), ylabel = "single-photon link loss (%)",
+        title = "(c) Avoiding Cryo Waveguides: 300 K PIC vs QEC Thresholds", legend = :topright, fr...)
+    for (i, (v, col)) in enumerate(zip(avals, acols))
+        plot!(p_nc, Shape([i - 0.32, i + 0.32, i + 0.32, i - 0.32], [0.0, 0.0, v, v]); c = col, alpha = 0.88, lw = 0, label = "")
+        annotate!(p_nc, i, v + 2.2, text(@sprintf("%.1f%%", v), 7.5, ink, :center))
+    end
+    hline!(p_nc, [10.4]; c = teal, ls = :dash, lw = 1.8, label = "Shor-(2,2) boosted FBQC (10.4%)")
+    hline!(p_nc, [3.5]; c = amber, ls = :dot, lw = 1.8, label = "Guarded-leaf QEC (3.5%)")
+
+    # (d) Concatenated Single-Chip Steane [[7,1,3]] x Outer Quantum BCH (zero intra-Steane seams!)
+    cc = BCH["concat_bch"]
+    cx = 1:length(cc)
+    clbs = [replace(r["name"], "Steane x " => "") * "\n($(r["chips"]) chips, d=$(r["d_eff"]))" for r in cc]
+    yfl_c = 5e-7
+    p_con = plot(; yscale = :log10, ylims = (yfl_c, 0.15), xlims = (0.4, length(cc) + 0.6), xticks = (cx, clbs),
+        ylabel = "logical block failure", title = "(d) Concatenated 1-Chip Steane x Outer BCH", legend = :topright, fr...)
+    for (i, r) in enumerate(cc)
+        v1 = max(Float64(r["fail_v995"]), yfl_c * 1.2)
+        v2 = max(Float64(r["fail_tgt"]), yfl_c * 1.2)
+        plot!(p_con, Shape([i - 0.30, i - 0.02, i - 0.02, i - 0.30], [yfl_c, yfl_c, v1, v1]); c = amber, alpha = 0.9, lw = 0, label = i == 1 ? "today V=0.995" : "")
+        plot!(p_con, Shape([i + 0.02, i + 0.30, i + 0.30, i + 0.02], [yfl_c, yfl_c, v2, v2]); c = teal, alpha = 0.9, lw = 0, label = i == 1 ? "target m=1e-4" : "")
+    end
+
+    savefig(plot(p_bch, p_pal, p_nc, p_con; layout = (2, 2), size = (1420, 920), dpi = 150, left_margin = 8Plots.mm, bottom_margin = 11Plots.mm, top_margin = 4Plots.mm), joinpath(PRA, "pramatra_bch_noncryo.png"))
+    println("wrote pramatra_bch_noncryo.png")
+end

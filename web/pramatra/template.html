@@ -73,11 +73,12 @@ ul{padding-left:1.2em;margin:0;max-width:52em}li{margin:0 0 9px}
   <a class="brand" href="#">Pramatra <span>प्रमात्रा v2</span></a>
   <a class="nav" href="#tiles">Tiles</a>
   <a class="nav" href="#arch">v2 Architecture</a>
-  <a class="nav" href="#fdtd">FDTD Fixes</a>
-  <a class="nav" href="#control">Clocked Signals</a>
-  <a class="nav" href="#minspm">MINSPM Check</a>
+  <a class="nav" href="#fdtd">FDTD</a>
+  <a class="nav" href="#asic">ASIC GDSII</a>
+  <a class="nav" href="#minspm">QASM Regress</a>
   <a class="nav" href="#shor">Shor &amp; 4×4</a>
-  <a class="nav" href="#codes">QEC &amp; Scale-Out</a>
+  <a class="nav" href="#codes">QEC &amp; BCH</a>
+  <a class="nav" href="#noncryo">Non-Cryo &amp; Roadmap</a>
   <a class="nav" href="#bom20k">&lt;$20k Build</a>
   <a class="nav" href="#limits">Limits</a>
   <button class="theme-btn" id="themeBtn" aria-label="Toggle light or dark theme">Light / Dark</button>
@@ -89,11 +90,12 @@ ul{padding-left:1.2em;margin:0;max-width:52em}li{margin:0 0 9px}
     <div>
       <p>A PIC-ASIC photonic quantum processor designed from Maxwell's equations (compact-4 2D FDTD) to OpenQASM 2.0, verified live against MINSPM QCS, upgraded with Grice 75% boosted fusion, Palomar-class PG-OCS interconnects, and a co-integrated Sinai billiard QRNG — plus a practical &lt;$20,000 USD build roadmap for a 4×4 prototype.</p>
       <div class="badge-row">
+        <span class="badge good">Full 5×5 mm GDSII (0 KLayout DRC, 0 LVS)</span>
         <span class="badge good">75% Boosted CZ Fusion</span>
-        <span class="badge good">Palomar-class PG-OCS (0 SWAPs)</span>
-        <span class="badge good">Shor-21 Factors 21 = 3×7 at V = 0.995</span>
-        <span class="badge">Sinai Billiard QRNG</span>
-        <span class="badge">[[144,12,12]] 18-Chip Scale-Out</span>
+        <span class="badge good">Palomar-class PG-OCS (up to 512 Chiplets)</span>
+        <span class="badge good">Shor-21 21 = 3×7 at V = 0.995</span>
+        <span class="badge">BCH &amp; Sparse GB-BCH QEC</span>
+        <span class="badge">Non-Cryo 300 K PIC Path</span>
       </div>
     </div>
   </div>
@@ -138,6 +140,12 @@ ul{padding-left:1.2em;margin:0;max-width:52em}li{margin:0 0 9px}
   <div class="maps" id="maps"></div>
 </div></section>
 
+<section class="band" id="asic"><div class="in">
+  <h2>Full photonic QPU ASIC tape-out in binary GDSII (0 KLayout DRC, 0 LVS)</h2>
+  <p>We implemented the complete 4×4 PRAMATRA v2 Photonic QPU ASIC into foundry-style hierarchical <strong>5.0 × 5.0 mm binary GDSII</strong> (<code>pramatra_asic/gen_pramatra_asic.py</code>) for both the <strong>810 nm Si₃N₄ sub-$20k MPW die</strong> and the <strong>1,310 nm scalable SOI/Si₃N₄ die</strong>. Both dies pass independent optical netlist LVS, 88/88 electrical M1/V1/M2 pin LVS, heater-on-waveguide checks, <strong>0 KLayout 0.28.5 DRC violations</strong> across 27 rules, and <strong>6/6 planted-fault detection</strong>.</p>
+  <!--ASICGDS-->
+</div></section>
+
 <section class="band" id="gates"><div class="in">
   <h2>Two native gates compile all of OpenQASM 2.0</h2>
   <div class="two">
@@ -170,6 +178,7 @@ ul{padding-left:1.2em;margin:0;max-width:52em}li{margin:0 0 9px}
   <h2>High-reliability verification against MINSPM QCS</h2>
   <p>Every circuit is cross-checked against <strong>MINSPM QCS</strong> (an independent exact algebraic simulator in ℤ[ζ₈, 1/√2] sharing zero parser, lowering, or execution code with PRAMATRA). Across the full 283-file corpus (up to 500 qubits), 1,024-qubit wide tests, 400+60 random circuits, and our live v2 boosted/FDTD/routed verification suite below, <strong>0 circuits differ</strong> and <strong>100% of planted single-gate bugs are caught</strong>.</p>
   <!--MINSPM-->
+  <!--FULLQASM-->
   <div class="two" style="margin-top:26px">
     <div class="card"><h3>Factoring 15, 1,000 runs (PRAMATRA vs MINSPM)</h3><div id="hist"></div><p class="note">Thick crimson bar: PRAMATRA. Thin bar: MINSPM QCS.</p></div>
     <div class="card"><h3>Reference algorithms (1,000 shots + FDTD 16-bit DAC)</h3><div class="scroll"><table id="alg"></table></div><p class="note">Shor and QPE succeed probabilistically even on an ideal machine; histograms match MINSPM within sampling χ² noise.</p></div>
@@ -206,10 +215,17 @@ ul{padding-left:1.2em;margin:0;max-width:52em}li{margin:0 0 9px}
     </div>
   </div>
   <!--SCALEOUT-->
+  <!--BCHQEC-->
   <div class="two" style="margin-top:24px">
     <div class="card"><h3>Logical qubits per machine size (loss-only packing)</h3><div class="scroll"><table id="lq"></table></div></div>
     <div class="card"><h3>192-qubit unencoded photon scaling</h3><div class="scroll"><table id="sz"></table></div></div>
   </div>
+</div></section>
+
+<section class="band dark" id="noncryo"><div class="in">
+  <h2>Avoiding cryogenic waveguides: non-cryogenic (300 K) PIC implications &amp; roadmap</h2>
+  <p>You do <strong>not</strong> need a cryogenic photonic chip to reach fault tolerance. Keeping the entire Si₃N₄ PIC, 32 thermal MZI switches, Palomar PG-OCS, Sinai QRNG, and fast EO modulators at <strong>300 K</strong> eliminates the 1,000× cryogenic wall-power penalty (41 W vs 41 kW for 64 chiplets!) and delivers 7.6× better thermo-optic phase stability than silicon — while paying only a single chip-to-fibre exit facet (0.05–0.10 dB) to remote passive 2 K SNSPD detectors.</p>
+  <!--NONCRYO-->
 </div></section>
 
 <section class="band soft" id="bom20k"><div class="in">
