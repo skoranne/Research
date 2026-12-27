@@ -1,0 +1,29 @@
+# key
+Copies of the cavity (9 points per wavelength), matrices of 10 readings and 6 feeds, phases of rows and columns fitted. Equal symbols for equal challenges (chance: 0.0625): copy and design, two copies; unknown part of the matrix (relative power), number of independent complex values in it (of 60, 7.5 of them lost to the phases)
+  sigma  5 nm: 0.59 +- 0.11 | 0.52 +- 0.11, largest 0.80 | 0.067, 3.8
+  sigma 10 nm: 0.46 +- 0.07 | 0.39 +- 0.06, largest 0.56 | 0.140, 10.8
+  sigma 20 nm: 0.31 +- 0.08 | 0.26 +- 0.05, largest 0.39 | 0.336, 34.7
+Rereading of one chip: laser off the cavity by f, relative error of the matrix and equal symbols
+   1 GHz (0.2 K at a fixed wavelength): 2.5e-06, 1.00
+   3 GHz (0.7 K at a fixed wavelength): 2.2e-05, 0.99
+  10 GHz (2.3 K at a fixed wavelength): 2.5e-04, 0.96
+  30 GHz (6.9 K at a fixed wavelength): 2.3e-03, 0.89
+  noise of the light and the electronics, 1 % of the laser as challenge, one frame per feed: 7.9e-05
+Laser that follows the cavity exactly; the loss of the copper still changes with temperature:
+   -40 C: error 3.7e-05, equal symbols 0.98
+   125 C: error 8.1e-05, equal symbols 0.96
+Response to small displacements of the walls by reciprocity, against 12 simulated chips with walls rough by 2 nm: scale 1.003, difference 0.09 of the change; disc larger by 1 nm: difference 0.23
+Secret bits per chip at one wavelength (linear Gaussian channel; loss change over the whole temperature range and noise of 100 readings per feed included), for a laser within 1, 3, 10, 30 GHz of the cavity.
+ Shape only (12 coordinates of the corners, radius of the disc):
+  sigma  5 nm: 79, 77, 66, 48
+  sigma 10 nm: 92, 90, 79, 61
+  sigma 20 nm: 105, 103, 92, 74
+Rough walls only, simulated chips: unknown part, number of independent complex values, equal symbols of two chips
+  2 nm rms: 0.0030, 29.5, 0.86
+  4 nm rms: 0.0109, 37.9, 0.74
+ Correlation length 50 nm (assumed), waves up to twice the wavenumber of the light; computed unknown part at 2 nm before the phases are fitted: 0.0043. Bits from roughness only | with 5 nm in shape
+  0.5 nm rms: 70, 62, 29, 5 | 137, 128, 89, 52
+  1.0 nm rms: 139, 127, 71, 18 | 197, 184, 125, 62
+  2.0 nm rms: 228, 214, 140, 50 | 275, 260, 185, 89
+  3.0 nm rms: 286, 271, 191, 80 | 325, 310, 229, 115
+  2 nm rms, 5 nm in shape, laser within 3 GHz, correlation length 20 and 100 nm: 215, 287

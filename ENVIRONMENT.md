@@ -81,6 +81,9 @@ julia -t auto --project=. scripts/96_billiard.jl memory                # reads t
 julia -t auto --project=. scripts/98_billiard_pic.jl parts hybrid fine tolerance heater layer rtl devices
 # the 3D parts, on spark: section 5
 julia -t auto --project=. scripts/98_billiard_pic.jl budget corners
+# device key: 80 cavities, 2 to 5 min each with 2 threads (results are in git); run several ranges side by side
+julia -t 2 --project=. scripts/98_billiard_pic.jl copies s0 1 1          # also s5, s10, s20 1 16; shape 1 13; rough2 1 12; rough4 1 6
+julia -t auto --project=. scripts/98_billiard_pic.jl sense key
 for s in 96_billiard 97_billiard_wave 98_billiard_pic; do julia --project=. scripts/$s.jl tex; done
 ```
 

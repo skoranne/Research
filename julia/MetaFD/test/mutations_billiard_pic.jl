@@ -1,5 +1,19 @@
 # Mutations of src/billiard_pic.jl (parts, receiver, symbols and copies of the billiard chip), killed by test/t_billiard_pic.jl.
-for (n, a, b) in (("guides of the coupler too close", "([-BP.coupler.d, BP.coupler.d], [-BP.coupler.d, BP.coupler.d])", "([-BP.coupler.d, BP.coupler.d], [-BP.coupler.d, BP.coupler.d] .* 0.5)"),
+for (n, a, b) in (("phases of the readings count as secret", "[r(im .* o(k, 0) .* H0) for k in 1:n]", "[0 .* r(im .* o(k, 0) .* H0) for k in 1:n]"),
+                  ("reciprocity with the wrong sign", ".* (im * om / 2))\n\"Changes", ".* (-im * om / 2))\n\"Changes"),
+                  ("oblique walls not corrected", "(g = g[k, :] ./ [q.c for q in e]", "(g = g[k, :]"),
+                  ("sine waves of the roughness forgotten", "g * (sin.(s .* q')", "0 .* g * (sin.(s .* q')"),
+                  ("outer phases count as secret", "A = A .- B * (B' * A)", "A = A .- 0.0 .* B * (B' * A)"),
+                  ("roughness of twice the variance", "sqrt.(8lc ./", "sqrt.(16lc ./"),
+                  ("disc and walls share a profile", "a, b = mk(t.per), mk(2π * t.r)", "a, b = mk(t.per), mk(t.per)"),
+                  ("bits of a complex channel for real numbers", "log2(1 + x^2 / v) / 2", "log2(1 + x^2 / v)"),
+                  ("noise spread over all 2nm directions", "(2n * m - n - m)", "(2n * m)"),
+                  ("only the rows are fitted", "for c in axes(b, 2); b[:, c] .*= cis(", "for c in axes(b, 2); b[:, c] .*= abs(cis("),
+                  ("few chips look like fewer unknowns", "- (a * p)^2)", "- 0.0)"),
+                  ("scatter of the power counted as unknowns", "(p^2 - a * q) / q", "p^2 / q"),
+                  ("unknown part with the scale of the design", "(var = p / norm(H0)^2,", "(var = p / norm(H0),"),
+                  ("key length in natural units", "dims * log2(1 + var / err)", "dims * log(1 + var / err)"),
+                  ("guides of the coupler too close", "([-BP.coupler.d, BP.coupler.d], [-BP.coupler.d, BP.coupler.d])", "([-BP.coupler.d, BP.coupler.d], [-BP.coupler.d, BP.coupler.d] .* 0.5)"),
                   ("phase of the box modes halved", "cis.(2π / lam * L .* first.(M))", "cis.(π / lam * L .* first.(M))"),
                   ("places of the guides off by half a pitch", "(i - (N + 1) / 2) * W / N", "(i - N / 2) * W / N"),
                   ("hybrid pairs swapped", "for (i, j) in ((1, 4), (2, 3))]; P", "for (i, j) in ((1, 3), (2, 4))]; P"),
@@ -24,4 +38,7 @@ for (n, a, b) in (("guides of the coupler too close", "([-BP.coupler.d, BP.coupl
                   ("further loss of the cavity on the field instead of the power", "exp(-loss * τ / 2)", "exp(-loss * τ)"),
                   ("copies keep the disc", "r + s * randn(rng)))", "r))"))
     push!(MUTATIONS, ("billiard chip: " * n, "src/billiard_pic.jl", a, b, ["billiard_pic.jl"]))
+end
+for (n, a, b) in (("disc grows instead of the hole", "(L += rough(0, ", "(L -= rough(0, "), ("rough wall as resistance", "(L += rough(e.wall, s))", "(S += rough(e.wall, s))"))
+    push!(MUTATIONS, ("billiard chip: rough walls, " * n, "src/billiard_wave.jl", a, b, ["billiard_pic.jl"]))
 end

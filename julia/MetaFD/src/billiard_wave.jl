@@ -121,17 +121,18 @@ end
 mutable struct BWState; u::Vector{Float64}; um::Vector{Float64}; w::Vector{Float64}; q::Vector{Float64}; t::Float64; end
 """
 Cavity on table `t` with grid step `h`: walls (S, L) for the polygon and the disc, matched ports, Kerr coefficient `chi`. The port profile is the lowest mode
-sqrt(2/w) cos(pi s/w); all light that hits a port is absorbed, only this mode is read. A pumped medium adds the term g u' with the power gain per unit length
+sqrt(2/w) cos(pi s/w); all light that hits a port is absorbed, only this mode is read. `rough(wall, s)`: small displacement of the wall into the metal at the arc length `s` (wall 0: the disc), to first order the
+same as a deeper zero of the field; wall + displacement must stay positive. A pumped medium adds the term g u' with the power gain per unit length
 g = `gain` / (1 + I / `sat`), I = (E^2 + (om u)^2) / 2: local saturation by the intensity at the carrier frequency `om`. Gain and Kerr effect exclude each other.
 """
-function BWCavity(t::BLTable, h; wall = (0.0, 0.0), ports = BWPort[], chi = 0.0, gain = 0.0, sat = Inf, om = 0.0, courant = 0.55, order = 4, shift = (0.37, 0.41))
+function BWCavity(t::BLTable, h; wall = (0.0, 0.0), ports = BWPort[], chi = 0.0, gain = 0.0, sat = Inf, om = 0.0, courant = 0.55, order = 4, shift = (0.37, 0.41), rough = nothing)
     chi == 0 || gain == 0 || throw(ArgumentError("gain and Kerr effect together are not implemented")); isfinite(sat) && om == 0 && throw(ArgumentError("saturation needs the carrier frequency"))
     G = BWGrid(BWDomain(t), h; order, shift); dt = courant * h; n = length(G.edges); a = zeros(n); b = zeros(n); gi = zeros(n); port = zeros(Int, n); prof = zeros(n); wt = zeros(n)
     for (k, e) in enumerate(G.edges)
-        S, L = wall
+        S, L = wall; rough !== nothing && e.wall == 0 && (L += rough(0, t.r * mod2pi(atan(e.y, e.x))))
         if e.wall > 0
             s = t.s[e.wall] + (e.x - t.vx[e.wall]) * t.tx[e.wall] + (e.y - t.vy[e.wall]) * t.ty[e.wall]
-            for (p, P) in enumerate(ports); d = mod(s - P.s + t.per / 2, t.per) - t.per / 2; abs(d) < P.w / 2 && (S = 1.0; L = 0.0; port[k] = p; prof[k] = sqrt(2 / P.w) * cospi(d / P.w)); end
+            rough !== nothing && (L += rough(e.wall, s)); for (p, P) in enumerate(ports); d = mod(s - P.s + t.per / 2, t.per) - t.per / 2; abs(d) < P.w / 2 && (S = 1.0; L = 0.0; port[k] = p; prof[k] = sqrt(2 / P.w) * cospi(d / P.w)); end
         end
         g = e.g + L / e.c; r = S / e.c; a[k] = (2g - r * dt) / (2g + r * dt); b[k] = 1 / (2g + r * dt); gi[k] = g; wt[k] = h * e.c
     end

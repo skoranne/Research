@@ -72,3 +72,23 @@ end
             L = [parse.(Int, split(l)) for l in readlines("out.txt")[1:20000]]; @test all(L[k][1] == bp_code_symbol(v[k]..., r2) for k in 1:20000); f = findfirst(l -> l[2] == 1, L); @test f in 15010:15012; end; end
     end; end
 end
+
+@testset "chip: what a device key can hold" begin
+    g = Xoshiro(3); H0 = randn(g, ComplexF64, 10, 6); u(n) = cis.(2π .* rand(g, n)); P = Diagonal(u(10)) * H0 * Diagonal(u(6)); @test norm(bp_align(H0, P) - H0) / norm(H0) < 1e-10; @test norm(P - H0) / norm(H0) > 0.5
+    e = 0.02; q = bp_secret([Diagonal(u(10)) * (H0 + e * randn(g, ComplexF64, 10, 6)) * Diagonal(u(6)) for _ in 1:300], H0); @test q.var ≈ 52e^2 / norm(H0)^2 rtol = 0.02; @test q.dims ≈ 52^2 / 48.5 rtol = 0.03      # 120 real numbers less 15 phases and the scale: tr C = 104/2, tr C^2 = 104/4 + 90/4
+    V = [randn(g, ComplexF64, 10, 6) for _ in 1:3]; few(M, r) = bp_secret([H0 + 0.01 * sum(randn(r, ComplexF64, 3) .* V) for _ in 1:M], H0).dims; b = few(3000, g); @test 2 < b < 3.5; @test 1 / mean(1 / few(6, Xoshiro(i)) for i in 1:800) ≈ b rtol = 0.06        # three unknown numbers; six chips give the same answer on average
+    @test bp_key_bits(10, 3.0, 1.0) == 20 && bp_key_bits(50.0, 0.2, 0.2e-2) ≈ 50 * log2(101)
+    x = randn(g, ComplexF64, 60); r(x) = [real(x); imag(x)]; B = hcat([r(vec(im .* H0 .* ((1:10) .== k))) for k in 1:10]..., [r(vec(im .* H0 .* ((1:6)' .== k))) for k in 1:6]..., r(vec(H0))); y = r(x) - B * (B \ r(x)); v = 0.01 * norm(H0)^2 / 104
+    @test bp_channel_bits(reshape(x, :, 1), H0, 0.01) ≈ log2(1 + sum(abs2, y) / v) / 2; @test bp_channel_bits([vec(im .* H0 .* ((1:10) .== 3)) vec(2 .* H0)], H0, 0.01) < 1e-9; @test bp_channel_bits([x 1.0im .* x], H0, 0.01) > 1.9bp_channel_bits(reshape(x, :, 1), H0, 0.01)      # outer phases and power tell nothing
+end
+
+@testset "chip: rough walls" begin
+    t = bl_regular(6, 0.76); r = [bp_rough(t, 2.0, 0.002, 900.0; rng = Xoshiro(i)) for i in 1:60]; for w in (0, 1); @test mean(abs2(g(w, s)) for g in r for s in 0:0.05:4.7) ≈ 4 * 2 / π * atan(1.8) rtol = 0.05; end; @test r[1](1, 0.3) ≈ r[1](1, 0.3 + t.per) && r[1](0, 0.3) ≈ r[1](0, 0.3 + 2π * t.r)
+    om = 2π / (4 * 0.94 / 1.872 / 30); w = bw_metal(1.872, bl_metal_n(:Cu, 0.94), om); P = [BWPort(0.22, 0.05), BWPort(2.22, 0.05)]; Q = [BWPort(0.78, 0.05), BWPort(3.4, 0.05), BWPort(4.6, 0.05)]; f(t, P, Q; o...) = bp_transfer(t, om, 9; wall = w, feeds = P, reads = Q, Tmax = 6.0, o...); a = f(t, P, Q)
+    δ = 1e-4; c = δ / sind(60); v = collect(zip(t.vx, t.vy)); v[2] = v[2] .+ c .* (t.tx[1], t.ty[1]); v[3] = v[3] .- c .* (t.tx[3], t.ty[3]); m = BLTable(v, t.r); @test m.d[2] - t.d[2] ≈ δ rtol = 1e-6                            # wall 2, which has no port, moved outwards
+    fx(p) = (i = floor(Int, p.s) + 1; x = t.vx[i] + (p.s - t.s[i]) * t.tx[i]; y = t.vy[i] + (p.s - t.s[i]) * t.ty[i]; BWPort(m.s[i] + (x - m.vx[i]) * m.tx[i] + (y - m.vy[i]) * m.ty[i], p.w)); b = f(m, fx.(P), fx.(Q)); q = f(t, P, Q; rough = (i, s) -> i == 2 ? δ : 0.0); @test norm(b - a) / norm(a) > 0.02; @test norm(b - q) < 0.05 * norm(b - a)
+    b = f(BLTable(collect(zip(t.vx, t.vy)), t.r - δ), P, Q); q = f(t, P, Q; rough = (i, s) -> i == 0 ? δ : 0.0); @test norm(b - q) < 0.15 * norm(b - a); q = f(t, P, Q; rough = (i, s) -> i == 2 && s > 5 ? δ : 0.0); @test q == a                                       # the disc; a wall sees only its own displacement
+    a = f(t, P, Q; loss = 1.0, Tmax = 16.0); R = bp_sense(t, om, 9; wall = w, ports = [P; Q], loss = 1.0, Tmax = 16.0); u = bp_rough(t, 1e-5, 0.02, 2om; rng = Xoshiro(2)); p = bp_shift_matrix(R, [u(i, s) for (i, s) in zip(R.wall, R.s)], om, 3); d = f(t, P, Q; loss = 1.0, Tmax = 16.0, rough = u) - a; @test norm(d - p) < 0.05 * norm(d)      # reciprocity against a run with rough walls
+    c = bp_rough_columns(R, t, om, 3, 1e-3, 0.02, 2om); z = zeros(3, 2); for i in 1:400; h = bp_rough(t, 1e-3, 0.02, 2om; rng = Xoshiro(i)); z .+= abs2.(bp_shift_matrix(R, [h(i, s) for (i, s) in zip(R.wall, R.s)], om, 3)) ./ 400; end; @test sum(z) ≈ sum(abs2, c) rtol = 0.1; @test vec(z) ≈ vec(sum(abs2, c; dims = 2)) rtol = 0.15
+    golden("billiard_pic", "sense_change" => norm(p) / norm(a), "rough_columns" => norm(c) / norm(a), "channel_bits" => bp_channel_bits(c, a, 1e-4), "rough_copy" => norm(d) / norm(a); rtol = 1e-5)
+end

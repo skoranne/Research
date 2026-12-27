@@ -168,14 +168,68 @@ end
 
 # ------------------------------------------------------------------ cavity as a part
 "Transfer matrix reading x feed of the table `t` at the carrier `om` (units of the side): one pulse per feed, Fourier sum over the time `Tmax`. `loss`: further power loss per side, the same for all rays."
-function bp_transfer(t::BLTable, om, ppw; wall, feeds, reads, Tmax = 22.0, shift = (0.37, 0.41), loss = 0.0)
-    C = BWCavity(t, 2π / om / ppw; wall, ports = [feeds; reads], shift); n = floor(Int, Tmax / C.dt); nf = length(feeds); H = zeros(ComplexF64, length(reads), nf); o = zeros(nf + length(reads)); a = zero(o)
+function bp_transfer(t::BLTable, om, ppw; wall, feeds, reads, Tmax = 22.0, shift = (0.37, 0.41), loss = 0.0, rough = nothing)
+    C = BWCavity(t, 2π / om / ppw; wall, ports = [feeds; reads], shift, rough); n = floor(Int, Tmax / C.dt); nf = length(feeds); H = zeros(ComplexF64, length(reads), nf); o = zeros(nf + length(reads)); a = zero(o)
     for f in 1:nf
         S = BWState(C); X = 0.0im; for i in 0:n-1; τ = i * C.dt; x = exp(-((τ - 0.1) / 0.02)^2) * cos(om * (τ - 0.1)); a[f] = x; bw_step!(S, C, a, o); w = cis(-om * τ); X += w * x; @views H[:, f] .+= w * exp(-loss * τ / 2) .* o[nf+1:end]; end; H[:, f] ./= X; a[f] = 0.0
     end; H
 end
 "A copy of the regular table whose vertices are displaced at random (each coordinate with standard deviation `s`, in sides) and whose disc radius changes likewise."
 bp_device(n, r, s; rng) = (t = bl_regular(n, r); BLTable([(t.vx[k] + s * randn(rng), t.vy[k] + s * randn(rng)) for k in 1:n], r + s * randn(rng)))
+
+"Wavenumbers and standard deviations of the amplitudes A in the sum of A cos(q s + phase) that makes a rough profile on a closed wall of length `P`."
+bp_rough_waves(P, rms, lc, qmax) = (q = 2π / P .* (1:floor(Int, qmax * P / 2π)); (q, rms .* sqrt.(8lc ./ (1 .+ (q .* lc) .^ 2) ./ P)))
+"""
+Random roughness of the walls of table `t`: standard deviation `rms`, exponential correlation over `lc` (sides), as a function for `BWCavity`. Only waves up to `qmax` are made: rougher detail than
+twice the wavenumber of the light scatters nothing that travels, so its share of the variance is left out. Polygon and disc are independent; each profile closes on itself.
+"""
+function bp_rough(t::BLTable, rms, lc, qmax; rng)
+    mk(P) = ((q, a) = bp_rough_waves(P, rms, lc, qmax); m = length(q); (q, a .* randn(rng, m), 2π .* rand(rng, m))); a, b = mk(t.per), mk(2π * t.r)
+    (w, s) -> (c = w == 0 ? b : a; x = 0.0; @inbounds for i in eachindex(c[1]); x += c[2][i] * cos(c[1][i] * s + c[3][i]); end; x)
+end
+"""
+Normal derivative of the field on the walls at the carrier `om`, for unit light in each of the `ports` (columns), with the places of the edges: `wall` (0: the disc), arc length `s`, length `wt`.
+By reciprocity a small displacement d(s) of the walls into the metal changes the transfer from port f to port p by i om / 2 sum(wt d g_p g_f), g for unit rate of the incoming amplitude: one run per port replaces one run per chip.
+"""
+function bp_sense(t::BLTable, om, ppw; wall, ports, Tmax = 22.0, shift = (0.37, 0.41), loss = 0.0)
+    C = BWCavity(t, 2π / om / ppw; wall, ports, shift); E = C.G.edges; n = floor(Int, Tmax / C.dt); N = length(ports); g = zeros(ComplexF64, length(E), N)
+    for f in 1:N
+        S = BWState(C); X = 0.0im; a = zeros(N); q0 = copy(S.q); z = view(g, :, f)
+        for i in 0:n-1; τ = i * C.dt; a[f] = exp(-((τ - 0.1) / 0.02)^2) * cos(om * (τ - 0.1)); bw_step!(S, C, a); w = cis(-om * τ); X += w * a[f] * exp(-loss * τ / 4); w *= exp(-loss * τ / 2) / 2; @inbounds for k in eachindex(z); z[k] += w * (S.q[k] + q0[k]); q0[k] = S.q[k]; end; end; z ./= X
+    end
+    k = findall(==(0), C.port); e = E[k]; s = [q.wall == 0 ? t.r * mod2pi(atan(q.y, q.x)) : t.s[q.wall] + (q.x - t.vx[q.wall]) * t.tx[q.wall] + (q.y - t.vy[q.wall]) * t.ty[q.wall] for q in e]
+    (g = g[k, :] ./ [q.c for q in e], wall = [q.wall for q in e], s = s, wt = C.wt[k], x = [q.x for q in e], y = [q.y for q in e])
+end
+"Change of the transfer matrix (last `n` ports as readings, the first as feeds) for the displacements `d` of the edges of `Q = bp_sense(...)`."
+bp_shift_matrix(Q, d, om, n) = (F = size(Q.g, 2) - n; transpose(Q.g[:, F+1:end]) * (Q.wt .* d .* Q.g[:, 1:F]) .* (im * om / 2))
+"Changes of the matrix by each independent wave of the roughness of `bp_rough`, with their standard deviations, as columns for `bp_channel_bits`; from `Q = bp_sense(...)`, `n` readings."
+function bp_rough_columns(Q, t::BLTable, om, n, rms, lc, qmax)
+    F = size(Q.g, 2) - n; G = reduce(hcat, [Q.wt .* Q.g[:, F+p] .* Q.g[:, f] for f in 1:F for p in 1:n]) .* (im * om / 2); o = Matrix{ComplexF64}[]
+    for (sel, P) in ((Q.wall .> 0, t.per), (Q.wall .== 0, 2π * t.r)); q, a = bp_rough_waves(P, rms, lc, qmax); s = Q.s[sel]; g = transpose(G[sel, :]); push!(o, g * (cos.(s .* q') .* a' ./ sqrt(2)), g * (sin.(s .* q') .* a' ./ sqrt(2))); end; reduce(hcat, o)
+end
+"""
+Bits that a rereading reveals about chips whose matrices differ from the design `H0` by a sum of the columns of `J`, each times an independent normal number; `err` is the relative power of the
+error. Linear Gaussian channel. Phases of rows and columns and the total power are taken out; the error is equal in the 2 n m - n - m directions that remain.
+"""
+function bp_channel_bits(J, H0, err)
+    n, m = size(H0); r(x) = [real(vec(x)); imag(vec(x))]; o(k, l) = [(k == 0 || i == k) && (l == 0 || j == l) ? 1.0 : 0.0 for i in 1:n, j in 1:m]
+    B = svd(hcat([r(im .* o(k, 0) .* H0) for k in 1:n]..., [r(im .* o(0, l) .* H0) for l in 1:m]..., r(H0))).U[:, 1:n+m]; A = [real(J); imag(J)]; A = A .- B * (B' * A); v = err * norm(H0)^2 / (2n * m - n - m)
+    sum(x -> log2(1 + x^2 / v) / 2, svdvals(A))
+end
+"`b` with the phase of every row and column turned to fit `a`: guides outside the cavity change their phases with temperature, so only what survives this belongs to the device."
+function bp_align(a, b; n = 60)
+    b = copy(b); for _ in 1:n; for r in axes(b, 1); b[r, :] .*= cis(-angle(sum(@views conj.(a[r, :]) .* b[r, :]))); end; for c in axes(b, 2); b[:, c] .*= cis(-angle(sum(@views conj.(a[:, c]) .* b[:, c]))); end; end; b
+end
+"""
+What the matrices `Hs` of chips made alike keep secret from somebody who knows the design `H0`: `var`, mean square of the unknown part over that of the matrix, and `dims`, the number of independent
+complex values it fills, (tr C)^2 / tr C^2 with C the covariance, from the overlaps of different chips (corrected for the common mean and the scatter of the power; at most the true number of dimensions).
+"""
+function bp_secret(Hs, H0)
+    X = [(b = bp_align(H0, H); b .* (norm(H0) / norm(b))) for H in Hs]; m = sum(X) / length(X); M = length(X); D = [vec(x .- m) .* sqrt(M / (M - 1)) for x in X]; p = mean(sum(abs2, d) for d in D)
+    a = 1 / (M - 1); q = (sum(abs2(dot(D[i], D[j])) for i in 1:M for j in 1:M if i != j) / (M * (M - 1)) - (a * p)^2) / (1 - a^3); (var = p / norm(H0)^2, dims = (p^2 - a * q) / q)      # E p^2 = (tr C)^2 + a tr C^2
+end
+"Bits of key that two readings can share in secret, at most, when the unknown part fills `dims` complex values with relative power `var` and a rereading differs by the relative power `err` (Gaussian model)."
+bp_key_bits(dims, var, err) = dims * log2(1 + var / err)
 
 # ------------------------------------------------------------------ symbols of a noisy field
 """
