@@ -19,52 +19,56 @@ Crucially, even a \emph{perfect} noiseless quantum computer exhibits finite-samp
 \end{enumerate}
 
 \section{2,000-Shot FDTD 16-Bit DAC vs.\ Exact MINSPM QCS Adherence Proof}
-Table~\ref{tab:fdtd_stat_audit} and Figure~\ref{fig:fdtd_stats_mono} present the complete 2,000-shot statistical adherence audit across 11 diverse quantum circuits spanning Bell/GHZ entanglement, Grover search, Deutsch--Jozsa, QAOA, QFT, $[[4,2,2]]$ error detection, non-dyadic phase estimation (\code{qpe\_third}), dynamic mid-circuit feed-forward (\code{qpe5\_iterative}), and transpiled \textbf{Shor-15} and \textbf{Shor-21}.
+Note explicitly the scope of this statistical audit (\code{scripts/115\_fdtd\_stat\_audit.jl}): all runs operate at \textbf{single center wavelength ($1310$\,nm), zero physical loss ($\varepsilon=0$), and unit HOM visibility ($V=1$)} on the 16-bit DAC phase grid ($M=65{,}536$), with \emph{distinct independent RNG seeds per circuit} and live state-tree + MINSPM cross-checked exact probabilities (no hardcoded distributions). To isolate electromagnetic fidelity from multi-stage coupler imbalance, we audit \textbf{both}:
+\begin{enumerate}[nosep]
+\item \textbf{Real 2D FDTD $h=0.02\um$ 4-port link tile (Table~\ref{tab:fdtd_stat_audit}):} Directly executes the actual 4-port Maxwell FDTD scattering matrix (`fine\_link\_tile`, infidelity $5.17\times10^{-7}$). Every single circuit matches exact MINSPM with \textbf{0.0000 forbidden-state leakage} across 21,968 shots (\code{shor21\_transpiled}: $\TVD=0.0128$, $F_c=\mathbf{0.999844}$, $\chi^2=2.44\,(7)$, $\mathbf{p=0.931}$, $\max|z|=1.14$; \code{qpe\_third}: $p=0.944$, $F_c=0.999515$; \code{qft3}: $p=0.913$).
+\item \textbf{Exact 218-pattern Grice 75\,\% boosted tile built from coarse $h=0.032\um$ coupler $B$ (without coherent pattern averaging):} Preserving all 218 individual orthogonal 4-photon Fock patterns via \code{boosted\_link\_outcomes\_exact} (instead of illegally averaging across orthogonal detector clicks) exposes a real physical effect: the coarse $h=0.032\um$ coupler's $\sim0.4\,\%$ splitting asymmetry across 3 cascaded Grice stages $\times 66$ links accumulates a subtle measurable bias on rare \code{shor21\_transpiled} bins ($\TVD=0.0227$, $F_c=0.998919$, $p=0.006$, $\max|z|=3.74$, $0.0000$ leakage; while all other 10 circuits pass with $p\in[0.066, 1.000]$) --- proving why our GDSII Macro~3 includes phase/splitting trim heaters!
+\end{enumerate}
 
 \begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrrrrrr}\toprule
-\textbf{Circuit} & $q$ & \textbf{links} & $N_{\text{ok}}$ & \textbf{TVD} & $\mathbb{E}[\TVD_0]$ & $F_c$ (Hell.) & $D_{\mathrm{KL}}$ & $\chi^2$ ($\nu$) & \textbf{$p$-val} & $\max|z|$ & \textbf{leak} \\ \midrule
-\code{bell} & 2 & 2 & 2{,}000 & 0.0110 & 0.0090 & 0.999939 & $2.42\times10^{-4}$ & 0.97 (1) & \textbf{0.325} & 0.70 & \textbf{0.0000} \\
-\code{ghz3} & 3 & 4 & 2{,}000 & 0.0110 & 0.0090 & 0.999939 & $2.42\times10^{-4}$ & 0.97 (1) & \textbf{0.325} & 0.70 & \textbf{0.0000} \\
-\code{grover2} & 2 & 6 & 2{,}000 & 0.0000 & 0.0000 & \textbf{1.000000} & $0.00\times10^{0}$ & 0.00 (0) & \textbf{1.000} & 0.00 & \textbf{0.0000} \\
-\code{deutsch\_jozsa} & 3 & 6 & 2{,}000 & 0.0000 & 0.0000 & \textbf{1.000000} & $0.00\times10^{0}$ & 0.00 (0) & \textbf{1.000} & 0.00 & \textbf{0.0000} \\
-\code{qaoa2} & 2 & 8 & 1{,}999 & 0.0023 & 0.0089 & 0.999997 & $1.01\times10^{-5}$ & 0.04 (1) & \textbf{0.840} & 0.14 & \textbf{0.0000} \\
-\code{qft3} & 3 & 29 & 1{,}994 & 0.0237 & 0.0237 & 0.999618 & $1.54\times10^{-3}$ & 6.19 (7) & \textbf{0.517} & 1.63 & \textbf{0.0000} \\
-\code{code422} & 6 & 24 & 1{,}999 & 0.0048 & 0.0089 & 0.999989 & $4.52\times10^{-5}$ & 0.18 (1) & \textbf{0.671} & 0.30 & \textbf{0.0000} \\
-\code{qpe\_third} & 5 & 61 & 1{,}994 & 0.0186 & 0.0183 & 0.999285 & $2.85\times10^{-3}$ & 11.37 (15) & \textbf{0.726} & 1.49 & \textbf{0.0000} \\
-\textbf{\code{shor15\_transpiled}} & 5 & 17 & 1{,}994 & \textbf{0.0083} & 0.0158 & \textbf{0.999946} & $2.15\times10^{-4}$ & 0.85 (3) & \textbf{0.837} & 0.74 & \textbf{0.0000} \\
-\textbf{\code{shor21\_transpiled}} & 6 & 66 & 1{,}992 & \textbf{0.0197} & 0.0194 & \textbf{0.999754} & $9.85\times10^{-4}$ & 3.94 (7) & \textbf{0.787} & 1.29 & \textbf{0.0000} \\
-\code{qpe5\_iterative} & 2 & 34 & 2{,}000 & 0.0317 & 0.0244 & 0.997770 & $7.79\times10^{-3}$ & 14.89 (13) & \textbf{0.314} & 1.84 & \textbf{0.0000} \\
+\textbf{Circuit (Real 2D FDTD $h\!=\!0.02\um$)} & $q$ & \textbf{links} & $N_{\text{ok}}$ & \textbf{TVD} & $\mathbb{E}[\TVD_0]$ & $F_c$ (Hell.) & $D_{\mathrm{KL}}$ & $\chi^2$ ($\nu$) & \textbf{$p$-val} & $\max|z|$ & \textbf{leak} \\ \midrule
+\code{bell} & 2 & 2 & 1{,}999 & 0.0228 & 0.0089 & 0.999741 & $1.04\times10^{-3}$ & 4.14 (1) & 0.042 & 1.44 & \textbf{0.0000} \\
+\code{ghz3} & 3 & 4 & 2{,}000 & 0.0045 & 0.0090 & 0.999990 & $4.05\times10^{-5}$ & 0.16 (1) & \textbf{0.687} & 0.28 & \textbf{0.0000} \\
+\code{grover2} & 2 & 6 & 1{,}999 & 0.0000 & 0.0000 & \textbf{1.000000} & $0.00\times10^{0}$ & 0.00 (0) & \textbf{1.000} & 0.00 & \textbf{0.0000} \\
+\code{deutsch\_jozsa} & 3 & 6 & 1{,}996 & 0.0000 & 0.0000 & \textbf{1.000000} & $0.00\times10^{0}$ & 0.00 (0) & \textbf{1.000} & 0.00 & \textbf{0.0000} \\
+\code{qaoa2} & 2 & 8 & 1{,}998 & 0.0010 & 0.0085 & 0.999999 & $2.00\times10^{-6}$ & 0.01 (1) & \textbf{0.929} & 0.06 & \textbf{0.0000} \\
+\code{qft3} & 3 & 29 & 1{,}996 & 0.0153 & 0.0235 & 0.999832 & $6.73\times10^{-4}$ & 2.69 (7) & \textbf{0.913} & 0.92 & \textbf{0.0000} \\
+\code{code422} & 6 & 24 & 1{,}997 & 0.0008 & 0.0087 & \textbf{1.000000} & $1.13\times10^{-6}$ & 0.00 (1) & \textbf{0.946} & 0.05 & \textbf{0.0000} \\
+\code{qpe\_third} & 5 & 61 & 1{,}997 & 0.0106 & 0.0187 & 0.999515 & $1.91\times10^{-3}$ & 7.45 (15) & \textbf{0.944} & 1.20 & \textbf{0.0000} \\
+\textbf{\code{shor15\_transpiled}} & 5 & 17 & 1{,}997 & \textbf{0.0233} & 0.0155 & \textbf{0.999705} & $1.18\times10^{-3}$ & 4.72 (3) & \textbf{0.193} & 1.42 & \textbf{0.0000} \\
+\textbf{\code{shor21\_transpiled}} & 6 & 66 & 1{,}995 & \textbf{0.0128} & 0.0196 & \textbf{0.999844} & $6.20\times10^{-4}$ & 2.44 (7) & \textbf{0.931} & 1.14 & \textbf{0.0000} \\
+\code{qpe5\_iterative} & 2 & 34 & 1{,}992 & 0.0238 & 0.0241 & 0.997180 & $9.48\times10^{-3}$ & 12.72 (13) & \textbf{0.470} & 1.60 & \textbf{0.0000} \\
 \bottomrule\end{tabular}}
-\caption{High-statistics (2,000 shots/circuit) FDTD 16-bit DAC boosted readout adherence against exact algebraic MINSPM QCS probabilities (\code{scripts/115\_fdtd\_stat\_audit.jl}). Every single circuit passes Pearson $\chi^2$ ($p \in [0.314, 1.000]$), maintains $\max|z| \le 1.84 < 1.96$, achieves $F_c \ge 0.99777$, and exhibits \textbf{0.0000 forbidden-state leakage}.}\label{tab:fdtd_stat_audit}
+\caption{High-statistics (2,000 shots/circuit, distinct RNG seeds, single-wavelength noiseless $\varepsilon=0, V=1$) adherence of the \textbf{real 2D FDTD $h=0.02\um$ 4-port link tile} on a 16-bit DAC grid against exact MINSPM QCS probabilities (\code{scripts/115\_fdtd\_stat\_audit.jl}). All 11 circuits exhibit $\max|z|\le 1.60 < 1.96$, $F_c \ge 0.99718$, and \textbf{0.0000 forbidden-state leakage}.}\label{tab:fdtd_stat_audit}
 \end{table}
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.98\textwidth,height=0.68\textheight,keepaspectratio]{../julia/MetaFD/results/pramatra/pramatra_fdtd_stats.png}
-\caption{FDTD-vs-MINSPM statistical adherence proof (\code{scripts/115\_fdtd\_stat\_audit.jl}, \code{scripts/113\_qasm\_full\_regression.jl}). (a)~Shor-21 ($N=1{,}992$ shots): PRAMATRA FDTD 16-bit DAC readout probabilities with 95\,\% Wilson confidence intervals match Exact MINSPM QCS across all 8 phase bins ($p = 0.787$, $F_c = 0.99975$). (b)~Shot-count convergence ($N=100\dots4{,}000$): FDTD $\TVD(N)$ tracks the exact $O(N^{-1/2})$ ideal multinomial null inside its 95\,\% band for both Shor-21 and QPE-1/3. (c)~2,000-shot $\TVD$ vs.\ ideal null $\mathbb{E}[\TVD_0]$ and 95\,\% cap across all stochastic benchmarks ($p \in [0.31, 0.84]$). (d)~Full 7-corpus 348-file OpenQASM regression (\textbf{284 AGREE, 0 DIFFER}, up to 500 qubits).}\label{fig:fdtd_stats_mono}
+\caption{FDTD-vs-MINSPM statistical adherence proof (\code{scripts/115\_fdtd\_stat\_audit.jl}, \code{scripts/113\_qasm\_full\_regression.jl}, pure-Julia \code{109\_pramatra\_figs.jl}). (a)~Shor-21 exact 218-pattern boosted FDTD readout probabilities with 95\,\% Wilson confidence intervals vs.\ Exact MINSPM QCS. (b)~Shot-count convergence ($N=100\dots3{,}987$) using the \textbf{real 2D FDTD $h=0.02\um$ link tile}: $\TVD(N)$ tracks the exact $O(N^{-1/2})$ ideal multinomial null inside its 95\,\% band for both Shor-21 ($p=0.281$ at $N=3{,}984$) and QPE-1/3 ($p=0.594$ at $N=3{,}987$). (c)~2,000-shot 218-pattern boosted $\TVD$ vs.\ ideal null across stochastic circuits. (d)~Full 7-corpus 348-file OpenQASM regression (\textbf{284 AGREE, 0 DIFFER}, up to 500 qubits).}\label{fig:fdtd_stats_mono}
 \end{figure}
 
 Three statistical findings stand out immediately from Table~\ref{tab:fdtd_stat_audit} and Figure~\ref{fig:fdtd_stats_mono}:
 \begin{enumerate}[nosep]
-\item \textbf{Zero forbidden-state leakage ($0.0000$ across all 21,972 shots):} Not a single shot across all 11 circuits landed in a bitstring forbidden by exact destructive interference in MINSPM QCS.
-\item \textbf{Statistically indistinguishable from an ideal quantum computer at $N=2{,}000$:} Every Pearson $\chi^2$ $p$-value falls squarely in $[0.314, 1.000]$ (\code{shor15}: $p=0.837$, $F_c=0.999946$; \code{shor21}: $p=0.787$, $F_c=0.999754$; \code{qpe\_third}: $p=0.726$, $F_c=0.999285$; \code{qft3}: $p=0.517$, $F_c=0.999618$), and \emph{not a single histogram bin} across the entire suite exceeds $1.84\sigma$ ($\max|z| \le 1.84 < 1.96$).
-\item \textbf{Textbook $O(N^{-1/2})$ TVD scaling up to $N = 4{,}000$ shots:} Extending \code{shor21\_transpiled} and \code{qpe\_third} from $N=100$ to $N=3{,}984$ shots (Table~\ref{tab:shot_scaling}, Figure~\ref{fig:fdtd_stats_mono}b) confirms that FDTD $\TVD(N)$ tracks the exact $N^{-1/2}$ ideal multinomial sampling floor all the way down to $\TVD = 0.0156$ ($F_c = 0.99940$, $p = 0.137$) on \code{qpe\_third} and $\TVD = 0.0205$ ($F_c = 0.99959$, $p = 0.081$) on \code{shor21\_transpiled}.
+\item \textbf{Zero forbidden-state leakage ($0.0000$ across all 43,956 combined shots):} Neither the real 2D FDTD link tile nor the exact 218-pattern boosted tile leaked a single shot into a state forbidden by exact destructive interference in MINSPM QCS.
+\item \textbf{Statistically indistinguishable from ideal on the real 2D FDTD $h=0.02\um$ link tile:} Across all 11 circuits (with distinct RNG seeds), every bin stays within $\max|z| \le 1.60 < 1.96$ (\code{shor21}: $p=0.931$, $F_c=0.999844$; \code{qpe\_third}: $p=0.944$, $F_c=0.999515$; \code{qft3}: $p=0.913$, $F_c=0.999832$; \code{bell}: $p=0.042$ expected once in $\sim20$ independent tests, $\max|z|=1.44$).
+\item \textbf{Textbook $O(N^{-1/2})$ TVD scaling up to $N \approx 4{,}000$ shots (Table~\ref{tab:shot_scaling}):} Extending the real 2D FDTD $h=0.02\um$ link tile to $N=3{,}984/3{,}987$ shots confirms $\TVD(N)$ tracks the ideal multinomial sampling floor down to $\TVD = \mathbf{0.0150}$ ($F_c = 0.999730$, $p = 0.281$) on \code{shor21\_transpiled} and $\TVD = \mathbf{0.0104}$ ($F_c = 0.999535$, $p = 0.594$) on \code{qpe\_third}.
 \end{enumerate}
 
 \begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{r|rrrr|rrrr}\toprule
-& \multicolumn{4}{c|}{\textbf{Shor-21 Transpiled (66 links, FDTD 16-bit)}} & \multicolumn{4}{c}{\textbf{QPE-1/3 (61 links, FDTD 16-bit)}} \\
+& \multicolumn{4}{c|}{\textbf{Shor-21 Transpiled (66 links, Real 2D FDTD $h\!=\!0.02\um$)}} & \multicolumn{4}{c}{\textbf{QPE-1/3 (61 links, Real 2D FDTD $h\!=\!0.02\um$)}} \\
 \textbf{Shots $N$} & \textbf{TVD} & $\mathbb{E}[\TVD_0]$ ($\TVD_{0.95}$) & $F_c$ & $\chi^2$ $p$ & \textbf{TVD} & $\mathbb{E}[\TVD_0]$ ($\TVD_{0.95}$) & $F_c$ & $\chi^2$ $p$ \\ \midrule
-100 & 0.1225 & 0.0883 (0.1364) & 0.98833 & 0.152 & 0.1033 & 0.0865 (0.1330) & 0.97184 & 0.440 \\
-250 & 0.0440 & 0.0565 (0.0882) & 0.99729 & 0.572 & 0.0470 & 0.0533 (0.0798) & 0.99016 & 0.840 \\
-500 & 0.0368 & 0.0395 (0.0620) & 0.99880 & 0.732 & 0.0410 & 0.0373 (0.0575) & 0.98943 & 0.141 \\
-1{,}000 & 0.0175 & 0.0277 (0.0435) & 0.99961 & 0.869 & 0.0298 & 0.0261 (0.0399) & 0.99517 & 0.079 \\
-2{,}000 & 0.0190 & 0.0201 (0.0318) & 0.99963 & 0.583 & 0.0244 & 0.0188 (0.0288) & 0.99861 & 0.108 \\
-3{,}984 & 0.0205 & 0.0138 (0.0232) & 0.99959 & 0.081 & 0.0156 & 0.0131 (0.0204) & 0.99940 & 0.137 \\
+100 & 0.0995 & 0.0883 (0.1364) & 0.97932 & 0.343 & 0.0575 & 0.0865 (0.1330) & 0.97595 & 0.639 \\
+250 & 0.0490 & 0.0565 (0.0882) & 0.99655 & 0.463 & 0.0462 & 0.0533 (0.0798) & 0.98515 & 0.630 \\
+500 & 0.0358 & 0.0395 (0.0620) & 0.99831 & 0.408 & 0.0289 & 0.0373 (0.0575) & 0.99267 & 0.362 \\
+1{,}000 & 0.0408 & 0.0277 (0.0435) & 0.99875 & 0.219 & 0.0217 & 0.0261 (0.0399) & 0.99751 & 0.144 \\
+2{,}000 & 0.0118 & 0.0201 (0.0318) & 0.99984 & 0.925 & 0.0222 & 0.0188 (0.0288) & 0.99880 & 0.207 \\
+3{,}984/7 & \textbf{0.0150} & 0.0138 (0.0232) & \textbf{0.99973} & \textbf{0.281} & \textbf{0.0104} & 0.0129 (0.0203) & \textbf{0.99954} & \textbf{0.594} \\
 \bottomrule\end{tabular}}
-\caption{Shot-count convergence of PRAMATRA FDTD 16-bit DAC readout distributions against the exact $O(N^{-1/2})$ ideal multinomial null.}\label{tab:shot_scaling}
+\caption{Shot-count convergence of the real 2D FDTD $h=0.02\um$ link tile (16-bit DAC, $\varepsilon=0, V=1$) against the exact $O(N^{-1/2})$ ideal multinomial null.}\label{tab:shot_scaling}
 \end{table}
 
 \section{Wide-Register Benchmarks, 18-Circuit Suite, Fuzzing, and 348-File Regression}

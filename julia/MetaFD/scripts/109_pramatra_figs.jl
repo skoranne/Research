@@ -34,7 +34,7 @@ plot!(p_conv, hs, [J["link_$(h)_3"][1] for h in hs]; m = :utriangle, ms = 5, msw
 
 S = OCSCAD.json_parse(read(joinpath(PRA, "shor.json"), String))
 s21_v1 = first(r for r in S if r["file"] == "shor21.qasm" && occursin("v1 FDTD, loss  1 %, merge 0.0025", r["case"]))
-s21_v2 = first(r for r in S if r["file"] == "shor21.qasm" && occursin("v2 boosted+OCS, loss  1 %, m 0.0025", r["case"]))
+s21_v2 = first(r for r in S if r["file"] == "shor21.qasm" && occursin("v2 boosted+emit, loss 1 %, m 0.0025", r["case"]))
 ex21 = Float64.(s21_v2["exact"])
 p_v1 = Float64.(s21_v1["counts"]) ./ max(sum(s21_v1["counts"]), 1)
 p_v2 = Float64.(s21_v2["counts"]) ./ max(sum(s21_v2["counts"]), 1)
@@ -42,7 +42,7 @@ xs = 0:7
 p_shor = plot(xs .- 0.24, ex21; seriestype = :bar, bar_width = 0.24, c = slate, alpha = 0.65, lw = 0, label = "Exact / MINSPM",
     xlabel = "readout y (phase y/8; r=3 peaks at 0, 3, 5)", ylabel = "probability", title = "Shor-21 at 1% loss, V=0.995 (FDTD tiles)", ylims = (0, 0.42), xticks = 0:7, legend = :topright, fr...)
 plot!(p_shor, xs, p_v1; seriestype = :bar, bar_width = 0.24, c = red, alpha = 0.85, lw = 0, label = @sprintf("v1 unboosted (TVD %.2f, fails)", s21_v1["tv"]))
-plot!(p_shor, xs .+ 0.24, p_v2; seriestype = :bar, bar_width = 0.24, c = teal, alpha = 0.9, lw = 0, label = @sprintf("v2 boosted+OCS (TVD %.2f, 21=3x7)", s21_v2["tv"]))
+plot!(p_shor, xs .+ 0.24, p_v2; seriestype = :bar, bar_width = 0.24, c = teal, alpha = 0.9, lw = 0, label = @sprintf("v2 boosted+emitter (TVD %.2f, 21=3x7)", s21_v2["tv"]))
 
 savefig(plot(P..., p_conv, p_shor; layout = @layout([a b; c d; e{0.28h}; f g]), size = (1320, 1280), dpi = 140, left_margin = 6Plots.mm, bottom_margin = 6Plots.mm), joinpath(PRA, "pramatra_fdtd.png"))
 println("wrote pramatra_fdtd.png")
@@ -51,14 +51,16 @@ println("wrote pramatra_fdtd.png")
 QEC = OCSCAD.json_parse(read(joinpath(PRA, "qec.json"), String))
 SC  = OCSCAD.json_parse(read(joinpath(PRA, "scaleout.json"), String))
 
-# (a) Sign-error threshold: v1 vs v2 boosted+OCS (surface d=3,5,7 at 1% loss)
+# (a) Sign-error threshold: v1 (13m) vs v2 linear-optical GHZ-3 (5m) vs v2 deterministic emitter (1m)
 q_v1 = [r for r in QEC if occursin("v1 sign errors", r["suite"])]
-q_v2 = [r for r in QEC if occursin("v2 boosted+OCS sign errors", r["suite"])]
+q_v2g = [r for r in QEC if occursin("v2 boosted+GHZ3 sign errors", r["suite"])]
+q_v2 = [r for r in QEC if occursin("v2 boosted+emitter sign errors", r["suite"])]
 p_qec = plot(; xscale = :log10, yscale = :log10, xlabel = "unseen sign error per merge / fusion", ylabel = "block failure (d rounds)",
     title = "(a) Surface-code sign-error threshold (1% loss, OSD-2)", ylims = (2e-4, 0.6), xlims = (4e-5, 1e-2), legend = :bottomright, fr...)
 for (idx, d, col) in ((1, 3, amber), (2, 5, blue), (3, 7, teal))
-    plot!(p_qec, [r["merge"] for r in q_v1], [max(r["fail"][idx], 3e-4) for r in q_v1]; c = col, ls = :dash, lw = 1.6, m = :utriangle, ms = 4, msw = 0, label = idx == 1 ? "v1 d=3,5,7 (dashed)" : "")
-    plot!(p_qec, [r["merge"] for r in q_v2], [max(r["fail"][idx], 3e-4) for r in q_v2]; c = col, lw = 2.4, m = :circle, ms = 5, msw = 0, label = "v2 d=$d")
+    plot!(p_qec, [r["merge"] for r in q_v1], [max(r["fail"][idx], 3e-4) for r in q_v1]; c = col, ls = :dash, lw = 1.5, m = :utriangle, ms = 3.5, msw = 0, label = idx == 1 ? "v1 13m d=3,5,7 (dash)" : "")
+    !isempty(q_v2g) && plot!(p_qec, [r["merge"] for r in q_v2g], [max(r["fail"][idx], 3e-4) for r in q_v2g]; c = col, ls = :dashdot, lw = 1.6, m = :square, ms = 3.5, msw = 0, label = idx == 1 ? "v2 GHZ-3 5m (dashdot)" : "")
+    plot!(p_qec, [r["merge"] for r in q_v2], [max(r["fail"][idx], 3e-4) for r in q_v2]; c = col, lw = 2.4, m = :circle, ms = 5, msw = 0, label = "v2 emitter 1m d=$d")
 end
 vline!(p_qec, [0.0025]; c = red, ls = :dot, lw = 1.8, label = "today V=0.995 (2.5e-3)")
 
@@ -91,27 +93,26 @@ for (dx, key, col, lab) in ((-0.18, "link", blue, "link photon (no EO)"), (0.18,
     end
 end
 
-# (d) <$20,000 USD 4x4 PRAMATRA Prototype BOM breakdown (explicit horizontal bars, no GR math-mode $ collisions)
+# (d) Phase-1A (<$20,000 USD) 810 nm SiN 2-photon Prototype BOM breakdown
 bom = J["bom20k"]
 short_map = Dict(
-    "4x4 PIC + PG-OCS + Sinai QRNG Die" => "SiN MPW PIC + OCS + QRNG",
-    "16-ch Single-Photon Detectors" => "16-ch Si-SPAD (room-T)",
-    "Entangled Pair Sources (2x SPDC)" => "2x ppKTP SPDC + optics",
-    "Pump Laser (SPDC)" => "405 nm VHG pump laser",
-    "Control FPGA + TDC Coincidence" => "Kintex-7 FPGA + 16-ch TDC",
-    "Phase-Shifter DAC Drivers" => "32-ch 16-bit DAC drivers",
-    "Fast Feed-Forward Modulator" => "Fast LN EOM + driver",
+    "Photonic IC (Passive Si3N4 MPW)" => "Passive SiN MPW PIC",
+    "Single-Photon Detectors (4 ch Si-SPAD)" => "4x 62%-QE Si-SPAD",
+    "Entangled Photon Source (1x ppKTP)" => "1x ppKTP SPDC + filters",
+    "Pump Laser (CW 2-Photon SPDC)" => "405 nm VHG CW laser",
+    "Clocked FPGA + TDC Controller" => "Kintex-7 FPGA + TDC",
+    "Phase-Shifter DAC Drivers" => "32-ch 16-bit DACs",
+    "Benchtop EO Feed-Forward (Off-Chip)" => "Off-chip LN EOM",
     "Optomechanics & Thermal Control" => "Optomechanics + TEC",
-    "Optical Delays & PM Interconnects" => "PM fibre delays + harness",
-    "Power, Enclosures & Cables" => "PSUs, enclosure, SMA",
+    "Optical Delays & PM Interconnect" => "PM fibre delays",
 )
 bitems = sort(bom["items"]; by = x -> x["total_usd"])
 blbls = [get(short_map, x["subsystem"], x["subsystem"]) for x in bitems]
 bvals = [x["total_usd"] / 1000.0 for x in bitems]
 yi = 1:length(bvals)
-p_bom = plot(; xlims = (0, 5.8), ylims = (0.3, length(bvals) + 0.7), yticks = (yi, blbls), legend = false,
-    xlabel = "cost (kUSD) — total USD $(bom["total_usd"]) of USD 20,000 budget",
-    title = "(d) <20k USD 4x4 PRAMATRA 810 nm SiN BOM", left_margin = 16Plots.mm, fr...)
+p_bom = plot(; xlims = (0, 8.8), ylims = (0.3, length(bvals) + 0.7), yticks = (yi, blbls), legend = false,
+    xlabel = "cost (kUSD) — total USD $(bom["total_usd"]) (Phase-1A 2-photon demo)",
+    title = "(d) Phase-1A <20k USD 810 nm SiN BOM", left_margin = 16Plots.mm, fr...)
 for (i, v) in enumerate(bvals)
     plot!(p_bom, Shape([0.0, v, v, 0.0], [i - 0.36, i - 0.36, i + 0.36, i + 0.36]); c = teal, alpha = 0.88, lw = 0, label = "")
     annotate!(p_bom, v + 0.08, i, text(@sprintf("USD %.1fk", v), 7, ink, :left))
@@ -153,19 +154,19 @@ if isfile(joinpath(PRA, "bch_scaleout.json"))
     tx12 = [i for (i, t) in enumerate(tiers) if t["logical_d12"] > 0]
     plot!(p_pal, tx12, [Float64(tiers[i]["logical_d12"]) for i in tx12]; m = :diamond, ms = 6, c = teal, lw = 2.6, label = "Logical qubits (d=12, BB-144)")
 
-    # (c) Non-Cryogenic (300 K) PIC vs All-Cryo Loss Budget vs QEC Thresholds
+    # (c) Non-Cryogenic (300 K) PIC vs All-Cryo Loss Budget (chip-to-det vs end-to-end w/ source/mux)
     archs = BCH["non_cryo_pic"]["architectures"]
-    albs = ["All-300K\n810nm\nSi-SPAD", "All-300K\n1310nm\nInGaAs", "Split-T 300K\nPIC+2K SNSPD\n(OCS+Spiral)", "Split-T 300K\nPIC+2K SNSPD\n(Direct 0.05dB)", "All-Cryo 4K\nPIC+wg-SNSPD\n(OCS+Spiral)"]
+    albs = ["All-300K\n810nm\nSi-SPAD", "All-300K\n1310nm\nInGaAs", "Split-T\nDemo 0.24dB\n+Mux (e2e)", "Split-T 300K\nOCS+Spiral\n(chip-det)", "Split-T 300K\nDirect 0.05dB\n(chip-det)", "All-Cryo 4K\nOCS+Spiral\n(chip-det)"]
     avals = [100Float64(a["link_loss"]) for a in archs]
-    acols = [red, red, teal, teal, blue]
-    p_nc = plot(; ylims = (0, 82), xlims = (0.4, 5.6), xticks = (1:5, albs), ylabel = "single-photon link loss (%)",
-        title = "(c) Avoiding Cryo Waveguides: 300 K PIC vs QEC Thresholds", legend = :topright, fr...)
+    acols = [red, red, amber, teal, teal, blue]
+    p_nc = plot(; ylims = (0, 84), xlims = (0.4, length(archs) + 0.6), xticks = (1:length(archs), albs), ylabel = "single-photon loss (%)",
+        title = "(c) 300 K PIC vs All-Cryo Loss (Chip-to-Det vs Demo e2e)", legend = :topright, fr...)
     for (i, (v, col)) in enumerate(zip(avals, acols))
         plot!(p_nc, Shape([i - 0.32, i + 0.32, i + 0.32, i - 0.32], [0.0, 0.0, v, v]); c = col, alpha = 0.88, lw = 0, label = "")
-        annotate!(p_nc, i, v + 2.2, text(@sprintf("%.1f%%", v), 7.5, ink, :center))
+        annotate!(p_nc, i, v + 2.2, text(@sprintf("%.1f%%", v), 7.0, ink, :center))
     end
-    hline!(p_nc, [10.4]; c = teal, ls = :dash, lw = 1.8, label = "Shor-(2,2) boosted FBQC (10.4%)")
-    hline!(p_nc, [3.5]; c = amber, ls = :dot, lw = 1.8, label = "Guarded-leaf QEC (3.5%)")
+    hline!(p_nc, [10.4]; c = teal, ls = :dash, lw = 1.8, label = "Shor-(2,2) pure-loss FBQC (10.4%)")
+    hline!(p_nc, [3.5]; c = amber, ls = :dot, lw = 1.8, label = "Guarded-leaf QEC (~3.5%)")
 
     # (d) Concatenated Single-Chip Steane [[7,1,3]] x Outer Quantum BCH (zero intra-Steane seams!)
     cc = BCH["concat_bch"]
@@ -210,20 +211,22 @@ if isfile(joinpath(PRA, "fdtd_stat_audit.json")) && isfile(joinpath(PRA, "qasm_f
     scq3 = ST["scaling"]["qpe_third"]
     p_scl = plot(; xscale = :log10, yscale = :log10, xlims = (80, 5000), ylims = (0.005, 0.16),
         xlabel = "shot count N (log scale)", ylabel = "Total Variation Distance (TVD)",
-        title = "(b) FDTD TVD Convergence vs Ideal O(N^-1/2) Multinomial Null", legend = :bottomleft, fr...)
+        title = "(b) Real 2D FDTD Link Tile (h=0.02um) TVD vs O(N^-1/2) Null", legend = :bottomleft, fr...)
     plot!(p_scl, [Float64(r["N"]) for r in sc21], [Float64(r["tvd_null"]) for r in sc21]; c = teal, ls = :dash, lw = 1.6, label = "Shor-21 ideal E[TVD_0]")
     plot!(p_scl, [Float64(r["N"]) for r in sc21], [Float64(r["tvd_null_95"]) for r in sc21]; c = teal, ls = :dot, lw = 1.3, label = "Shor-21 null 95% band")
-    plot!(p_scl, [Float64(r["N"]) for r in sc21], [Float64(r["tvd"]) for r in sc21]; c = teal, lw = 2.4, m = :circle, ms = 5.5, msw = 0, label = "Shor-21 FDTD 16-bit DAC")
+    plot!(p_scl, [Float64(r["N"]) for r in sc21], [Float64(r["tvd"]) for r in sc21]; c = teal, lw = 2.4, m = :circle, ms = 5.5, msw = 0, label = "Shor-21 Real FDTD 16-bit")
     plot!(p_scl, [Float64(r["N"]) for r in scq3], [Float64(r["tvd_null"]) for r in scq3]; c = red, ls = :dash, lw = 1.6, label = "QPE-1/3 ideal E[TVD_0]")
-    plot!(p_scl, [Float64(r["N"]) for r in scq3], [Float64(r["tvd"]) for r in scq3]; c = red, lw = 2.4, m = :diamond, ms = 5.5, msw = 0, label = "QPE-1/3 FDTD 16-bit DAC")
+    plot!(p_scl, [Float64(r["N"]) for r in scq3], [Float64(r["tvd"]) for r in scq3]; c = red, lw = 2.4, m = :diamond, ms = 5.5, msw = 0, label = "QPE-1/3 Real FDTD 16-bit")
 
     # (c) Circuit-by-circuit FDTD TVD vs ideal null 95% envelope (N=2000)
     crows = [r for r in ST["circuits"] if r["tvd_null"] > 0.001]
+    pmin = minimum(Float64(r["pval"]) for r in ST["circuits"])
+    pmax = maximum(Float64(r["pval"]) for r in ST["circuits"])
     clbls = [replace(r["name"], "_transpiled" => "", "_iterative" => "_it", "deutsch_jozsa" => "DJ") for r in crows]
     ci = collect(1:length(crows))
     p_bar = bar(ci .- 0.17, [Float64(r["tvd_null"]) for r in crows]; bar_width = 0.32, c = slate, alpha = 0.55, lw = 0, label = "Ideal null E[TVD_0]",
         ylims = (0, 0.052), xlims = (0.4, length(crows) + 0.6), xticks = (ci, clbls), xrotation = 22,
-        ylabel = "TVD (N = 2,000 shots)", title = "(c) FDTD 16-bit DAC TVD vs Ideal Null (All p in [0.31, 1.00])", legend = :topleft, fr...)
+        ylabel = "TVD (N = 2,000 shots)", title = @sprintf("(c) 218-Pattern Boosted FDTD TVD vs Null (p in [%.2f, %.2f])", pmin, pmax), legend = :topleft, fr...)
     bar!(p_bar, ci .+ 0.17, [Float64(r["tvd"]) for r in crows]; bar_width = 0.32, c = teal, alpha = 0.90, lw = 0, label = "PRAMATRA FDTD observed")
     xs_cap = Float64[]; ys_cap = Float64[]
     for (i, r) in enumerate(crows)
@@ -248,4 +251,105 @@ if isfile(joinpath(PRA, "fdtd_stat_audit.json")) && isfile(joinpath(PRA, "qasm_f
 
     savefig(plot(p_s21, p_scl, p_bar, p_reg; layout = (2, 2), size = (1440, 940), dpi = 150, left_margin = 8Plots.mm, bottom_margin = 10Plots.mm, top_margin = 5Plots.mm), joinpath(PRA, "pramatra_fdtd_stats.png"))
     println("wrote pramatra_fdtd_stats.png")
+end
+
+# ==============================================================================
+# Figure 5: 256-Qubit Multi-Chiplet End-to-End Verification Audit (6-Panel Pure Julia)
+# ==============================================================================
+if isfile(joinpath(PRA, "fdtd_grice_3d.json")) && isfile(joinpath(PRA, "broadband_pnr_audit.json")) &&
+   isfile(joinpath(PRA, "scaleout_256_qec.json")) && isfile(joinpath(PRA, "multichip_system_sim.json"))
+    loadj(fn) = OCSCAD.json_parse(read(joinpath(PRA, fn), String))
+    G3  = loadj("fdtd_grice_3d.json")
+    BPN = loadj("broadband_pnr_audit.json")
+    SQ  = loadj("scaleout_256_qec.json")
+    MS  = loadj("multichip_system_sim.json")
+
+    # (a) 2D & 3D Waveguide Crossing Loss vs Crosstalk
+    cx = G3["crossings"]; c3 = G3["fdtd_3d_crossing"]
+    clabs = ["SOI Plain\n(2D)", "SOI Plain\n(3D)", "SOI MMI\n(2D)", "SiN Plain\n(2D)", "SiN MMI\n(2D)"]
+    closs = [Float64(cx["soi1310_plain"]["loss_dB"]), Float64(c3["loss_dB_3d"]), Float64(cx["soi1310_mmi"]["loss_dB"]),
+             Float64(cx["sin810_plain"]["loss_dB"]), Float64(cx["sin810_mmi"]["loss_dB"])]
+    cxt   = [-Float64(cx["soi1310_plain"]["X_dB"]), -Float64(c3["xtalk_3d_dB"]), -Float64(cx["soi1310_mmi"]["X_dB"]),
+             -Float64(cx["sin810_plain"]["X_dB"]), -Float64(cx["sin810_mmi"]["X_dB"])]
+    p_a = bar(1:5, closs; bar_width = 0.55, c = [red, red, amber, slate, teal], alpha = 0.90, lw = 0,
+        xticks = (1:5, clabs), ylabel = "crossing loss (dB)", ylims = (0, 1.32),
+        title = "(a) 2D & 3D 90-deg Crossing Loss (Labels: XT dB)", legend = false, fr...)
+    for i in 1:5
+        annotate!(p_a, i, closs[i] + 0.065, text(@sprintf("%.2fdB\n-%.0fdB", closs[i], cxt[i]), 6.2, ink, :center))
+    end
+
+    # (b) Broadband JSA-Convolved FDTD Gate Infidelity vs Filter Bandwidth
+    bb = BPN["broadband_jsa"]["soi1310_h020_trimmed"]
+    bbs = BPN["broadband_jsa"]["sin810_passive_bump"]
+    rx = [Float64(r["ratio"]) for r in bb]
+    p_b = plot(; yscale = :log10, ylims = (2e-7, 0.6), xlims = (0.10, 1.58),
+        xlabel = "filter / pump FWHM ratio", ylabel = "pulsed link infidelity",
+        title = "(b) Broadband JSA-Convolved FDTD Infidelity", legend = :bottomright, fr...)
+    plot!(p_b, rx, [max(Float64(r["infid_disp"]), 1e-7) for r in bb]; c = teal, ls = :dash, lw = 1.8, m = :square, ms = 4, label = "SOI disp only (V=1)")
+    plot!(p_b, rx, [max(Float64(r["infid_total"]), 1e-7) for r in bb]; c = teal, lw = 2.4, m = :circle, ms = 4.5, label = "SOI full JSA (V+disp)")
+    plot!(p_b, rx, [max(Float64(r["infid_disp"]), 1e-7) for r in bbs]; c = amber, ls = :dash, lw = 1.8, m = :diamond, ms = 4, label = "SiN 810 disp only")
+    plot!(p_b, rx, [max(Float64(r["infid_total"]), 1e-7) for r in bbs]; c = red, lw = 2.2, m = :utriangle, ms = 4.5, label = "SiN 810 full JSA")
+    hline!(p_b, [2e-3]; c = ink, ls = :dot, lw = 1.3, label = "FT gate spec (2e-3)")
+
+    # (c) Grice 8-Mode PNR + g^(2) Audit: True CZ Prob & Unheralded Error Rate
+    prows = [r for r in BPN["pnr_g2_audit"] if r["tile"] == "Fine-B+MMI" && r["config"] in (
+        "Ideal PNR (100% QE, no g2)", "TES/PNR-SNSPD (98%, 1.0% PNR, g2)", "Pseudo-PNR 1x16 SNSPD (98%, g2)",
+        "Pseudo-PNR 1x8 SNSPD (98%, g2)", "Pseudo-PNR 1x4 SNSPD (98%, g2)", "Threshold-only SNSPD (98%, M=1)")]
+    # Keep p_pair == 0.002 for TES row and derive x-labels directly from row config so labels can never swap!
+    prows = [r for r in prows if !(r["config"] == "TES/PNR-SNSPD (98%, 1.0% PNR, g2)" && abs(Float64(r["p_pair"]) - 0.002) > 1e-6)]
+    lbl_of(cfg) = occursin("Ideal", cfg) ? "Ideal\nPNR" :
+                  occursin("TES", cfg) ? "TES/PNR\n98%" :
+                  occursin("1x4", cfg) ? "1x4\nMux" :
+                  occursin("1x8", cfg) ? "1x8\nMux" :
+                  occursin("1x16", cfg) ? "1x16\nMux" : "Thresh\n(M=1)"
+    plabs = [lbl_of(r["config"]) for r in prows]
+    pcz   = [Float64(r["p_true_cz"]) for r in prows]
+    punh  = [max(Float64(r["unheralded_err_given_cz"]), 1e-6) for r in prows]
+    p_c = bar(1:length(prows), pcz; bar_width = 0.54, c = [teal, teal, amber, blue, blue, red], alpha = 0.88, lw = 0,
+        xticks = (1:length(prows), plabs), ylabel = "true heralded CZ prob", ylims = (0, 0.94),
+        title = "(c) Grice 75% PNR + g(2) Audit (Labels: Unh. Err)", legend = false, fr...)
+    hline!(p_c, [0.50]; c = ink, ls = :dash, lw = 1.3)
+    for i in eachindex(prows)
+        elbl = i == 1 ? "0" : @sprintf("%.1e", punh[i])
+        annotate!(p_c, i, pcz[i] + 0.055, text(@sprintf("%.2f\ne=%s", pcz[i], elbl), 5.6, ink, :center))
+    end
+
+    # (d) Coherent vs Sinai-QRNG Pauli-Twirled Accumulation under 20 mrad Drift
+    ptm_d = first(r for r in BPN["ptm_twirling"] if occursin("20mrad spiral", r["tile"]))
+    Ls = [Float64(d["L"]) for d in ptm_d["decay"]]
+    icoh = [Float64(d["coh"]) for d in ptm_d["decay"]]
+    itw  = [Float64(d["twirl"]) for d in ptm_d["decay"]]
+    p_d = plot(; xscale = :log10, yscale = :log10, xlims = (0.9, 240), ylims = (5e-5, 1.2),
+        xlabel = "consecutive links L (20 mrad spiral drift)", ylabel = "entanglement infidelity",
+        title = "(d) Coherent O(L^2) Blow-Up vs Sinai-QRNG Twirling", legend = :topleft, fr...)
+    plot!(p_d, Ls, icoh; c = red, lw = 2.5, m = :circle, ms = 5, label = "Untwirled coherent (L=100: 70.8%)")
+    plot!(p_d, Ls, itw; c = teal, lw = 2.5, m = :square, ms = 5, label = "Sinai-QRNG twirled (L=100: 1.0%, 71x lower)")
+
+    # (e) Gate-by-Gate Circuit-Level Stabilizer QEC Threshold Sweep (Exact Weight-3 Hook Errors)
+    ts = SQ["threshold_sweep"]
+    ps = [100 * Float64(r["p"]) for r in ts]
+    p_e = plot(; yscale = :log10, ylims = (1e-3, 1.0), xlims = (0.08, 1.05),
+        xlabel = "physical 2-qubit gate error p_2q (%)", ylabel = "logical block failure (T = d rounds)",
+        title = "(e) Circuit-Level QEC Thresholds (Exact Hook Errors)", legend = :bottomright, fr...)
+    plot!(p_e, ps, [max(Float64(r["surf5"]), 1.2e-3) for r in ts]; c = slate, ls = :dash, lw = 1.8, m = :circle, ms = 4, label = "Surface d=5 (4ch)")
+    plot!(p_e, ps, [max(Float64(r["surf7"]), 1.2e-3) for r in ts]; c = blue, ls = :dash, lw = 2.0, m = :diamond, ms = 4, label = "Surface d=7 (7ch)")
+    plot!(p_e, ps, [max(Float64(r["surf11"]), 1.2e-3) for r in ts]; c = teal, lw = 2.5, m = :square, ms = 4.5, label = "Surface d=11 (16ch, ~0.95% th)")
+    plot!(p_e, ps, [max(Float64(r["b72"]), 1.2e-3) for r in ts]; c = amber, lw = 2.0, m = :utriangle, ms = 4.5, label = "Bicycle [[72,12,6]] (9ch)")
+    plot!(p_e, ps, [max(Float64(r["b144"]), 1.2e-3) for r in ts]; c = red, lw = 2.5, m = :star5, ms = 5.5, label = "Bicycle [[144,12,12]] (18ch, ~0.65% th)")
+
+    # (f) 16-Chiplet (256-Lane) Ensemble Yield Progression (Foundry + Thermal + Drift + Timing)
+    ey = MS["ensemble_yield_16ch"]
+    ylabs = ["A. Fixed\nOpen-Loop", "B. Fixed\nTrench+PLL", "C. Tunable\nUntrenched", "D. Tunable\n1.5ps Skew", "E. Full Mit.\n<0.4ps Lock"]
+    yvals = [Float64(r["yield_pct"]) for r in ey]
+    p_f = bar(1:length(ey), yvals; bar_width = 0.58, c = [red, amber, red, amber, teal], alpha = 0.90, lw = 0,
+        xticks = (1:length(ey), ylabs), ylabel = "16-chiplet ensemble yield (%)", ylims = (0, 112),
+        title = "(f) 256-Lane (16-Chiplet) Ensemble Yield (500 Wafers)", legend = false, fr...)
+    for i in eachindex(ey)
+        annotate!(p_f, i, yvals[i] + 4.5, text(@sprintf("%.1f%%", yvals[i]), 8.0, ink, :center))
+    end
+
+    savefig(plot(p_a, p_b, p_c, p_d, p_e, p_f; layout = (2, 3), size = (1650, 960), dpi = 150,
+        left_margin = 7Plots.mm, bottom_margin = 9Plots.mm, top_margin = 5Plots.mm),
+        joinpath(PRA, "pramatra_scaleout256_verify.png"))
+    println("wrote pramatra_scaleout256_verify.png")
 end

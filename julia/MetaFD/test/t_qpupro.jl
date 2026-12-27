@@ -21,8 +21,9 @@ end
     t = QPUClock.ideal_tiles(); W = fill(0.25, 2, 2); E0 = [(-1.0)^(a * b) for a in 0:1, b in 0:1]
     for s in 1:200; g = leaf_link(Xoshiro(s), t, W, 6, 3, Noise()); g.status === :short && continue; @test g.status === :ok; B = E0 .* [cis(g.pa * a + g.pb * b) for a in 0:1, b in 0:1]; @test abs(dot(B, g.E)) / 4 ≈ 1 atol = 1e-12; end
     n = 4000; sh(k) = count(s -> leaf_link(Xoshiro(s), t, W, k, 3, Noise()).status === :short, 1:n) / n; @test abs(sh(5) - 0.5^5) < 0.012; @test sh(8) < 0.01
-    h(z, m) = count(s -> leaf_link(Xoshiro(s), t, W, 6, m, z).hit[1], 1:n) / n; @test 0.01 < h(Noise(loss = 0.02), 3) < 0.04; @test h(Noise(loss = 0.05), 2) > 0.15
-    bad(z) = count(s -> (g = leaf_link(Xoshiro(s), t, W, 6, 3, z); g.hit[1] || g.status === :short), 1:n) / n; @test abs(bad(Noise(loss = 0.02)) - (1 - QPUQEC.guarded_link(0.02; k = 6, m = 3))) < 0.008                 # closed form: this end is lost or the link is short
+    h(z, m) = count(s -> leaf_link(Xoshiro(s), t, W, 6, m, z).hit[1], 1:n) / n; @test 0.03 < h(Noise(loss = 0.02), 3) < 0.06; @test h(Noise(loss = 0.05), 2) > 0.15
+    bad(z) = count(s -> (g = leaf_link(Xoshiro(s), t, W, 6, 3, z); g.hit[1] || g.status === :short), 1:n) / n; @test abs(bad(Noise(loss = 0.02)) - (1 - QPUQEC.guarded_link(0.02; k = 6, m = 3))) < 0.008                 # closed form: (1-eps)^2 final-photon survival (losing either final leaf corrupts both ends)
+    @test QPUQEC.guarded_link(0.05; k = 10, m = 4) < (1 - 0.05)^2 + 1e-12
     ok = 0; for s in 1:n; g = leaf_link(Xoshiro(s), t, W, 6, 3, Noise(merge = 0.01)); g.status === :ok || continue; B = E0 .* [cis(g.pa * a + g.pb * b) for a in 0:1, b in 0:1]; ok += abs(dot(B, g.E)) / 4 > 0.99; end
     @test 0.84 < ok / count(s -> leaf_link(Xoshiro(s), t, W, 6, 3, Noise(merge = 0.01)).status === :ok, 1:n) < 0.88                                       # 2 x oddsign(0.01, 8)
 end
@@ -36,7 +37,7 @@ end
     @test TileTune.link_fidelity(TileTune.plain_matrix(1.0)) ≈ 1 atol = 1e-12; @test 1 - TileTune.link_fidelity(TileTune.plain_matrix(1.05)) > 0.01
 end
 @testset "error correction with guarded leaves" begin
-    Q = QPUQEC; @test Q.guarded_node(0.0, 4) ≈ 1 - (1 - 0.5^8)^4 atol = 1e-12; @test Q.guarded_node(0.0, 4; k = 12) < 1e-3; @test Q.guarded_node(0.02, 4; k = 10) < 0.12; @test Q.guarded_node(0.02, 4; k = 10) < Q.erased_node(0.02, 4)
+    Q = QPUQEC; @test Q.guarded_node(0.0, 4) ≈ 1 - (1 - 0.5^8)^4 atol = 1e-12; @test Q.guarded_node(0.0, 4; k = 12) < 1e-3; @test 0.16 < Q.guarded_node(0.02, 4; k = 10) < 0.20; @test Q.guarded_node(0.02, 4; k = 10) < Q.erased_node(0.02, 4)
     @test Q.sign_error(0.0, 4) == 0; @test Q.sign_error(0.5, 1) ≈ 0.5
     for d in (3, 5); c = Q.surface(d); @test Q.logical_failure_noisy(c, 0.0, 0.0; N = 100) == 0; end
     c = Q.surface(5); @test Q.logical_failure_noisy(c, 0.01, 0.0001; N = 200, k = 10) < 0.03; @test Q.logical_failure_noisy(c, 0.0, 0.0025; N = 200, k = 10) > 0.2

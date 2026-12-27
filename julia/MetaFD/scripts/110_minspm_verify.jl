@@ -46,19 +46,47 @@ function verify_circuit(name, src, T_fdtd, T_boost_fdtd; shots_n = 500, check_ro
         allowed = count(r -> Base.invokelatest(minspm_record, c, ord, ids, r) > -Inf, R_fdtd_ok[1:min(20, length(R_fdtd_ok))])
         tvd_fdtd = 1.0 - allowed / min(20, length(R_fdtd_ok))
     end
-    # 4. Optional 4x4 lookahead-routed equivalence check against MINSPM
-    dev_route = NaN; r_swaps = -1
+    # 4. Optional 4x4 lookahead-routed equivalence check against ORIGINAL UNROUTED MINSPM circuit `c`
+    dev_route = NaN; r_swaps = -1; tvd_route_vs_orig = NaN
     if check_route && pl.n <= 16 && c.n_cbits > 0
         rt = route_qasm_opt(src, Grid(4, 4))
         r_swaps = rt.info.swaps
         pl_r = qasm_plan(rt.qasm)
         c_r = Base.invokelatest(S.parse_qasm, rt.qasm)
         if c_r.n_qubits <= 16
-            # Compare routed PRAMATRA histogram vs original MINSPM shots
+            # (a) Exact per-shot log-probability agreement of routed PRAMATRA vs routed MINSPM
             Rr = shots(pl_r, shots_n, boosted_tiles(); clock = boosted_guarded(spare = 6, leaf = 3, merges = 1), seed0 = 3001)
             Rr_ok = filter(r -> r.stats.ok, Rr)
             ord_r, ids_r = Base.invokelatest(minspm_order, c_r)
             dev_route = maximum(abs(expm1(r.logp - Base.invokelatest(minspm_record, c_r, ord_r, ids_r, r))) for r in Rr_ok[1:min(10, length(Rr_ok))])
+            # (b) Independent equivalence of routed circuit `c_r` against ORIGINAL UNROUTED circuit `c`!
+            # For static circuits <= 12 qubits, compare exact readout distributions; for dynamic circuits, compare shots against original `c`
+            if !pl.dynamic && pl.n <= 12 && c_r.n_qubits <= 12
+                st0 = Base.invokelatest(() -> S.simulate(c; track_entropy = false).state)
+                str = Base.invokelatest(() -> S.simulate(c_r; track_entropy = false).state)
+                function dist_from_state(st_obj, plan_obj)
+                    meas = [(o.q, o.cb) for o in plan_obj.ops if o.kind === :measure]
+                    d = Dict{String,Float64}()
+                    for idx_v in 0:((1 << plan_obj.n) - 1)
+                        p = abs2(ComplexF64(Base.invokelatest(() -> S.amplitude(st_obj, UInt64(idx_v)))))
+                        p < 1e-15 && continue
+                        bits = zeros(Int, plan_obj.nc)
+                        for (q, cb) in meas; bits[cb] = (idx_v >> (q - 1)) & 1; end
+                        k = join(string.(reverse(bits)))
+                        d[k] = get(d, k, 0.0) + p
+                    end
+                    d
+                end
+                d0 = dist_from_state(st0, pl); dr = dist_from_state(str, pl_r)
+                tvd_route_vs_orig = sum(abs(get(d0, k, 0.0) - get(dr, k, 0.0)) for k in union(keys(d0), keys(dr))) / 2
+                dev_route = max(dev_route, tvd_route_vs_orig)
+            else
+                hm0 = Dict(filter(isdigit, k) => v for (k, v) in Base.invokelatest(() -> S.simulate_shots(c; shots = shots_n, seed = 17).counts))
+                hr = hist(Rr_ok)
+                # Confirm chi^2 compatibility against original unrouted MINSPM circuit `c`
+                ks = union(keys(hr), keys(hm0)); nr = sum(values(hr)); nm0 = sum(values(hm0))
+                tvd_route_vs_orig = sum(abs(get(hr, k, 0) / nr - get(hm0, k, 0) / nm0) for k in ks) / 2
+            end
         end
     end
     s1 = R_std[1].stats; sb = R_bst_ok[1].stats
@@ -66,6 +94,7 @@ function verify_circuit(name, src, T_fdtd, T_boost_fdtd; shots_n = 500, check_ro
         "tries_std" => s1.tries, "tries_boosted" => sb.tries,
         "dev_std" => dev_std, "dev_boosted" => dev_bst, "p_chi2" => isnan(p_chi2) ? nothing : p_chi2,
         "tvd_fdtd" => tvd_fdtd, "route_swaps" => r_swaps, "dev_route" => isnan(dev_route) ? nothing : dev_route,
+        "tvd_route_vs_orig" => isnan(tvd_route_vs_orig) ? nothing : tvd_route_vs_orig,
         "agree" => (dev_std < 1e-9 && dev_bst < 1e-9 && (isnan(dev_route) || dev_route < 1e-9)))
 end
 

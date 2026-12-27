@@ -1,0 +1,45 @@
+{
+  "crossings": {
+    "soi1310_plain": {"T": 0.78045, "loss_dB": 1.0766, "X_dB": -15.2, "R_dB": -22.5},
+    "soi1310_mmi":   {"T": 0.93853, "loss_dB": 0.2755, "X_dB": -44.2, "R_dB": -46.2},
+    "sin810_plain":  {"T": 0.90126, "loss_dB": 0.4515, "X_dB": -31.8, "R_dB": -32.0},
+    "sin810_mmi":    {"T": 0.98658, "loss_dB": 0.0587, "X_dB": -57.7, "R_dB": -60.6}
+  },
+  "winc_fdtd": {
+    "La": 17.5, "Lb": 7.5, "dL": 0.360, "A": 0.648,
+    "lams": [1.271, 1.291, 1.310, 1.331],
+    "cross": [0.34455, 0.34120, 0.33814, 0.33238],
+    "total": [0.99909, 0.99861, 0.99888, 0.99969],
+    "coupler_il_dB": [0.0039, 0.0060, 0.0049, 0.0013],
+    "mzi_xt_dB": [-10.1, -10.0, -9.8, -9.5],
+    "stage_il_dB": 0.0121, "four_stage_il_dB": 0.0483, "worst_xt_dB": -9.5
+  },
+  "edge_tapers": {
+    "sin810":  {"eta_fiber": 0.3919, "loss_dB": 4.068, "best_mfd_um": 1.50, "best_loss_dB": 0.605, "R_dB": -39.7},
+    "soi1310": {"eta_fiber": 0.4584, "loss_dB": 3.388, "best_mfd_um": 1.50, "best_loss_dB": 0.413, "R_dB": -45.8}
+  },
+  "grice8_fdtd": {
+    "fine_coupler_B_cross": [0.49467, 0.50009, 0.50553],
+    "shuffle_grid": [697, 646],
+    "shuffle_thru": [1.0003, 0.5833, 0.8327, 0.709, 0.709, 0.8327, 0.5833, 1.0003],
+    "shuffle_xtalk": [0.00017, 0.05351, 0.01327, 0.02824, 0.02824, 0.01327, 0.05351, 0.00017],
+    "shuffle_tot": [1.0005, 0.6368, 0.846, 0.7372, 0.7372, 0.846, 0.6368, 1.0005],
+    "h4_infid": [0.000158, 9.17e-5, 0.000272],
+    "bfine_only": {"p_cz": 0.751267, "cz_fidelity": 1.000000, "all_fidelity": 1.000000, "infid": 2.27e-7},
+    "full_8mode": [
+      {"lam": 1.308, "p_cz": 0.313483, "p_fail": 0.087673, "p_218": 0.4012, "cz_fidelity": 0.862705, "all_fidelity": 0.887884},
+      {"lam": 1.310, "p_cz": 0.311932, "p_fail": 0.086855, "p_218": 0.3988, "cz_fidelity": 0.861801, "all_fidelity": 0.886832},
+      {"lam": 1.312, "p_cz": 0.308871, "p_fail": 0.085125, "p_218": 0.3940, "cz_fidelity": 0.852914, "all_fidelity": 0.879287}
+    ],
+    "surv_4ph_plain": 0.3445, "surv_4ph_mmi": 0.6834
+  },
+  "fde_3d": {
+    "soi1310": {"neff_2d": 2.6035, "neff_3d": 2.5820, "te_frac": 0.978, "neff_even_3d": 2.5949, "neff_odd_3d": 2.5698, "L50_3d_straight_um": 13.038, "L100_3d_straight_um": 26.075, "L50_2d_fdtd_um": 7.813, "L100_2d_fdtd_um": 18.586},
+    "sin810":  {"neff_2d": 1.7229, "neff_3d": 1.7115, "te_frac": 0.997, "neff_even_3d": 1.7223, "neff_odd_3d": 1.7015, "L50_3d_straight_um": 9.749,  "L100_3d_straight_um": 19.498, "L50_2d_fdtd_um": 2.982, "L100_2d_fdtd_um": 11.687}
+  },
+  "fdtd_3d_crossing": {
+    "grid": [84, 112, 46], "h_um": 0.044, "neff_3d_fdtd": 2.5627, "neff_3d_fde": 2.5820,
+    "T_3d": 0.7703, "loss_dB_3d": 1.134, "loss_dB_2d": 1.077, "xtalk_3d_dB": -11.8,
+    "tm_ratio_straight": 0.0181, "tm_ratio_cross": 0.0258, "tm_conv_dB": -21.1
+  }
+}

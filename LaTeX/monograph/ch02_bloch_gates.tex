@@ -133,8 +133,8 @@ A directional coupler of 50:50 splitting ratio acts on rails $(0,1)$ with scatte
   = P(\phi_{\text{out}})\, B_{50}\, P(\theta_{\text{int}})\, B_{50}
   = i e^{i\theta_{\text{int}}/2}
   \begin{pmatrix}
-    \sin(\theta_{\text{int}}/2) & \cos(\theta_{\text{int}}/2) \\
-    e^{i\phi_{\text{out}}}\cos(\theta_{\text{int}}/2) & -e^{i\phi_{\text{out}}}\sin(\theta_{\text{int}}/2)
+    -\sin(\theta_{\text{int}}/2) & \cos(\theta_{\text{int}}/2) \\
+    e^{i\phi_{\text{out}}}\cos(\theta_{\text{int}}/2) & e^{i\phi_{\text{out}}}\sin(\theta_{\text{int}}/2)
   \end{pmatrix}.
   \label{eq:mzi_su2}
 \end{equation}
@@ -237,8 +237,8 @@ Non-Clifford $T, T^\dagger$ & \code{t, tdg q} & $\operatorname{diag}(1,e^{\pm i\
 Phase rot. & \code{rz($\lambda$), u1, p} & $\operatorname{diag}(1, e^{i\lambda})$ & $\lambda$ about $z$ (longitude) & $Z(\lambda)$ & 0 links (phase) \\
 Hadamard & \code{h q} & $\tfrac{1}{\sqrt2}\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$ & $180^\circ$ about $\tfrac{\hat{x}+\hat{z}}{\sqrt2}$ & $J(0)$ & 1 link + 1 read \\
 Pauli-$X$ & \code{x q} & $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ & $180^\circ$ about $x$ ($\ket{0}\leftrightarrow\ket{1}$) & $J(0)\,J(\pi)$ (or frame) & $\le 2$ steps (0 fused) \\
-Pauli-$Y$ & \code{y q} & $\begin{psmallmatrix}0&-i\\i&0\end{psmallmatrix}$ & $180^\circ$ about $y$ & $S^\dagger X S$ & $\le 2$ steps \\
-$X/Y$ rot. & \code{rx($\theta$), ry($\theta$)} & $e^{-i\frac{\theta}{2}X},\; e^{-i\frac{\theta}{2}Y}$ & $\theta$ about $x$ or $y$ (latitude) & $H Z(\theta) H$ / $S^\dagger H Z(\theta) H S$ & 2 steps (fused) \\
+Pauli-$Y$ & \code{y q} & $\begin{psmallmatrix}0&-i\\i&0\end{psmallmatrix}$ & $180^\circ$ about $y$ & $S X S^\dagger$ & $\le 2$ steps \\
+$X/Y$ rot. & \code{rx($\theta$), ry($\theta$)} & $e^{-i\frac{\theta}{2}X},\; e^{-i\frac{\theta}{2}Y}$ & $\theta$ about $x$ or $y$ (latitude) & $H R_z(\theta) H$ / $S H R_z(\theta) H S^\dagger$ & 2 steps (fused) \\
 Universal 1q & \code{u3($\theta,\phi,\lambda$)} & $Z(\phi)R_y(\theta)Z(\lambda)$ & Arbitrary $SU(2)$ rotation & $Z(a)\,J(b)\,J(c)$ & $\le 2$ steps \\ \midrule
 Controlled-$Z$ & \code{cz a,b} & $\operatorname{diag}(1,1,1,-1)$ & Entangling phase on $\ket{11}$ & Native $\CZ$ fusion & \textbf{1 link} \\
 Controlled-NOT & \code{cx a,b} & $\ketbra{0}{0}\!\otimes\! I + \ketbra{1}{1}\!\otimes\! X$ & Flip target if control $=1$ & $H_b\,\CZ_{a,b}\,H_b$ & 1 link (+ fused $H$) \\
@@ -247,5 +247,5 @@ SWAP & \code{swap a,b} & Exchange qubits $a\leftrightarrow b$ & State swap & $3\
 Toffoli & \code{ccx a,b,c} & Flip $c$ iff $a=b=1$ & Universal reversible logic & $6\,\CX + 7\,T/T^\dagger$ (3 via Margolus!) & 6 links (3 Margolus) \\
 Fredkin & \code{cswap a,b,c} & Swap $b,c$ iff $a=1$ & Controlled routing & $\CX_{c,b}\cdot\code{ccx}\cdot\CX_{c,b}$ & 8 links (transpiled $\downarrow$) \\
 \bottomrule\end{tabular}}
-\caption{Core OpenQASM~2.0 gates supported by PRAMATRA, their geometric action on the Bloch sphere, and their native photonic compilation cost. Adjacent single-qubit gates always fuse into at most two $J(\alpha)$ steps; see Appendix~\ref{app:gates} for the complete 32-gate specification.}\label{tab:core_gates}
+\caption{Core OpenQASM~2.0 gates supported by PRAMATRA, their geometric action on the Bloch sphere, and their native photonic compilation cost. All products in this table follow standard operator/matrix multiplication order (rightmost gate acts first on $\ket{\psi}$). Adjacent single-qubit gates always fuse into at most two $J(\alpha)$ steps; see Appendix~\ref{app:gates} for the complete 32-gate circuit-order lowering specification.}\label{tab:core_gates}
 \end{table}

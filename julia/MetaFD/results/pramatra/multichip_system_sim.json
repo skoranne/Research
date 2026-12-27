@@ -1,0 +1,185 @@
+{
+  "ensemble_yield_16ch": [
+    {
+      "arch": "A. Fixed Tile + Untrenched + Open-Loop Spiral",
+      "yield_pct": 0.0,
+      "median_worst_infid": 0.09048158,
+      "p95_worst_infid": 0.1482332,
+      "median_mean_infid": 0.02699858,
+      "p05_worst_V_seam": 0.9172371
+    },
+    {
+      "arch": "B. Fixed Tile + Air-Trenched + Spiral PLL",
+      "yield_pct": 0.2,
+      "median_worst_infid": 0.002132922,
+      "p95_worst_infid": 0.004128286,
+      "median_mean_infid": 0.0006441325,
+      "p05_worst_V_seam": 0.914512
+    },
+    {
+      "arch": "C. Tunable MZI + Untrenched + Spiral PLL",
+      "yield_pct": 0.0,
+      "median_worst_infid": 0.04048052,
+      "p95_worst_infid": 0.04956503,
+      "median_mean_infid": 0.01981794,
+      "p05_worst_V_seam": 0.9125532
+    },
+    {
+      "arch": "D. Tunable MZI + Air-Trenched + Spiral PLL",
+      "yield_pct": 0.2,
+      "median_worst_infid": 0.0009918949,
+      "p95_worst_infid": 0.001974368,
+      "median_mean_infid": 0.0002910063,
+      "p05_worst_V_seam": 0.9132435
+    },
+    {
+      "arch": "E. D + Active <0.4ps Fiber Timing Lock",
+      "yield_pct": 94.6,
+      "median_worst_infid": 0.0009758487,
+      "p95_worst_infid": 0.002022716,
+      "median_mean_infid": 0.0002892313,
+      "p05_worst_V_seam": 0.9901383
+    }
+  ],
+  "ocs_queue_backlog": [
+    {
+      "code": "Surface d=11 (16ch)",
+      "chips": 16,
+      "trunks": 2,
+      "total_seams": 123,
+      "max_chip_seams": 22,
+      "pg_hubs": 21,
+      "her_mean_ns": 28.2655,
+      "her_p99_ns": 37.0,
+      "her_timeout_pct": 0.0,
+      "her_wait_loss_fib": 0.0002826165,
+      "her_wait_loss_sin": 0.0476406,
+      "dist_mean_ns": 117.8225,
+      "dist_p99_ns": 163.0,
+      "dist_timeout_pct": 87.05,
+      "dist_wait_loss_fib": 0.001177537,
+      "dist_wait_loss_sin": 0.1841072,
+      "decode_mean_us": 1735.339,
+      "decode_p99_us": 13582.55,
+      "window_us": 1.1,
+      "rho_cpu": 1577.581,
+      "rho_fpga_100x": 15.77581
+    },
+    {
+      "code": "Bicycle [[108,8,10]]",
+      "chips": 14,
+      "trunks": 4,
+      "total_seams": 366,
+      "max_chip_seams": 60,
+      "pg_hubs": 25,
+      "her_mean_ns": 36.3725,
+      "her_p99_ns": 43.0,
+      "her_timeout_pct": 0.0,
+      "her_wait_loss_fib": 0.0003636607,
+      "her_wait_loss_sin": 0.060881,
+      "dist_mean_ns": 148.5655,
+      "dist_p99_ns": 178.01,
+      "dist_timeout_pct": 100.0,
+      "dist_wait_loss_fib": 0.001484559,
+      "dist_wait_loss_sin": 0.2262942,
+      "decode_mean_us": 1237.85,
+      "decode_p99_us": 11818.21,
+      "window_us": 1.0,
+      "rho_cpu": 1237.85,
+      "rho_fpga_100x": 12.3785
+    },
+    {
+      "code": "Bicycle [[144,12,12]]",
+      "chips": 18,
+      "trunks": 4,
+      "total_seams": 506,
+      "max_chip_seams": 72,
+      "pg_hubs": 28,
+      "her_mean_ns": 41.194,
+      "her_p99_ns": 49.01,
+      "her_timeout_pct": 0.0,
+      "her_wait_loss_fib": 0.0004118572,
+      "her_wait_loss_sin": 0.06866805,
+      "dist_mean_ns": 166.0785,
+      "dist_p99_ns": 204.0,
+      "dist_timeout_pct": 100.0,
+      "dist_wait_loss_fib": 0.001659415,
+      "dist_wait_loss_sin": 0.2493437,
+      "decode_mean_us": 3064.129,
+      "decode_p99_us": 51850.04,
+      "window_us": 1.2,
+      "rho_cpu": 2553.441,
+      "rho_fpga_100x": 25.53441
+    },
+    {
+      "code": "Bicycle [[144,12,12]]",
+      "chips": 18,
+      "trunks": 2,
+      "total_seams": 506,
+      "max_chip_seams": 72,
+      "pg_hubs": 28,
+      "her_mean_ns": 81.8515,
+      "her_p99_ns": 99.0,
+      "her_timeout_pct": 0.6,
+      "her_wait_loss_fib": 0.0008181842,
+      "her_wait_loss_sin": 0.1318168,
+      "dist_mean_ns": 332.0525,
+      "dist_p99_ns": 411.0,
+      "dist_timeout_pct": 100.0,
+      "dist_wait_loss_fib": 0.003315035,
+      "dist_wait_loss_sin": 0.4364134,
+      "decode_mean_us": 3064.129,
+      "decode_p99_us": 51850.04,
+      "window_us": 1.2,
+      "rho_cpu": 2553.441,
+      "rho_fpga_100x": 25.53441
+    }
+  ],
+  "thermal_2d": [
+    {
+      "case": "SOI 1310nm (Untrenched)",
+      "P_pi_mW": 13.40509,
+      "R_Km_W": 0.2626991,
+      "t_rise_us": 8.498676,
+      "settle99_us": 19.49464,
+      "xt_10um": 0.01210816,
+      "xt_25um": 7.744752e-6
+    },
+    {
+      "case": "SOI 1310nm (Air Trench @ 3um)",
+      "P_pi_mW": 11.39893,
+      "R_Km_W": 0.308933,
+      "t_rise_us": 10.88437,
+      "settle99_us": 23.58698,
+      "xt_10um": 3.590686e-8,
+      "xt_25um": 2.296696e-11
+    },
+    {
+      "case": "SiN 1310nm (Untrenched)",
+      "P_pi_mW": 87.88158,
+      "R_Km_W": 0.3042127,
+      "t_rise_us": 15.52476,
+      "settle99_us": 36.38937,
+      "xt_10um": 0.04280798,
+      "xt_25um": 0.000234622
+    },
+    {
+      "case": "SiN 1310nm (Air Trench @ 3um)",
+      "P_pi_mW": 63.32312,
+      "R_Km_W": 0.4221948,
+      "t_rise_us": 21.6908,
+      "settle99_us": 46.16007,
+      "xt_10um": 1.222273e-7,
+      "xt_25um": 6.698224e-10
+    },
+    {
+      "case": "SiN  810nm (Air Trench @ 3um)",
+      "P_pi_mW": 39.15399,
+      "R_Km_W": 0.4221948,
+      "t_rise_us": 21.6908,
+      "settle99_us": 46.16007,
+      "xt_10um": 1.222273e-7,
+      "xt_25um": 6.698224e-10
+    }
+  ]
+}

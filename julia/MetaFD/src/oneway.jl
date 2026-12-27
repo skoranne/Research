@@ -19,7 +19,7 @@ using LinearAlgebra, Random
 const HAS_KA = Base.find_package("KernelAbstractions") !== nothing        # only for run_oneway with a backend; the studio does without it
 @static if HAS_KA; import KernelAbstractions as KA; end
 import ..QPU22: permanent
-export Tiles, ideal_tiles, tiles_from, ghz_columns, ghz_analysis, link_columns, link_outcomes, boosted_link_matrix, boosted_link_outcomes, boosted_tiles, Program, compile, compile_grid, run_oneway, logical_vector, resources, resources_boosted, grid_round, coupler
+export Tiles, ideal_tiles, tiles_from, ghz_columns, ghz_analysis, link_columns, link_outcomes, boosted_link_matrix, boosted_link_outcomes, boosted_link_outcomes_exact, boosted_tiles, boosted_tiles_exact, Program, compile, compile_grid, run_oneway, logical_vector, resources, resources_boosted, grid_round, coupler
 
 coupler(k) = ComplexF64[sqrt(1-k) im*sqrt(k); im*sqrt(k) sqrt(1-k)]
 embed(n, prs, k) = (M = Matrix{ComplexF64}(I, n, n); for (a, b) in prs; M[[a, b], [a, b]] = coupler(k); end; M)
@@ -80,11 +80,10 @@ function boosted_link_matrix(B = coupler(0.5))
     M8 = zeros(ComplexF64, 8, 8); M8[[1, 3, 5, 7], [1, 3, 5, 7]] = H4; M8[[2, 4, 6, 8], [2, 4, 6, 8]] = H4
     M8 * P8
 end
-"""boosted_link_outcomes(F8 = boosted_link_matrix()) -> 6 equivalence classes of (p, link, pa, pb, E, X, Y) by exact 4-photon permanents.
-Grouping the 218 nonzero 4-photon click patterns by their Clifford label (link, pa, pb) gives 4 CZ classes summing to p = 3/4 and 2 separable failure classes summing to p = 1/4, keeping event records compact and fast."""
-function boosted_link_outcomes(F8 = boosted_link_matrix(); ideal = boosted_link_matrix())
-    cls = Dict{Tuple{Bool,Int,Int},Tuple{Float64,Matrix{ComplexF64},Float64,Float64}}()
-    qturn(a) = mod(round(Int, a / (π / 2)), 4)
+"""boosted_link_outcomes_exact(F8 = boosted_link_matrix()) -> all 218 individual 4-photon Fock click patterns (p, link, pa, pb, E, X, Y) by exact 4-photon permanents.
+Preserves every orthogonal detector click pattern separately (zero coherent averaging of pattern-dependent FDTD errors across distinct clicks) and derives distinguishable click weights directly from F8."""
+function boosted_link_outcomes_exact(F8 = boosted_link_matrix(); ideal = boosted_link_matrix())
+    out_list = NamedTuple[]
     for i in 1:8, j in i:8, k in j:8, l in k:8
         out = [i, j, k, l]; nf = sqrt(prod(factorial(count(==(x), out)) for x in unique(out)))
         eval4(M) = [(permanent(M[out, [1 + a, 3 + b, 5, 7]]) + permanent(M[out, [1 + a, 3 + b, 6, 8]])) / (sqrt(2) * nf) for a in 0:1, b in 0:1]
@@ -92,28 +91,47 @@ function boosted_link_outcomes(F8 = boosted_link_matrix(); ideal = boosted_link_
         r = I0 ./ I0[1, 1]; pa, pb = angle(r[2, 1]), angle(r[1, 2]); q = r[2, 2] * cis(-pa - pb); lk = real(q) < 0
         abs(q - (lk ? -1 : 1)) < 1e-9 || error("boosted link tile: pattern $out is no Clifford outcome")
         E = eval4(F8) .* (conj(I0[1, 1]) / abs(I0[1, 1]))
-        key = (lk, qturn(pa), qturn(pb))
+        # Exact F8-weighted separable dephasing amplitudes when signal photons are distinguishable (no HOM interference between A and B)
+        p_meas = sum(abs2, E) / 4
+        sep1 = [cis(pa * a + pb * b) for a in 0:1, b in 0:1] .* sqrt(0.375 * p_meas)
+        sep2 = [cis((pa + π) * a + (pb + π) * b) for a in 0:1, b in 0:1] .* sqrt(0.375 * p_meas)
+        push!(out_list, (p = p0, link = lk, pa = pa, pb = pb, E = E, X = sep1, Y = sep2, pattern = Tuple(out)))
+    end
+    out_list
+end
+"""boosted_link_outcomes(F8 = boosted_link_matrix()) -> 6 equivalence classes of (p, link, pa, pb, E, X, Y) by exact 4-photon permanents.
+Grouping the 218 nonzero 4-photon click patterns by their Clifford label (link, pa, pb) gives 4 CZ classes summing to p = 3/4 and 2 separable failure classes summing to p = 1/4, keeping event records compact and fast.
+Note: For imperfect FDTD matrices with pattern-dependent errors, use `boosted_link_outcomes_exact(F8)` so orthogonal detector click patterns are never coherently averaged. Requires PNR detection (at least 148 of 218 patterns have >=2 photons on one detector)."""
+function boosted_link_outcomes(F8 = boosted_link_matrix(); ideal = boosted_link_matrix())
+    raw = boosted_link_outcomes_exact(F8; ideal)
+    cls = Dict{Tuple{Bool,Int,Int},Tuple{Float64,Float64,Matrix{ComplexF64},Float64,Float64}}()
+    qturn(a) = mod(round(Int, a / (π / 2)), 4)
+    for x in raw
+        key = (x.link, qturn(x.pa), qturn(x.pb))
+        pm = sum(abs2, x.E) / 4
         if haskey(cls, key)
-            (pt, Ec, a0, b0) = cls[key]; cls[key] = (pt + p0, Ec .+ sqrt(p0) .* (E ./ sqrt(max(sum(abs2, E) / 4, 1e-30))) .* sqrt(sum(abs2, E) / 4), a0, b0)
+            (pt, pmt, Ec, a0, b0) = cls[key]
+            cls[key] = (pt + x.p, pmt + pm, Ec .+ sqrt(x.p) .* x.E, a0, b0)
         else
-            cls[key] = (p0, sqrt(p0) .* E, pa, pb)
+            cls[key] = (x.p, pm, sqrt(x.p) .* x.E, x.pa, x.pb)
         end
     end
     out = NamedTuple[]
     for key in sort(collect(keys(cls)))
-        pt, Es, pa, pb = cls[key]; lk = key[1]
-        # Scale E so sum(abs2, E)/4 equals the exact measured probability of this class (equals pt for ideal F8)
+        pt, pmt, Es, pa, pb = cls[key]; lk = key[1]
         E_avg = Es ./ sqrt(pt)
-        # Distinguishability channel (vis < 1): 75 % separable dephasing, 25 % impossible clicks (matches HOM bunching loss)
-        sep1 = [cis(pa * a + pb * b) for a in 0:1, b in 0:1] .* sqrt(0.375 * pt)
-        sep2 = [cis((pa + π) * a + (pb + π) * b) for a in 0:1, b in 0:1] .* sqrt(0.375 * pt)
+        sep1 = [cis(pa * a + pb * b) for a in 0:1, b in 0:1] .* sqrt(0.375 * pmt)
+        sep2 = [cis((pa + π) * a + (pb + π) * b) for a in 0:1, b in 0:1] .* sqrt(0.375 * pmt)
         push!(out, (p = pt, link = lk, pa = pa, pb = pb, E = E_avg, X = sep1, Y = sep2))
     end
     out
 end
-"Tiles with Grice 75 %-success boosted Type-II fusion (built from FDTD or ideal 50:50 coupler B)."
+"Tiles with Grice 75 %-success boosted Type-II fusion (6 grouped Clifford classes; built from FDTD or ideal 50:50 coupler B)."
 boosted_tiles(; B = coupler(0.5), F8 = boosted_link_matrix(B), g = (amps = ComplexF64[1, 1] / sqrt(2), flip = 0.0), vis = 1.0) =
     Tiles(boosted_link_outcomes(F8), reader(B), g.amps .* sqrt(2), g.flip, vis)
+"Tiles with Grice 75 %-success boosted Type-II fusion keeping all 218 exact individual 4-photon Fock patterns (zero coherent averaging across distinct clicks)."
+boosted_tiles_exact(; B = coupler(0.5), F8 = boosted_link_matrix(B), g = (amps = ComplexF64[1, 1] / sqrt(2), flip = 0.0), vis = 1.0) =
+    Tiles(boosted_link_outcomes_exact(F8), reader(B), g.amps .* sqrt(2), g.flip, vis)
 
 # ------------------------------------------------------------------ tiles
 struct Tiles; links::Vector; read::Any; amps::Vector{ComplexF64}; flip::Float64; vis::Float64; end      # read(theta) -> 2 x 2 amplitudes [detector, rail]
@@ -242,10 +260,12 @@ function resources(pr::Program; k::Int = 10, eta = 0.99)
     ghz = sum(c[1+k*d] for d in values(deg))
     (nodes = nn, links = links, three_photon_states = ghz, single_photons = 6 * 32 * ghz, photons = nn + 2k * links, short = 1 - (1 - 0.5^k)^links, survive = eta^(nn + 2k * links), max_links_per_node = maximum(values(deg); init = 0))
 end
-"Resource count with boosted 75 %-success guarded leaves (k leaves of m photons per link end; failure probability per try = 1 - 0.75 * eta^4)."
+"Resource count with boosted 75 %-success guarded leaves (k leaves of m photons per link end + 2k ancilla Bell-pair photons per link; failure probability per try = 1 - 0.75 * eta^4)."
 function resources_boosted(pr::Program; k::Int = 5, m::Int = 3, eta = 0.99)
     nn = pr.n + count(s -> s[1] === :J, pr.steps); links = length(pr.steps); eps = 1 - eta
-    g = 0.75 * eta^4; p_link_ok = 1 - (1 - g)^k; p_end = eta * (1 - eps^(m - 1))^(k - 1) * p_link_ok # node photon + cut-offs + final leaf
-    (nodes = nn, links = links, photons = nn + 2 * k * m * links, ancilla_pairs = k * links, short = 1 - (1 - 0.25^k)^links, survive = eta^nn * (p_link_ok * eta^2 * (1 - eps^(m - 1))^(2k - 2))^links)
+    g = 0.75 * eta^4; p_link_ok = 1 - (1 - g)^k
+    node_ph = nn + 2 * k * m * links; anc_pairs = k * links; tot_ph = node_ph + 2 * anc_pairs
+    (nodes = nn, links = links, node_photons = node_ph, ancilla_pairs = anc_pairs, ancilla_photons = 2 * anc_pairs,
+     photons = tot_ph, short = 1 - (1 - 0.25^k)^links, survive = eta^nn * (p_link_ok * eta^2 * (1 - eps^(m - 1))^(2k - 2))^links)
 end
 end # module

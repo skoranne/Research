@@ -43,12 +43,13 @@ using .QPUQEC, .QPUBCH
     # 4. Entanglement-Assisted Quantum BCH (EA-QBCH) recovers non-dual-containing BCH codes via ebits
     ea15 = ea_qbch_params(4, 5)
     @test !ea15.dual_containing && ea15.c_ebits == 4 && ea15.k_ea == 3 && ea15.w_check == 4
+    @test ea15.w_check_total_range[2] >= ea15.w_check && ea15.lanes_per_logical > (15 + 2 * 8) / 3
     ea63 = ea_qbch_params(6, 9)
     @test !ea63.dual_containing && ea63.c_ebits == 6 && ea63.k_ea == 21
 
-    # 5. Quasi-Cyclic Sparse-BCH Generalized Bicycle (w_c = 6!) & Hypergraph Product
+    # 5. Quasi-Cyclic Sparse-BCH Generalized Bicycle (w_c = 6!) & Hypergraph Product (true X&Z upper-bound d!)
     gb30 = gb_bch_code(15, 4; search = 30, seed = 11)
-    @test gb30.n == 30 && gb30.k >= 8 && gb30.w_check == 6
+    @test gb30.n == 30 && gb30.k >= 8 && gb30.w_check == 6 && gb30.d_est <= 8
     @test all(iszero, (Int.(gb30.code.HX) * transpose(Int.(gb30.code.HZ))) .% 2)
     @test maximum(sum(gb30.code.HX; dims = 2)) == 6
     gb62 = gb_bch_code(31, 5; search = 30, seed = 13)
@@ -60,26 +61,33 @@ using .QPUQEC, .QPUBCH
     @test length(hg) == 58 && k_logical(hg) == 16
     @test all(iszero, (Int.(hg.HX) * transpose(Int.(hg.HZ))) .% 2)
 
-    # 6. Concatenated Steane x Outer BCH strongly suppresses inner failure
+    # 6. Concatenated Steane x Outer BCH (both idealized noiseless-outer lower bound & realistic noisy-outer!)
     @test concat_bch_failure(0.01, 15, 1) < 0.012
     @test concat_bch_failure(0.001, 31, 2) < 1e-5
     @test concat_bch_failure(0.001, 63, 3) < 1e-6
+    cn = concat_bch_noisy_outer(0.01, 15, 4, 4, 1; p_seam = 2.08e-4)
+    @test cn.total_chips == 15 + 2 * 4 && cn.p_fail_realistic > concat_bch_failure(0.01, 15, 1)
 
     # 7. Extended Palomar PG(2,q) scale-out & Non-Cryogenic 300 K PIC analysis
     sc = palomar_scaleout_tiers()
-    @test sc.p_dist_seam < 2e-5
+    # With local gate error floor m=1e-4, distilled_sign(0.0028, 1e-4) ~ 2.08e-4 (cannot beat 2*m*(1-m)!)
+    @test 1.8e-4 < sc.p_dist_seam < 3.0e-4
     @test length(sc.tiers) == 6
     @test sc.tiers[1].chiplets == 1 && sc.tiers[1].logical_d3_6 == 1
     @test sc.tiers[end].chiplets == 512 && sc.tiers[end].lanes == 8192 && sc.tiers[end].logical_d12 == 384
+    @test sc.tiers[4].pic_heater_W > sc.tiers[4].pic_heater_undercut_W
 
     nc = non_cryo_pic_analysis()
-    @test length(nc.architectures) == 5
+    @test length(nc.architectures) == 6
     @test nc.thermo_optic.stability_ratio > 7.0
+    @test nc.thermo_optic.dphi_SiN_150cm_10mK_rad > 1.5
     @test nc.thermo_optic.wall_power_64chips_4K_W >= 500 * nc.thermo_optic.wall_power_64chips_300K_W
-    # Split-T non-cryo 300 K PIC (OCS+Spiral) sits below boosted Shor-(2,2) 10.4% FBQC threshold!
+    # Realistic demonstrated Split-T has e2e loss > 20%; aspirational chip-to-detector rows sit below FBQC/guarded thresholds
+    split_demo = first(a for a in nc.architectures if occursin("Demo 0.24dB", a.name))
     split_ocs = first(a for a in nc.architectures if occursin("OCS+Spiral", a.name) && !a.cryo_waveguide)
     split_opt = first(a for a in nc.architectures if occursin("Direct 0.05dB", a.name))
-    @test split_ocs.link_loss < nc.fbqc_thresholds.shor22_boosted
+    @test split_demo.e2e_loss > 0.20 && !split_demo.ft_capable
+    @test split_ocs.link_loss < nc.fbqc_thresholds.shor22_boosted && split_ocs.e2e_loss > split_ocs.link_loss
     @test split_opt.link_loss < nc.fbqc_thresholds.guarded_leaf
     @test length(pramatra_roadmap()) == 5
 

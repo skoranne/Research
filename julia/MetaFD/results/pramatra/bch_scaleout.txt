@@ -1,64 +1,66 @@
 == A. Exact GF(2^m) Primitive Binary BCH Codes: Dual-Containing (CSS) vs Entanglement-Assisted (EA-QBCH)
-   m    n  delta  d_bch  k_cl  dual?   k_Q(CSS)  c_ebits  k_EA   w_raw  w_sparse  lanes/k_Q
-   3    7    3      3      4   YES         1        0       1      4       4       13.00
-   4   15    3      3     11   YES         7        0       7      8       8        3.29
-   4   15    5      5      7   no          0        4       3      4       4         -  
-   5   31    3      3     26   YES        21        0      21     16      16        1.95
-   5   31    5      5     21   YES        11        0      11     12      12        4.64
-   5   31    7      7     16   YES         1        0       1      8       8       61.00
-   6   63    3      3     57   YES        51        0      51     32      32        1.47
-   6   63    5      5     51   YES        39        0      39     28      24        2.23
-   6   63    7      7     45   YES        27        0      27     24      16        3.67
-   6   63    9      9     39   no          0        6      21     28      14         -  
-   7  127    3      3    120   YES       113        0     113     64      64        1.25
-   7  127    5      5    113   YES        99        0      99     56      56        1.57
-   7  127    7      7    106   YES        85        0      85     48      48        1.99
-   7  127    9      9     99   YES        71        0      71     56      44        2.58
-   7  127   11     11     92   YES        57        0      57     48      32        3.46
+   m    n  delta  d_bch  k_cl  dual?   k_Q(CSS)  c_ebits  k_EA   w_raw  w_data  w_EA_tot   lanes/k_Q
+   3    7    3      3      4   YES         1        0       1      4       4     4..4        13.00
+   4   15    3      3     11   YES         7        0       7      8       8     8..8         3.29
+   4   15    5      5      7   no          0        4       3      4       4     5..8          -  
+   5   31    3      3     26   YES        21        0      21     16      16     16..16       1.95
+   5   31    5      5     21   YES        11        0      11     12      12     12..12       4.64
+   5   31    7      7     16   YES         1        0       1      8       8     8..8        61.00
+   6   63    3      3     57   YES        51        0      51     32      32     32..32       1.47
+   6   63    5      5     51   YES        39        0      39     28      24     24..24       2.23
+   6   63    7      7     45   YES        27        0      27     24      16     16..16       3.67
+   6   63    9      9     39   no          0        6      21     28      14     15..20        -  
+   7  127    3      3    120   YES       113        0     113     64      64     64..64       1.25
+   7  127    5      5    113   YES        99        0      99     56      56     56..56       1.57
+   7  127    7      7    106   YES        85        0      85     48      48     48..48       1.99
+   7  127    9      9     99   YES        71        0      71     56      44     44..44       2.58
+   7  127   11     11     92   YES        57        0      57     48      32     32..32       3.46
 
-== B. PRAMATRA v2 Photonic QEC Benchmark: Plain/Sparse BCH vs GB-BCH (w_c=6) vs HGP-BCH vs BB/Fano (loss=1%, V=0.995 boosted+OCS+distilled, T=d rounds, BP+OSD-2)
+== B. PRAMATRA v2 Photonic QEC Benchmark: Plain/Sparse BCH vs GB-BCH (w_c=6, verified X&Z upper bound d) vs HGP-BCH vs BB
+   (loss=1%, deterministic-emitter boosted+OCS merges=1; m=1e-4 uses distilled seams, V=0.995 uses heralded seams since distillation is local-gate-limited!)
    family / code                   [[n,k,d]]    w_c  lanes  chips  fail(m=1e-4)  fail(V=0.995)  fail/log-rnd(V=0.995)  lanes/k
-   QBCH m=3 (Steane)        [[  7, 1, 3]]   4     13     1     0.0040        0.0390            1.30e-02          13.0
-   QBCH m=4 (sparse)        [[ 15, 7, 3]]   8     23     2     0.0330        0.1890            9.00e-03           3.3
-   QBCH m=5 d=5 (sparse)    [[ 31,11, 5]]  12     51     4     0.0140        0.4290            7.80e-03           4.6
-   QBCH m=5 d=7 (sparse)    [[ 31, 1, 7]]   8     61     4     0.0000        0.0640            9.14e-03          61.0
-   GB-BCH N=15 (w_c=6)      [[ 30, 8, 4]]   6     60     4     0.0080        0.1420            4.44e-03           7.5
-   GB-BCH N=21 (w_c=6)      [[ 42, 6, 8]]   6     84     6     0.0000        0.0750            1.56e-03          14.0
-   GB-BCH N=31 (w_c=6)      [[ 62,10, 8]]   6    124     8     0.0000        0.0650            8.13e-04          12.4
-   GB-BCH N=45 (w_c=6)      [[ 90, 8,16]]   6    180    12     0.0010        0.0430            3.36e-04          22.5
-   HGP(BCH7xBCH7)           [[ 58,16, 3]]   7    100     7     0.0300        0.2640            5.50e-03           6.2
-   Bicycle [[72,12,6]]      [[ 72,12, 6]]   6    144     9     0.0000        0.0390            5.42e-04          12.0
-   Bicycle [[144,12,12]]    [[144,12,12]]   6    288    18     0.0000        0.0020            1.39e-05          24.0
+   QBCH m=3 (Steane)        [[  7, 1, 3]]   4     13     1     0.0130        0.0520            1.73e-02          13.0
+   QBCH m=4 (sparse)        [[ 15, 7, 3]]   8     23     2     0.0980        0.2950            1.40e-02           3.3
+   QBCH m=5 d=5 (sparse)    [[ 31,11, 5]]  12     51     4     0.1020        0.7840            1.43e-02           4.6
+   QBCH m=5 d=7 (sparse)    [[ 31, 1, 7]]   8     61     4     0.0060        0.2210            3.16e-02          61.0
+   GB-BCH N=15 (w_c=6)      [[ 30, 8, 4]]   6     60     4     0.0380        0.3260            1.02e-02           7.5
+   GB-BCH N=21 (w_c=6)      [[ 42, 6, 6]]   6     84     6     0.0040        0.2080            5.78e-03          14.0
+   GB-BCH N=31 (w_c=6)      [[ 62,10, 6]]   6    124     8     0.0020        0.2680            4.47e-03          12.4
+   GB-BCH N=45 (w_c=6)      [[ 90, 8, 8]]   6    180    12     0.0010        0.1860            2.91e-03          22.5
+   HGP(BCH7xBCH7)           [[ 58,16, 3]]   7    100     7     0.0810        0.4760            9.92e-03           6.2
+   Bicycle [[72,12,6]]      [[ 72,12, 6]]   6    144     9     0.0030        0.2810            3.90e-03          12.0
+   Bicycle [[144,12,12]]    [[144,12,12]]   6    288    18     0.0000        0.2820            1.96e-03          24.0
 
-== B2. Concatenated Single-Chip Steane [[7,1,3]] (13 lanes/chip) x Outer Quantum BCH Code (zero intra-Steane seams!)
-   Inner 1-chip Steane [[7,1,3]]: 3-round fail = 0.0040 (p_rnd=0.0013) @ m=1e-4; 0.0390 (p_rnd=0.0132) @ V=0.995
-   Steane x BCH [[15,7,3]]   : 15 chips ( 240 lanes) ->  7 logical (d= 9): P_fail(m=1e-4)=1.85e-04, P_fail(V=0.995)=1.63e-02
-   Steane x BCH [[31,11,5]]  : 31 chips ( 496 lanes) -> 11 logical (d=15): P_fail(m=1e-4)=1.04e-05, P_fail(V=0.995)=7.80e-03
-   Steane x BCH [[63,39,5]]  : 63 chips (1008 lanes) -> 39 logical (d=15): P_fail(m=1e-4)=8.90e-05, P_fail(V=0.995)=5.06e-02
-   Steane x BCH [[63,27,7]]  : 63 chips (1008 lanes) -> 27 logical (d=21): P_fail(m=1e-4)=1.78e-06, P_fail(V=0.995)=9.68e-03
+== B2. Concatenated Single-Chip Steane [[7,1,3]] (13 lanes/chip) x Outer Quantum BCH Code (including 2*r_out encoded ancilla chiplets & noisy outer syndrome extraction!)
+   Inner 1-chip Steane [[7,1,3]] (T=3 round cycle): fail = 0.0130 @ m=1e-4; 0.0520 @ V=0.995
+   Steane x BCH [[15,7,3]]   :  23 chips (15 data+8 anc,  368 lanes) ->  7 log (d= 9): P_noisy(m=1e-4)=3.15e-02, P_noisy(V=0.995)=3.34e-01 (ideal-outer: 1.59e-02 / 1.82e-01)
+   Steane x BCH [[31,11,5]]  :  51 chips (31 data+20 anc,  816 lanes) -> 11 log (d=15): P_noisy(m=1e-4)=1.50e-02, P_noisy(V=0.995)=3.97e-01 (ideal-outer: 7.52e-03 / 2.17e-01)
+   Steane x BCH [[63,39,5]]  :  87 chips (63 data+24 anc, 1392 lanes) -> 39 log (d=15): P_noisy(m=1e-4)=9.57e-02, P_noisy(V=0.995)=8.77e-01 (ideal-outer: 4.90e-02 / 6.43e-01)
+   Steane x BCH [[63,27,7]]  :  99 chips (63 data+36 anc, 1584 lanes) -> 27 log (d=21): P_noisy(m=1e-4)=1.85e-02, P_noisy(V=0.995)=6.77e-01 (ideal-outer: 9.26e-03 / 4.16e-01)
 
 == C. Extended Palomar-Class PG(2,q) OCS Multi-Chip Scale-Out (1 Chiplet -> 512 Chiplets / 8,192 Lanes)
-   Distilled inter-chip Bell seam sign error: p_dist = 1.58e-05 (immune up to 37% channel loss!)
-   tier                               chiplets  lanes  OCS ports  OCS dB  logical(d=3..6)  logical(d=12)  heater_W  footprint
-   T0: Single 4x4 Chiplet                  1      16      16      0.13          1               0          0.6 W   Desktop / 1U
-   T1: 9-Chiplet Cluster                   9     144      36      1.45         12               0          5.8 W   2U Chassis
-   T2: 18-Chiplet FT Block                18     288      72      2.19         24              12         11.5 W   4U Rack
-   T3: 64-Chiplet Palomar Drawer          64    1024     136      2.19         84              48         41.0 W   8U Half-Rack
-   T4: 128-Chiplet Dual-Palomar          128    2048     272      2.19        168              96         82.0 W   16U Rack
-   T5: 512-Chiplet PG(2,q) Super-Fabric    512    8192     969      2.40        672             384        328.0 W   2 Full 42U Racks
+   Distilled inter-chip Bell seam sign error (with m=1e-4 local gate floor): p_dist = 2.08e-04 (immune up to 37% channel loss!)
+   tier                               chiplets  lanes  OCS ports  OCS dB  logical(d=3..6)  logical(d=12)  htr(std/uc)   footprint
+   T0: Single 4x4 Chiplet                  1      16      16      0.13          1               0         2.4/  0.6W  Desktop / 1U
+   T1: 9-Chiplet Cluster                   9     144      36      1.45         12               0        21.6/  5.8W  2U Chassis
+   T2: 18-Chiplet FT Block                18     288      72      2.19         24              12        43.2/ 11.5W  4U Rack
+   T3: 64-Chiplet Palomar Drawer          64    1024     136      2.19         84              48       153.6/ 41.0W  8U Half-Rack
+   T4: 128-Chiplet Dual-Palomar          128    2048     272      2.19        168              96       307.2/ 82.0W  16U Rack
+   T5: 512-Chiplet PG(2,q) Super-Fabric    512    8192     969      2.40        672             384      1228.8/328.0W  2 Full 42U Racks
 
 == D. Avoiding Cryogenic Waveguides: Quantitative Analysis of Non-Cryogenic (300 K) PIC Architectures
-   All-300 K (810 nm SiN + Si-SPAD)                           | PIC=300K Det=300K | loss=65.53% | cryo_wg=false | FT=false | >65% (impossible; >50% no-cloning)
-   All-300 K (1310 nm + InGaAs SPAD)                          | PIC=300K Det=300K | loss=74.93% | cryo_wg=false | FT=false | 74.9% + us deadtime
-   Split-T Non-Cryo 300 K SiN PIC + 2 K SNSPD (OCS+Spiral)    | PIC=300K Det=  2K | loss= 9.75% | cryo_wg=false | FT=true  | 9.75% -> PASSES Shor-(2,2) boosted FBQC (10.4% thr!)
-   Split-T Non-Cryo 300 K SiN PIC + 2 K SNSPD (Direct 0.05dB) | PIC=300K Det=  2K | loss= 3.25% | cryo_wg=false | FT=true  | 3.25% -> PASSES guarded-leaf QEC (3.5% thr!)
-   All-Cryo 4 K PIC + wg-SNSPD (OCS+Spiral)                   | PIC=  4K Det=  4K | loss= 6.58% | cryo_wg=true  | FT=true  | 6.58% (only 3.17% better than Split-T OCS!)
-   Thermo-optic stability (1310 nm, +-10 mK TEC): Si dn/dT=1.86e-04 (0.0892 rad/cm) vs Si3N4 dn/dT=2.45e-05 (0.0118 rad/cm, 7.6x stabler; 2.35e-04 rad per 200 um tile!)
-   64-chiplet heater wall power (32 MZI/chip x 20 mW): 300 K PIC = 41.0 W vs 4 K cryo PIC = 41000 W (1000x cryo COP penalty!)
+   All-300 K (810 nm SiN + Si-SPAD)                               | PIC=300K Det=300K | chip-det=65.53% e2e=65.53% | cryo_wg=false | FT=false
+   All-300 K (1310 nm + InGaAs SPAD)                              | PIC=300K Det=300K | chip-det=74.93% e2e=74.93% | cryo_wg=false | FT=false
+   Split-T 300 K SiN + 2 K SNSPD (Demo 0.24dB + Mux)              | PIC=300K Det=  2K | chip-det=23.45% e2e=23.45% | cryo_wg=false | FT=false
+   Split-T Non-Cryo 300 K SiN PIC + 2 K SNSPD (OCS+Spiral)        | PIC=300K Det=  2K | chip-det= 9.75% e2e=19.57% | cryo_wg=false | FT=true 
+   Split-T Non-Cryo 300 K SiN PIC + 2 K SNSPD (Direct 0.05dB)     | PIC=300K Det=  2K | chip-det= 3.25% e2e=13.77% | cryo_wg=false | FT=true 
+   All-Cryo 4 K PIC + wg-SNSPD (OCS+Spiral)                       | PIC=  4K Det=  4K | chip-det= 6.58% e2e=16.74% | cryo_wg=true  | FT=true 
+   Thermo-optic stability (1310 nm, +-10 mK TEC): Si dn/dT=1.86e-04 (0.0892 rad/cm) vs Si3N4 dn/dT=2.45e-05 (0.0118 rad/cm, 7.6x stabler; 2.35e-04 rad/200um; 1.763 rad over 1.5m/10ns spiral!)
+   64-chiplet SiN heater wall power (32 MZI/chip): std 75mW avg -> 153.6 W @300K (153600 W @4K cryo) | undercut 20mW avg -> 41.0 W @300K (41000 W @4K cryo)
 
 == E. Committable PRAMATRA 4-Phase Roadmap (2027 - 2030+)
-   Phase 0 (Q1 2027, 4 wks)     | ~$6k           |    4 lanes | 0 (2-4q Bell/HOM)            | 23.8 kHz 2-fold, >98% HOM visibility, 5-sigma CHSH in <1 s, FPGA TDC + .qpue telemetry
-   Phase 1 (Q2-Q3 2027, 4 mos)  | $19.1k total   |   16 lanes | 2 error-detecting ([[4,2,2]]) | Sinai-seeded CHSH, Mermin, iterative QPE-1/3, [[4,2,2]], compiled Shor-15 verified live vs MINSPM QCS
-   Phase 2 (2028)               | ~$250k-$400k   |  144 lanes | 1 (Steane [[7,1,3]] on 1 chip) -> 12 (BB [[72,12,6]] / 10 GB-BCH [[62,10,6]] on 9 chips) | Break-even Steane memory on 1 non-cryo chiplet; Shor-(2,2) boosted fusion + heralded PG-OCS optical links across 9 chiplets
-   Phase 3 (2029)               | ~$1.5M-$2.5M   | 1024 lanes | 12 -> 48 logical qubits (d=12, [[144,12,12]] @ 1.4e-5/round) | Fault-tolerant multi-block logical memory & lattice-surgery/teleported CZ across Palomar PG(2,5) switch at V>=0.995
-   Phase 4 (2030+)              | Scale-out rack | 8192 lanes | 384 logical qubits (d=12) / 672 (d=6) + distilled magic states | Fault-tolerant Clifford+T algorithms (quantum chemistry / small uncompiled factoring) with modular room-T PIC blades
+   Phase 0 (Q1 2027, 4 wks)     | ~$11k          |    4 lanes | 0 (2-photon Bell/HOM)        | 23.8 kHz 2-fold, >98% single-pair HOM visibility, 5-sigma CHSH in <0.1 s, FPGA TDC + .qpue telemetry
+   Phase 1A (Q2-Q3 2027, 4 mos) | $19.4k total   |   16 lanes | 0 (2-photon programmable PIC) | On-chip 4x4 Benes WINC switch, FDTD link-tile HOM dip, CHSH, dual-rail MZI tomography vs MINSPM
+   Phase 1B (Q4 2027, +$95k)    | ~$115k cum.    |   16 lanes | 2 error-detecting ([[4,2,2]]) | Bandwidth-matched >96% heralded purity for 4-photon Mermin, QPE-1/3, [[4,2,2]], compiled Shor-15
+   Phase 2 (2028)               | ~$350k-$600k   |  144 lanes | 1 (Steane [[7,1,3]]) -> 10-12 (BB/GB-BCH) | PNR Grice 75% fusion, break-even Steane memory, heralded PG-OCS/MEMS links across 9 chiplets
+   Phase 3-4 (2029-2030+)       | Rack scale     | 8192 lanes | 12 -> 384 (d=12) / 672 (d=6) | Multi-block FT memory (m<=1e-4 or deterministic emitters) + distilled magic-state factory

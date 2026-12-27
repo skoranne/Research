@@ -26,7 +26,7 @@ function main(Nblocks)
 
     # ---------------- A. Dual-Containing Quantum BCH Catalog (m = 3..7) ----------------
     say("== A. Exact GF(2^m) Primitive Binary BCH Codes: Dual-Containing (CSS) vs Entanglement-Assisted (EA-QBCH)")
-    say("   m    n  delta  d_bch  k_cl  dual?   k_Q(CSS)  c_ebits  k_EA   w_raw  w_sparse  lanes/k_Q")
+    say("   m    n  delta  d_bch  k_cl  dual?   k_Q(CSS)  c_ebits  k_EA   w_raw  w_data  w_EA_tot   lanes/k_Q")
     bch_rows = Any[]
     for (m, deltas) in ((3, [3]), (4, [3, 5]), (5, [3, 5, 7]), (6, [3, 5, 7, 9]), (7, [3, 5, 7, 9, 11]))
         for d in deltas
@@ -34,18 +34,21 @@ function main(Nblocks)
             ea = ea_qbch_params(m, d)
             w_raw = b.wt_h
             lpk = b.dual_containing && b.k_quantum > 0 ? @sprintf("%6.2f", (b.n + 2b.r) / b.k_quantum) : "   -  "
-            say(@sprintf("   %d  %3d   %2d     %2d    %3d   %-5s     %3d       %2d     %3d    %3d     %3d      %s",
+            w_tot_s = "$(ea.w_check_total_range[1])..$(ea.w_check_total_range[2])"
+            say(@sprintf("   %d  %3d   %2d     %2d    %3d   %-5s     %3d       %2d     %3d    %3d     %3d     %-8s   %s",
                 m, b.n, d, b.d_bch, b.k_cl, b.dual_containing ? "YES" : "no",
-                b.k_quantum, ea.c_ebits, ea.k_ea, w_raw, ea.w_check, lpk))
+                b.k_quantum, ea.c_ebits, ea.k_ea, w_raw, ea.w_check, w_tot_s, lpk))
             push!(bch_rows, OCSCAD.obj("m" => m, "n" => b.n, "delta" => d, "d_bch" => b.d_bch, "k_cl" => b.k_cl,
                 "dual_containing" => b.dual_containing, "k_quantum" => b.k_quantum, "c_ebits" => ea.c_ebits,
-                "k_ea" => ea.k_ea, "w_raw" => w_raw, "w_sparse" => ea.w_check, "r" => b.r))
+                "k_ea" => ea.k_ea, "w_raw" => w_raw, "w_sparse" => ea.w_check,
+                "w_ea_total_min" => ea.w_check_total_range[1], "w_ea_total_max" => ea.w_check_total_range[2], "r" => b.r))
         end
     end
     J["bch_catalog"] = bch_rows
 
     # ---------------- B. Photonic Simulation of Plain BCH vs Photonic BCH Variations ----------------
-    say("\n== B. PRAMATRA v2 Photonic QEC Benchmark: Plain/Sparse BCH vs GB-BCH (w_c=6) vs HGP-BCH vs BB/Fano (loss=1%, V=0.995 boosted+OCS+distilled, T=d rounds, BP+OSD-2)")
+    say("\n== B. PRAMATRA v2 Photonic QEC Benchmark: Plain/Sparse BCH vs GB-BCH (w_c=6, verified X&Z upper bound d) vs HGP-BCH vs BB")
+    say("   (loss=1%, deterministic-emitter boosted+OCS merges=1; m=1e-4 uses distilled seams, V=0.995 uses heralded seams since distillation is local-gate-limited!)")
     say("   family / code                   [[n,k,d]]    w_c  lanes  chips  fail(m=1e-4)  fail(V=0.995)  fail/log-rnd(V=0.995)  lanes/k")
 
     # Build exact codes:
@@ -80,11 +83,12 @@ function main(Nblocks)
         p1 = chip_partition_mincut(c)
         nchips = maximum(p1); nlanes = lanes_of(c); k_ = k_logical(c); d_ = max(c.d, 2)
         nb = length(c) > 100 ? max(Nblocks ÷ 2, 400) : Nblocks
-        # v2 boosted 75% fusion + PG-OCS multiplexed (k=5, m=3, merges=1) + distilled optical seams
+        # v2 boosted 75% PNR fusion + deterministic emitter (k=5, m=3, merges=1):
+        # At m=1e-4, 2-to-1 distillation beats raw seam (2.08e-4 vs 2.8e-3); at V=0.995 (m=2.5e-3), heralded PG-OCS beats local-gate-limited distillation!
         f_tgt = logical_failure_noisy(c, 0.01, 1e-4; N = nb, k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1,
                                       T = d_, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :distilled, osd = 2)
         f_v995 = logical_failure_noisy(c, 0.01, 0.0025; N = nb, k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1,
-                                       T = d_, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :distilled, osd = 2)
+                                       T = d_, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :heralded, osd = 2)
         per_kr = f_v995 / (k_ * d_)
         say(@sprintf("   %-24s [[%3d,%2d,%2d]] %3d  %5d  %4d     %.4f        %.4f            %.2e         %5.1f",
             label, length(c), k_, c.d, wc, nlanes, nchips, f_tgt, f_v995, per_kr, nlanes / k_))
@@ -94,35 +98,38 @@ function main(Nblocks)
     end
     J["bch_photonic_bench"] = sim_rows
 
-    # Variation 4b: Concatenated Single-Chip Steane [[7,1,3]] x Outer Quantum BCH (15, 31, 63 chiplets!)
-    say("\n== B2. Concatenated Single-Chip Steane [[7,1,3]] (13 lanes/chip) x Outer Quantum BCH Code (zero intra-Steane seams!)")
-    # Measure single-chip Steane logical failure per round at loss=1%, m=1e-4 and V=0.995
+    # Variation 4b: Concatenated Single-Chip Steane [[7,1,3]] x Outer Quantum BCH (noisy outer extraction + 2*r_out ancilla chiplets!)
+    say("\n== B2. Concatenated Single-Chip Steane [[7,1,3]] (13 lanes/chip) x Outer Quantum BCH Code (including 2*r_out encoded ancilla chiplets & noisy outer syndrome extraction!)")
     f_st_tgt = logical_failure_noisy(q7.code, 0.01, 1e-4; N = Nblocks, k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1, T = 3, osd = 2)
     f_st_v995 = logical_failure_noisy(q7.code, 0.01, 0.0025; N = Nblocks, k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1, T = 3, osd = 2)
-    p_st_tgt = 1 - (1 - f_st_tgt)^(1 / 3); p_st_v995 = 1 - (1 - f_st_v995)^(1 / 3)
-    say(@sprintf("   Inner 1-chip Steane [[7,1,3]]: 3-round fail = %.4f (p_rnd=%.4f) @ m=1e-4; %.4f (p_rnd=%.4f) @ V=0.995",
-        f_st_tgt, p_st_tgt, f_st_v995, p_st_v995))
+    say(@sprintf("   Inner 1-chip Steane [[7,1,3]] (T=3 round cycle): fail = %.4f @ m=1e-4; %.4f @ V=0.995", f_st_tgt, f_st_v995))
     concat_rows = Any[]
-    for (nm, n_o, k_o, d_o) in (("Steane x BCH [[15,7,3]]", 15, 7, 3), ("Steane x BCH [[31,11,5]]", 31, 11, 5),
-                                ("Steane x BCH [[63,39,5]]", 63, 39, 5), ("Steane x BCH [[63,27,7]]", 63, 27, 7))
+    for (nm, n_o, k_o, d_o, r_o, w_o) in (
+            ("Steane x BCH [[15,7,3]]", 15, 7, 3, 4, 4),
+            ("Steane x BCH [[31,11,5]]", 31, 11, 5, 10, 8),
+            ("Steane x BCH [[63,39,5]]", 63, 39, 5, 12, 8),
+            ("Steane x BCH [[63,27,7]]", 63, 27, 7, 18, 12))
         t_o = (d_o - 1) ÷ 2
-        ft = concat_bch_failure(p_st_tgt, n_o, t_o)
-        fv = concat_bch_failure(p_st_v995, n_o, t_o)
-        say(@sprintf("   %-26s: %2d chips (%4d lanes) -> %2d logical (d=%2d): P_fail(m=1e-4)=%.2e, P_fail(V=0.995)=%.2e",
-            nm, n_o, 16n_o, k_o, 3d_o, ft, fv))
-        push!(concat_rows, OCSCAD.obj("name" => nm, "chips" => n_o, "lanes" => 16n_o, "k" => k_o, "d_eff" => 3d_o,
-            "fail_tgt" => ft, "fail_v995" => fv))
+        res_t = concat_bch_noisy_outer(f_st_tgt, n_o, r_o, w_o, t_o; p_seam = 2.08e-4)
+        res_v = concat_bch_noisy_outer(f_st_v995, n_o, r_o, w_o, t_o; p_seam = 2.8e-3)
+        f_id_t = concat_bch_failure(f_st_tgt, n_o, t_o)
+        f_id_v = concat_bch_failure(f_st_v995, n_o, t_o)
+        say(@sprintf("   %-26s: %3d chips (%d data+%d anc, %4d lanes) -> %2d log (d=%2d): P_noisy(m=1e-4)=%.2e, P_noisy(V=0.995)=%.2e (ideal-outer: %.2e / %.2e)",
+            nm, res_t.total_chips, n_o, 2r_o, res_t.total_lanes, k_o, 3d_o, res_t.p_fail_realistic, res_v.p_fail_realistic, f_id_t, f_id_v))
+        push!(concat_rows, OCSCAD.obj("name" => nm, "data_chips" => n_o, "chips" => res_t.total_chips, "lanes" => res_t.total_lanes, "k" => k_o, "d_eff" => 3d_o,
+            "fail_tgt" => res_t.p_fail_realistic, "fail_v995" => res_v.p_fail_realistic,
+            "fail_tgt_ideal_outer" => f_id_t, "fail_v995_ideal_outer" => f_id_v))
     end
     J["concat_bch"] = concat_rows
 
     # ---------------- C. Extended Palomar-Class PG(2,q) OCS Scale-Out Tiers ----------------
     say("\n== C. Extended Palomar-Class PG(2,q) OCS Multi-Chip Scale-Out (1 Chiplet -> 512 Chiplets / 8,192 Lanes)")
     sc = palomar_scaleout_tiers()
-    say(@sprintf("   Distilled inter-chip Bell seam sign error: p_dist = %.2e (immune up to 37%% channel loss!)", sc.p_dist_seam))
-    say("   tier                               chiplets  lanes  OCS ports  OCS dB  logical(d=3..6)  logical(d=12)  heater_W  footprint")
+    say(@sprintf("   Distilled inter-chip Bell seam sign error (with m=1e-4 local gate floor): p_dist = %.2e (immune up to 37%% channel loss!)", sc.p_dist_seam))
+    say("   tier                               chiplets  lanes  OCS ports  OCS dB  logical(d=3..6)  logical(d=12)  htr(std/uc)   footprint")
     for t in sc.tiers
-        say(@sprintf("   %-34s    %3d    %4d     %3d      %4.2f        %3d             %3d        %5.1f W   %s",
-            t.tier, t.chiplets, t.lanes, t.ocs_ports, t.ocs_loss_dB, t.logical_d3_6, t.logical_d12, t.pic_heater_W, t.rack_units))
+        say(@sprintf("   %-34s    %3d    %4d     %3d      %4.2f        %3d             %3d      %6.1f/%5.1fW  %s",
+            t.tier, t.chiplets, t.lanes, t.ocs_ports, t.ocs_loss_dB, t.logical_d3_6, t.logical_d12, t.pic_heater_W, t.pic_heater_undercut_W, t.rack_units))
     end
     J["palomar_tiers"] = [nt2obj(t) for t in sc.tiers]
 
@@ -130,14 +137,14 @@ function main(Nblocks)
     say("\n== D. Avoiding Cryogenic Waveguides: Quantitative Analysis of Non-Cryogenic (300 K) PIC Architectures")
     nc = non_cryo_pic_analysis()
     for a in nc.architectures
-        say(@sprintf("   %-58s | PIC=%3dK Det=%3dK | loss=%5.2f%% | cryo_wg=%-5s | FT=%-5s | %s",
-            a.name, a.pic_K, a.det_K, 100a.link_loss, a.cryo_waveguide, a.ft_capable, a.threshold_needed))
+        say(@sprintf("   %-62s | PIC=%3dK Det=%3dK | chip-det=%5.2f%% e2e=%5.2f%% | cryo_wg=%-5s | FT=%-5s",
+            a.name, a.pic_K, a.det_K, 100a.link_loss, 100a.e2e_loss, a.cryo_waveguide, a.ft_capable))
     end
     th = nc.thermo_optic
-    say(@sprintf("   Thermo-optic stability (1310 nm, +-10 mK TEC): Si dn/dT=%.2e (%.4f rad/cm) vs Si3N4 dn/dT=%.2e (%.4f rad/cm, %.1fx stabler; %.2e rad per 200 um tile!)",
-        th.dn_dT_Si, th.dphi_Si_1cm_10mK_rad, th.dn_dT_SiN, th.dphi_SiN_1cm_10mK_rad, th.stability_ratio, th.dphi_SiN_200um_tile_10mK_rad))
-    say(@sprintf("   64-chiplet heater wall power (32 MZI/chip x 20 mW): 300 K PIC = %.1f W vs 4 K cryo PIC = %.0f W (1000x cryo COP penalty!)",
-        th.wall_power_64chips_300K_W, th.wall_power_64chips_4K_W))
+    say(@sprintf("   Thermo-optic stability (1310 nm, +-10 mK TEC): Si dn/dT=%.2e (%.4f rad/cm) vs Si3N4 dn/dT=%.2e (%.4f rad/cm, %.1fx stabler; %.2e rad/200um; %.3f rad over 1.5m/10ns spiral!)",
+        th.dn_dT_Si, th.dphi_Si_1cm_10mK_rad, th.dn_dT_SiN, th.dphi_SiN_1cm_10mK_rad, th.stability_ratio, th.dphi_SiN_200um_tile_10mK_rad, th.dphi_SiN_150cm_10mK_rad))
+    say(@sprintf("   64-chiplet SiN heater wall power (32 MZI/chip): std 75mW avg -> %.1f W @300K (%.0f W @4K cryo) | undercut 20mW avg -> %.1f W @300K (%.0f W @4K cryo)",
+        th.wall_power_64chips_300K_W, th.wall_power_64chips_4K_W, th.wall_power_64chips_undercut_300K_W, th.wall_power_64chips_undercut_4K_W))
     J["non_cryo_pic"] = OCSCAD.obj(
         "architectures" => [nt2obj(a) for a in nc.architectures],
         "thermo_optic" => nt2obj(th),

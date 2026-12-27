@@ -117,11 +117,12 @@ function distance_upto(c::Code, w)
 end
 
 # ---------------------------------------------------------------- guarded leaves, sign errors
-"""guarded_link(eps; k, m, p_succ, fusion_photons) -> chance that one end of a link comes out well: a pair of leaves made the link and every photon that this end needed arrived. k pairs of leaves of m photons; closed form of what leaf_link (qpuleaf.jl) draws.
-Default p_succ = 0.5, fusion_photons = 2 is standard Type-II fusion; p_succ = 0.75, fusion_photons = 4 is Grice/Ewert-van Loock boosted Type-II fusion (1 ancilla Bell pair)."""
+"""guarded_link(eps; k, m, p_succ, fusion_photons) -> chance that one end of a link comes out well: a pair of leaves made the link and every photon needed on the bridge arrived.
+Because losing EITHER final equatorial leaf photon breaks the CZ bridge and imparts an unknown Z sign on the opposite parent node, the final leaf-pair survival factor is (1 - eps)^2 (matching qpuleaf.jl).
+Default p_succ = 0.5, fusion_photons = 2 is standard Type-II fusion; p_succ = 0.75, fusion_photons = 4 is Grice/Ewert-van Loock boosted Type-II fusion (1 ancilla Bell pair, requires PNR detectors)."""
 function guarded_link(eps; k = 8, m = 4, p_succ = 0.5, fusion_photons = 2)
     g = p_succ * (1 - eps)^fusion_photons; c = 1 - eps^(m - 1); b = 1 - (1 - eps)^2; f = sum(i -> (1 - b)^(i - 1) * b * (1 - eps^(m - 1 - i)), 1:m-2; init = 0.0); ok = 0.0; P = (1 - g)^k * c^k; tot = 0.0           # ok: this end is fine with n pairs that worked
-    for n in 1:k; ok = (1 - b)^(m - 2) * (1 - eps) * c^(n - 1) + f * ok; tot += binomial(k, n) * g^n * (1 - g)^(k - n) * c^(k - n) * ok; end; tot
+    for n in 1:k; ok = (1 - b)^(m - 2) * (1 - eps)^2 * c^(n - 1) + f * ok; tot += binomial(k, n) * g^n * (1 - g)^(k - n) * c^(k - n) * ok; end; tot
 end
 """chip_partition(c; size) -> chip of every node: data qubits 1..n, then X checks, then Z checks. Chips of `size` nodes (lanes) are filled by breadth-first search over the Tanner graph, so that neighbours share a chip where they can.
 For a surface code this gives compact blocks; for an algebraic code it shows how many links must leave a chip."""
@@ -277,22 +278,33 @@ function decode(ch, at, prior, syn; iters = 30, osd::Int = 0)
     end
     fill!(hard, false); for j in 1:n; getbit(best, j) && (hard[j] = true); end; hard
 end
-"Effective seam sign error after 1 round of 2-to-1 entanglement distillation (DEJMPS/BBPSSW) on heralded inter-chip Bell pairs: suppresses p to ~ 2 p^2."
-distilled_sign(p) = (p <= 0 ? 0.0 : (2p^2) / ((1 - p)^2 + p^2 + 2p * (1 - p) * 0.0 + p^2)) # conservative upper bound 2p^2 / ((1-p)^2 + 2p^2)
-"""logical_failure_noisy(code, eps, merge; T, N, k, m, seed, part, seam_loss, seam_sign, flag, p_succ, fusion_photons, merges_per_link, seam_mode, osd) -> chance that a block of T rounds ends with a wrong logical operator (one kind):
+"""distilled_sign(p, p_local = 0.0) -> effective seam Z-sign error after 1 round of 2-to-1 phase distillation on heralded inter-chip Bell pairs, including local on-chip gate/fusion error p_local on each chiplet.
+With noiseless local operations (p_local = 0), pure 1-axis phase distillation gives p^2 / ((1-p)^2 + p^2).
+With noisy local operations of error p_local on each side of the bilateral check, local noise imposes an irreducible floor ~ 2 p_local (1 - p_local) (so distillation cannot improve a seam whose error is already comparable to local gate noise!)."""
+function distilled_sign(p, p_local = 0.0)
+    (p <= 0 && p_local <= 0) && return 0.0
+    p_pair = p <= 0 ? 0.0 : (p^2) / ((1 - p)^2 + p^2)
+    p_loc = 2 * p_local * (1 - p_local)
+    p_pair * (1 - p_loc) + (1 - p_pair) * p_loc
+end
+"""logical_failure_noisy(code, eps, merge; T, N, k, m, seed, part, seam_loss, seam_sign, flag, p_succ, fusion_photons, merges_per_link, seam_mode, seam_storage, osd) -> chance that a block of T rounds ends with a wrong logical operator (single CSS sector; full X+Z failure ~ 1-(1-p)^2):
 losses at known places, sign errors at unknown places, BP+OSD decoder. An erased node has a random sign.
 part: chip of each node (chip_partition or chip_partition_mincut).
 seam_mode:
   :direct    — direct fibre seam: extra loss seam_loss and extra sign error seam_sign hit the code node directly;
-  :heralded  — heralded inter-chip Bell-pair optical link (via PG-OCS): fibre loss is absorbed by pair-factory retries (0 extra erasure on code node), only seam_sign remains;
-  :distilled — heralded Bell pair + 1 round 2-to-1 entanglement distillation: 0 extra erasure AND seam_sign suppressed to ~2 seam_sign^2.
-p_succ / fusion_photons: 0.5 / 2 (standard Type-II) or 0.75 / 4 (boosted Type-II). merges_per_link: default k + m - 1 (or k for GHZ-3 leaves, or 1 for multiplexed heralded resource states). osd: 0 (OSD-0), 1 (OSD-1), 2 (OSD-CS)."""
+  :heralded  — heralded inter-chip Bell-pair optical link (via PG-OCS): fibre loss is converted into a heralding retry wait (storage loss ~ 1 - (1-seam_storage)^(1/(1-seam_loss)^2)), while seam_sign remains;
+  :distilled — heralded Bell pair + 1 round 2-to-1 phase distillation: wait scales as 2/(1-seam_loss)^4 and seam_sign is suppressed to distilled_sign(seam_sign, merge) (strictly bounded below by local gate noise ~ 2*merge!).
+p_succ / fusion_photons: 0.5 / 2 (standard Type-II) or 0.75 / 4 (boosted Type-II, requires PNR). merges_per_link: default k + m - 1 (serial) or k (GHZ-3 leaves) or 1 (deterministic spin-photon emitter only!). osd: 0, 1, 2."""
 function logical_failure_noisy(c::Code, eps, merge; T = c.d, N = 400, k = 8, m = 4, seed = 1, L = logicals(c), part = nothing, seam_loss = 0.0, seam_sign = 0.0, flag = 0.0,
-                               p_succ = 0.5, fusion_photons = 2, merges_per_link::Int = k + m - 1, seam_mode::Symbol = :direct, osd::Int = 0)
+                               p_succ = 0.5, fusion_photons = 2, merges_per_link::Int = k + m - 1, seam_mode::Symbol = :direct, seam_storage::Float64 = 1e-5, osd::Int = 0)
     mx, n = size(c.HX); cz = vec(sum(c.HZ; dims = 1)); wx = vec(sum(c.HX; dims = 2)); nq = n * T; tot = nq + mx * (T - 1); deg = vcat(repeat(2 .+ cz, T), repeat(wx, T - 1))
     sm = part === nothing ? zeros(Int, tot) : (s = seam_links(c, part); vcat(repeat(s.data, T), repeat(s.xcheck, T - 1)))
-    es = 1 - (1 - eps) * (1 - seam_loss); eff_es = seam_mode === :direct ? es : eps
-    eff_ss = seam_mode === :distilled ? distilled_sign(seam_sign) : seam_sign
+    es = 1 - (1 - eps) * (1 - seam_loss);
+    wait_loss = (seam_loss <= 0 || seam_storage <= 0) ? 0.0 :
+        seam_mode === :heralded  ? 1 - (1 - seam_storage)^(1.0 / max((1 - seam_loss)^2, 1e-6)) :
+        seam_mode === :distilled ? 1 - (1 - seam_storage)^(2.0 / max((1 - seam_loss)^4, 1e-6)) : 0.0
+    eff_es = seam_mode === :direct ? es : 1 - (1 - eps) * (1 - wait_loss)
+    eff_ss = seam_mode === :distilled ? distilled_sign(seam_sign, merge) : seam_sign
     gl_in = guarded_link(eps; k, m, p_succ, fusion_photons); gl_seam = guarded_link(eff_es; k, m, p_succ, fusion_photons)
     pf(d, x) = 1 - (1 - merge * flag)^(d * merges_per_link) * (1 - eff_ss * flag)^x
     pe = [1 - (1 - eps) * gl_in^(d - x) * gl_seam^x * (1 - pf(d, x)) for (d, x) in zip(deg, sm)]

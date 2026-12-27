@@ -106,29 +106,30 @@ Executing Listing~\ref{lst:shor15_opt} on PRAMATRA~v2 with FDTD 16-bit DAC boost
 \end{table}
 
 \section{Shor-15 and Shor-21 Execution Results: PRAMATRA v1 vs.\ v2 FDTD}
-Figure~\ref{fig:fdtd_shor_mono} and Table~\ref{tab:shor_mono} present the complete Shor-15 and Shor-21 benchmark results executed on FDTD tiles with 16-bit DAC phase grids (\code{scripts/105\_shor.jl}). At $1\,\%$ single-photon loss and today's Hong--Ou--Mandel visibility $V = 0.995$ ($m = 0.0025$), \textbf{PRAMATRA~v1 failed Shor-21 completely} ($\TVD = 0.423$, $4{,}804$ photons/run, spectrum washed flat, bogus period $r=6 \to$ no factors). Upgrading to \textbf{PRAMATRA~v2 (Grice 75\,\% boosted FDTD fusion + Palomar PG-OCS multiplexed resource states)} slashes photon demand $2.36\times$ to $2{,}032$ photons, drops $\TVD$ from $0.423 \to \mathbf{0.167}$, restores the $r=3$ peaks at $y \in \{0, 3, 5\}$, and cleanly factors $\mathbf{21 = 7 \times 3}$!
+Figure~\ref{fig:fdtd_shor_mono} and Table~\ref{tab:shor_mono} present the complete Shor-15 and Shor-21 benchmark results executed on FDTD tiles with 16-bit DAC phase grids (\code{scripts/105\_shor.jl}), tracking \emph{both} node photons and ancilla Bell-pair photons ($+2k$ per boosted link) and distinguishing linear-optical GHZ-3 guarded leaves ($M_{\text{merges}}=5$) from deterministic spin-photon/quantum-emitter resource states ($M_{\text{merges}}=1$). At $1\,\%$ single-photon loss and today's visibility $V = 0.995$ ($m = 0.0025$), \textbf{PRAMATRA~v1 failed Shor-21 completely} ($\TVD = 0.423$, $4{,}804$ photons/run, bogus period $r=6 \to$ no factors), and \textbf{linear-optical GHZ-3 boosted leaves ($5$ merges/link)} still suffer $\TVD=0.289$ (no factors; requiring $m\le3\times10^{-4}$ where $\TVD=0.136$ recovers $21=7\times3$). Upgrading to \textbf{deterministic emitter resource states ($1$ merge/link) + Grice 75\,\% PNR boosted fusion} cuts node photons $2.36\times$ ($4{,}804 \to 2{,}032$, plus $660$ ancilla photons $= 2{,}692$ total, $1.78\times$ reduction), drops $\TVD$ from $0.423 \to \mathbf{0.167}$, restores the $r=3$ peaks at $y \in \{0, 3, 5\}$, and cleanly factors $\mathbf{21 = 7 \times 3}$!
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=0.92\textwidth,height=0.66\textheight,keepaspectratio]{../julia/MetaFD/results/pramatra/pramatra_fdtd.png}
-\caption{Top: steady-state 2D compact-4 FDTD $|H_z|$ fields of the link tile (all four waveguide inputs) and GHZ+read tiles at $1.31\um$. Bottom left: canonical 8-outcome link infidelity across $h = 0.032, 0.020, 0.016\um$. Bottom right: Shor-21 ($N=21, a=4$) readout distribution at $1\,\%$ loss and $V=0.995$: v1 unboosted fails ($\TVD=0.423$, no factors), whereas v2 boosted+PG-OCS recovers the $r=3$ peaks at $y\in\{0,3,5\}$ ($\TVD=0.167$) and factors $21 = 7\times3$.}\label{fig:fdtd_shor_mono}
+\caption{Top: steady-state 2D compact-4 FDTD $|H_z|$ fields of the link tile (all four waveguide inputs) and GHZ+read tiles at $1.31\um$. Bottom left: canonical 8-outcome link infidelity across $h = 0.032, 0.020, 0.016\um$. Bottom right: Shor-21 ($N=21, a=4$) readout distribution at $1\,\%$ loss and $V=0.995$: v1 unboosted fails ($\TVD=0.423$, no factors), whereas v2 boosted+deterministic emitter recovers the $r=3$ peaks at $y\in\{0,3,5\}$ ($\TVD=0.167$) and factors $21 = 7\times3$.}\label{fig:fdtd_shor_mono}
 \end{figure}
 
 \begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrl}\toprule
-\textbf{Program} & \textbf{Machine / Noise (FDTD, 16-bit DAC, 800 shots)} & \textbf{Photons} & \textbf{Kept} & \textbf{TVD} & \textbf{Period} & \textbf{Factors} \\ \midrule
-Shor-15 ($a=7$) & Ideal tiles, no loss & 1{,}242 & 97.1\,\% & 0.023 & 4 & $15 = 3\times5$ \\
-Shor-15 ($a=7$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0025$ & 1{,}242 & 55.2\,\% & 0.025 & 4 & $15 = 3\times5$ \\
-Shor-15 ($a=7$) & \textbf{v2 boosted+OCS FDTD, $1\,\%$ loss, $m=0.0025$} & \textbf{528} & \textbf{56.6\,\%} & 0.030 & 4 & $\mathbf{15 = 3\times5}$ \\
-Shor-15 ($a=7$) & v2 boosted+OCS FDTD, $3\,\%$ loss, $m=0.0025$ & 528 & 14.1\,\% & 0.049 & 4 & $15 = 3\times5$ \\
-Shor-15 ($a=7$) & Unguarded v0 baseline, $1\,\%$ loss, $m=0.0025$ & 358 & 1.6\,\% & 0.192 & 4 & too few runs (13) \\ \midrule
-Shor-21 ($a=4$) & Ideal tiles, no loss & 4{,}804 & 87.5\,\% & 0.012 & 3 & $21 = 7\times3$ \\
-Shor-21 ($a=4$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0025$ ($V\!=\!0.995$) & 4{,}804 & 12.1\,\% & 0.423 & 6 & \emph{fails (no factors)} \\
-Shor-21 ($a=4$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0078$ & 4{,}804 & 12.1\,\% & 0.464 & 6 & \emph{fails (no factors)} \\
-Shor-21 ($a=4$) & v2 boosted+GHZ3 FDTD, $1\,\%$ loss, $m=0.0025$ & 2{,}032 & 10.6\,\% & 0.289 & 6 & \emph{no factors} \\
-Shor-21 ($a=4$) & \textbf{v2 boosted+OCS FDTD, $1\,\%$ loss, $m=0.0025$ ($V\!=\!0.995$)} & \textbf{2{,}032} & \textbf{10.6\,\%} & \textbf{0.167} & \textbf{3} & $\mathbf{21 = 7\times3}$ \\
+\textbf{Program} & \textbf{Machine / Noise (FDTD, 16-bit DAC, 800 shots)} & \textbf{Photons (Node+Anc)} & \textbf{Kept} & \textbf{TVD} & \textbf{Period} & \textbf{Factors} \\ \midrule
+Shor-15 ($a=7$) & Ideal tiles, no loss & 1{,}242 (+0) & 97.1\,\% & 0.023 & 4 & $15 = 3\times5$ \\
+Shor-15 ($a=7$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0025$ & 1{,}242 (+0) & 55.2\,\% & 0.025 & 4 & $15 = 3\times5$ \\
+Shor-15 ($a=7$) & \textbf{v2 boosted+emit FDTD, $1\,\%$ loss, $m=0.0025$} & \textbf{528 (+170 = 698)} & \textbf{56.6\,\%} & 0.030 & 4 & $\mathbf{15 = 3\times5}$ \\
+Shor-15 ($a=7$) & v2 boosted+emit FDTD, $3\,\%$ loss, $m=0.0025$ & 528 (+170 = 698) & 14.1\,\% & 0.049 & 4 & $15 = 3\times5$ \\
+Shor-15 ($a=7$) & Unguarded v0 baseline, $1\,\%$ loss, $m=0.0025$ & 358 (+0) & 1.6\,\% & 0.192 & 4 & too few runs (13) \\ \midrule
+Shor-21 ($a=4$) & Ideal tiles, no loss & 4{,}804 (+0) & 87.5\,\% & 0.012 & 3 & $21 = 7\times3$ \\
+Shor-21 ($a=4$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0025$ ($V\!=\!0.995$) & 4{,}804 (+0) & 12.1\,\% & 0.423 & 6 & \emph{fails (no factors)} \\
+Shor-21 ($a=4$) & v1 unboosted FDTD, $1\,\%$ loss, $m=0.0078$ & 4{,}804 (+0) & 12.1\,\% & 0.464 & 6 & \emph{fails (no factors)} \\
+Shor-21 ($a=4$) & v2 boosted+GHZ3 (5m) FDTD, $1\,\%$ loss, $m=0.0025$ & 2{,}032 (+660 = 2{,}692) & 10.6\,\% & 0.289 & 6 & \emph{no factors} \\
+Shor-21 ($a=4$) & v2 boosted+GHZ3 (5m) FDTD, $1\,\%$ loss, $m=0.0003$ & 2{,}032 (+660 = 2{,}692) & 10.6\,\% & 0.136 & 3 & $21 = 7\times3$ \\
+Shor-21 ($a=4$) & \textbf{v2 boosted+emit (1m) FDTD, $1\,\%$ loss, $m=0.0025$} & \textbf{2{,}032 (+660 = 2{,}692)} & \textbf{10.6\,\%} & \textbf{0.167} & \textbf{3} & $\mathbf{21 = 7\times3}$ \\
 \bottomrule\end{tabular}}
-\caption{Shor-15 and Shor-21 readout and factor-recovery summary on FDTD tiles with 16-bit phase grids (\code{scripts/105\_shor.jl}).}\label{tab:shor_mono}
+\caption{Shor-15 and Shor-21 readout and factor-recovery summary on FDTD tiles with 16-bit phase grids (\code{scripts/105\_shor.jl}), accounting explicitly for boosted ancilla Bell-pair photons and exact $(1-\varepsilon)^2$ final-photon survival.}\label{tab:shor_mono}
 \end{table}
 
 \begin{auditbox}{Compiled Factoring Demonstrators (Smolin--Smith--Vargo 2013)}

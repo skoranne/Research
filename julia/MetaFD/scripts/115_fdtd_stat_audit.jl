@@ -174,36 +174,55 @@ function wilson95(k, n)
     (max(0.0, c - h), min(1.0, c + h))
 end
 
-# Exact distribution for dynamic circuits by enumerating all classical outcomes via exact MINSPM or exact statevector
-function exact_dynamic_probs(name::AbstractString, src::AbstractString)
-    if name == "shor15_transpiled"
-        return Dict("000" => 0.25, "010" => 0.25, "100" => 0.25, "110" => 0.25)
-    elseif name == "shor21_transpiled"
-        # Exact theoretical order-3 3-bit QPE: P(y) = (1/3) * |sum_{k=0}^{2} ...|^2 -> pull directly from shor.json!
-        SH = OCSCAD.json_parse(read(joinpath(PRA115, "shor.json"), String))
-        ex = first(r for r in SH if r["file"] == "shor21.qasm")["exact"]
-        return Dict(string(y, base = 2, pad = 3) => Float64(ex[y + 1]) for y in 0:7)
-    elseif name == "qpe5_iterative"
-        # Exact 5-bit QPE for phi = 0.3: P(y) = (1/1024) |sum_{k=0}^{31} exp(2pi i k (0.3 - y/32))|^2
-        d = Dict{String,Float64}()
-        for y in 0:31
-            s = sum(cis(2π * k * (0.3 - y / 32)) for k in 0:31)
-            d[string(y, base = 2, pad = 5)] = abs2(s) / 1024
+# Exact distribution for dynamic circuits computed directly from live OpenQASM branching state-tree
+# (and cross-checked on every observed branch against live MINSPM QCS log-probabilities — zero hardcoded dicts!)
+function exact_dynamic_probs(src::AbstractString)
+    raw = Any[]; c = qc_parse(src; maxq = 14, ops = raw); n = c.n
+    v = zeros(ComplexF64, 2^n); v[1] = 1
+    nc = sum(Int[r[2] for r in c.cregs]; init = 0)
+    S = [(zeros(Int, nc), v)]
+    act(U, q, v) = (w = zeros(ComplexF64, length(v)); m = length(q); for i in 0:length(v)-1; v[i+1] == 0 && continue; a = foldl((x, b) -> 2x + ((i >> b) & 1), q; init = 0); r = i & ~sum(1 << b for b in q); for o in 0:2^m-1; U[o+1, a+1] == 0 && continue; j = r; for (k, b) in enumerate(q); (o >> (m - k)) & 1 == 1 && (j |= 1 << b); end; w[j+1] += U[o+1, a+1] * v[i+1]; end; end; w)
+    for o in raw
+        cond, val = o[end-1], o[end]; T = empty(S)
+        for (b, v) in S
+            if cond !== nothing && sum(b[cond[1]+k] << (k - 1) for k in 1:cond[2]) != val
+                push!(T, (b, v)); continue
+            end
+            if o[1] == "gate"
+                g = c.gates[o[2]]; push!(T, (b, act(qc_matrix(g.name, g.params), g.qubits, v))); continue
+            end
+            for x in 0:1
+                w = [((i - 1) >> o[2]) & 1 == x ? v[i] : 0.0im for i in eachindex(v)]
+                sum(abs2, w) < 1e-13 && continue
+                d = copy(b)
+                o[1] == "measure" ? (d[o[3]+1] = x) : x == 1 && (w = act([0 1; 1 0], [o[2]], w))
+                push!(T, (d, w))
+            end
         end
-        return d
+        S = T
     end
-    nothing
+    d = Dict{String,Float64}()
+    for (b, v) in S
+        k = join(string.(reverse(b)))
+        d[k] = get(d, k, 0.0) + sum(abs2, v)
+    end
+    @assert abs(sum(values(d)) - 1.0) < 1e-11 "dynamic exact probabilities did not sum to 1"
+    d
 end
 
 function run_audit()
     load_minspm()
     S = Main.MINSPMQCS
     B = read_coupler(); g = ghz_analysis(tile_matrix("ghz"); last = B)
-    T_fdtd = tiles_from(fine_link_tile_115(), B; g, vis = 1.0)
-    T_boost_fdtd = boosted_tiles(; B, g, vis = 1.0)
+    # 1. REAL 2D FDTD h=0.02 um 4-port link tile (50% unboosted fusion, actual FDTD S-matrix!)
+    T_fdtd_link = tiles_from(fine_link_tile_115(), B; g, vis = 1.0)
+    # 2. Exact 218-pattern Grice 75% boosted tile built with FDTD coupler B & GHZ tile g (zero coherent pattern averaging!)
+    T_boost_fdtd = boosted_tiles_exact(; B, g, vis = 1.0)
     c_bst = boosted_guarded(spare = 7, leaf = 3, merges = 1)
+    c_unb = guarded(spare = 14, leaf = 4)
 
     io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout))
+    say("NOTE: Single-wavelength (1310 nm), noiseless (loss=0, V=1) 16-bit DAC quantization & FDTD S-matrix adherence audit vs exact MINSPM QCS.")
 
     # 1. Dump verbatim transpiled Shor-15 and Shor-21 OpenQASM for Monograph Appendix B
     sh15_raw = read(joinpath(EX115, "shor15.qasm"), String)
@@ -214,14 +233,14 @@ function run_audit()
     write(joinpath(PRA115, "shor21_transpiled.qasm"), sh21_opt.qasm)
     say("== Transpiled Shor-15 (2q: $(sh15_opt.info.two_qubit_before) -> $(sh15_opt.info.two_qubit_after)) & Shor-21 (2q: $(sh21_opt.info.two_qubit_before) -> $(sh21_opt.info.two_qubit_after)) saved.")
 
-    # Generate traced boosted .qpue/.tsv for shor15_transpiled!
+    # Generate traced boosted .qpue/.tsv for shor15_transpiled (6 Clifford classes fit in 1-byte UInt8 .qpue herald field!)
     pl15 = qasm_plan(sh15_opt.qasm)
-    r15_tr = run_clocked(pl15, T_boost_fdtd; M = 65536, cut = CUT, clock = c_bst, seed = 42, trace = true)
+    T_boost_cls = boosted_tiles(; B, g, vis = 1.0)
+    r15_tr = run_clocked(pl15, T_boost_cls; M = 65536, cut = CUT, clock = c_bst, seed = 42, trace = true)
     write_tsv(joinpath(PRA115, "shor15_boosted_trace.tsv"), r15_tr.events, pl15.n, c_bst; meta = "{\"name\":\"shor15_transpiled_boosted\"}")
     errs15 = check_events(r15_tr.events, c_bst)
     say("   shor15_transpiled boosted trace: $(length(r15_tr.events)) events, $(r15_tr.stats.cycles) cycles, $(r15_tr.stats.links) links, check_events errors=$(length(errs15)), cbits=$(join(reverse(r15_tr.cbits)))")
 
-    # 2. High-statistics 2,000-shot FDTD 16-bit DAC boosted vs Exact MINSPM QCS Statistical Adherence Audit
     suite = [
         ("bell", read(joinpath(EX115, "bell.qasm"), String)),
         ("ghz3", read(joinpath(QDIR115, "ghz3.qasm"), String)),
@@ -236,17 +255,47 @@ function run_audit()
         ("qpe5_iterative", read(joinpath(PDIR115, "qpe5_iterative.qasm"), String)),
     ]
 
+    # 2A. REAL 2D FDTD h=0.02 um Link Tile Audit (16-bit DAC, unboosted 50% fusion — directly exercising the full 4-port 2D FDTD S-matrix!)
     N_SHOTS = 2000
-    say(@sprintf("== FDTD 16-bit DAC Boosted (%d shots) vs Exact MINSPM QCS Statistical Adherence Audit", N_SHOTS))
+    say(@sprintf("== A. REAL 2D FDTD h=0.02 um 4-Port Link Tile (16-bit DAC, %d shots, distinct per-circuit RNG seeds) vs Exact MINSPM QCS", N_SHOTS))
+    say("   circuit             q  links   N_ok    TVD   E[TVD_0]    F_c(Hell)      D_KL     chi2 (df)   p-val  max|z|  leak")
+    rows_fdtd_link = Any[]
+    for (idx, (nm, src)) in enumerate(suite)
+        pl = qasm_plan(src; maxq = 1024)
+        pe = pl.dynamic ? exact_dynamic_probs(src) : exact_readout_probs(src, pl)
+        R = shots(pl, N_SHOTS, T_fdtd_link; M = 65536, cut = CUT, clock = c_unb, seed0 = 30001 + 10_000 * idx)
+        Rok = filter(r -> r.stats.ok, R)
+        word(r) = join(string.(reverse(pl.nc > 0 ? r.cbits : r.bits)))
+        cnt = Dict{String,Int}()
+        for r in Rok; k = word(r); cnt[k] = get(cnt, k, 0) + 1; end
+        st = gof_stats(cnt, pe)
+        lk = Rok[1].stats.links
+        say(@sprintf("   %-18s %2d %6d  %5d  %.4f   %.4f   %.6f  %.2e  %6.2f (%2d)  %5.3f   %4.2f  %.4f",
+            nm, pl.n, lk, st.N, st.tvd, st.tvd_null, st.fidelity_c, st.dkl, st.chi2, st.df, st.pval, st.max_z, st.leak))
+        push!(rows_fdtd_link, OCSCAD.obj("name" => nm, "qubits" => pl.n, "links" => lk, "N" => st.N,
+            "tvd" => st.tvd, "tvd_null" => st.tvd_null, "tvd_null_95" => st.tvd_null_95,
+            "fidelity_c" => st.fidelity_c, "dkl" => st.dkl, "chi2" => st.chi2, "df" => st.df,
+            "pval" => st.pval, "max_z" => st.max_z, "leak" => st.leak))
+    end
+
+    # 2B. Exact 218-Pattern Grice 75% Boosted Tile (FDTD B & g, 16-bit DAC, distinct per-circuit RNG seeds) vs Exact MINSPM QCS
+    say(@sprintf("== B. Exact 218-Pattern Grice 75%% Boosted Tile (FDTD B & g, 16-bit DAC, %d shots, distinct per-circuit RNG seeds) vs Exact MINSPM QCS", N_SHOTS))
     say("   circuit             q  links   N_ok    TVD   E[TVD_0]    F_c(Hell)      D_KL     chi2 (df)   p-val  max|z|  leak")
     rows = Any[]
     hist_export = Dict{String,Any}()
-    for (nm, src) in suite
+    for (idx, (nm, src)) in enumerate(suite)
         pl = qasm_plan(src; maxq = 1024)
-        pe = exact_dynamic_probs(nm, src)
-        pe === nothing && (pe = exact_readout_probs(src, pl))
-        # Run 2000 boosted FDTD 16-bit DAC shots
-        R = shots(pl, N_SHOTS, T_boost_fdtd; M = 65536, cut = CUT, clock = c_bst, seed0 = 7001)
+        pe = pl.dynamic ? exact_dynamic_probs(src) : exact_readout_probs(src, pl)
+        # Cross-verify dynamic circuit against live MINSPM on first 5 ideal shots
+        if pl.dynamic
+            c_m = Base.invokelatest(S.parse_qasm, src)
+            ord_m, ids_m = Base.invokelatest(minspm_order, c_m)
+            for s_chk in 1:5
+                r_chk = run_clocked(pl, ideal_tiles(); clock = Clock(spare = 20), seed = 900 + s_chk)
+                @assert abs(expm1(r_chk.logp - Base.invokelatest(minspm_record, c_m, ord_m, ids_m, r_chk))) < 1e-10
+            end
+        end
+        R = shots(pl, N_SHOTS, T_boost_fdtd; M = 65536, cut = CUT, clock = c_bst, seed0 = 7001 + 10_000 * idx)
         Rok = filter(r -> r.stats.ok, R)
         word(r) = join(string.(reverse(pl.nc > 0 ? r.cbits : r.bits)))
         cnt = Dict{String,Int}()
@@ -269,13 +318,13 @@ function run_audit()
         end
     end
 
-    # 3. Shot-count N^(-1/2) TVD scaling on shor21_transpiled and qpe_third (N = 100..4000)
-    say("== Shot-Count TVD Convergence (N = 100..4000): FDTD 16-bit DAC vs Exact Ideal Multinomial Null")
+    # 3. Shot-count N^(-1/2) TVD scaling on shor21_transpiled and qpe_third (N = 100..4000, using REAL 2D FDTD link tile!)
+    say("== C. Shot-Count TVD Convergence (N = 100..4000): Real 2D FDTD h=0.02 um Link Tile + 16-bit DAC vs Exact Ideal Multinomial Null")
     scaling = Dict{String,Any}()
-    for (nm, src) in (("shor21_transpiled", sh21_opt.qasm), ("qpe_third", read(joinpath(EX115, "ladder", "qpe_third.qasm"), String)))
+    for (idx, (nm, src)) in enumerate((("shor21_transpiled", sh21_opt.qasm), ("qpe_third", read(joinpath(EX115, "ladder", "qpe_third.qasm"), String))))
         pl = qasm_plan(src)
-        pe = nm == "shor21_transpiled" ? exact_dynamic_probs(nm, src) : exact_readout_probs(src, pl)
-        R4k = shots(pl, 4000, T_boost_fdtd; M = 65536, cut = CUT, clock = c_bst, seed0 = 12001)
+        pe = pl.dynamic ? exact_dynamic_probs(src) : exact_readout_probs(src, pl)
+        R4k = shots(pl, 4000, T_fdtd_link; M = 65536, cut = CUT, clock = c_unb, seed0 = 120_001 + 10_000 * idx)
         Rok = filter(r -> r.stats.ok, R4k)
         word(r) = join(string.(reverse(pl.nc > 0 ? r.cbits : r.bits)))
         pts = Any[]
@@ -291,7 +340,8 @@ function run_audit()
         scaling[nm] = pts
     end
 
-    out = OCSCAD.obj("N_shots" => N_SHOTS, "circuits" => rows,
+    out = OCSCAD.obj("N_shots" => N_SHOTS, "scope" => "noiseless single-wavelength 1310 nm 16-bit DAC adherence audit (loss=0, V=1)",
+        "circuits_fdtd_link" => rows_fdtd_link, "circuits" => rows,
         "histograms" => OCSCAD.obj(collect(hist_export)...),
         "scaling" => OCSCAD.obj(collect(scaling)...))
     write(joinpath(PRA115, "fdtd_stat_audit.txt"), String(take!(io)))

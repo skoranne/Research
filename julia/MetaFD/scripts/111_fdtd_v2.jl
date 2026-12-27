@@ -34,7 +34,7 @@ function calibrate_bump(make1, L100, target_dphi, S_str, amp0, lam)
     d1 = f_amp(amp1)
     # Linear interpolation in amp^2 (extra path length scales quadratically with bump amplitude)
     a2 = amp0^2 + (target_dphi - d0) / (d1 - d0) * (amp1^2 - amp0^2)
-    amp_opt = clamp(sqrt(max(a2, 0.01)), 0.10, 1.60)
+    amp_opt = target_dphi < 0.02 ? 0.0 : clamp(sqrt(max(a2, 0.0)), 0.0, 1.80)
     (amp = amp_opt, d0 = d0, amp0 = amp0, d1 = d1, amp1 = amp1)
 end
 
@@ -106,17 +106,17 @@ function main()
     write(joinpath(PRA, "tile_matched.json"), OCSCAD.json_string(OCSCAD.obj("h" => 0.040, "bump_um" => amp, "lams" => [1.308, 1.31, 1.312],
         "S_re" => [mat2json(real.(r_mat.S[:, :, f])) for f in 1:3], "S_im" => [mat2json(imag.(r_mat.S[:, :, f])) for f in 1:3])))
 
-    # 4. 810 nm Si3N4 prototype coupler & passively matched link tile (300 nm SiN, w=0.48, gap=0.20, sep=1.28, Ls=10.0 gentle bends, h=0.040)
-    say("== 4. 810 nm Si3N4 prototype coupler & passive link tile (<\$20k room-T Si-SPAD demonstrator; 300 nm SiN, w=0.48, g=0.20, sep=1.28, Ls=10.0 um)")
+    # 4. 810 nm Si3N4 prototype coupler & passively matched link tile (300 nm SiN, w=0.48, gap=0.20, sep=2.40 um -> 1.92 um edge-to-edge gap eliminating crosstalk!, Ls=12.0 um gentle bends, h=0.040)
+    say("== 4. 810 nm Si3N4 prototype coupler & passive link tile (<\$20k room-T Si-SPAD demonstrator; 300 nm SiN, w=0.48, g=0.20, sep=2.40, Ls=12.0 um)")
     n_sin810 = pic_slab_mode(2.005, 1.453, 0.30, 0.81; pol = :E).neff
     say(@sprintf("   300 nm Si3N4 effective slab index at 810 nm: n_core_eff = %.5f (n_clad = 1.453)", n_sin810))
-    sin_spec(n, cols; bumps = Float64[]) = ChipSpec(; n, columns = COL(cols), sep = 1.28, width = 0.48, gap = 0.20, Ls = 10.0, Lp = 4.0, h = 0.040,
-        ncore = n_sin810, nclad = 1.453, lead = 2.0, margin = 2.00, npml = 16, outer_bumps = bumps)
-    cs_sin = Float64[]; Ls_sin = [2.0, 8.0]; ci_sin = im
+    sin_spec(n, cols; bumps = Float64[]) = ChipSpec(; n, columns = COL(cols), sep = 2.40, width = 0.48, gap = 0.20, Ls = 12.0, Lp = 4.0, h = 0.040,
+        ncore = n_sin810, nclad = 1.453, lead = 2.0, margin = 2.40, npml = 16, outer_bumps = bumps)
+    cs_sin = Float64[]; Ls_sin = [3.0, 9.0]; ci_sin = im
     for Lc in Ls_sin
         ts = @elapsed rs = chip_run(sin_spec(2, [([(1, 2)], Lc)]), [(1, Vector{Float64}[])]; lams = [0.808, 0.810, 0.812], settle = 1.2)
         tot_s = vec(sum(abs2, rs.S[:, 1, :]; dims = 1)); ks = abs2.(rs.S[2, 1, :]) ./ tot_s
-        Lc == 2.0 && (ci_sin = imag(rs.S[2, 1, 2] / rs.S[1, 1, 2]) >= 0 ? im : -im)
+        Lc == Ls_sin[1] && (ci_sin = imag(rs.S[2, 1, 2] / rs.S[1, 1, 2]) >= 0 ? im : -im)
         push!(cs_sin, asin(sqrt(ks[2])))
         say(@sprintf("   810 nm SiN coupler Lc=%4.1f um (%.1fs): cross=%s, |S|^2=%s, R=%.2e", Lc, ts, string(round.(ks; digits=5)), string(round.(tot_s; digits=5)), maximum(rs.R)))
     end
@@ -135,7 +135,7 @@ function main()
     p_sin = round.(vec(sum(abs2, S_sin; dims = 1)); digits = 5)
     say(@sprintf("   PASSIVE 810 nm SiN link tile (%.1fs): ZERO-TRIM link_fidelity = %.6f (infid %.2e), tile_fidelity = %.6f, |S|^2=%s, R=%.2e",
         t4, f_sin, 1 - f_sin, tf_sin, string(p_sin), maximum(r_sin.R)))
-    J["sin810"] = OCSCAD.obj("neff_slab" => n_sin810, "width_um" => 0.48, "gap_um" => 0.20, "sep_um" => 1.28, "Ls_um" => 10.0,
+    J["sin810"] = OCSCAD.obj("neff_slab" => n_sin810, "width_um" => 0.48, "gap_um" => 0.20, "sep_um" => 2.40, "Ls_um" => 12.0,
         "L50_um" => L50_s, "L100_um" => L100_s, "dphi_rad" => dp_s.dphi, "bump_um" => amp_s,
         "link_fidelity" => f_sin, "tile_fidelity" => tf_sin, "trim_rad" => 0.0, "power" => p_sin, "R" => maximum(r_sin.R))
     write(joinpath(PRA, "tile_sin810.json"), OCSCAD.json_string(OCSCAD.obj("lam_um" => 0.810, "h" => 0.040, "L50" => L50_s, "L100" => L100_s,

@@ -60,9 +60,9 @@ end
 grid_violations(pl, g::Grid) = [(o.q - 1, o.r - 1) for o in pl.ops if o.kind === :cz && !adjacent(g, o.q - 1, o.r - 1)]
 
 # ------------------------------------------------------------------ lookahead router + PG-OCS all-to-all + Sinai QRNG + <$20k BOM
-"""route_qasm_opt(src, g::Grid) -> (qasm, info): SABRE-style lookahead SWAP router on the 4x4 grid with post-routing adjacency-preserving CNOT cancellation.
-For each non-adjacent two-qubit gate it evaluates moving either endpoint along the shortest path that minimizes Manhattan distances of the next 8 two-qubit gates, tries 4 initial placements, and keeps the fewest two-qubit gates."""
-function route_qasm_opt(src, g::Grid)
+"""route_qasm_opt(src, g::Grid; cancel = true) -> (qasm, info): SABRE-style lookahead SWAP router on the 4x4 grid with optional post-routing adjacency-preserving CNOT cancellation.
+Pass `cancel = false` for identity-chain link benchmarks (e.g. `cz^(2n)`) so benchmark gates are not cancelled away!"""
+function route_qasm_opt(src, g::Grid; cancel::Bool = true)
     raw = Any[]; c = qc_parse(src; maxq = sites(g), ops = raw); n = c.n; n <= sites(g) || throw(ApiError(400, "$n qubits do not fit on $(g.rows) x $(g.cols) sites"))
     ops = QOP[]
     for o in raw
@@ -119,7 +119,7 @@ function route_qasm_opt(src, g::Grid)
             push!(out, (; o..., g = QcGate(o.g.name, [pos[x+1] for x in q], o.g.params)))
         end
         # Adjacent inverse/phase cancellation preserves exact grid adjacency (only removes/merges existing neighbour gates)
-        out = qo_cancel(out)
+        cancel && (out = qo_cancel(out))
         (out = out, swaps = swaps, two_qubit = qo_links(out), place = pos)
     end
     best = run_from(starts[1])
@@ -177,27 +177,42 @@ sinai_qrng_spec() = (
     ]
 )
 
-"Itemized <20,000 USD Bill of Materials for a practical room-temperature 810 nm Si3N4 4x4 PRAMATRA QPU prototype using readily available commercial and MPW components."
+"Itemized <20,000 USD Phase-1A Bill of Materials for a practical room-temperature 810 nm Si3N4 2-photon PRAMATRA prototype (single-pair HOM, link-tile fidelity, and Bell/CHSH benchtop validation using a single VHG CW 405 nm pump + 1 ppKTP crystal + 4x 62%-QE reach-through Si-SPADs + passive Si3N4 MPW). Note: 4-photon independent-source fusion/GHZ-3 requires upgrading to a sub-ps mode-locked pump (see `bom_4photon_upgrade()`) because a narrow-linewidth CW/100 ps diode with 3 nm filters yields heralded spectral purity ~0.003."
 function bom_20k()
     items = [
-        (subsystem = "Photonic IC (MPW Die)", part = "5 x 5 mm Si3N4 MPW shuttle block (Ligentec AN150/AN800 or Cornerstone/SiEPIC): 4x4 tunable thermal MZI link mesh + 4-stage PG-OCS switch + Sinai billiard QRNG + V-groove fibre array attach", vendor = "Ligentec / Cornerstone / ANT MPW", qty = 1, unit_usd = 4800, total_usd = 4800),
-        (subsystem = "Pump Laser (SPDC)", part = "405 nm VHG-stabilized single-frequency CW/pulsed diode laser (40–100 mW, <1 MHz linewidth) + current/TEC controller", vendor = "Thorlabs / Ondax / Coherent OEM", qty = 1, unit_usd = 1400, total_usd = 1400),
-        (subsystem = "Entangled Photon Sources", part = "2x Type-II ppKTP crystals (10 mm, 405->810 nm degenerate, temperature-tuned ovens) + dichroics + 3 nm bandpass filters + PM fibre collimators", vendor = "Raicol / Castech + Semrock + Thorlabs", qty = 2, unit_usd = 1450, total_usd = 2900),
-        (subsystem = "Single-Photon Detectors (16 ch)", part = "16-ch room-temperature Si-SPAD fibre-coupled module / array (810 nm QE ~62 %, <60 ps jitter, <200 cps dark, ZERO cryostat)", vendor = "Pi Imaging SPAD23 / Micro Photon Devices / Excelitas OEM", qty = 1, unit_usd = 4600, total_usd = 4600),
-        (subsystem = "Clocked FPGA + TDC Controller", part = "Xilinx Kintex-7 / Zynq FPGA board (Genesys 2 / XEM7310) running 16-ch carry-chain TDC (<80 ps bin) + clocked PRAMATRA feed-forward FSM + USB/Ethernet .qpue telemetry", vendor = "Digilent / Opal Kelly", qty = 1, unit_usd = 1100, total_usd = 1100),
+        (subsystem = "Photonic IC (Passive Si3N4 MPW)", part = "5 x 5 mm passive Si3N4 + TiN thermal-heater MPW shuttle block (Ligentec AN150/AN800 or Cornerstone/ANT): Benes 4x4 OCS + passive path-matched link tile + Grice 8-mode tile + PCM + V-groove fibre-array attach (passive/thermal only; hybrid EO & PD QRNG require custom options)", vendor = "Ligentec / Cornerstone / ANT MPW", qty = 1, unit_usd = 4800, total_usd = 4800),
+        (subsystem = "Pump Laser (CW 2-Photon SPDC)", part = "405 nm VHG-stabilized single-frequency CW diode laser (40–100 mW, <1 MHz linewidth) + current/TEC controller (Phase-1A single-pair 2-photon HOM & Bell/CHSH; 4-photon independent-source interference requires sub-ps mode-locked pump)", vendor = "Thorlabs / Ondax / Coherent OEM", qty = 1, unit_usd = 1400, total_usd = 1400),
+        (subsystem = "Entangled Photon Source (1x ppKTP)", part = "1x Type-II ppKTP crystal (10 mm, 405->810 nm degenerate, temperature-tuned oven) + dichroics + 3 nm bandpass filters + PM fibre collimators (single degenerate pair source for 2-photon validation)", vendor = "Raicol / Castech + Semrock + Thorlabs", qty = 1, unit_usd = 1550, total_usd = 1550),
+        (subsystem = "Single-Photon Detectors (4 ch Si-SPAD)", part = "4x fibre-coupled reach-through Si-SPAD modules (810 nm QE ~62 %, <60 ps jitter, <200 cps dark, ZERO cryostat; OEM module pricing ~USD 1,850/ch for 4-channel 2-photon link/CHSH readout; note free-space CMOS arrays like SPAD23 have ~10–15 % PDE at 810 nm)", vendor = "Excelitas SPCM-AQRH OEM / Laser Components COUNT / MPD", qty = 4, unit_usd = 1850, total_usd = 7400),
+        (subsystem = "Clocked FPGA + TDC Controller", part = "Xilinx Kintex-7 / Zynq FPGA board (Genesys 2 / XEM7310) running carry-chain TDC (<80 ps bin) + clocked PRAMATRA feed-forward FSM + USB/Ethernet .qpue telemetry", vendor = "Digilent / Opal Kelly", qty = 1, unit_usd = 1100, total_usd = 1100),
         (subsystem = "Phase-Shifter DAC Drivers", part = "32-ch 16-bit DAC driver boards (2x TI DAC81416 EVM + op-amp current buffers for thermal MZI heaters on PIC, 16-bit grid 2pi/65536)", vendor = "Texas Instruments / custom 4-layer PCB", qty = 2, unit_usd = 350, total_usd = 700),
-        (subsystem = "Fast Feed-Forward Modulator", part = "810 nm fibre-coupled LiNbO3 electro-optic phase modulator + RF driver (for dynamic mid-circuit feed-forward in iterative QPE / teleportation)", vendor = "AdvR / iXblue / Thorlabs", qty = 1, unit_usd = 1600, total_usd = 1600),
-        (subsystem = "Optical Delays & PM Interconnect", part = "PM780-HP fibre delay coils (10–40 ns), FC/APC mating sleeves, manual polarization paddles, 2x2 fibre beam splitters (Phase-0 benchtop test)", vendor = "Thorlabs / OZ Optics", qty = 1, unit_usd = 650, total_usd = 650),
-        (subsystem = "Optomechanics & Thermal Control", part = "600 x 900 mm optical breadboard, 3-axis fibre-array stage, Peltier TEC mount + PID controller for PIC & ppKTP stabilization", vendor = "Thorlabs / Arroyo Instruments", qty = 1, unit_usd = 1350, total_usd = 1350),
+        (subsystem = "Benchtop EO Feed-Forward (Off-Chip)", part = "810 nm fibre-coupled LiNbO3 electro-optic phase modulator + RF driver (off-chip benchtop dynamic feed-forward for iterative QPE / teleportation)", vendor = "AdvR / iXblue / Thorlabs", qty = 1, unit_usd = 1400, total_usd = 1400),
+        (subsystem = "Optical Delays & PM Interconnect", part = "PM780-HP fibre delay coils (10–40 ns), FC/APC mating sleeves, manual polarization paddles, 2x2 fibre beam splitters (Phase-0 benchtop test)", vendor = "Thorlabs / OZ Optics", qty = 1, unit_usd = 500, total_usd = 500),
+        (subsystem = "Optomechanics & Thermal Control", part = "600 x 900 mm optical breadboard, 3-axis fibre-array stage, Peltier TEC mount + PID controller for PIC & ppKTP stabilization", vendor = "Thorlabs / Arroyo Instruments", qty = 1, unit_usd = 500, total_usd = 500),
     ]
     total = sum(x.total_usd for x in items)
-    # Realistic 810 nm pair-rate & coincidence calculation:
-    # Pair rate per ppKTP source ~ 2.0e5 pairs/s at 15 mW pump; single-photon heralding/system efficiency eta_tot = 1 - loss_budget_arch(:proto_810nm).total
+    # Realistic 810 nm single-pair (2-photon) coincidence calculation:
+    # Pair rate from 1x ppKTP source ~ 2.0e5 pairs/s at 15 mW CW pump; single-photon system transmission eta_tot = 1 - loss_budget_arch(:proto_810nm).total
     eta = 1 - loss_budget_arch(:proto_810nm; role = :link).total
-    pair_rate = 2.0e5 # Hz per source
+    pair_rate = 2.0e5 # Hz from 1 ppKTP crystal
     two_fold_Hz = pair_rate * eta^2
-    four_fold_Hz = (pair_rate^2 * 2e-9) * eta^4 # accidental/pulsed-equivalent 4-photon coincidence rate (or 80 MHz pulsed pump: p_pair=0.01 -> 80e6 * 0.01^2 * eta^4)
-    four_fold_pulsed_Hz = 80e6 * 0.01^2 * eta^4 # with 80 MHz pulsed 405 nm diode modulation (p_pair = 0.01 -> g2 < 0.02)
+    # 4-photon pulsed rate is ONLY physically achievable with the Phase-1B sub-ps mode-locked pump upgrade (80 MHz, tau_p ~ 150 fs -> spectral purity > 0.96);
+    # kept here for reference alongside bom_4photon_upgrade().
+    four_fold_pulsed_Hz = 80e6 * 0.01^2 * eta^4 # Phase-1B 80 MHz sub-ps mode-locked pump (p_pair = 0.01 -> g2 < 0.02)
     (items = items, total_usd = total, budget_usd = 20_000, margin_usd = 20_000 - total,
-     wavelength_nm = 810, system_transmission = eta, two_fold_Hz = two_fold_Hz, four_fold_pulsed_Hz = four_fold_pulsed_Hz)
+     wavelength_nm = 810, scope = "Phase-1A 2-photon CW/single-pair demo (HOM, link-tile fidelity, Bell/CHSH)",
+     system_transmission = eta, two_fold_Hz = two_fold_Hz, four_fold_pulsed_Hz = four_fold_pulsed_Hz)
+end
+
+"Phase-1B incremental hardware upgrade required for independent-source 4-photon fusion, heralded GHZ-3 assembly, and 8-mode Grice PNR testing (resolves the CW/100 ps spectral-purity wall delta_nu_f / delta_nu_p ~ 312 -> purity ~ 0.003)."
+function bom_4photon_upgrade()
+    items = [
+        (subsystem = "Sub-ps Mode-Locked Pump + SHG", part = "80 MHz Ti:Sapphire or Yb-fibre femtosecond oscillator (~150 fs, 810 nm -> BBO SHG 405 nm, Delta_nu_p ~ 3 THz matching 3 nm filter for heralded spectral purity > 0.95)", vendor = "Spectra-Physics / Coherent / Toptica FemtoFiber", qty = 1, unit_usd = 55000, total_usd = 55000),
+        (subsystem = "Second Entangled Source (ppKTP)", part = "2nd Type-II ppKTP crystal + oven + 3 nm filters + motorized delay stage for 4-photon Hong-Ou-Mandel timing overlap (<50 fs)", vendor = "Raicol + Semrock + Thorlabs", qty = 1, unit_usd = 3500, total_usd = 3500),
+        (subsystem = "Additional Reach-Through Si-SPADs (+12 ch)", part = "12 additional fibre-coupled 62%-QE Si-SPAD channels (total 16 ch; or 2x pseudo-PNR 1x4 fibre splitters per Grice output port — note true 75% Grice fusion requires PNR resolution)", vendor = "Excelitas / Laser Components / MPD", qty = 12, unit_usd = 2200, total_usd = 26400),
+        (subsystem = "PNR Fibre-Splitter Multiplexers + TDC Expansion", part = "Pseudo-PNR 1x4 low-loss PM fibre splitters + high-channel-count TDC expansion for Grice 2-photon-per-port resolution", vendor = "Thorlabs / Swabian Instruments / Opal Kelly", qty = 1, unit_usd = 10100, total_usd = 10100),
+    ]
+    total = sum(x.total_usd for x in items)
+    (items = items, upgrade_usd = total, cumulative_usd = total + bom_20k().total_usd,
+     note = "Phase-1A (<USD 20k) validates passive PIC, Benes routing, 2-photon HOM, and Bell/CHSH; Phase-1B (+USD 95k) unlocks high-purity independent-source 4-photon fusion & GHZ-3.")
 end

@@ -180,8 +180,8 @@ leaf: 0 = first design (each try spends photons of the node itself); m > 0 = gua
 Base.@kwdef struct Clock; MHz::Float64 = 1000.0; detect::Int = 4; settle::Int = 3; route::Int = 1; links::Int = 8; reads::Int = 8; spare::Int = 10; leaf::Int = 0; boosted::Bool = false; merges::Int = 0; end
 "The design for real photons: 6 leaves of 3 photons for each link."
 guarded(; spare = 6, leaf = 3, kw...) = Clock(; spare, leaf, kw...)
-"Upgraded PRAMATRA design: Grice 75%-success boosted fusion with 5 GHZ-3 leaves (0 internal leaf merges) or PG-OCS multiplexed resource states (merges = 1)."
-boosted_guarded(; spare = 5, leaf = 3, merges = 1, kw...) = Clock(; spare, leaf, boosted = true, merges, kw...)
+"Upgraded PRAMATRA design: Grice 75%-success boosted fusion (requires PNR detection). Default `merges = spare` (5 merges/link end) models linear-optical GHZ-3 leaf assembly honestly; set `merges = 1` ONLY for deterministic spin-photon / emitter-generated resource states (zero optical factory merges)."
+boosted_guarded(; spare = 5, leaf = 3, merges = spare, kw...) = Clock(; spare, leaf, boosted = true, merges, kw...)
 
 "One control event, 40 bytes. lane, lane2, tile count from 0 (0xffff = none); node ids from 1. phase in rad; dac = phase as a 16-bit fraction of a turn."
 struct Event
@@ -210,11 +210,11 @@ mutable struct Machine{S<:Live,R<:AbstractRNG}
     tl::Vector{Int}; tf::Vector{Int}; tx::Vector{Int}                                 # cycle from which the lane's node, its left-over phase phi, and its flip x are known
     lfree::Vector{Int}; rfree::Vector{Int}; cbit::Vector{Int}; tbit::Vector{Int}
     nodes::Int; links::Int; tries::Int; reads::Int; steps::Int; weight::Float64; logp::Float64; short::Int; id::Dict{Int,Int}
-    deg::Vector{Int}; spent::Vector{Int}; photons::Int; z::Noise; lost::Int; born::Vector{Int}                                # links and link photons of the lane's present node; photons of all nodes read so far
+    deg::Vector{Int}; spent::Vector{Int}; photons::Int; ancilla_photons::Int; z::Noise; lost::Int; born::Vector{Int}                                # links and link photons of the lane's present node; photons of all nodes read so far
 end
 function Machine(n, nc, t, rng, c, M, trace, z = Noise())
     s = Live(n); m = Machine(s, t, rng, c, M, trace, Event[], [copy(I2) for _ in 1:n], [Float64[] for _ in 1:n], fill(false, n), fill(true, n), zeros(Int, n), zeros(Int, n), zeros(n), zeros(Int, n), zeros(Int, n),
-        zeros(Int, n), zeros(Int, n), zeros(Int, n), zeros(Int, c.links), zeros(Int, c.reads), zeros(Int, nc), zeros(Int, nc), 0, 0, 0, 0, 0, 1.0, 0.0, 0, Dict{Int,Int}(), zeros(Int, n), zeros(Int, n), 0, z, 0, zeros(Int, n))
+        zeros(Int, n), zeros(Int, n), zeros(Int, n), zeros(Int, c.links), zeros(Int, c.reads), zeros(Int, nc), zeros(Int, nc), 0, 0, 0, 0, 0, 1.0, 0.0, 0, Dict{Int,Int}(), zeros(Int, n), zeros(Int, n), 0, 0, z, 0, zeros(Int, n))
     for q in 1:n; restart!(m, q, 0); end; m
 end
 emit!(m, cyc, type; lane = 0, lane2 = 0, node = 0, node2 = 0, tile = 0, try_ = 0, phase = 0.0, result = 0) =
@@ -278,7 +278,7 @@ end
 signs(m) = (u = rand(m.rng) < oddsign(m.z, m.c.spare); v = rand(m.rng) < oddsign(m.z, m.c.spare); [(-1.0)^(a * u + b * v) for a in 0:1, b in 0:1])
 "The same with guarded leaves: all pairs at once. Writes the control signals of every leaf."
 function leaves!(m, q, r, na, nb, start, W)
-    c = m.c; g = leaf_link(m.rng, m.t, W, c.spare, c.leaf, m.z; detect = c.detect, settle = c.settle, fusion_photons = c.boosted ? 4 : 2, merges_per_link = c.merges); m.links += 1; m.tries += c.spare; m.weight *= g.weight; g.status === :lost && (m.lost += 1); g.status === :short && (m.short += 1)
+    c = m.c; g = leaf_link(m.rng, m.t, W, c.spare, c.leaf, m.z; detect = c.detect, settle = c.settle, fusion_photons = c.boosted ? 4 : 2, merges_per_link = c.merges); m.links += 1; m.tries += c.spare; c.boosted && (m.ancilla_photons += 2 * c.spare); m.weight *= g.weight; g.status === :lost && (m.lost += 1); g.status === :short && (m.short += 1)
     ts = map(1:c.spare) do _; jj = argmin(m.lfree); tt = max(start, m.lfree[jj]); m.lfree[jj] = tt + 1; (tt, jj); end; td = maximum(first, ts) + c.detect; t_end = td + c.detect
     leaf(l, parent, t) = (m.nodes += 1; emit!(m, t, NODE; lane = l, node = m.nodes, try_ = c.leaf); emit!(m, t, BOND; lane = l, node = m.nodes, node2 = parent); m.nodes)
     turn = 0
@@ -375,7 +375,7 @@ function run_clocked(pl::Plan, t::Tiles = ideal_tiles(); clock = Clock(), M = 0,
         for q in pl.flush[k]; m.alive[q] && flush!(m, q); end; foreach(done!, pl.ends[k])
     end
     foreach(done!, pl.idle); ev = m.ev; trace && sizes!(ev, clock); trace && sort!(ev; by = e -> e.cycle, alg = MergeSort); last_ = maximum(m.tx; init = 0)
-    (bits = bits, cbits = copy(m.cbit), logp = m.logp, ids = m.id, events = ev, stats = (cycles = last_, steps = m.steps, nodes = m.nodes, links = m.links, tries = m.tries, reads = m.reads, peak_lanes = m.s.peak, short = m.short, lost = m.lost, ok = m.short == 0 && m.lost == 0, photons = m.photons, weight = m.weight, dropped = m.s.dropped))
+    (bits = bits, cbits = copy(m.cbit), logp = m.logp, ids = m.id, events = ev, stats = (cycles = last_, steps = m.steps, nodes = m.nodes, links = m.links, tries = m.tries, reads = m.reads, peak_lanes = m.s.peak, short = m.short, lost = m.lost, ok = m.short == 0 && m.lost == 0, photons = m.photons, ancilla_photons = m.ancilla_photons, total_photons = m.photons + m.ancilla_photons, weight = m.weight, dropped = m.s.dropped))
 end
 "Largest number of lanes alive at one time (from the plan alone)."
 function live_width(pl::Plan)

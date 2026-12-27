@@ -4,12 +4,12 @@
 include(joinpath(@__DIR__, "105_shor.jl")); include(joinpath(@__DIR__, "..", "src", "qpu44.jl"))      # 105 brings 99_qpuclock, qpuopt and tiletune
 const LAD = joinpath(EX, "ladder"); const G = Grid(4, 4)
 lad(f) = read(joinpath(LAD, f), String)
-"Readout counts of `shots` runs of a QASM file on the 4x4 grid (mode = :greedy, :lookahead, or :pgocs) with clock `c`."
-function on_grid(src, t, z, shots; seed0 = 0, mode::Symbol = :greedy, c = guarded(spare = 10, leaf = 4))
+"Readout counts of `shots` runs of a QASM file on the 4x4 grid (mode = :greedy, :lookahead, or :pgocs) with clock `c`. Set `cancel = false` for identity-chain benchmarks (`bench_src`) so `cz; cz` pairs are not optimized away."
+function on_grid(src, t, z, shots; seed0 = 0, mode::Symbol = :greedy, c = guarded(spare = 10, leaf = 4), cancel::Bool = true)
     if mode === :pgocs
         pl = qasm_plan(src); info = (swaps = 0, two_qubit = count(o -> o.kind === :cz, pl.ops))
     else
-        r = mode === :lookahead ? route_qasm_opt(src, G) : route_qasm(src, G)
+        r = mode === :lookahead ? route_qasm_opt(src, G; cancel) : route_qasm(src, G)
         pl = qasm_plan(r.qasm); isempty(grid_violations(pl, G)) || error("routing left a controlled sign between sites that are not neighbours"); info = r.info
     end
     h = Dict{Vector{Int},Int}(); kept = 0
@@ -39,9 +39,10 @@ function main44(N)
     cases = [
         ("no errors (FDTD tiles, V = 1)", T1, Noise(), :greedy, guarded(spare = 10, leaf = 4)),
         ("v1 grid target: loss 2 %, merge 3e-4", tiles_from(L.F, B; g, vis = 1 - 6e-4), Noise(loss = 0.02, storage = 1e-5, merge = 3e-4), :greedy, guarded(spare = 10, leaf = 4)),
-        ("v2 grid lookahead + boosted: loss 2 %, m 0.0025", TB_v995, Noise(loss = 0.02, storage = 1e-5, merge = 0.0025), :lookahead, boosted_guarded(spare = 5, leaf = 3, merges = 1)),
-        ("v2 PG-OCS all-to-all + boosted: loss 2 %, m 0.0025", TB_v995, Noise(loss = 0.02, storage = 1e-5, merge = 0.0025), :pgocs, boosted_guarded(spare = 5, leaf = 3, merges = 1)),
-        ("v2 PG-OCS all-to-all + boosted: loss 2 %, m 3e-4", TB_tgt, Noise(loss = 0.02, storage = 1e-5, merge = 3e-4), :pgocs, boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 grid lookahead + boosted+emit: loss 2 %, m 0.0025", TB_v995, Noise(loss = 0.02, storage = 1e-5, merge = 0.0025), :lookahead, boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 PG-OCS + boosted+GHZ3 (5m): loss 2 %, m 0.0025", TB_v995, Noise(loss = 0.02, storage = 1e-5, merge = 0.0025), :pgocs, boosted_guarded(spare = 5, leaf = 3, merges = 5)),
+        ("v2 PG-OCS + boosted+emit (1m): loss 2 %, m 0.0025", TB_v995, Noise(loss = 0.02, storage = 1e-5, merge = 0.0025), :pgocs, boosted_guarded(spare = 5, leaf = 3, merges = 1)),
+        ("v2 PG-OCS + boosted+emit (1m): loss 2 %, m 3e-4", TB_tgt, Noise(loss = 0.02, storage = 1e-5, merge = 3e-4), :pgocs, boosted_guarded(spare = 5, leaf = 3, merges = 1)),
         ("today: loss 10 %, merge 0.0078", T, Noise(loss = 0.10, storage = 1e-5, merge = 0.0078), :greedy, guarded(spare = 10, leaf = 4)),
         ("errors on: loss 2 %, merge 0.05", T, Noise(loss = 0.02, storage = 1e-5, merge = 0.05), :greedy, guarded(spare = 10, leaf = 4)),
     ]
@@ -55,7 +56,7 @@ function main44(N)
         c4 = on_grid(lad("code422.qasm"), t, z, N; mode, c = ck); ok_(b) = b[5] == 0 && b[6] == 0 && iseven(sum(b[1:4])); n4 = sum(values(c4.h); init = 0); kk = sum((ok_(b) ? v : 0) for (b, v) in c4.h; init = 0)
         bad = sum((ok_(b) && (b[1] != b[2] || b[1] != b[3]) ? v : 0) for (b, v) in c4.h; init = 0)
         say(@sprintf("   [[4,2,2]]           checks pass in %.1f %% of %d runs; logical error among them %.4f (%d swaps)", n4 == 0 ? 0 : 100kk / n4, n4, kk == 0 ? NaN : bad / kk, c4.info.swaps)); R["code"] = [kk / max(n4, 1), bad / max(kk, 1), n4, c4.info.swaps]
-        sv = [(b = on_grid(bench_src(n), t, z, N; mode, c = ck); m = sum(values(b.h); init = 0); m == 0 ? NaN : get(b.h, [0, 0], 0) / m) for n in (1, 2, 4, 8)]
+        sv = [(b = on_grid(bench_src(n), t, z, N; mode, c = ck, cancel = false); m = sum(values(b.h); init = 0); m == 0 ? NaN : get(b.h, [0, 0], 0) / m) for n in (1, 2, 4, 8)]
         say("   link benchmark      survival after 2, 4, 8, 16 controlled signs: " * join([@sprintf("%.4f", s) for s in sv], ", ")); R["bench"] = sv
         J[name] = R
     end
@@ -63,12 +64,14 @@ function main44(N)
     s21_g = route_qasm(s21_src, G); s21_o = route_qasm_opt(s21_src, G)
     say("== Shor for 21 routing onto 4x4: greedy $(s21_g.info.swaps) swaps ($(s21_g.info.two_qubit) 2q) -> lookahead $(s21_o.info.swaps) swaps ($(s21_o.info.two_qubit) 2q) -> PG-OCS 0 swaps (20 2q)")
     J["shor21_routing"] = OCSCAD.obj("greedy_swaps" => s21_g.info.swaps, "greedy_2q" => s21_g.info.two_qubit, "lookahead_swaps" => s21_o.info.swaps, "lookahead_2q" => s21_o.info.two_qubit, "pgocs_swaps" => 0, "pgocs_2q" => 20)
-    b20 = bom_20k(); sq = sinai_qrng_spec()
+    b20 = bom_20k(); b4p = bom_4photon_upgrade(); sq = sinai_qrng_spec()
     J["bom20k"] = OCSCAD.obj("total_usd" => b20.total_usd, "budget_usd" => b20.budget_usd, "margin_usd" => b20.margin_usd, "wavelength_nm" => b20.wavelength_nm,
-        "eta" => b20.system_transmission, "two_fold_Hz" => b20.two_fold_Hz, "four_fold_pulsed_Hz" => b20.four_fold_pulsed_Hz,
+        "scope" => b20.scope, "eta" => b20.system_transmission, "two_fold_Hz" => b20.two_fold_Hz, "four_fold_pulsed_Hz" => b20.four_fold_pulsed_Hz,
         "items" => [OCSCAD.obj("subsystem" => x.subsystem, "part" => x.part, "vendor" => x.vendor, "qty" => x.qty, "unit_usd" => x.unit_usd, "total_usd" => x.total_usd) for x in b20.items])
+    J["bom_4photon_upgrade"] = OCSCAD.obj("upgrade_usd" => b4p.upgrade_usd, "cumulative_usd" => b4p.cumulative_usd, "note" => b4p.note,
+        "items" => [OCSCAD.obj("subsystem" => x.subsystem, "part" => x.part, "vendor" => x.vendor, "qty" => x.qty, "unit_usd" => x.unit_usd, "total_usd" => x.total_usd) for x in b4p.items])
     J["sinai_qrng"] = OCSCAD.obj("geometry" => sq.geometry, "platform" => sq.platform, "min_entropy" => sq.min_entropy_bits_per_symbol, "rate_gbps" => sq.rate_gbps, "energy_pj_per_bit" => sq.energy_pj_per_bit)
-    say("== <20k USD 4x4 PRAMATRA prototype BOM: \$$(b20.total_usd) USD (margin \$$(b20.margin_usd)), 810 nm SiN + room-T Si-SPAD, eta=$(round(b20.system_transmission; digits=3)), 2-fold=$(round(Int, b20.two_fold_Hz)) Hz, 4-fold=$(round(b20.four_fold_pulsed_Hz; digits=1)) Hz")
+    say("== Phase-1A (<20k USD) 810 nm SiN 2-photon prototype BOM: \$$(b20.total_usd) USD (margin \$$(b20.margin_usd)), 4x 62%-QE Si-SPAD, eta=$(round(b20.system_transmission; digits=3)), 2-fold=$(round(Int, b20.two_fold_Hz)) Hz; Phase-1B 4-photon sub-ps upgrade: +\$$(b4p.upgrade_usd) USD (cumulative \$$(b4p.cumulative_usd) USD)")
     write(joinpath(PRA, "qpu44.txt"), String(take!(io))); write(joinpath(PRA, "qpu44.json"), OCSCAD.json_string(J))
 end
 main44(something(tryparse(Int, ARGS99[1]), 1500))

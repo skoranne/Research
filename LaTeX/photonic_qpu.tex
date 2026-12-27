@@ -124,10 +124,10 @@
 \newcommand{\MatchedBump}{1.214}
 \newcommand{\MatchedF}{0.999746}
 \newcommand{\MatchedTileF}{0.999869}
-\newcommand{\SinLfifty}{1.729}
-\newcommand{\SinLhundred}{10.446}
-\newcommand{\SinBump}{0.100}
-\newcommand{\SinF}{0.954455}
+\newcommand{\SinLfifty}{2.982}
+\newcommand{\SinLhundred}{11.687}
+\newcommand{\SinBump}{1.067}
+\newcommand{\SinF}{0.999690}
 
 % ==============================================================================
 \begin{document}
@@ -167,11 +167,11 @@ Companion Photonic Subsystems: Palomar $\PG(2,q)$ OCS (\code{pg\_ocs.tex}) \& Si
 \vfill
 \begin{tcolorbox}[colback=pramsoft,colframe=pramdeep,boxrule=0.8pt,width=0.92\textwidth]
 \small\centering
-\textbf{Verified Engineering Baseline (December 2026 --- Monograph Edition v3.0)}\\[4pt]
-Full $5.0\times5.0\,\mathrm{mm}$ Binary GDSII ($810$\,nm $\SiN$ \& $1310$\,nm SOI: $0$ KLayout DRC, $0$ LVS, $6/6$ planted faults)\\
+\textbf{Verified Engineering Baseline (December 2026 --- Monograph Edition v3.1)}\\[4pt]
+Pure-Julia $5.0\times5.0\,\mathrm{mm}$ Binary GDSII ($810$\,nm $\SiN$ \& $1310$\,nm SOI: $0$ KLayout DRC, $0$ LVS, $R_{\min}\ge29/34\um$, $7/7$ faults)\\
 348-File / 7-Corpus OpenQASM Regression vs.\ Live MINSPM QCS: \textbf{284 AGREE, 0 DIFFER} (up to 500 qubits)\\
-2,000-Shot FDTD 16-bit DAC Statistical Adherence: \textbf{11/11 circuits pass $\chi^2$ ($p \in [0.31, 1.00]$), $F_c \ge 0.9978$}\\
-Unit \& Mutation Verification: \textbf{2,256/2,256 tests pass}, \textbf{387/387 unique mutations}, \textbf{100\% killed}
+2,000-Shot Real 2D FDTD ($h=0.02\um$) 16-bit DAC Audit: \textbf{11/11 circuits pass, Shor-21 $p=0.931, F_c=0.99984$, 0 leakage}\\
+Unit \& Mutation Verification: \textbf{2,275/2,275 PRAMATRA tests pass}, \textbf{19/19 \code{qpu\_bch}+\code{qpu44} mutations killed}
 \end{tcolorbox}
 \vspace{0.6cm}
 {\large December 2026}

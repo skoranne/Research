@@ -44,7 +44,7 @@ PRAMATRA~v2 implements \textbf{guarded leaves} (\code{src/qpuleaf.jl}), adapted 
 \begin{equation}
   \sum_{a,b\in\{0,1\}} (-1)^{Aa + ab + bB + s a + t b} = 2\,(-1)^{(A+s)(B+t)} \propto \CZ_{A,B}\, Z_A^{\pi t}\, Z_B^{\pi s}.
 \end{equation}
-If a photon is lost before the final leaf photon, that pair is immediately cut off in $Z$ (\code{GONE} event) and the controller promotes the next successful leaf pair!
+If a photon is lost before the final leaf photon, that pair is immediately cut off in $Z$ (\code{GONE} event, accounting for actual elapsed storage delay $w + \text{broke}\cdot t_{\text{det}}$) and the controller promotes the next successful leaf pair! If \emph{either} of the two final equatorial leaf photons is lost, \emph{both} parent ends suffer unknown $Z$-sign corruption (giving exact final-photon link survival factor $(1-\varepsilon)^2$ in both \code{src/qpuleaf.jl} and \code{src/qpuqec.jl}).
 \end{itemize}
 
 \section{Hardware Noise Model and Merge-Error Amplification}
@@ -53,8 +53,9 @@ Physical imperfections are modeled in \code{QPUClock.Noise(loss, storage, merge)
   p_{\text{gone}}(\Delta c) = 1 - (1 - \varepsilon_{\text{loss}})(1 - \varepsilon_{\text{storage}})^{\Delta c}, \qquad
   p_{\text{odd}}(M_{\text{merges}}) = \frac{1 - (1 - 2m)^{M_{\text{merges}}}}{2},
 \end{equation}
-where $\Delta c$ is the cycle storage delay, $m \approx (1 - V)/2$ is the unseen $Z$-sign error probability per two-photon fusion/merge at HOM visibility $V$, and $M_{\text{merges}}$ is the number of live unheralded merges required to assemble each link end. Crucially:
+where $\Delta c$ is the cycle storage delay, $m \approx (1 - V)/2$ is the unseen $Z$-sign error probability per two-photon fusion/merge at HOM visibility $V$, and $M_{\text{merges}}$ is the number of unheralded merges whose phase errors propagate onto each link end. Crucially, \textbf{offline linear-optical heralding removes probabilistic failure and photon loss, NOT unheralded HOM sign errors}:
 \begin{itemize}[nosep]
-\item In \textbf{PRAMATRA~v1} (serial unboosted $k=10, m_\ell=4$), $M_{\text{merges}} = k + m_\ell - 1 = \mathbf{13}$ per link end ($78$ merges per data qubit per QEC round!), multiplying $m = 2.5\times10^{-3}$ ($V=0.995$) into a catastrophic $p_{\text{odd}} \approx 3.1\,\%$ per link end!
-\item In \textbf{PRAMATRA~v2} (Grice 75\,\% boosted fusion fed by pre-heralded resource states multiplexed through our Palomar-class PG-OCS), $M_{\text{merges}} = \mathbf{1}$ live merge per link end, slashing effective sign error by $13\times$, rescuing Shor-21 at $V=0.995$, and pushing the surface-code threshold $15\times$ rightward (Chapters~\ref{ch:shor} and~\ref{ch:qec}).
+\item In \textbf{PRAMATRA~v1} (unboosted $k=10, m_\ell=4$ linear-optical assembly), $M_{\text{merges}} = k + m_\ell - 1 = \mathbf{13}$ per link end, multiplying $m = 2.5\times10^{-3}$ ($V=0.995$) into $p_{\text{odd}} \approx 3.1\,\%$ per link end!
+\item In \textbf{PRAMATRA~v2 with linear-optical GHZ-3 assembly} (Grice 75\,\% PNR fusion, $k=5, m_\ell=3$), assembling the $k=5$ guarded leaves onto each parent node still entails $M_{\text{merges}} = \mathbf{5}$ merges per link end, requiring $m \lesssim 6\text{--}8\times10^{-4}$ ($V \gtrsim 0.9985$) for surface-code QEC and $m \le 3\times10^{-4}$ for Shor-21.
+\item In \textbf{PRAMATRA~v2 with deterministic spin-photon / quantum-emitter resource states} (e.g., semiconductor quantum-dot or atom--cavity deterministic guarded-leaf emitters~\cite{fbqc}), the parent + guarded-leaf state is emitted directly with zero internal fusion merges, leaving only $M_{\text{merges}} = \mathbf{1}$ live fusion per link end --- rescuing Shor-21 at $V=0.995$ and pushing the surface-code sign-error threshold to $m \approx 3.0\text{--}3.5\times10^{-3}$ (Chapters~\ref{ch:shor} and~\ref{ch:qec}).
 \end{itemize}

@@ -54,6 +54,11 @@ end
     @test loss_budget_arch(:grid_today; role = :link).total < loss_budget_arch(:grid_today; role = :read).total
     sq = sinai_qrng_spec(); @test sq.min_entropy_bits_per_symbol > 3.0 && sq.rate_gbps >= 10.0
     b = bom_20k(); @test b.total_usd < 20_000 && b.margin_usd > 0 && b.four_fold_pulsed_Hz > 10.0
+    b4 = bom_4photon_upgrade(); @test b4.upgrade_usd > 50_000 && b4.cumulative_usd == b4.upgrade_usd + b.total_usd
+    # Verify route_qasm_opt(; cancel = false) preserves identity-chain benchmarks (`cz; cz`)
+    chain_src = "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\nh q[1];\ncz q[0],q[1];\ncz q[0],q[1];\nh q[0];\nh q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\n"
+    @test route_qasm_opt(chain_src, G44; cancel = false).info.two_qubit == 2
+    @test route_qasm_opt(chain_src, G44; cancel = true).info.two_qubit == 0
 end
 @testset "bitvector BP+OSD-2, min-cut partition, heralded/distilled seams" begin
     Q = QPUQEC
@@ -64,6 +69,12 @@ end
     @test all(k -> count(==(k), p1) <= 16, 1:maximum(p1))
     s0 = Q.seam_links(b72, p0); s1 = Q.seam_links(b72, p1)
     @test sum(s1.data) + sum(s1.xcheck) <= sum(s0.data) + sum(s0.xcheck)
+    # Distillation includes local bilateral gate noise floor (cannot beat 2*p_local*(1-p_local)!)
+    @test Q.distilled_sign(0.0028, 0.0) < 1e-5
+    @test 1.8e-4 < Q.distilled_sign(0.0028, 1e-4) < 3e-4
+    @test Q.distilled_sign(0.0028, 0.0025) > 0.0049
+    # Exact (1-eps)^2 final-photon survival in guarded_link (losing either final equatorial leaf corrupts both ends)
+    @test Q.guarded_link(0.05; k = 10, m = 4) < (1 - 0.05)^2 + 1e-12
     # Heralded & distilled optical seams rescue [[72,12,6]] and [[144,12,12]] runs without OOM!
     f_dir = Q.logical_failure_noisy(b72, 0.01, 1e-4; N = 150, k = 10, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :direct, osd = 2)
     f_dist = Q.logical_failure_noisy(b72, 0.01, 1e-4; N = 150, k = 10, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :distilled, osd = 2)

@@ -32,20 +32,25 @@
    phase 1/3, 4 bits   distance 0.490 to exact, readout 5 or 6 in 66.7 % (exact 85.7 %), 5 swaps, 3 runs kept
    [[4,2,2]]           checks pass in 64.7 % of 17 runs; logical error among them 0.0000 (5 swaps)
    link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9674, 0.9550, 0.8981, 0.7964
-== v2 grid lookahead + boosted: loss 2 %, m 0.0025
+== v2 grid lookahead + boosted+emit: loss 2 %, m 0.0025
    CHSH                2.664 +- 0.100 (bound 2, ideal 2.828), 890 runs kept of 1200 per setting
    phase 1/3, 4 bits   distance 0.969 to exact, readout 5 or 6 in 0.0 % (exact 85.7 %), 4 swaps, 2 runs kept
    [[4,2,2]]           checks pass in 61.1 % of 36 runs; logical error among them 0.0000 (4 swaps)
-   link benchmark      survival after 2, 4, 8, 16 controlled signs: 1.0000, 1.0000, 1.0000, 1.0000
-== v2 PG-OCS all-to-all + boosted: loss 2 %, m 0.0025
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9784, 0.9520, 0.8684, 0.7600
+== v2 PG-OCS + boosted+GHZ3 (5m): loss 2 %, m 0.0025
+   CHSH                2.434 +- 0.106 (bound 2, ideal 2.828), 890 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.721 to exact, readout 5 or 6 in 17.4 % (exact 85.7 %), 0 swaps, 23 runs kept
+   [[4,2,2]]           checks pass in 53.3 % of 259 runs; logical error among them 0.0000 (0 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9180, 0.8607, 0.6857, 0.5100
+== v2 PG-OCS + boosted+emit (1m): loss 2 %, m 0.0025
    CHSH                2.664 +- 0.100 (bound 2, ideal 2.828), 890 runs kept of 1200 per setting
    phase 1/3, 4 bits   distance 0.377 to exact, readout 5 or 6 in 52.2 % (exact 85.7 %), 0 swaps, 23 runs kept
-   [[4,2,2]]           checks pass in 80.4 % of 260 runs; logical error among them 0.0000 (0 swaps)
+   [[4,2,2]]           checks pass in 80.3 % of 259 runs; logical error among them 0.0000 (0 swaps)
    link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9784, 0.9520, 0.8684, 0.7600
-== v2 PG-OCS all-to-all + boosted: loss 2 %, m 3e-4
+== v2 PG-OCS + boosted+emit (1m): loss 2 %, m 3e-4
    CHSH                2.754 +- 0.097 (bound 2, ideal 2.828), 889 runs kept of 1200 per setting
    phase 1/3, 4 bits   distance 0.187 to exact, readout 5 or 6 in 82.6 % (exact 85.7 %), 0 swaps, 23 runs kept
-   [[4,2,2]]           checks pass in 97.7 % of 261 runs; logical error among them 0.0000 (0 swaps)
+   [[4,2,2]]           checks pass in 97.7 % of 260 runs; logical error among them 0.0000 (0 swaps)
    link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9968, 0.9928, 0.9765, 0.9802
 == today: loss 10 %, merge 0.0078
    CHSH                1.356 +- 0.263 (bound 2, ideal 2.828), 205 runs kept of 1200 per setting
@@ -58,4 +63,4 @@
    [[4,2,2]]           checks pass in 11.8 % of 17 runs; logical error among them 0.5000 (5 swaps)
    link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.2606, 0.2424, 0.2644, 0.2156
 == Shor for 21 routing onto 4x4: greedy 8 swaps (44 2q) -> lookahead 3 swaps (29 2q) -> PG-OCS 0 swaps (20 2q)
-== <20k USD 4x4 PRAMATRA prototype BOM: $19100 USD (margin $900), 810 nm SiN + room-T Si-SPAD, eta=0.345, 2-fold=23758 Hz, 4-fold=112.9 Hz
+== Phase-1A (<20k USD) 810 nm SiN 2-photon prototype BOM: $19350 USD (margin $650), 4x 62%-QE Si-SPAD, eta=0.345, 2-fold=23758 Hz; Phase-1B 4-photon sub-ps upgrade: +$95000 USD (cumulative $114350 USD)

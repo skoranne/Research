@@ -10,7 +10,7 @@ fmt(f, N) = (w = wilson(round(Int, f * N), N); @sprintf("%.4f [%.4f, %.4f]", f, 
 lanes(c) = length(c) + size(c.HX, 1) + size(c.HZ, 1)
 function main(N)
     io = IOBuffer(); say(x) = (println(x); println(io, x); flush(stdout)); J = Dict{String,Any}(); K = 10
-    say("== A. share of sign errors that must be flagged (v1, 13 merges/link) vs v2 boosted+OCS (1 merge/link); surface d = 3 | 5 | 7, loss 1 %, OSD-2")
+    say("== A. share of sign errors that must be flagged (v1, 13 merges/link) vs v2 boosted+emitter (1 merge/link); surface d = 3 | 5 | 7, loss 1 %, OSD-2")
     A = Any[]
     for mg in (0.0025, 0.0078), f in (0.0, 0.5, 0.8, 0.95)
         r1 = [logical_failure_noisy(surface(d), 0.01, mg; N = N ÷ 2, k = K, flag = f, osd = 2) for d in (3, 5, 7)]
@@ -58,16 +58,20 @@ function main(N)
             "share_bfs" => sh0, "share" => sh1, "fail_one" => f_one, "fail_direct" => f_dir, "fail_heralded" => f_her, "fail_distilled" => f_dist, "N" => n0))
     end; J["codes"] = C
 
-    say("== D. v2 Boosted 75% Fusion + PG-OCS Multiplexed Resource States (k=5, m=3, merges=1) + Distilled Optical Links at V=0.995 (merge=0.0025), loss 1 %")
+    say("== D. v2 Boosted 75% PNR Fusion + Deterministic Emitter (k=5, m=3, merges=1) at V=0.995 (merge=0.0025), loss 1 %: Heralded PG-OCS vs 2-to-1 Distilled (note: distillation is local-gate-limited at V=0.995!)")
     D = Any[]
     for (nm, c) in [("surface d=5", surface(5)), ("surface d=7", surface(7)), ("surface d=9", surface(9)),
                     ("Fano [[42,6,6]]", fano_bicycle(21, (8, 17), (16, 6); d = 6)),
                     ("bicycle [[72,12,6]]", bicycle(6, 6, 6)), ("bicycle [[144,12,12]]", bicycle(12, 6, 12))]
         p1 = chip_partition_mincut(c); d = max(c.d, 2); n0 = length(c) > 100 ? max(N ÷ 4, 400) : N ÷ 2; k = k_logical(c)
-        f_v2 = logical_failure_noisy(c, 0.01, 0.0025; N = n0, k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1,
-                                     T = d, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :distilled, osd = 2)
-        say(@sprintf("   %-22s (chips=%2d, V=0.995, distilled PG-OCS): block failure = %s (%.2e per logical qubit-round)", nm, maximum(p1), fmt(f_v2, n0), f_v2 / (k * d)))
-        push!(D, OCSCAD.obj("code" => nm, "n" => length(c), "k" => k, "d" => c.d, "chips" => maximum(p1), "fail_v2_distilled" => f_v2, "N" => n0))
+        f_her = logical_failure_noisy(c, 0.01, 0.0025; N = n0, k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1,
+                                      T = d, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :heralded, osd = 2)
+        f_dis = logical_failure_noisy(c, 0.01, 0.0025; N = n0, k = 5, m = 3, p_succ = 0.75, fusion_photons = 4, merges_per_link = 1,
+                                      T = d, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :distilled, osd = 2)
+        say(@sprintf("   %-22s (chips=%2d, V=0.995): heralded=%s (%.2e/lr) | distilled=%s (%.2e/lr)",
+            nm, maximum(p1), fmt(f_her, n0), f_her / (k * d), fmt(f_dis, n0), f_dis / (k * d)))
+        push!(D, OCSCAD.obj("code" => nm, "n" => length(c), "k" => k, "d" => c.d, "chips" => maximum(p1),
+            "fail_v2_heralded" => f_her, "fail_v2_distilled" => f_dis, "N" => n0))
     end; J["v2_today_vis"] = D
 
     write(joinpath(PRA, "scaleout.txt"), String(take!(io))); write(joinpath(PRA, "scaleout.json"), OCSCAD.json_string(J))

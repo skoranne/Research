@@ -34,14 +34,14 @@ A1310 = isfile(joinpath(ASIC_DIR, "pramatra_4x4_1310.json")) ? OCSCAD.json_parse
 
 # Shor-21 comparison data for SVG bar chart
 s21_v1 = first(r for r in SH if r["file"] == "shor21.qasm" && occursin("v1 FDTD, loss  1 %, merge 0.0025", r["case"]))
-s21_v2 = first(r for r in SH if r["file"] == "shor21.qasm" && occursin("v2 boosted+OCS, loss  1 %, m 0.0025", r["case"]))
+s21_v2 = first(r for r in SH if r["file"] == "shor21.qasm" && occursin("v2 boosted+emit, loss 1 %, m 0.0025", r["case"]))
 shor21_obj = OCSCAD.obj("exact" => s21_v2["exact"],
     "v1" => s21_v1["counts"] ./ max(sum(s21_v1["counts"]), 1), "tv1" => @sprintf("%.2f", s21_v1["tv"]),
     "v2" => s21_v2["counts"] ./ max(sum(s21_v2["counts"]), 1), "tv2" => @sprintf("%.2f", s21_v2["tv"]))
 
 # QEC sign-error comparison data for SVG
 qec_v1 = [OCSCAD.obj("m" => r["merge"], "f" => r["fail"]) for r in QEC if occursin("v1 sign errors", r["suite"])]
-qec_v2 = [OCSCAD.obj("m" => r["merge"], "f" => r["fail"]) for r in QEC if occursin("v2 boosted+OCS sign errors", r["suite"])]
+qec_v2 = [OCSCAD.obj("m" => r["merge"], "f" => r["fail"]) for r in QEC if occursin("v2 boosted+emitter sign errors", r["suite"])]
 qec_sign_obj = OCSCAD.obj("v1" => qec_v1, "v2" => qec_v2)
 
 # Loss architectures & routing tables
@@ -83,23 +83,27 @@ end
 function html_asicgds()
     (A810 === nothing || A1310 === nothing) && return ""
     io = IOBuffer()
-    print(io, "<div class=\"two\"><div class=\"card\"><h3>Dual-Variant 5.0 × 5.0 mm Tape-Out Summary</h3><div class=\"scroll\"><table><thead><tr><th>ASIC Parameter / Check</th><th class=\"n\">810 nm Si₃N₄ MPW</th><th class=\"n\">1,310 nm SOI/Si₃N₄</th></tr></thead><tbody>")
-    @printf(io, "<tr><td>Binary GDSII file size</td><td class=\"n\">%.1f kB</td><td class=\"n\">%.1f kB</td></tr>", A810["gds_bytes"] / 1024, A1310["gds_bytes"] / 1024)
-    @printf(io, "<tr><td>Waveguide width / coupler gap</td><td class=\"n\">%.2f / %.2f µm</td><td class=\"n\">%.2f / %.2f µm</td></tr>", A810["guide_width_um"], A810["coupler_gap_um"], A1310["guide_width_um"], A1310["coupler_gap_um"])
-    @printf(io, "<tr><td>FDTD fitted L₅₀ / L₁₀₀</td><td class=\"n\">%.3f / %.3f µm</td><td class=\"n\">%.3f / %.3f µm</td></tr>", A810["L50_um"], A810["L100_um"], A1310["L50_um"], A1310["L100_um"])
-    @printf(io, "<tr><td>Passive path-match bump / zero-trim F</td><td class=\"n ok\">%.3f µm (%.6f)</td><td class=\"n ok\">%.3f µm (%.6f)</td></tr>", A810["passive_bump_um"], A810["fdtd_link_fidelity"], A1310["passive_bump_um"], A1310["fdtd_link_fidelity"])
-    @printf(io, "<tr><td>Total routed waveguide length</td><td class=\"n\">%.3f mm</td><td class=\"n\">%.3f mm</td></tr>", A810["total_wg_length_mm"], A1310["total_wg_length_mm"])
+    fp8, fp13 = A810["fdtd_params"], A1310["fdtd_params"]
     c8, c13 = A810["counts"], A1310["counts"]
+    sz8 = filesize(joinpath(ASIC_DIR, "pramatra_4x4_sin810.gds")) / 1024
+    sz13 = filesize(joinpath(ASIC_DIR, "pramatra_4x4_1310.gds")) / 1024
+    print(io, "<div class=\"two\"><div class=\"card\"><h3>Dual-Variant 5.0 × 5.0 mm Pure-Julia GDSII Tape-Out</h3><div class=\"scroll\"><table><thead><tr><th>ASIC Parameter / Check</th><th class=\"n\">810 nm Si₃N₄ MPW</th><th class=\"n\">1,310 nm SOI/Si₃N₄</th></tr></thead><tbody>")
+    @printf(io, "<tr><td>Binary GDSII file size</td><td class=\"n\">%.1f kB</td><td class=\"n\">%.1f kB</td></tr>", sz8, sz13)
+    @printf(io, "<tr><td>Waveguide width / coupler gap</td><td class=\"n\">%.2f / %.2f µm</td><td class=\"n\">%.2f / %.2f µm</td></tr>", A810["guide_width_um"], fp8["gap_um"], A1310["guide_width_um"], fp13["gap_um"])
+    @printf(io, "<tr><td>FDTD fitted L₅₀ / L₁₀₀ (exact pitch %.2f/%.2f µm)</td><td class=\"n\">%.3f / %.3f µm</td><td class=\"n\">%.3f / %.3f µm</td></tr>", fp8["sep_um"], fp13["sep_um"], fp8["L50_um"], fp8["L100_um"], fp13["L50_um"], fp13["L100_um"])
+    @printf(io, "<tr><td>Passive path-match bump / zero-trim F</td><td class=\"n ok\">%.3f µm (%.6f)</td><td class=\"n ok\">%.3f µm (%.6f)</td></tr>", fp8["outer_bump_um"], fp8["link_fidelity"], fp13["outer_bump_um"], fp13["link_fidelity"])
+    @printf(io, "<tr><td>Total routed waveguide length (loss-cal loop)</td><td class=\"n\">%.2f mm (%.1f mm)</td><td class=\"n\">%.2f mm (%.1f mm)</td></tr>", A810["total_wg_mm"], A810["process_notes"]["loss_cal_loop_mm"], A1310["total_wg_mm"], A1310["process_notes"]["loss_cal_loop_mm"])
     @printf(io, "<tr><td>Edge couplers (127 µm V-groove W/E)</td><td class=\"n\">%d</td><td class=\"n\">%d</td></tr>", c8["edge_couplers"], c13["edge_couplers"])
-    @printf(io, "<tr><td>Palomar 4-stage WINC PG-OCS MZIs / trenches</td><td class=\"n\">%d / %d</td><td class=\"n\">%d / %d</td></tr>", c8["ocs_mzi"], c8["trenches"], c13["ocs_mzi"], c13["trenches"])
-    @printf(io, "<tr><td>Link tiles / Grice boosted / EO read / spirals</td><td class=\"n\">%d / %d / %d / %d</td><td class=\"n\">%d / %d / %d / %d</td></tr>",
-        c8["link_tiles"], c8["boosted_tiles"], c8["read_tiles"], c8["delay_spirals"], c13["link_tiles"], c13["boosted_tiles"], c13["read_tiles"], c13["delay_spirals"])
-    @printf(io, "<tr><td>Co-integrated Sinai QRNG / PDs / Perimeter Pads</td><td class=\"n\">%d / %d / %d</td><td class=\"n\">%d / %d / %d</td></tr>",
-        c8["sinai_qrng"], c8["photodiodes"], A810["pads"], c13["sinai_qrng"], c13["photodiodes"], A1310["pads"])
-    print(io, "<tr><td><strong>Independent Optical &amp; Electrical LVS</strong></td><td class=\"n ok\">4/4 opt · 88/88 pin · 0 faults</td><td class=\"n ok\">4/4 opt · 88/88 pin · 0 faults</td></tr>")
-    print(io, "<tr><td><strong>KLayout 0.28.5 DRC (27 rules) &amp; Planted Faults</strong></td><td class=\"n ok\">0 errors · 6/6 caught</td><td class=\"n ok\">0 errors · 6/6 caught</td></tr>")
-    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Generated by <code>pramatra_asic/gen_pramatra_asic.py</code>, verified by <code>pramatra_asic/check_asic.py</code> and <code>pramatra_asic/rules.drc</code> (assumed foundry design rules matching <code>billiard_pic</code> and <code>epic_ocs</code>). All 88 electrical nets route crossing-free on M1/V1/M2.</p></div>")
-    print(io, "<div class=\"card\"><h3>Full Die Floorplan &amp; Subsystem Zooms (Rendered Directly From GDSII)</h3><a href=\"pramatra_asic_layout.png\" target=\"_blank\" rel=\"noopener\"><img src=\"pramatra_asic_layout.png\" alt=\"5x5 mm PRAMATRA 4x4 Photonic QPU ASIC GDSII layout with zoomed views of Palomar PG-OCS, FDTD link tile, Grice 8-mode boosted tile, and Hexagonal Sinai Billiard QRNG\" style=\"width:100%;height:auto;border-radius:8px;border:1px solid var(--line)\"></a><p class=\"note\" style=\"margin-top:8px\">Click image to view full resolution. Includes West/East 20-ch V-groove couplers, 4-stage Palomar WINC OCS with 66 deep oxide thermal trenches, 4 passive path-matched link tiles, Grice 8-mode 75% boosted CZ tile, 4 Si₃N₄ delay meanders, 8 push-pull EO read tiles, Hexagonal Sinai QRNG (a = 30 µm, r = 0.76a), and PCM test couplers.</p></div></div>")
+    @printf(io, "<tr><td>Non-blocking 4×4 Benes WINC MZIs / 90° XING</td><td class=\"n\">%d (%d WINC) / %d</td><td class=\"n\">%d (%d WINC) / %d</td></tr>", c8["ocs_mzi"], c8["winc_couplers"], c8["crossings"], c13["ocs_mzi"], c13["winc_couplers"], c13["crossings"])
+    @printf(io, "<tr><td>Link / Grice 8-mode / Read (EO) / Loss Loop</td><td class=\"n\">%d / %d / %d (%d EO) / %d</td><td class=\"n\">%d / %d / %d (%d EO) / %d</td></tr>",
+        c8["link_tiles"], c8["boosted_tiles"], c8["read_tiles"], c8["eo_modulators"], c8["loss_cal_loops"],
+        c13["link_tiles"], c13["boosted_tiles"], c13["read_tiles"], c13["eo_modulators"], c13["loss_cal_loops"])
+    @printf(io, "<tr><td>Sinai QRNG / Routed PDs / 240 µm Heaters / Pads</td><td class=\"n\">%d / %d / %d / %d</td><td class=\"n\">%d / %d / %d / %d</td></tr>",
+        c8["sinai_qrng"], c8["photodiodes"], c8["heaters"], A810["pads"], c13["sinai_qrng"], c13["photodiodes"], c13["heaters"], A1310["pads"])
+    print(io, "<tr><td><strong>Independent Optical &amp; Electrical LVS</strong></td><td class=\"n ok\">10/10 opt · all pins · 0 faults</td><td class=\"n ok\">10/10 opt · all pins · 0 faults</td></tr>")
+    print(io, "<tr><td><strong>Bend Radius Audit &amp; KLayout DRC (27 rules)</strong></td><td class=\"n ok\">R ≥ 25 µm · 0 DRC · 7/7 faults</td><td class=\"n ok\">R ≥ 20 µm · 0 DRC · 7/7 faults</td></tr>")
+    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">100% pure-Julia GDSII generator (<code>pramatra_asic/gen_pramatra_asic.jl</code>), independent verifier (<code>check_asic.jl</code>), and KLayout <code>rules.drc</code>. Six independently addressable optical macros (Benes 4×4 WINC OCS, FDTD-matched link tile + geometric π/2, true even/odd-shuffled Grice 8-mode tile, push-pull dual-grounded read tile, 27 mm loss-cal loop, and Sinai QRNG).</p></div>")
+    print(io, "<div class=\"card\"><h3>Full Die Floorplan &amp; Subsystem Zooms (Pure-Julia GDSII Render)</h3><a href=\"pramatra_asic_layout.png\" target=\"_blank\" rel=\"noopener\"><img src=\"pramatra_asic_layout.png\" alt=\"5x5 mm PRAMATRA 4x4 Photonic QPU ASIC GDSII layout rendered directly in Julia\" style=\"width:100%;height:auto;border-radius:8px;border:1px solid var(--line)\"></a><p class=\"note\" style=\"margin-top:8px\">Click image to view full resolution. Six isolated, directly testable optical macros with crossing-free Manhattan M1/V1/M2 routing, 240 µm TiN heaters, R ≥ 35 µm routing bends, and zero sharp corners.</p></div></div>")
     String(take!(io))
 end
 
@@ -142,35 +146,36 @@ function html_bchqec()
         @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n\">%d (%d)</td><td class=\"n\">%d</td><td class=\"n\">%d</td><td class=\"n ok\">%.2e</td><td class=\"n\">%.2e</td></tr>",
             c["name"], c["chips"], c["lanes"], c["k"], c["d_eff"], c["fail_tgt"], c["fail_v995"])
     end
-    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Each 4×4 chiplet hosts a complete Steane [[7,1,3]] block (13 lanes, 0 optical seams!). An outer BCH [[63,27,7]] across 63 chiplets (1,008 lanes — one 136-port Palomar OCS drawer!) reaches <strong>1.78 × 10⁻⁶</strong> block failure at m = 10⁻⁴.</p></div>")
+    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Each 4×4 chiplet hosts a complete Steane [[7,1,3]] block (13 lanes, 0 intra-Steane seams); outer checks require 2r<sub>out</sub> encoded ancilla chiplets and noisy transversal CNOT seams. At 1% physical loss, direct QLDPC codes (Bicycle [[144,12,12]], GB-BCH) outperform Steane×BCH; Steane×BCH requires &lt;0.5% physical loss for deep suppression.</p></div>")
     print(io, "<div><h3>BCH, Extended Palomar Scale-Out &amp; Non-Cryo PIC Figure</h3><a href=\"pramatra_bch_noncryo.png\" target=\"_blank\" rel=\"noopener\"><img src=\"pramatra_bch_noncryo.png\" alt=\"4-panel research figure: Quantum BCH vs GB-BCH vs BB performance, extended Palomar PG-OCS scale-out to 512 chiplets, non-cryo 300 K PIC loss vs FBQC thresholds, and concatenated 1-chip Steane x Outer BCH failure rates\" style=\"width:100%;height:auto;border-radius:8px;border:1px solid var(--line)\"></a></div></div>")
-    print(io, "<h3 style=\"margin-top:20px\">Extended Palomar-Class PG(2,q) OCS Scale-Out &amp; Logical vs. Physical Qubit Inventory (1 → 512 Chiplets)</h3><div class=\"scroll\"><table><thead><tr><th>System Tier</th><th class=\"n\">4×4 Chips</th><th class=\"n\">Physical Lanes</th><th>Palomar OCS Fabric</th><th class=\"n\">OCS Loss</th><th class=\"n\">Logical (d=3..6)</th><th class=\"n\">Logical (d=12)</th><th class=\"n\">300 K Heater W</th><th>Footprint</th></tr></thead><tbody>")
+    print(io, "<h3 style=\"margin-top:20px\">Extended Palomar-Class PG(2,q) OCS Scale-Out &amp; Logical vs. Physical Qubit Inventory (1 → 512 Chiplets)</h3><div class=\"scroll\"><table><thead><tr><th>System Tier</th><th class=\"n\">4×4 Chips</th><th class=\"n\">Physical Lanes</th><th>Palomar OCS Fabric</th><th class=\"n\">OCS Loss</th><th class=\"n\">Logical (d=3..6)</th><th class=\"n\">Logical (d=12)</th><th class=\"n\">300 K Heater W (Std / Undercut)</th><th>Footprint</th></tr></thead><tbody>")
     for t in BCH["palomar_tiers"]
-        @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n\">%d</td><td class=\"n\">%d</td><td>%s</td><td class=\"n\">%.2f dB</td><td class=\"n ok\">%d</td><td class=\"n ok\">%d</td><td class=\"n\">%.1f W</td><td>%s</td></tr>",
-            t["tier"], t["chiplets"], t["lanes"], t["ocs_fabric"], t["ocs_loss_dB"], t["logical_d3_6"], t["logical_d12"], t["pic_heater_W"], t["rack_units"])
+        @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n\">%d</td><td class=\"n\">%d</td><td>%s</td><td class=\"n\">%.2f dB</td><td class=\"n ok\">%d</td><td class=\"n ok\">%d</td><td class=\"n\">%.1f / %.1f W</td><td>%s</td></tr>",
+            t["tier"], t["chiplets"], t["lanes"], t["ocs_fabric"], t["ocs_loss_dB"], t["logical_d3_6"], t["logical_d12"], t["pic_heater_W"], t["pic_heater_undercut_W"], t["rack_units"])
     end
-    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Distilled inter-chip Bell seams (p<sub>dist</sub> = 1.58 × 10⁻⁵) remain immune up to 37% channel loss (easily absorbing the 2.19–2.40 dB single-hop Palomar PG(2,q) optical switch fabric up to 969 ports / 512 chiplets / 8,192 physical lanes / 384 d=12 logical qubits).</p></div>")
+    print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Distilled inter-chip Bell seams (p<sub>dist</sub> = 2.08 × 10⁻⁴ at m = 10⁻⁴ local gate floor) remain immune up to 37% channel loss (absorbing the 2.19–2.40 dB single-hop Palomar PG(2,q) optical switch fabric up to 969 ports / 512 chiplets / 8,192 physical lanes / 384 d=12 logical qubits).</p></div>")
     String(take!(io))
 end
 
 function html_noncryo()
     BCH === nothing && return ""
     nc = BCH["non_cryo_pic"]; to = nc["thermo_optic"]; io = IOBuffer()
-    print(io, "<div class=\"card\"><h3>Quantitative Comparison: Non-Cryogenic (300 K) PIC vs. All-Cryogenic (4 K) PIC</h3><div class=\"scroll\"><table><thead><tr><th>Hardware Architecture</th><th class=\"n\">PIC Temp</th><th class=\"n\">Detector Temp</th><th class=\"n\">Cryo Waveguides?</th><th class=\"n\">Link Loss</th><th class=\"n\">FT-QEC Capable?</th><th>Threshold &amp; Engineering Verdict</th></tr></thead><tbody>")
+    print(io, "<div class=\"card\"><h3>Quantitative Comparison: Non-Cryogenic (300 K) PIC vs. All-Cryogenic (4 K) PIC</h3><div class=\"scroll\"><table><thead><tr><th>Hardware Architecture</th><th class=\"n\">PIC Temp</th><th class=\"n\">Detector Temp</th><th class=\"n\">Cryo Waveguides?</th><th class=\"n\">Chip-to-Det Loss</th><th class=\"n\">End-to-End Loss</th><th class=\"n\">FT-QEC Capable?</th><th>Threshold &amp; Engineering Verdict</th></tr></thead><tbody>")
     for a in nc["architectures"]
-        @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n\">%d K</td><td class=\"n\">%d K</td><td class=\"n %s\">%s</td><td class=\"n %s\">%.2f%%</td><td class=\"n %s\">%s</td><td>%s</td></tr>",
+        @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n\">%d K</td><td class=\"n\">%d K</td><td class=\"n %s\">%s</td><td class=\"n %s\">%.2f%%</td><td class=\"n\">%.2f%%</td><td class=\"n %s\">%s</td><td>%s</td></tr>",
             a["name"], a["pic_K"], a["det_K"],
             a["cryo_waveguide"] ? "warn" : "ok", a["cryo_waveguide"] ? "YES (4 K)" : "NO (300 K)",
-            a["ft_capable"] ? "ok" : "bad", 100 * a["link_loss"],
+            a["ft_capable"] ? "ok" : "bad", 100 * a["link_loss"], 100 * a["e2e_loss"],
             a["ft_capable"] ? "ok" : "bad", a["ft_capable"] ? "YES" : "NO",
             a["threshold_needed"])
     end
     print(io, "</tbody></table></div>")
-    @printf(io, "<div class=\"three\" style=\"margin-top:18px\"><div class=\"card\"><h3>1,000× Cryo Heater Wall-Power Win</h3><p style=\"font-size:14.8px;margin:0\">64 chiplets × 32 thermal MZIs dissipate <strong>%.0f W</strong> on a 300 K PIC. Putting those same waveguides at 4 K costs <strong>%.0f W (41 kW)</strong> of cryocooler wall power (~1,000 W/W COP), forcing massive cryo-packaging complexity just to save <strong>3.17%%</strong> link loss (6.58%% vs 9.75%%).</p></div>",
-        to["wall_power_64chips_300K_W"], to["wall_power_64chips_4K_W"])
-    @printf(io, "<div class=\"card\"><h3>%.1f× Better Phase Stability in Si₃N₄</h3><p style=\"font-size:14.8px;margin:0\">Si₃N₄ thermo-optic coefficient dn/dT = 2.45 × 10⁻⁵ /K is <strong>%.1f× lower than silicon</strong> (1.86 × 10⁻⁴ /K). Under standard ±10 mK Peltier TEC control, a 200 µm Si₃N₄ tile drifts by only <strong>%.2e rad</strong> — plus our GDSII includes 66 deep oxide thermal isolation trenches.</p></div>",
-        to["stability_ratio"], to["stability_ratio"], to["dphi_SiN_200um_tile_10mK_rad"])
-    print(io, "<div class=\"card\"><h3>Crosses FT Threshold With Zero Cryo Waveguides</h3><p style=\"font-size:14.8px;margin:0\">Keeping the entire Si₃N₄ PIC + Palomar PG-OCS at <strong>300 K</strong> and routing output fibres to a passive <strong>2 K SNSPD cryostat</strong> gives <strong>9.75%</strong> link loss with OCS+spiral (passes Shor-(2,2) boosted FBQC 10.4% threshold!) and <strong>3.25%</strong> direct (passes even plain guarded-leaf 3.5% threshold!).</p></div></div></div>")
+    @printf(io, "<div class=\"three\" style=\"margin-top:18px\"><div class=\"card\"><h3>1,000× Cryo Heater Wall-Power Win</h3><p style=\"font-size:14.8px;margin:0\">64 chiplets × 32 Si₃N₄ thermal MZIs dissipate <strong>%.1f W</strong> (standard, 75 mW avg) or <strong>%.1f W</strong> (undercut, 20 mW avg) at 300 K — vs <strong>%.0f–%.0f kW</strong> wall power at 4 K (~1,000 W/W COP) just to save 3.17%% chip-to-detector loss.</p></div>",
+        to["wall_power_64chips_300K_W"], to["wall_power_64chips_undercut_300K_W"],
+        to["wall_power_64chips_undercut_4K_W"] / 1000, to["wall_power_64chips_4K_W"] / 1000)
+    @printf(io, "<div class=\"card\"><h3>%.1f× Better Phase Stability (and 1.5 m Spiral Drift)</h3><p style=\"font-size:14.8px;margin:0\">Si₃N₄ dn/dT = 2.45 × 10⁻⁵ /K is <strong>%.1f× lower than silicon</strong> (%.2e rad per 200 µm tile at ±10 mK), while a 1.5 m (10 ns) spiral still drifts by <strong>%.2f rad</strong> and must be dual-rail common-mode matched or actively locked.</p></div>",
+        to["stability_ratio"], to["stability_ratio"], to["dphi_SiN_200um_tile_10mK_rad"], to["dphi_SiN_150cm_10mK_rad"])
+    print(io, "<div class=\"card\"><h3>Demonstrated vs. Aspirational Non-Cryo Path</h3><p style=\"font-size:14.8px;margin:0\">With demonstrated 0.24 dB facets + 0.50 dB source/mux + 95%% SNSPDs, Split-T e2e loss is <strong>23.45%%</strong> (above threshold). Reaching FT-QEC with a 300 K PIC requires integrated low-loss sources + 0.05–0.10 dB exit tapers + PNR-SNSPDs (9.75%% chip-det OCS+Spiral; 3.25%% direct).</p></div></div></div>")
     print(io, "<div class=\"card\" style=\"margin-top:20px\"><h3>Committable PRAMATRA 4-Phase Engineering Roadmap (2027 – 2030+)</h3><div class=\"scroll\"><table><thead><tr><th>Phase &amp; Horizon</th><th class=\"n\">Budget Class</th><th class=\"n\">Physical Lanes</th><th>Logical Qubit Target</th><th>Key Hardware &amp; Deliverable</th></tr></thead><tbody>")
     for rm in BCH["roadmap"]
         @printf(io, "<tr><td><strong>%s</strong></td><td class=\"n\">%s</td><td class=\"n\">%d</td><td class=\"ok\">%s</td><td>%s — <em>%s</em></td></tr>",
@@ -214,8 +219,9 @@ end
 function html_chip44()
     io = IOBuffer(); f3(x) = x isa Number && isfinite(x) ? @sprintf("%.3f", x) : "–"
     print(io, "<div class=\"card\" style=\"margin-top:24px\"><h3>4×4 Chip Demonstration Ladder: v1 Grid vs v2 Lookahead vs v2 PG-OCS All-to-All</h3><div class=\"scroll\"><table><thead><tr><th>Configuration</th><th class=\"n\">CHSH (bound 2)</th><th class=\"n\">QPE 1/3 TVD (kept)</th><th class=\"n\">[[4,2,2]] pass / err</th><th class=\"n\">16-CZ bench</th></tr></thead><tbody>")
-    order = ("no errors (FDTD tiles, V = 1)", "v1 grid target: loss 2 %, merge 3e-4", "v2 grid lookahead + boosted: loss 2 %, m 0.0025",
-             "v2 PG-OCS all-to-all + boosted: loss 2 %, m 0.0025", "v2 PG-OCS all-to-all + boosted: loss 2 %, m 3e-4",
+    order = ("no errors (FDTD tiles, V = 1)", "v1 grid target: loss 2 %, merge 3e-4", "v2 grid lookahead + boosted+emit: loss 2 %, m 0.0025",
+             "v2 PG-OCS + boosted+GHZ3 (5m): loss 2 %, m 0.0025",
+             "v2 PG-OCS + boosted+emit (1m): loss 2 %, m 0.0025", "v2 PG-OCS + boosted+emit (1m): loss 2 %, m 3e-4",
              "today: loss 10 %, merge 0.0078", "errors on: loss 2 %, merge 0.05")
     for k in order; haskey(Q44, k) || continue; r = Q44[k]
         @printf(io, "<tr><td>%s</td><td class=\"n\">%s ± %s</td><td class=\"n\">%s (%d)</td><td class=\"n\">%.0f%% / %s</td><td class=\"n\">%s</td></tr>",
@@ -235,34 +241,62 @@ function html_scaleout()
     end
     print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">On-chip: 1% loss, 10⁻⁴ merge error. Inter-chip link: 5.4% loss, 0.28% sign error (99.72% chip-to-chip fidelity, PsiQuantum 2024). Direct fibre seams ruin non-local QLDPC codes ([[144,12,12]] jumps to 90%+ failure), whereas heralded + 2-to-1 distilled optical links via Palomar-class PG-OCS restore full single-chip logical reliability across 9–18 chiplets at 12–16 lanes per logical qubit.</p></div>")
     if haskey(SC, "v2_today_vis")
-        print(io, "<div class=\"card\" style=\"margin-top:18px\"><h3>v2 Boosted+OCS + Distilled Optical Links at Today's Visibility (V = 0.995, merge = 2.5×10⁻³, 1% loss)</h3><div class=\"scroll\"><table><thead><tr><th>Code</th><th class=\"n\">[[n,k,d]]</th><th class=\"n\">4×4 Chips</th><th class=\"n\">Block Failure (T = d)</th><th class=\"n\">Per Logical Qubit-Round</th></tr></thead><tbody>")
+        print(io, "<div class=\"card\" style=\"margin-top:18px\"><h3>v2 Boosted+Emitter (1 merge/link) at Today's Visibility (V = 0.995, 1% loss): Heralded vs. Local-Gate-Limited Distilled PG-OCS</h3><div class=\"scroll\"><table><thead><tr><th>Code</th><th class=\"n\">[[n,k,d]]</th><th class=\"n\">4×4 Chips</th><th class=\"n\">Heralded PG-OCS</th><th class=\"n\">Distilled PG-OCS</th><th class=\"n\">Heralded / Log-Rnd</th></tr></thead><tbody>")
         for c in SC["v2_today_vis"]
-            @printf(io, "<tr><td>%s</td><td class=\"n\">[[%d,%d,%d]]</td><td class=\"n\">%d</td><td class=\"n ok\">%.4f</td><td class=\"n\">%.2e</td></tr>",
-                c["code"], c["n"], c["k"], c["d"], c["chips"], c["fail_v2_distilled"], c["fail_v2_distilled"] / (c["k"] * max(c["d"], 2)))
+            fh = get(c, "fail_v2_heralded", c["fail_v2_distilled"])
+            fd = c["fail_v2_distilled"]
+            @printf(io, "<tr><td>%s</td><td class=\"n\">[[%d,%d,%d]]</td><td class=\"n\">%d</td><td class=\"n ok\">%.4f</td><td class=\"n\">%.4f</td><td class=\"n\">%.2e</td></tr>",
+                c["code"], c["n"], c["k"], c["d"], c["chips"], fh, fd, fh / (c["k"] * max(c["d"], 2)))
         end
-        print(io, "</tbody></table></div></div>")
+        print(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Because 2-to-1 distillation requires local bilateral gates whose noise floor (2m ≈ 0.0050 at V=0.995) exceeds raw seam error (0.0028), raw heralded PG-OCS strictly outperforms distillation at V=0.995; distillation wins once local gate error drops below m ≈ 10⁻⁴.</p></div>")
     end
     String(take!(io))
 end
 
 function html_bom20k()
     b = Q44["bom20k"]; io = IOBuffer()
-    print(io, "<div class=\"two\"><div class=\"card\"><h3>Cost Breakdown — Total \$", b["total_usd"], " USD (\$", b["margin_usd"], " Margin)</h3><svg id=\"bomsvg\" class=\"chart-svg\" role=\"img\" aria-label=\"Horizontal bar chart of the under-20k USD BOM\"></svg><p class=\"note\" style=\"margin-top:8px\">810 nm system transmission η = ", @sprintf("%.1f%%", 100b["eta"]), " → <strong>", round(Int, b["two_fold_Hz"]), " Hz 2-fold</strong> and <strong>", @sprintf("%.1f Hz", b["four_fold_pulsed_Hz"]), " pulsed 4-fold</strong> coincidences (5σ CHSH in &lt;0.1 s, 5σ Mermin/4-photon Grover in minutes).</p></div>")
-    print(io, "<div class=\"card\"><h3>Co-Integrated Sinai Billiard QRNG &amp; 810 nm Si₃N₄ FDTD</h3><p style=\"font-size:15px\">The same 5×5 mm Si₃N₄ MPW die co-integrates our <strong>Hexagonal Sinai Billiard QRNG</strong> (a = 30 µm, r = 0.76a, 3.27 bits/symbol min-entropy, 16 Gbps) alongside the 4×4 tunable thermal MZI link mesh and 4-stage PG-OCS switch.</p>")
+    print(io, "<div class=\"two\"><div class=\"card\"><h3>Phase-1A Cost Breakdown — \$", b["total_usd"], " USD (\$", b["margin_usd"], " Margin)</h3><svg id=\"bomsvg\" class=\"chart-svg\" role=\"img\" aria-label=\"Horizontal bar chart of the under-20k USD Phase-1A BOM\"></svg><p class=\"note\" style=\"margin-top:8px\">810 nm transmission η = ", @sprintf("%.1f%%", 100b["eta"]), " → <strong>", round(Int, b["two_fold_Hz"]), " Hz 2-fold</strong> coincidences (5σ CHSH &amp; link-tile HOM in &lt;0.1 s). Independent-source 4-photon fusion requires the Phase-1B sub-ps mode-locked pump upgrade (+\$95k) to overcome the CW spectral-purity wall (~0.003).</p></div>")
+    print(io, "<div class=\"card\"><h3>Passive Si₃N₄ MPW, Wide-Pitch 810 nm FDTD &amp; Phase-1B Upgrade</h3><p style=\"font-size:15px\">The 5×5 mm passive Si₃N₄ MPW die (<code>pramatra_4x4_sin810.gds</code>) integrates six independently addressable optical macros (4×4 Benes WINC OCS, FDTD-matched link tile + geometric π/2, true even/odd-shuffled Grice 8-mode tile, thermal read MZI, 27 mm loss loop, and PCM strip); the Sinai QRNG (Zone D) is marked as a custom Cu+PD foundry option.</p>")
     if FD2 !== nothing
         s8 = FD2["sin810"]
-        @printf(io, "<p style=\"font-size:15px\">Verified directly by our fixed 2D compact-4 FDTD at 810 nm (300 nm Si₃N₄, w = 0.48 µm, gap = 0.20 µm, L₅₀ = %.2f µm, L₁₀₀ = %.2f µm): passive zero-trim link fidelity <strong>%.6f</strong>, strictly passive |S|² ≤ 1.000.</p>", s8["L50_um"], s8["L100_um"], s8["link_fidelity"])
+        @printf(io, "<p style=\"font-size:15px\">Verified directly by fixed 2D compact-4 FDTD at 810 nm (300 nm Si₃N₄, w = 0.48 µm, g = 0.20 µm, sep = 2.40 µm, Lₛ = 12.0 µm, L₅₀ = %.3f µm, L₁₀₀ = %.3f µm, bump = %.3f µm): zero-trim link fidelity <strong>%.6f</strong> (tile fidelity %.6f), strictly passive |S|² ≤ 0.9985.</p>", s8["L50_um"], s8["L100_um"], s8["bump_um"], s8["link_fidelity"], s8["tile_fidelity"])
     end
-    print(io, "<p style=\"font-size:15px;margin-bottom:0\"><strong>Upgrade path:</strong> To cross the &lt;3.5% QEC threshold later, swap room-temp Si-SPADs (\$4.6k) for cryo waveguide-SNSPDs (98% QE at 1,310 nm) while keeping the exact same PIC architecture, PG-OCS fabric, FPGA controller, QASM compiler, and bitvector BP+OSD-2 decoder.</p></div></div>")
+    print(io, "<p style=\"font-size:15px;margin-bottom:0\"><strong>Upgrade path:</strong> Phase-1B (+\$95k) adds an 80 MHz sub-ps mode-locked pump + 2nd ppKTP + 12 reach-through Si-SPADs + pseudo-PNR splitters for 112.9 Hz high-purity 4-photon fusion; Phase-2 moves to 1,310 nm with remote 2 K PNR-SNSPDs.</p></div></div>")
     print(io, "<div class=\"card\" style=\"margin-top:20px\"><h3>Itemized Bill of Materials (&lt; \$20,000 USD)</h3><div class=\"scroll\"><table><thead><tr><th>Subsystem</th><th>Readily Available Component / MPW Spec</th><th>Vendors</th><th class=\"n\">Qty</th><th class=\"n\">Total (USD)</th></tr></thead><tbody>")
     for it in b["items"]
         @printf(io, "<tr><td><strong>%s</strong></td><td>%s</td><td>%s</td><td class=\"n\">%d</td><td class=\"n\">\$%d</td></tr>",
             it["subsystem"], it["part"], it["vendor"], it["qty"], it["total_usd"])
     end
     @printf(io, "<tr><td colspan=\"4\"><strong>TOTAL 4×4 PRAMATRA PROTOTYPE BOM (Budget: \$20,000 USD, Contingency: \$%d)</strong></td><td class=\"n ok\"><strong>\$%d</strong></td></tr></tbody></table></div></div>", b["margin_usd"], b["total_usd"])
-    print(io, "<div class=\"phase-grid\"><div class=\"phase-card\"><h3>Phase 0 · Benchtop (Weeks 1–4, ~\$6k)</h3><p style=\"font-size:14.8px;margin:0\">405 nm VHG laser + ppKTP SPDC + 16-ch Si-SPAD + Kintex-7 FPGA TDC. Verify 23.8 kHz 2-fold rate, &gt;98% HOM dip, and 5σ CHSH violation in &lt;1 s.</p></div>")
-    print(io, "<div class=\"phase-card p1\"><h3>Phase 1 · 4×4 Si₃N₄ MPW (Months 2–5, \$19.1k)</h3><p style=\"font-size:14.8px;margin:0\">Tape out 5×5 mm Si₃N₄ die (4×4 MZI mesh + 4-stage PG-OCS + Sinai QRNG) + 32-ch 16-bit DACs + fast LN EOM. Run Sinai-seeded CHSH, Mermin, iterative QPE-1/3, [[4,2,2]], and compiled Shor-15, verifying live .qpue telemetry against MINSPM QCS.</p></div>")
-    print(io, "<div class=\"phase-card p2\"><h3>Phase 2 · Fault-Tolerant Cryo Scale-Out</h3><p style=\"font-size:14.8px;margin:0\">Drop in 1,310 nm waveguide-integrated SNSPDs (98% QE) + multiplexed LN/QD resource factories + Palomar-class PG-OCS distilled optical links to scale Steane [[7,1,3]], Fano [[42,6,6]], and [[144,12,12]] across 4×4 chiplets.</p></div></div>")
+    print(io, "<div class=\"phase-grid\"><div class=\"phase-card\"><h3>Phase 0 · Benchtop (Weeks 1–4, ~\$11k)</h3><p style=\"font-size:14.8px;margin:0\">405 nm VHG CW laser + 1× ppKTP + 4× reach-through Si-SPAD + Kintex-7 FPGA TDC. Verify 23.8 kHz 2-fold rate, &gt;98% single-pair HOM dip, and 5σ CHSH in &lt;0.1 s.</p></div>")
+    print(io, "<div class=\"phase-card p1\"><h3>Phase 1A/1B · Si₃N₄ MPW (\$19.35k / +\$95k)</h3><p style=\"font-size:14.8px;margin:0\">Phase-1A (\$19.35k): passive 5×5 mm 810 nm Si₃N₄ MPW die (Benes OCS, FDTD link tile, 2-ph HOM/CHSH). Phase-1B (+\$95k): sub-ps mode-locked pump + 2nd ppKTP + 12 Si-SPADs for 4-ph Mermin, [[4,2,2]], and Shor-15.</p></div>")
+    print(io, "<div class=\"phase-card p2\"><h3>Phase 2+ · Split-T 300 K PIC + 2 K PNR-SNSPD</h3><p style=\"font-size:14.8px;margin:0\">Move to 1,310 nm 300 K PICs + remote 2 K PNR-SNSPDs (98% QE, no cryo waveguides) + Palomar PG-OCS/MEMS links to scale Steane [[7,1,3]], GB-BCH, and [[144,12,12]] across 4×4 chiplets.</p></div></div>")
+    String(take!(io))
+end
+
+function html_audit256()
+    isfile(R_("pramatra", "fdtd_grice_3d.json")) || return ""
+    G3  = OCSCAD.json_parse(read(R_("pramatra", "fdtd_grice_3d.json"), String))
+    BPN = OCSCAD.json_parse(read(R_("pramatra", "broadband_pnr_audit.json"), String))
+    SQ  = OCSCAD.json_parse(read(R_("pramatra", "scaleout_256_qec.json"), String))
+    MS  = OCSCAD.json_parse(read(R_("pramatra", "multichip_system_sim.json"), String))
+    io = IOBuffer()
+    print(io, "<div class=\"card\" style=\"margin-bottom:20px\"><img src=\"pramatra_scaleout256_verify.png\" alt=\"6-panel 256-qubit end-to-end verification audit\" style=\"width:100%;height:auto;border-radius:8px;display:block\"><p class=\"note\" style=\"margin-top:8px\"><strong>6-panel pure-Julia 256-qubit verification audit</strong> (<code>scripts/116–119</code>): (a) 2D &amp; 3D 90° crossing loss/crosstalk, (b) broadband JSA-convolved FDTD gate infidelity, (c) Grice 8-mode PNR + g⁽²⁾ fault injection, (d) coherent O(L²) blow-up vs 71× Sinai-QRNG Pauli-twirling suppression, (e) circuit-level stabilizer QEC thresholds with weight-3 hook errors, and (f) 16-chiplet (256-lane) ensemble yield progression (0.0% → 94.6%).</p></div>")
+    print(io, "<div class=\"two\"><div class=\"card\"><h3>Circuit-Level QEC (Weight-3 Hook Errors) &amp; Inter-Block CNOT</h3><div class=\"scroll\"><table><thead><tr><th>Code (Chiplets)</th><th class=\"n\">Seam%</th><th class=\"n\">R1 (1e-3)</th><th class=\"n\">R2 (PNR)</th><th class=\"n\">R3 (V=.995)</th><th class=\"n\">CPU Decode</th></tr></thead><tbody>")
+    for r in SQ["circuit_level_qec"]
+        @printf(io, "<tr><td><strong>%s</strong> (%d ch)</td><td class=\"n\">%.1f%%</td><td class=\"n\">%.4f</td><td class=\"n\">%.4f</td><td class=\"n\">%.4f</td><td class=\"n\">%.0f µs</td></tr>",
+            r["code"], r["chips"], 100 * r["seam_frac"], r["r1_fail"], r["r2_fail"], r["r3_fail"], r["decode_mean_us_r2"])
+    end
+    b12 = SQ["logical_256_budget"]["d12"]
+    @printf(io, "</tbody></table></div><p class=\"note\" style=\"margin-top:8px\">Circuit-level thresholds with weight-3 hook errors: <strong>~0.65%%</strong> (Bicycle) and <strong>~0.95%%</strong> (16-chip Surface d=11). 256 logical qubits @ d=12 + 15-to-1 T-factory: <strong>%d chiplets</strong> (%d lanes, p_T = %.1e @ %.0f kHz, %.0f W undercut heaters).</p></div>",
+        b12["chiplets"], b12["lanes"], b12["p_T"], b12["T_rate_kHz"], b12["heater_undercut_W"])
+    print(io, "<div class=\"card\"><h3>5 Hard Scale-Out Engineering Gates Exposed by Audit</h3><ul style=\"font-size:14.5px;margin:0;padding-left:18px\">")
+    print(io, "<li><strong>MMI / Bilayer Crossings Mandatory:</strong> Plain SOI 90° crossings lose 1.08 dB (3D: 1.13 dB, -21.1 dB TE→TM), collapsing 8-mode Grice CZ fidelity to 0.862 &amp; breaking Shor-21 (TVD 0.416); MMI SiN crossings cut loss to 0.059 dB (-57.7 dB XT) and fine h=0.020 B restores Shor-21 (TVD 0.0153).</li>")
+    print(io, "<li><strong>3D Shift &amp; Edge Couplers:</strong> 3D FDE lengthens coupler beat length +12–21% (absorbed by PCM+MZI tuning); single 140–160 nm tapers match 1.5 µm lensed fibers (0.41–0.61 dB) vs 3.4–4.1 dB into cleaved fibers (trident converters required).</li>")
+    print(io, "<li><strong>Native PNR + g⁽²⁾ ≤ 0.004:</strong> TES/PNR-SNSPD (98%, 1% mis-ID, p_pair=0.002) hits 8.3×10⁻⁴ unheralded error (FT-capable), whereas threshold detectors collapse Grice p_CZ to 0.172 (8.8×10⁻³ error).</li>")
+    print(io, "<li><strong>Active &lt;0.4 ps Fiber Timing Lock + Air Trenches + Spiral PLL:</strong> Required together to lift 16-chiplet ensemble yield from 0.0–0.2% to <strong>94.6%</strong> (deep air trenches cut 10 µm SiN heater crosstalk by 55.4 dB to -69.1 dB).</li>")
+    print(io, "<li><strong>Fiber-Buffered Seams + Parallel FPGA/ASIC Decoder:</strong> Single-thread CPU BP+OSD-2 lags a 1.2 µs window by 2,553×; real-time 256-qubit QEC requires parallel FPGA/ASIC decoding and fiber-buffered (not SiN-spiral) queues for distilled seams.</li>")
+    print(io, "</ul></div></div>")
     String(take!(io))
 end
 
@@ -292,6 +326,7 @@ T_ = replace(T_, "<!--CHIP44-->" => html_chip44())
 T_ = replace(T_, "<!--SCALEOUT-->" => html_scaleout())
 T_ = replace(T_, "<!--BCHQEC-->" => html_bchqec())
 T_ = replace(T_, "<!--NONCRYO-->" => html_noncryo())
+T_ = replace(T_, "<!--AUDIT256-->" => html_audit256())
 T_ = replace(T_, "<!--BOM20K-->" => html_bom20k())
 out = replace(T_, "/*DATA*/null" => js(data))
 write(joinpath(WEB, "index.html"), out)

@@ -9,10 +9,10 @@
       "chips": 1,
       "share_bfs": 0.0,
       "share": 0.0,
-      "fail_one": 0.023,
-      "fail_direct": 0.023,
-      "fail_heralded": 0.023,
-      "fail_distilled": 0.023,
+      "fail_one": 0.035,
+      "fail_direct": 0.035,
+      "fail_heralded": 0.035,
+      "fail_distilled": 0.035,
       "N": 1000
     },
     {
@@ -24,10 +24,10 @@
       "chips": 4,
       "share_bfs": 0.2,
       "share": 0.2,
-      "fail_one": 0.005,
-      "fail_direct": 0.023,
-      "fail_heralded": 0.009,
-      "fail_distilled": 0.008,
+      "fail_one": 0.018,
+      "fail_direct": 0.053,
+      "fail_heralded": 0.024,
+      "fail_distilled": 0.022,
       "N": 1000
     },
     {
@@ -39,10 +39,10 @@
       "chips": 7,
       "share_bfs": 0.2857143,
       "share": 0.2678571,
-      "fail_one": 0.003,
-      "fail_direct": 0.018,
-      "fail_heralded": 0.003,
-      "fail_distilled": 0.001,
+      "fail_one": 0.007,
+      "fail_direct": 0.083,
+      "fail_heralded": 0.011,
+      "fail_distilled": 0.007,
       "N": 1000
     },
     {
@@ -54,8 +54,8 @@
       "chips": 11,
       "share_bfs": 0.2708333,
       "share": 0.2708333,
-      "fail_one": 0.001,
-      "fail_direct": 0.005,
+      "fail_one": 0.004,
+      "fail_direct": 0.115,
       "fail_heralded": 0.002,
       "fail_distilled": 0.001,
       "N": 1000
@@ -69,10 +69,10 @@
       "chips": 4,
       "share_bfs": 0.6547619,
       "share": 0.5595238,
-      "fail_one": 0.046,
-      "fail_direct": 0.469,
-      "fail_heralded": 0.096,
-      "fail_distilled": 0.045,
+      "fail_one": 0.091,
+      "fail_direct": 0.735,
+      "fail_heralded": 0.194,
+      "fail_distilled": 0.103,
       "N": 1000
     },
     {
@@ -84,10 +84,10 @@
       "chips": 6,
       "share_bfs": 0.6507937,
       "share": 0.5396825,
-      "fail_one": 0.012,
-      "fail_direct": 0.389,
-      "fail_heralded": 0.034,
-      "fail_distilled": 0.012,
+      "fail_one": 0.029,
+      "fail_direct": 0.945,
+      "fail_heralded": 0.077,
+      "fail_distilled": 0.036,
       "N": 1000
     },
     {
@@ -100,8 +100,8 @@
       "share_bfs": 0.6513605,
       "share": 0.5646259,
       "fail_one": 0.0,
-      "fail_direct": 0.654,
-      "fail_heralded": 0.005,
+      "fail_direct": 0.982,
+      "fail_heralded": 0.025,
       "fail_distilled": 0.001,
       "N": 1000
     },
@@ -114,10 +114,10 @@
       "chips": 9,
       "share_bfs": 0.6296296,
       "share": 0.5787037,
-      "fail_one": 0.008,
-      "fail_direct": 0.608,
-      "fail_heralded": 0.036,
-      "fail_distilled": 0.009,
+      "fail_one": 0.033,
+      "fail_direct": 1.0,
+      "fail_heralded": 0.103,
+      "fail_distilled": 0.038,
       "N": 1000
     },
     {
@@ -129,10 +129,10 @@
       "chips": 12,
       "share_bfs": 0.6925926,
       "share": 0.5722222,
-      "fail_one": 0.001,
-      "fail_direct": 0.701,
-      "fail_heralded": 0.007,
-      "fail_distilled": 0.001,
+      "fail_one": 0.007,
+      "fail_direct": 0.996,
+      "fail_heralded": 0.05,
+      "fail_distilled": 0.006,
       "N": 1000
     },
     {
@@ -145,8 +145,8 @@
       "share_bfs": 0.6404321,
       "share": 0.5648148,
       "fail_one": 0.0,
-      "fail_direct": 0.71,
-      "fail_heralded": 0.006,
+      "fail_direct": 0.996,
+      "fail_heralded": 0.028,
       "fail_distilled": 0.0,
       "N": 500
     },
@@ -159,10 +159,10 @@
       "chips": 18,
       "share_bfs": 0.6412037,
       "share": 0.5856481,
-      "fail_one": 0.0,
-      "fail_direct": 0.904,
-      "fail_heralded": 0.006,
-      "fail_distilled": 0.0,
+      "fail_one": 0.002,
+      "fail_direct": 0.996,
+      "fail_heralded": 0.026,
+      "fail_distilled": 0.002,
       "N": 500
     }
   ],
@@ -170,50 +170,50 @@
     {
       "merge": 0.0025,
       "flag": 0.0,
-      "fail_v1": [0.414, 0.486, 0.511],
-      "fail_v2": [0.032, 0.02, 0.013]
+      "fail_v1": [0.421, 0.499, 0.493],
+      "fail_v2": [0.046, 0.043, 0.035]
     },
     {
       "merge": 0.0025,
       "flag": 0.5,
-      "fail_v1": [0.291, 0.44, 0.484],
-      "fail_v2": [0.02, 0.005, 0.004]
+      "fail_v1": [0.305, 0.461, 0.455],
+      "fail_v2": [0.032, 0.018, 0.01]
     },
     {
       "merge": 0.0025,
       "flag": 0.8,
-      "fail_v1": [0.159, 0.231, 0.304],
-      "fail_v2": [0.011, 0.003, 0.0]
+      "fail_v1": [0.183, 0.29, 0.357],
+      "fail_v2": [0.021, 0.01, 0.002]
     },
     {
       "merge": 0.0025,
       "flag": 0.95,
-      "fail_v1": [0.077, 0.083, 0.076],
-      "fail_v2": [0.006, 0.001, 0.0]
+      "fail_v1": [0.106, 0.141, 0.133],
+      "fail_v2": [0.018, 0.005, 0.001]
     },
     {
       "merge": 0.0078,
       "flag": 0.0,
-      "fail_v1": [0.508, 0.473, 0.534],
-      "fail_v2": [0.106, 0.149, 0.197]
+      "fail_v1": [0.506, 0.494, 0.52],
+      "fail_v2": [0.138, 0.191, 0.269]
     },
     {
       "merge": 0.0078,
       "flag": 0.5,
-      "fail_v1": [0.493, 0.511, 0.507],
-      "fail_v2": [0.05, 0.061, 0.06]
+      "fail_v1": [0.52, 0.486, 0.487],
+      "fail_v2": [0.076, 0.102, 0.106]
     },
     {
       "merge": 0.0078,
       "flag": 0.8,
-      "fail_v1": [0.425, 0.505, 0.517],
-      "fail_v2": [0.029, 0.02, 0.008]
+      "fail_v1": [0.434, 0.525, 0.491],
+      "fail_v2": [0.046, 0.037, 0.022]
     },
     {
       "merge": 0.0078,
       "flag": 0.95,
-      "fail_v1": [0.375, 0.474, 0.474],
-      "fail_v2": [0.019, 0.006, 0.001]
+      "fail_v1": [0.393, 0.495, 0.482],
+      "fail_v2": [0.033, 0.013, 0.003]
     }
   ],
   "seam": [
@@ -221,37 +221,37 @@
       "mode": "direct",
       "seam_loss": 0.0,
       "seam_sign": 0.0,
-      "fail": [0.018, 0.005, 0.003]
+      "fail": [0.029, 0.018, 0.007]
     },
     {
       "mode": "direct",
       "seam_loss": 0.054,
       "seam_sign": 0.0028,
-      "fail": [0.017, 0.023, 0.018]
+      "fail": [0.028, 0.053, 0.083]
     },
     {
       "mode": "direct",
       "seam_loss": 0.1,
       "seam_sign": 0.0028,
-      "fail": [0.016, 0.049, 0.077]
+      "fail": [0.03, 0.158, 0.282]
     },
     {
       "mode": "heralded",
       "seam_loss": 0.054,
       "seam_sign": 0.0028,
-      "fail": [0.017, 0.009, 0.003]
+      "fail": [0.028, 0.024, 0.011]
     },
     {
       "mode": "distilled",
       "seam_loss": 0.054,
       "seam_sign": 0.0028,
-      "fail": [0.018, 0.008, 0.001]
+      "fail": [0.029, 0.022, 0.007]
     },
     {
       "mode": "distilled",
       "seam_loss": 0.37,
       "seam_sign": 0.0028,
-      "fail": [0.018, 0.008, 0.001]
+      "fail": [0.029, 0.022, 0.007]
     }
   ],
   "v2_today_vis": [
@@ -261,7 +261,8 @@
       "k": 1,
       "d": 5,
       "chips": 4,
-      "fail_v2_distilled": 0.021,
+      "fail_v2_heralded": 0.044,
+      "fail_v2_distilled": 0.049,
       "N": 1000
     },
     {
@@ -270,7 +271,8 @@
       "k": 1,
       "d": 7,
       "chips": 7,
-      "fail_v2_distilled": 0.01,
+      "fail_v2_heralded": 0.037,
+      "fail_v2_distilled": 0.05,
       "N": 1000
     },
     {
@@ -279,7 +281,8 @@
       "k": 1,
       "d": 9,
       "chips": 11,
-      "fail_v2_distilled": 0.011,
+      "fail_v2_heralded": 0.04,
+      "fail_v2_distilled": 0.049,
       "N": 1000
     },
     {
@@ -288,7 +291,8 @@
       "k": 6,
       "d": 6,
       "chips": 6,
-      "fail_v2_distilled": 0.048,
+      "fail_v2_heralded": 0.219,
+      "fail_v2_distilled": 0.316,
       "N": 1000
     },
     {
@@ -297,7 +301,8 @@
       "k": 12,
       "d": 6,
       "chips": 9,
-      "fail_v2_distilled": 0.039,
+      "fail_v2_heralded": 0.281,
+      "fail_v2_distilled": 0.438,
       "N": 1000
     },
     {
@@ -306,7 +311,8 @@
       "k": 12,
       "d": 12,
       "chips": 18,
-      "fail_v2_distilled": 0.002,
+      "fail_v2_heralded": 0.282,
+      "fail_v2_distilled": 0.616,
       "N": 500
     }
   ]

@@ -13,6 +13,7 @@
       "tvd_fdtd": 0.0095,
       "route_swaps": 0,
       "dev_route": 4.440892e-16,
+      "tvd_route_vs_orig": 0.01698998,
       "agree": true
     },
     {
@@ -28,6 +29,7 @@
       "tvd_fdtd": 0.0095,
       "route_swaps": 0,
       "dev_route": 4.440892e-16,
+      "tvd_route_vs_orig": 0.01698998,
       "agree": true
     },
     {
@@ -43,6 +45,7 @@
       "tvd_fdtd": 0.0,
       "route_swaps": 0,
       "dev_route": 0.0,
+      "tvd_route_vs_orig": 0.0,
       "agree": true
     },
     {
@@ -58,6 +61,7 @@
       "tvd_fdtd": 0.078,
       "route_swaps": 2,
       "dev_route": 1.865175e-14,
+      "tvd_route_vs_orig": 0.05129293,
       "agree": true
     },
     {
@@ -73,6 +77,7 @@
       "tvd_fdtd": 0.022,
       "route_swaps": 0,
       "dev_route": 1.665335e-15,
+      "tvd_route_vs_orig": 0.0470501,
       "agree": true
     },
     {
@@ -88,6 +93,7 @@
       "tvd_fdtd": 0.0,
       "route_swaps": 0,
       "dev_route": 1.332268e-15,
+      "tvd_route_vs_orig": 0.0,
       "agree": true
     },
     {
@@ -103,6 +109,7 @@
       "tvd_fdtd": 0.0405,
       "route_swaps": 0,
       "dev_route": 1.665335e-15,
+      "tvd_route_vs_orig": 0.03,
       "agree": true
     },
     {
@@ -118,6 +125,7 @@
       "tvd_fdtd": 0.0,
       "route_swaps": -1,
       "dev_route": null,
+      "tvd_route_vs_orig": null,
       "agree": true
     },
     {
@@ -133,6 +141,7 @@
       "tvd_fdtd": 0.0227551,
       "route_swaps": 11,
       "dev_route": 3.153033e-14,
+      "tvd_route_vs_orig": 0.03915789,
       "agree": true
     },
     {
@@ -148,6 +157,7 @@
       "tvd_fdtd": 0.04631579,
       "route_swaps": 2,
       "dev_route": 2.220446e-15,
+      "tvd_route_vs_orig": 0.04114859,
       "agree": true
     },
     {
@@ -163,6 +173,7 @@
       "tvd_fdtd": 0.0381658,
       "route_swaps": 11,
       "dev_route": 1.287859e-14,
+      "tvd_route_vs_orig": 0.04629289,
       "agree": true
     },
     {
@@ -178,6 +189,7 @@
       "tvd_fdtd": 0.07056566,
       "route_swaps": 3,
       "dev_route": 1.021405e-14,
+      "tvd_route_vs_orig": 0.04853061,
       "agree": true
     },
     {
@@ -193,6 +205,7 @@
       "tvd_fdtd": 0.03623678,
       "route_swaps": 4,
       "dev_route": 6.217249e-15,
+      "tvd_route_vs_orig": 0.03730612,
       "agree": true
     },
     {
@@ -208,6 +221,7 @@
       "tvd_fdtd": 0.01322807,
       "route_swaps": 4,
       "dev_route": 1.110223e-15,
+      "tvd_route_vs_orig": 0.02401613,
       "agree": true
     },
     {
@@ -223,6 +237,7 @@
       "tvd_fdtd": 0.04301763,
       "route_swaps": 0,
       "dev_route": 1.088019e-14,
+      "tvd_route_vs_orig": 0.05503226,
       "agree": true
     },
     {
@@ -238,6 +253,7 @@
       "tvd_fdtd": 0.00617284,
       "route_swaps": -1,
       "dev_route": null,
+      "tvd_route_vs_orig": null,
       "agree": true
     },
     {
@@ -253,6 +269,7 @@
       "tvd_fdtd": 0.0,
       "route_swaps": -1,
       "dev_route": null,
+      "tvd_route_vs_orig": null,
       "agree": true
     },
     {
@@ -268,6 +285,7 @@
       "tvd_fdtd": 0.0,
       "route_swaps": -1,
       "dev_route": null,
+      "tvd_route_vs_orig": null,
       "agree": true
     }
   ],
