@@ -1,0 +1,4 @@
+# crossing
+  h 0.05, hz 0.05: loss 0.2494, side -47.2026, back -47.3609, field left 2e-06; 6 M cells, 3810 steps, 37 s
+  h 0.04, hz 0.0375: loss 0.2269, side -47.0784, back -45.8455, field left 4e-06; 13 M cells, 4871 steps, 84 s
+  h 0.03, hz 0.03: loss 0.2359, side -47.0697, back -45.4728, field left 4e-06; 28 M cells, 6350 steps, 288 s

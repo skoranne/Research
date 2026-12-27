@@ -55,6 +55,7 @@ end
     a = bp_transfer(t, om, 9; wall = w, feeds = P, reads = Q, Tmax = 6.0); b = bp_transfer(t, om, 9; wall = w, feeds = Q, reads = P, Tmax = 6.0); @test a ≈ transpose(b) rtol = 1e-9; @test all(sum(abs2, a; dims = 1) .< 1)                       # reciprocity, no gain
     # continuous light switched on at time 0 and read at the end is the same sum over delays: checks size and phase
     let C = BWCavity(t, 2π / om / 9; wall = w, ports = [P; Q]), n = floor(Int, 6.0 / C.dt), y = zeros(ComplexF64, 3); for (k, h) in ((1.0, cos), (1.0im, sin)); S = BWState(C); o = zeros(5); u = zeros(5); for i in 0:n-1; u[1] = h(om * i * C.dt); bw_step!(S, C, u, o); end; y .+= k .* o[3:5]; end; y .*= cis(-om * (n - 1) * C.dt); @test norm(y - a[:, 1]) < 0.1norm(a[:, 1]); end
+    l = [bp_transfer(t, om, 9; wall = w, feeds = P[1:1], reads = Q[1:1], Tmax = T, loss = g)[1] for T in (2.0, 2.02), g in (0.0, 0.8)]; @test (l[2, 2] - l[1, 2]) / (l[2, 1] - l[1, 1]) ≈ exp(-0.8 * 2.01 / 2) rtol = 0.02      # light that arrives after two sides loses 0.8 per side in power
     d = bp_device(6, 0.76, 0.0; rng = Xoshiro(1)); @test d.r == t.r && maximum(abs, collect(d.vx) - collect(t.vx)) < 1e-14; d = bp_device(6, 0.76, 1e-3; rng = Xoshiro(1)); c = bp_transfer(d, om, 9; wall = w, feeds = P, reads = Q, Tmax = 6.0); s = abs(dot(a, c)) / norm(a) / norm(c); @test 0.3 < s < 0.99
     golden("billiard_pic", "transfer_norm" => norm(a), "copy_similarity" => s; rtol = 1e-6)
 end

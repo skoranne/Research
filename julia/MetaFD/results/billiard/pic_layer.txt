@@ -1,5 +1,5 @@
 # layer
-Bonded III-V membrane, index 3.45, three wells of 8 nm, 1500 /cm in the wells for light with E normal to the layers (assumed; needs tensile wells). Lasing of the cavity near 101 /cm
+Bonded III-V membrane, index 3.45, three wells of 8 nm, 1500 /cm in the wells for light with E normal to the layers (assumed; needs tensile wells). Lasing of the cavity near 229 /cm
   membrane 60 nm, 20 nm above the film: mode index 1.850, confinement 0.88 %, gain 13 /cm
   membrane 80 nm, 20 nm above the film: mode index 1.903, confinement 1.56 %, gain 23 /cm
   membrane 100 nm, 20 nm above the film: mode index 1.981, confinement 3.05 %, gain 46 /cm

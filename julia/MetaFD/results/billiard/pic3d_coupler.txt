@@ -1,0 +1,3 @@
+# coupler
+  h 0.05, hz 0.05: loss [0.3682, 0.3678], spread [0.7544, 0.7538], back -54.0351, outputs [0.4196, 0.4991, 0.4992, 0.4196], field left 6e-03; 10 M cells, 5790 steps, 75 s
+  h 0.04, hz 0.0375: loss [0.3508, 0.3455], spread [0.7452, 0.7346], back -53.1005, outputs [0.4217, 0.5007, 0.5007, 0.4228], field left 7e-03; 21 M cells, 7401 steps, 244 s

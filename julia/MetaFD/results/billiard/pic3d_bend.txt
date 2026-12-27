@@ -1,0 +1,4 @@
+# bend
+  h 0.05, hz 0.05: loss 0.0317, back -50.257, field left 1e-03; 12 M cells, 4531 steps, 94 s
+  h 0.04, hz 0.0375: loss 0.0321, back -62.279, field left 1e-03; 26 M cells, 5792 steps, 309 s
+  h 0.03, hz 0.03: loss 0.0341, back -68.797, field left 1e-03; 57 M cells, 7551 steps, 907 s

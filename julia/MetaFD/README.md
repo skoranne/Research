@@ -32,6 +32,7 @@ derivations, the energy proofs and all results tables.
 | `src/billiard_wave.jl` | Light in the same cavity (add-on, include after `billiard.jl`): FDTD with walls that cut the grid, copper as surface impedance, matched ports, Kerr term, gain with saturation; exact levels, spacing statistics, ray bundles; five SP 800-90B estimators and the entropy left when the field is known. |
 | `src/billiard_nist.jl` | The rest of NIST SP 800-22 (with `billiard.jl` all 15 tests, 188 p-values), checked on NIST's values for e and pi. |
 | `src/billiard_pic.jl` | The chip around that cavity (add-on, include after `pic2d.jl`, `pic_trans.jl`, `billiard.jl`, `billiard_wave.jl`): splitters and 90-degree hybrid by mode propagation and by a fast fourth-order scalar FDTD, bends, crossings, receiver noise, min-entropy given the classical noise, copies of the cavity with displaced walls, III-V gain layer, health-test limits. Layout: `billiard_pic/`. |
+| `src/billiard_pic3d.jl` | The same parts in three dimensions (add-on, include after `billiard_pic.jl`): full-vector fourth-order FDTD on CPU or GPU with averaged core edges, mirror plane at mid-film, vector modes on the grid, Drude copper; `bp3_wall_exact` matches the waves of the film stack to a copper wall at any angle. Checked against MEEP (`meep/billiard3d_meep.py`). |
 | `meep/` | Independent MEEP 1.36 references for the unit cell, the lens, the Au rod and the gallery Bragg mirror (`bragg_meep.py`); `box_meep.py` measures MEEP's time-stepping rate on a periodic box. |
 | `khronos/`, `palace/` | Independent Khronos.jl (FDTD) and PALACE (frequency-domain FEM) runs of the gallery Bragg mirror (script, spectra as CSV, and a feature inventory `FEATURES.md` of each solver as installed). |
 
@@ -65,7 +66,8 @@ Scripts, in order:
 - `81_ln_design <section>` (X-cut LNOI SHG/SPDC design: `shg_valid shg_design shg_fdtd spdc_map spdc_pyramid spdc_pillars joint tolerance audit summary`; writes `results/ln_design/`)
 - `96_billiard <section>` (Sinai-billiard random source, ray side: `horizon lyapunov uniform light memory precision predict sts apsk poster tex`; about 2 min in all; writes `results/billiard/` and the `LaTeX/billiards_*` inputs)
 - `97_billiard_wave <section>` (the same source with waves: `exact raywave levels ports gain entropy kerr nist keyflip field tex`; run sections separately, `ports`, `raywave` and `kerr` take 5 to 15 min on a loaded machine; caches `results/billiard/cache_*.jld2` are not tracked; `tex` writes the `\bw...` numbers of the paper)
-- `98_billiard_pic <section>` (the chip: `spec parts hybrid fine tolerance heater budget corners devices layer rtl tex`; `parts`, `hybrid`, `fine` and `devices` take 3 to 15 min, the others below 1; `budget` needs `billiard_pic/gen_billiard.py`, `corners` the cache of `97 ports`)
+- `98_billiard_pic <section>` (the chip: `spec parts hybrid fine tolerance heater budget corners walls devices layer rtl tex`; `parts`, `hybrid`, `fine` and `devices` take 3 to 15 min, the others below 1; `walls` comes first, `budget` also needs the runs of `99_billiard_pic3d` and `billiard_pic/gen_billiard.py`, `corners` the cache of `97 ports`)
+- `99_billiard_pic3d <section>` (the parts of the chip in three dimensions: `check wall bend crossing port split2 coupler split6 split10 hybrid`; GPU, 1 to 90 min per section on a shared GB10, under the GPU lock and `guard.sh 25`; `check` and `wall` also run on a CPU)
 - `90_export_tex` (writes the pgfplots tables into `LaTeX/data/`)
 
 Each script writes its output to `results/<topic>/summary.txt` plus PNGs.

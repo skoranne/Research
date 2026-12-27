@@ -20,6 +20,7 @@ for (n, a, b) in (("phase of the box modes halved", "cis.(2π / lam * L .* first
                   ("silicon edge moves the wrong way", "0.27e-3 * (T - 25) - 940", "-0.27e-3 * (T - 25) - 940"),
                   ("confinement without the field in the well", "u[i]^2 / n3^2 * N * tw", "u[i]^2 / n3 * N * tw"),
                   ("transfer matrix without the input spectrum", "H[:, f] ./= X", "H[:, f] ./= abs(X)"),
+                  ("further loss of the cavity on the field instead of the power", "exp(-loss * τ / 2)", "exp(-loss * τ)"),
                   ("copies keep the disc", "r + s * randn(rng)))", "r))"))
-    push!(MUTATIONS, ("billiard chip: " * n, "src/billiard_pic.jl", a, b, ["billiard_pic"]))
+    push!(MUTATIONS, ("billiard chip: " * n, "src/billiard_pic.jl", a, b, ["billiard_pic.jl"]))
 end

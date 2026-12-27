@@ -1,0 +1,4 @@
+# port
+  h 0.04, hz 0.0375: back 0.0003, through 0.9543, film 0.9467, guided 0.9473, field left 5e-07; 5 M cells, 8109 steps, 63 s
+  h 0.03, hz 0.03: back 0.0005, through 0.9789, film 0.9775, guided 0.978, field left 6e-07; 11 M cells, 10272 steps, 150 s
+  h 0.02, hz 0.025: back 0.0006, through 0.971, film 0.9682, guided 0.9687, field left 6e-07; 30 M cells, 14148 steps, 613 s

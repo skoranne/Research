@@ -1,0 +1,4 @@
+# split2
+  h 0.05, hz 0.05: loss [0.1518], spread [0.0016], back -51.9946, outputs [0.4829, 0.4827], field left 8e-04; 6 M cells, 4560 steps, 45 s
+  h 0.04, hz 0.0375: loss [0.147], spread [0.0234], back -50.7395, outputs [0.4847, 0.4821], field left 1e-03; 13 M cells, 5829 steps, 116 s
+  h 0.03, hz 0.03: loss [0.146], spread [0.0018], back -50.4352, outputs [0.4836, 0.4834], field left 1e-03; 28 M cells, 7600 steps, 430 s

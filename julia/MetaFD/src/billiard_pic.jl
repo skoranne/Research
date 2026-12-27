@@ -87,33 +87,48 @@ function bp_fdtd(inside, Lx, Ly, h; srcs, mons, n1, n2, lam, Tend, metal = nothi
     end
     map(eachindex(Mo)) do l; c1, c2, c3 = C[:, l]; th = Mo[l][5] * k0 * q * h; f = (c3 - c2 * cis(-th)) / (2im * sin(th)); (f, c2 - f); end, maximum(abs, u) / peak
 end
+# geometry of the parts, shared with the three-dimensional model: core(x, y), size, source and monitors
+function bp_mmi_geom(W, L, ins, outs; wa = BP.wa, wg = BP.wg, Lt = BP.Lt)
+    Lx = W + 6.0; y1 = 4.0 + Lt; y2 = y1 + L; Ly = y2 + Lt + 4.0; xc = Lx / 2; tp(d) = d <= 0 ? wa : d >= Lt ? wg : wa + (wg - wa) * d / Lt
+    f(x, y) = (u = x - xc; y < y1 ? any(c -> abs(u - c) <= tp(y1 - y) / 2, ins) : y <= y2 ? abs(u) <= W / 2 : any(c -> abs(u - c) <= tp(y - y2) / 2, outs)); (f, Lx, Ly, c -> (:y, 1.9, xc + c, wg), (c, y) -> (:y, y, xc + c, wg))
+end
+function bp_bend_geom(R; wg = BP.wg)
+    x0 = 3.2; y0 = 4.0; L = R + 7.5; cx = x0 + R; f(x, y) = y <= y0 ? abs(x - x0) <= wg / 2 : x >= cx ? abs(y - y0 - R) <= wg / 2 : abs(hypot(x - cx, y - y0) - R) <= wg / 2 && y >= y0 && x <= cx
+    (f, L, L, (:y, 1.9, x0, wg), [(:y, 2.8, x0, wg), (:x, L - 2.2, y0 + R, wg)])
+end
+function bp_crossing_geom(wc, Lt, Lb; wg = BP.wg)
+    c = Lb / 2 + Lt + 3.6; L = 2c; w(d) = d <= Lb / 2 ? wc / 2 : d >= Lb / 2 + Lt ? wg / 2 : (wc + (wg - wc) * (1 - cospi((d - Lb / 2) / Lt)) / 2) / 2
+    ((x, y) -> abs(x - c) <= w(abs(y - c)) || abs(y - c) <= w(abs(x - c)), L, L, (:y, 1.9, c, wg), [(:y, 2.8, c, wg), (:y, L - 2.2, c, wg), (:x, L - 2.2, c, wg)])
+end
+function bp_port_geom(w; wg = BP.wg, Lt = BP.taper, tm = BP.wall)
+    Lx = 9.0; yw = 4.0 + Lt; Ly = yw + tm + 6; xc = Lx / 2; tp(d) = d >= Lt ? wg : w + (wg - w) * d / Lt
+    ((x, y) -> y < yw ? abs(x - xc) <= tp(yw - y) / 2 : true, Lx, Ly, (:y, 1.9, xc, wg), (:y, 2.8, xc, wg), (x, y) -> yw <= y < yw + tm && abs(x - xc) > w / 2)
+end
 """
 The box with linear tapers from `wg` to `wa` at all guides. Returns the amplitudes S[output, input], one run per input, relative to the input guide, the reflected
 power, and the field left at the end. Phases contain the guides up to the monitors, equal for all outputs.
 """
 function bp_mmi(W, L, ins, outs; wa = BP.wa, wg = BP.wg, Lt = BP.Lt, n1 = bp_neff(), n2 = bp_ox(), lam = BP.lam, h = 0.03)
-    Lx = W + 6.0; y1 = 4.0 + Lt; y2 = y1 + L; Ly = y2 + Lt + 4.0; xc = Lx / 2; tp(d) = d <= 0 ? wa : d >= Lt ? wg : wa + (wg - wa) * d / Lt; hs = min(0.8, length(outs) > 1 ? (outs[2] - outs[1]) / 2 : 1.0)
-    f(x, y) = (u = x - xc; y < y1 ? any(c -> abs(u - c) <= tp(y1 - y) / 2, ins) : y <= y2 ? abs(u) <= W / 2 : any(c -> abs(u - c) <= tp(y - y2) / 2, outs))
+    f, Lx, Ly, src, mon = bp_mmi_geom(W, L, ins, outs; wa, wg, Lt); hs = min(0.8, length(outs) > 1 ? (outs[2] - outs[1]) / 2 : 1.0)
     S = zeros(ComplexF64, length(outs), length(ins)); R = zeros(length(ins)); z = 0.0
     for (k, c) in enumerate(ins)
-        q, e = bp_fdtd(f, Lx, Ly, h; srcs = [(:y, 1.9, xc + c, wg)], mons = [[(:y, 2.8, xc + c, wg)]; [(:y, Ly - 2.2, xc + o, wg) for o in outs]], n1, n2, lam, hs, Tend = 60 + 1.35n1^2 / n2 * Ly)
+        q, e = bp_fdtd(f, Lx, Ly, h; srcs = [src(c)], mons = [[mon(c, 2.8)]; [mon(o, Ly - 2.2) for o in outs]], n1, n2, lam, hs, Tend = 60 + 1.35n1^2 / n2 * Ly)
         S[:, k] = [q[1+j][1] / q[1][1] for j in eachindex(outs)]; R[k] = abs2(q[1][2] / q[1][1]); z = max(z, e)
     end
     (S = S, R = R, residual = z)
 end
 "Quarter circle of radius `R`: transmitted power."
 function bp_bend(R; wg = BP.wg, n1 = bp_neff(), n2 = bp_ox(), lam = BP.lam, h = 0.03)
-    x0 = 3.2; y0 = 4.0; L = R + 7.5; cx = x0 + R
-    f(x, y) = y <= y0 ? abs(x - x0) <= wg / 2 : x >= cx ? abs(y - y0 - R) <= wg / 2 : abs(hypot(x - cx, y - y0) - R) <= wg / 2 && y >= y0 && x <= cx
-    q, _ = bp_fdtd(f, L, L, h; srcs = [(:y, 1.9, x0, wg)], mons = [(:y, 2.8, x0, wg), (:x, L - 2.2, y0 + R, wg)], n1, n2, lam, hs = 1.6, Tend = 60 + 1.4n1^2 / n2 * (π / 2 * R + 8)); abs2(q[2][1] / q[1][1])
+    f, L, _, src, mon = bp_bend_geom(R; wg)
+    q, _ = bp_fdtd(f, L, L, h; srcs = [src], mons = mon, n1, n2, lam, hs = 1.6, Tend = 60 + 1.4n1^2 / n2 * (π / 2 * R + 8)); abs2(q[2][1] / q[1][1])
 end
 """
 Crossing: in both guides a box of width `wc` and length `Lb`, with cosine tapers of length `Lt` to `wg`. In a box of two self-image lengths the light is narrow in the middle, where
 the other guide opens. Returns the (through, one side arm, reflected) powers.
 """
 function bp_crossing(wc, Lt; Lb = wc, wg = BP.wg, n1 = bp_neff(), n2 = bp_ox(), lam = BP.lam, h = 0.03)
-    H = Lb / 2 + Lt + 3.6; c = H; w(d) = d <= Lb / 2 ? wc / 2 : d >= Lb / 2 + Lt ? wg / 2 : (wc + (wg - wc) * (1 - cospi((d - Lb / 2) / Lt)) / 2) / 2
-    q, _ = bp_fdtd((x, y) -> abs(x - c) <= w(abs(y - c)) || abs(y - c) <= w(abs(x - c)), 2H, 2H, h; srcs = [(:y, 1.9, c, wg)], mons = [(:y, 2.8, c, wg), (:y, 2H - 2.2, c, wg), (:x, 2H - 2.2, c, wg)], n1, n2, lam, hs = 1.4, Tend = 70 + 3n1 * H)
+    f, L, _, src, mon = bp_crossing_geom(wc, Lt, Lb; wg)
+    q, _ = bp_fdtd(f, L, L, h; srcs = [src], mons = mon, n1, n2, lam, hs = 1.4, Tend = 70 + 1.5n1 * L)
     (through = abs2(q[2][1] / q[1][1]), side = abs2(q[3][1] / q[1][1]), back = abs2(q[1][2] / q[1][1]))
 end
 """
@@ -121,8 +136,8 @@ A guide that widens from `wg` to `w` and ends at an opening of width `w` in a me
 here. Returns the share reflected into the guide and the overlap of the guide mode with the half-cosine mode of the opening, which the cavity solver assumes.
 """
 function bp_port(; w = 1.0, wg = BP.wg, Lt = 6.0, tm = 0.3, n1 = bp_neff(), n2 = bp_ox(), lam = BP.lam, h = 0.02)
-    Lx = 9.0; yw = 4.0 + Lt; Ly = yw + tm + 6; xc = Lx / 2; tp(d) = d >= Lt ? wg : w + (wg - w) * d / Lt
-    q, _ = bp_fdtd((x, y) -> y < yw ? abs(x - xc) <= tp(yw - y) / 2 : true, Lx, Ly, h; metal = (x, y) -> yw <= y < yw + tm && abs(x - xc) > w / 2, srcs = [(:y, 1.9, xc, wg)], mons = [(:y, 2.8, xc, wg)], n1, n2, lam, hs = 1.4, Tend = 70 + 3n1 * Ly)
+    f, Lx, Ly, src, mon, metal = bp_port_geom(w; wg, Lt, tm)
+    q, _ = bp_fdtd(f, Lx, Ly, h; metal, srcs = [src], mons = [mon], n1, n2, lam, hs = 1.4, Tend = 70 + 3n1 * Ly)
     g = pic_slab_mode(n1, n2, w, lam; pol = :E); u = -3:0.005:3; p = g.profile.(u); c = [abs(x) < w / 2 ? cospi(x / w) : 0.0 for x in u]; (back = abs2(q[1][2] / q[1][1]), overlap = sum(p .* c)^2 / sum(abs2, p) / sum(abs2, c))
 end
 
@@ -152,11 +167,11 @@ function bp_gain_layer(d, gap; n3 = 3.45, N = 3, tw = 0.008, lam = BP.lam, dx = 
 end
 
 # ------------------------------------------------------------------ cavity as a part
-"Transfer matrix reading x feed of the table `t` at the carrier `om` (units of the side): one pulse per feed, Fourier sum over the time `Tmax`."
-function bp_transfer(t::BLTable, om, ppw; wall, feeds, reads, Tmax = 22.0, shift = (0.37, 0.41))
+"Transfer matrix reading x feed of the table `t` at the carrier `om` (units of the side): one pulse per feed, Fourier sum over the time `Tmax`. `loss`: further power loss per side, the same for all rays."
+function bp_transfer(t::BLTable, om, ppw; wall, feeds, reads, Tmax = 22.0, shift = (0.37, 0.41), loss = 0.0)
     C = BWCavity(t, 2π / om / ppw; wall, ports = [feeds; reads], shift); n = floor(Int, Tmax / C.dt); nf = length(feeds); H = zeros(ComplexF64, length(reads), nf); o = zeros(nf + length(reads)); a = zero(o)
     for f in 1:nf
-        S = BWState(C); X = 0.0im; for i in 0:n-1; τ = i * C.dt; x = exp(-((τ - 0.1) / 0.02)^2) * cos(om * (τ - 0.1)); a[f] = x; bw_step!(S, C, a, o); w = cis(-om * τ); X += w * x; @views H[:, f] .+= w .* o[nf+1:end]; end; H[:, f] ./= X; a[f] = 0.0
+        S = BWState(C); X = 0.0im; for i in 0:n-1; τ = i * C.dt; x = exp(-((τ - 0.1) / 0.02)^2) * cos(om * (τ - 0.1)); a[f] = x; bw_step!(S, C, a, o); w = cis(-om * τ); X += w * x; @views H[:, f] .+= w * exp(-loss * τ / 2) .* o[nf+1:end]; end; H[:, f] ./= X; a[f] = 0.0
     end; H
 end
 "A copy of the regular table whose vertices are displaced at random (each coordinate with standard deviation `s`, in sides) and whose disc radius changes likewise."
