@@ -8,6 +8,8 @@ for (name, file, old, new) in (
     ("detector loss ignored", "src/qpu44.jl", "part[\"detector\"] = 1 - detector;", ""),
     ("chips not filled up", "src/qpuqec.jl", "fill_ = (fill_ + 1) % size", "fill_ = (fill_ + 1) % (size + 1)"),
     ("seam loss not applied", "src/qpuqec.jl", "es = 1 - (1 - eps) * (1 - seam_loss);", "es = eps;"),
-    ("flagged errors stay unseen", "src/qpuqec.jl", "(1 - 2merge * (1 - flag))", "(1 - 2merge)"))
+    ("flagged errors stay unseen", "src/qpuqec.jl", "(1 - 2merge * (1 - flag))", "(1 - 2merge)"),
+    ("distillation ignored on seams", "src/qpuqec.jl", "eff_ss = seam_mode === :distilled ? distilled_sign(seam_sign) : seam_sign", "eff_ss = seam_sign"),
+    ("heralded seam still adds direct loss", "src/qpuqec.jl", "eff_es = seam_mode === :direct ? es : eps", "eff_es = es"))
     push!(MUTATIONS, ("qpu44: $name", file, old, new, ["qpu44"]))
 end

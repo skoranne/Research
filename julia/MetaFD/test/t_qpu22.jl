@@ -58,7 +58,13 @@ end
     @test chip_guide(s, dir, y, 1, y[1] + 2s.Ls + 5.0)[1] ≈ chip_x(s, 1) atol = 1e-12
     @test_throws ArgumentError chip_run(ChipSpec(; n = 2, columns = s.columns[1:1], h = 0.03), [(1, Vector{Float64}[])])
     e = 1e-3; f(n) = pic_slab_mode(n, s.nclad, s.width, 1.31; pol = :H).neff; d = chip_dn(s, 1.0, 1.31)                # the index step gives the phase asked for
-    @test 2π / 1.31 * (f(s.ncore + d) - f(s.ncore)) * s.Lp ≈ 1 rtol = 0.01
+    @test 2π / 1.31 * (f(s.ncore + d) - f(s.ncore)) * s.Lp ≈ 1 rtol = 1e-9
+    d_big = chip_dn(s, -3π / 4, 1.31); @test 2π / 1.31 * (f(s.ncore + d_big) - f(s.ncore)) * s.Lp ≈ -3π / 4 rtol = 1e-9
+    amp = chip_match_bump(s, 2, 1.0, 1.31); @test 0.1 < amp < 1.0
+    sb = ChipSpec(; n = 4, columns = s.columns, outer_bumps = [0.0, amp]); y2 = chip_starts(sb)
+    @test chip_guide(sb, dir, y2, 1, y2[2] + sb.Ls + 2.0)[1] < chip_x(sb, 1)                                          # outer guide bows outward
+    @test chip_guide(sb, dir, y2, 1, y2[2])[1] ≈ chip_x(sb, 1) atol = 1e-12
+    ys = [(j - 1) * 0.032 for j in 1:600]; pw = chip_phase_weights(ys, 5.0, 9.0, 0.032); @test sum(pw) * 0.032 ≈ 9.0 atol = 1e-12
 end
 @testset "chip FDTD: coupler, phase section" begin
     s = ChipSpec(; n = 2, columns = [([(1, 2)], 1.0), ([(1, 2)], 1.0)], h = 0.064, margin = 1.536, npml = 15, Ls = 4.0, Lp = 5.0, lead = 3.5)

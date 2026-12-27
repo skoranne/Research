@@ -13,7 +13,7 @@
 module QPUClock
 using LinearAlgebra, Random
 import ..OneWay: OneWay, Tiles, ideal_tiles, euler, grid_round, apply1!, applyd!
-export Clock, guarded, Noise, leaf_link, Op, Plan, plan, run_clocked, Event, replay, check_events, write_events, read_events, write_tsv, read_tsv, EVENT_NAMES, live_width, exec_order
+export Clock, guarded, boosted_guarded, Noise, leaf_link, Op, Plan, plan, run_clocked, Event, replay, check_events, write_events, read_events, write_tsv, read_tsv, EVENT_NAMES, live_width, exec_order
 
 include("qpuleaf.jl")
 # ------------------------------------------------------------------ keys: one bit per live lane
@@ -177,9 +177,11 @@ end
 spare: a link that needs more tries than this has failed, and with it the run (stats.ok).
 links, reads: number of link and read tiles (a link tile takes a new pair every cycle; a read tile is busy while its phase settles). spare: photons kept in a node for each link.
 leaf: 0 = first design (each try spends photons of the node itself); m > 0 = guarded leaves of m photons (qpuleaf.jl), `spare` of them for each link and all tried at once."""
-Base.@kwdef struct Clock; MHz::Float64 = 1000.0; detect::Int = 4; settle::Int = 3; route::Int = 1; links::Int = 8; reads::Int = 8; spare::Int = 10; leaf::Int = 0; end
+Base.@kwdef struct Clock; MHz::Float64 = 1000.0; detect::Int = 4; settle::Int = 3; route::Int = 1; links::Int = 8; reads::Int = 8; spare::Int = 10; leaf::Int = 0; boosted::Bool = false; merges::Int = 0; end
 "The design for real photons: 6 leaves of 3 photons for each link."
 guarded(; spare = 6, leaf = 3, kw...) = Clock(; spare, leaf, kw...)
+"Upgraded PRAMATRA design: Grice 75%-success boosted fusion with 5 GHZ-3 leaves (0 internal leaf merges) or PG-OCS multiplexed resource states (merges = 1)."
+boosted_guarded(; spare = 5, leaf = 3, merges = 1, kw...) = Clock(; spare, leaf, boosted = true, merges, kw...)
 
 "One control event, 40 bytes. lane, lane2, tile count from 0 (0xffff = none); node ids from 1. phase in rad; dac = phase as a 16-bit fraction of a turn."
 struct Event
@@ -276,8 +278,8 @@ end
 signs(m) = (u = rand(m.rng) < oddsign(m.z, m.c.spare); v = rand(m.rng) < oddsign(m.z, m.c.spare); [(-1.0)^(a * u + b * v) for a in 0:1, b in 0:1])
 "The same with guarded leaves: all pairs at once. Writes the control signals of every leaf."
 function leaves!(m, q, r, na, nb, start, W)
-    c = m.c; g = leaf_link(m.rng, m.t, W, c.spare, c.leaf, m.z; detect = c.detect, settle = c.settle); m.links += 1; m.tries += c.spare; m.weight *= g.weight; g.status === :lost && (m.lost += 1); g.status === :short && (m.short += 1)
-    ts = map(1:c.spare) do _; j = argmin(m.lfree); t = max(start, m.lfree[j]); m.lfree[j] = t + 1; (t, j); end; td = maximum(first, ts) + c.detect; t_end = td + c.detect
+    c = m.c; g = leaf_link(m.rng, m.t, W, c.spare, c.leaf, m.z; detect = c.detect, settle = c.settle, fusion_photons = c.boosted ? 4 : 2, merges_per_link = c.merges); m.links += 1; m.tries += c.spare; m.weight *= g.weight; g.status === :lost && (m.lost += 1); g.status === :short && (m.short += 1)
+    ts = map(1:c.spare) do _; jj = argmin(m.lfree); tt = max(start, m.lfree[jj]); m.lfree[jj] = tt + 1; (tt, jj); end; td = maximum(first, ts) + c.detect; t_end = td + c.detect
     leaf(l, parent, t) = (m.nodes += 1; emit!(m, t, NODE; lane = l, node = m.nodes, try_ = c.leaf); emit!(m, t, BOND; lane = l, node = m.nodes, node2 = parent); m.nodes)
     turn = 0
     for (k, x) in enumerate(g.pairs)

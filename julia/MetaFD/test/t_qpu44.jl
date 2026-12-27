@@ -46,3 +46,28 @@ end
     @test f(; part = p) == f(); @test f(; part = p, seam_loss = 0.2, seam_sign = 0.02) > f() + 0.05
     @test Q.logical_failure_noisy(c, 0.01, 0.0025; N = 400, k = 10, flag = 0.9) < Q.logical_failure_noisy(c, 0.01, 0.0025; N = 400, k = 10)
 end
+@testset "lookahead router, PG-OCS loss budgets, Sinai QRNG, <20k BOM" begin
+    src = read(joinpath(@__DIR__, "..", "..", "examples", "pramatra", "ladder", "qpe_third.qasm"), String)
+    r0 = route_qasm(src, G44); r1 = route_qasm_opt(src, G44)
+    @test g44_gap(src, r1.qasm) < 1e-10; @test isempty(grid_violations(qasm_plan(r1.qasm), G44)); @test r1.info.two_qubit <= r0.info.two_qubit
+    @test loss_budget_arch(:pgocs_sin; role = :link).total < loss_budget_arch(:pgocs_target; role = :link).total < loss_budget_arch(:grid_today; role = :link).total
+    @test loss_budget_arch(:grid_today; role = :link).total < loss_budget_arch(:grid_today; role = :read).total
+    sq = sinai_qrng_spec(); @test sq.min_entropy_bits_per_symbol > 3.0 && sq.rate_gbps >= 10.0
+    b = bom_20k(); @test b.total_usd < 20_000 && b.margin_usd > 0 && b.four_fold_pulsed_Hz > 10.0
+end
+@testset "bitvector BP+OSD-2, min-cut partition, heralded/distilled seams" begin
+    Q = QPUQEC
+    st = Q.steane(); @test length(st) == 7 && Q.k_logical(st) == 1 && (length(st) + size(st.HX, 1) + size(st.HZ, 1)) <= 16
+    @test (length(Q.bicycle_90()), Q.k_logical(Q.bicycle_90())) == (90, 8)
+    @test (length(Q.bicycle_108()), Q.k_logical(Q.bicycle_108())) == (108, 8)
+    b72 = Q.bicycle(6, 6, 6); p0 = Q.chip_partition(b72); p1 = Q.chip_partition_mincut(b72)
+    @test all(k -> count(==(k), p1) <= 16, 1:maximum(p1))
+    s0 = Q.seam_links(b72, p0); s1 = Q.seam_links(b72, p1)
+    @test sum(s1.data) + sum(s1.xcheck) <= sum(s0.data) + sum(s0.xcheck)
+    # Heralded & distilled optical seams rescue [[72,12,6]] and [[144,12,12]] runs without OOM!
+    f_dir = Q.logical_failure_noisy(b72, 0.01, 1e-4; N = 150, k = 10, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :direct, osd = 2)
+    f_dist = Q.logical_failure_noisy(b72, 0.01, 1e-4; N = 150, k = 10, part = p1, seam_loss = 0.054, seam_sign = 0.0028, seam_mode = :distilled, osd = 2)
+    @test f_dist < f_dir - 0.3
+    b144 = Q.bicycle(12, 6, 12); f144 = Q.logical_failure_noisy(b144, 0.01, 1e-4; N = 40, k = 10, T = 6, osd = 2)
+    @test 0.0 <= f144 <= 0.1
+end

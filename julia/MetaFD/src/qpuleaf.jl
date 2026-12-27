@@ -24,10 +24,12 @@ function leaf_row!(X::Array{ComplexF64,4}, R::Matrix{ComplexF64}, o::Int, side_:
 function leaf_last(X::Array{ComplexF64,4}, Ra::Matrix{ComplexF64}, Rb::Matrix{ComplexF64}, u, v); O = zeros(ComplexF64, 2, 2); @inbounds for b in 1:2, a in 1:2, B in 1:2, A in 1:2; O[A, B] += X[A, B, a, b] * Ra[u, a] * Rb[v, b]; end; O; end
 leaf_pick(p, x) = (s = 0.0; for i in eachindex(p); s += p[i]; s >= x && return i; end; length(p))
 
-"""leaf_link(rng, tiles, W, k, m, z; detect, settle) -> NamedTuple: one link between two nodes A, B with weights W[A, B] of their 0/1 values.
+"""leaf_link(rng, tiles, W, k, m, z; detect, settle, fusion_photons, merges_per_link) -> NamedTuple: one link between two nodes A, B with weights W[A, B] of their 0/1 values.
 E: operator on the two nodes that really happened (norm kept: sum W |E|^2 = sum W); pa, pb: signs and phases that the controller believes, so that E is about (-1)^(AB) exp(i(pa A + pb B)); status: :ok, :lost or :short;
-hit: which node carries an unknown sign after a loss (A, B); pairs: record of each pair for the control signals; turns: number of pairs that were read on the equator; weight: chance that the tiles gave patterns that the ideal tile knows."""
-function leaf_link(rng, t::Tiles, W0, k, m, z::Noise; detect = 4, settle = 3)
+hit: which node carries an unknown sign after a loss (A, B); pairs: record of each pair for the control signals; turns: number of pairs that were read on the equator; weight: chance that the tiles gave patterns that the ideal tile knows.
+fusion_photons = 2 (standard 50% Type-II) or 4 (Grice 75% boosted Type-II with 1 ancilla Bell pair: any lost ancilla photon heralds a lost try and safely cuts off that leaf without harming the parent nodes).
+merges_per_link = 0 defaults to k + m - 1 (serial merges); set to k for GHZ-3 leaves (0 internal merges) or 1 for multiplexed heralded resource states via PG-OCS."""
+function leaf_link(rng, t::Tiles, W0, k, m, z::Noise; detect = 4, settle = 3, fusion_photons::Int = 2, merges_per_link::Int = 0)
     W = Matrix{Float64}(W0); D = ones(ComplexF64, 2, 2); ph = [0.0, 0.0]; weight = 1.0; n = length(t.links); sg(x) = isodd(x) ? -1.0 : 1.0; lost(c) = rand(rng) < gone(z, c)
     bad = [false, false]; rec = NamedTuple{(:kind, :id, :val, :gone),Tuple{Symbol,Int,Tuple,Int}}[]; T = Array{ComplexF64,4}[]; good = Int[]
     alive(j) = (0 < j <= m - 1) && any(_ -> !lost(detect + 1), 1:j)                                                    # any one of j photons tells the value of an unused leaf
@@ -39,7 +41,7 @@ function leaf_link(rng, t::Tiles, W0, k, m, z::Noise; detect = 4, settle = 3)
     end
     for _ in 1:k
         X = [sg((A - 1) * (a - 1) + (b - 1) * (B - 1)) / 2 + 0im for A in 1:2, B in 1:2, a in 1:2, b in 1:2]
-        if lost(1) | lost(1); push!(rec, (kind = :lost, id = 0, val = cut!(X, m - 1, m - 1), gone = 0)); push!(T, X); continue; end
+        if any(_ -> lost(1), 1:fusion_photons); push!(rec, (kind = :lost, id = 0, val = cut!(X, m - 1, m - 1), gone = 0)); push!(T, X); continue; end
         mixed = t.vis < 1 && rand(rng) > t.vis; fl = t.flip > 0 && rand(rng) < 2t.flip / 3 ? rand(rng, 1:2) : 0; side(e) = fl == 0 ? e : fl == 1 ? e[[2, 1], :] : e[:, [2, 1]]
         C = Matrix{ComplexF64}[mixed ? side(i <= n ? t.links[i].X : t.links[i-n].Y) : side(t.links[i].E) for i in 1:(mixed ? 2n : n)]
         w = sum(W) / 4; p = Float64[w * sum(abs2, e) for e in C]; tot = sum(p); c = leaf_pick(p, rand(rng) * tot); i = mod1(c, n); weight *= tot / sum(W); l = t.links[i]
@@ -64,6 +66,9 @@ function leaf_link(rng, t::Tiles, W0, k, m, z::Noise; detect = 4, settle = 3)
         O = [leaf_last(X, Ra, Rb, u, v) for u in 1:2, v in 1:2]; q = Float64[sum(i -> W[i] * abs2(o[i]), 1:4) for o in O]; c = leaf_pick(q, rand(rng) * sum(q)); u, v = (c - 1) % 2 + 1, (c - 1) ÷ 2 + 1
         apply!(O[u, v]); s[1] += u - 1; s[2] += v - 1; ph[1] += π * s[2]; ph[2] += π * s[1]; rec[g] = (kind = :used, id = rec[g].id, val = (s[1] % 2, s[2] % 2, u - 1, v - 1), gone = 0)
     end
-    for side_ in 1:2; rand(rng) < oddsign(z, k + m - 1) && (D .*= side_ == 1 ? [1 1; -1 -1] : [1 -1; 1 -1]); end                    # unseen sign errors from building the node (k) and the leaf that was used (m - 1; it turns the sign of the other node)
+    for side_ in 1:2
+        hit_sign = merges_per_link > 0 ? (rand(rng) < oddsign(z, merges_per_link)) : (rand(rng) < oddsign(z, k + m - 1))
+        hit_sign && (D .*= side_ == 1 ? [1 1; -1 -1] : [1 -1; 1 -1])
+    end
     (E = D, pa = ph[1], pb = ph[2], status = any(bad) ? :lost : done ? :ok : :short, hit = (bad[1], bad[2]), pairs = rec, used = used, turns = turns, weight = weight)
 end

@@ -50,3 +50,28 @@ end
     odd(z) = count(s -> (r = run_clocked(pl; clock = c, noise = z, seed = s); r.stats.ok && r.cbits[1] == 1), 1:150)          # c0 is always 0 without errors (its two H cancel); sign errors between them make it random
     @test odd(Noise()) == 0; @test odd(Noise(merge = 0.3)) > 30
 end
+@testset "boosted guarded controller and canonical trim_solve" begin
+    pl = qasm_plan(read(joinpath(@__DIR__, "..", "..", "examples", "pramatra", "shor15.qasm"), String))
+    cb = QPUClock.boosted_guarded(spare = 6, leaf = 3, merges = 1); bt = OneWay.boosted_tiles()
+    good_clean = 0; good_loss = 0
+    for s in 1:15
+        r = run_clocked(pl, bt; clock = cb, seed = s, trace = true)
+        r.stats.ok || continue; good_clean += 1
+        @test isempty(check_events(r.events, cb))
+        p = replay(r.events, bt); @test p.logp ≈ r.logp atol = 1e-7
+    end
+    for s in 16:30
+        r = run_clocked(pl, bt; clock = cb, seed = s, trace = true, noise = Noise(loss = 0.002))
+        r.stats.ok || continue; good_loss += 1
+        @test isempty(check_events(r.events, cb))
+    end
+    @test good_clean >= 12
+    @test good_loss >= 2
+    # Canonical trim_solve picks physical branch in [0, pi) and optimizes all 8 outcomes
+    A0 = OneWay.embed(4, [(1, 2), (3, 4)], 0.5) * Diagonal([cis(-0.8), 1, 1, cis(-0.8)]) * OneWay.embed(4, [(2, 3)], 1.0) * Diagonal(ComplexF64[1, 1, 1, im]) * OneWay.embed(4, [(1, 2), (3, 4)], 0.5)
+    B0 = OneWay.embed(4, [(1, 2), (3, 4)], 0.5) * Diagonal([cis(1.2), 1, 1, cis(1.2)]) * OneWay.embed(4, [(2, 3)], 1.0) * Diagonal(ComplexF64[1, 1, 1, im]) * OneWay.embed(4, [(1, 2), (3, 4)], 0.5)
+    tr = TileTune.trim_solve(A0, B0, 2.0)
+    @test tr.trim ≈ 0.8 atol = 1e-4
+    @test tr.fidelity > 1 - 1e-10
+    @test tr.tile_fidelity > 1 - 1e-10
+end

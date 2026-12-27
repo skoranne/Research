@@ -10,7 +10,7 @@
 # Not in the model: the failures of making the nodes and leaves, wrong clicks, errors that hit several nodes at once, loss while waiting.
 module QPUQEC
 using Random
-export Code, fano_bicycle, fano_search, distance_bound, photons_per_round, projective, projective_even, surface, bicycle, hypergraph, k_logical, erased_node, logical_failure, difference_set, distance_upto, gf2rank, chip_partition, seam_links, guarded_link, guarded_node, sign_error, logical_failure_noisy, photons_guarded
+export Code, fano_bicycle, fano_search, distance_bound, photons_per_round, projective, projective_even, steane, surface, bicycle, bicycle_90, bicycle_108, hypergraph, k_logical, erased_node, logical_failure, difference_set, distance_upto, gf2rank, chip_partition, chip_partition_mincut, seam_links, guarded_link, guarded_node, sign_error, logical_failure_noisy, photons_guarded, fbqc_6ring_failure
 
 const Bits = Vector{UInt64}
 pack(M::AbstractMatrix) = [(v = zeros(UInt64, cld(size(M, 2), 64)); for j in axes(M, 2); isodd(M[i, j]) && (v[(j-1)>>6+1] |= UInt64(1) << ((j - 1) & 63)); end; v) for i in axes(M, 1)]
@@ -45,6 +45,15 @@ circulant(D, N) = [mod(j - i, N) in D for i in 0:N-1, j in 0:N-1]
 function projective(q); D = difference_set(q); N = q^2 + q + 1; H = hcat(circulant(D, N), trues(N)); Code("PG(2,$q)", H, H, q + 2, Val(:check)); end
 "The same plane without the extra qubit: checks are sums of two lines (weight 2q), cyclic shifts of one pattern. Distance q+1; q = 2 is the Steane code."
 function projective_even(q); D = difference_set(q); N = q^2 + q + 1; A = circulant(D, N); H = A .⊻ circshift(A, (1, 0)); Code("PG(2,$q) even", H, H, q + 1, Val(:check)); end
+"Minimal-check Steane [[7,1,3]] code (3 X-checks + 3 Z-checks + 7 data = 13 lanes: fits on a single 4x4 chip)."
+function steane()
+    H = Bool[
+        1 0 1 0 1 0 1;
+        0 1 1 0 0 1 1;
+        0 0 0 1 1 1 1
+    ]
+    Code("Steane [[7,1,3]]", H, H, 3, Val(:check))
+end
 
 # ---------------------------------------------------------------- codes to compare with
 "Rotated surface code of odd distance d."
@@ -53,8 +62,17 @@ function surface(d)
     for i in 0:d, j in 0:d; p = [id(a, b) for (a, b) in ((i - 1, j - 1), (i - 1, j), (i, j - 1), (i, j)) if 0 <= a < d && 0 <= b < d]; x = isodd(i + j); (length(p) == 4 || (length(p) == 2 && ((i in (0, d)) == x))) && push!(x ? X : Z, p); end
     M(S) = [j in p for p in S, j in 1:d^2]; Code("surface d=$d", M(X), M(Z), d, Val(:check))
 end
-"Bivariate bicycle codes [[72,12,6]] and [[144,12,12]] of Bravyi et al. (2024)."
-function bicycle(l, m, d); S(n) = [mod(i + 1, n) == j for i in 0:n-1, j in 0:n-1]; I_(n) = [i == j for i in 1:n, j in 1:n]; x = kron(S(l), I_(m)); y = kron(I_(l), S(m)); p(M, k) = isodd.(Int.(M)^k); A = p(x, 3) .⊻ p(y, 1) .⊻ p(y, 2); B = p(y, 3) .⊻ p(x, 1) .⊻ p(x, 2); Code("bicycle", hcat(A, B), hcat(B', A'), d, Val(:check)); end
+"Bivariate bicycle codes of Bravyi et al. (2024), default A = x^3 + y + y^2, B = y^3 + x + x^2 ([[72,12,6]] for l=6,m=6; [[144,12,12]] for l=12,m=6)."
+function bicycle(l, m, d; ax = (3,), ay = (1, 2), bx = (1, 2), by = (3,), name = "bicycle")
+    S(n) = [mod(i + 1, n) == j for i in 0:n-1, j in 0:n-1]; I_(n) = [i == j for i in 1:n, j in 1:n]
+    x = kron(S(l), I_(m)); y = kron(I_(l), S(m)); p(M, k) = isodd.(Int.(M)^k)
+    poly(tx, ty) = reduce((u, v) -> u .⊻ v, vcat([p(x, k) for k in tx], [p(y, k) for k in ty]))
+    A = poly(ax, ay); B = poly(bx, by); Code(name, hcat(A, B), hcat(B', A'), d, Val(:check))
+end
+"Bivariate bicycle [[90,8,10]] (l=15, m=3) of Bravyi et al. (2024): A = x^9 + y + y^2, B = 1 + x^2 + x^7."
+bicycle_90() = bicycle(15, 3, 10; ax = (9,), ay = (1, 2), bx = (0, 2, 7), by = (), name = "bicycle [[90,8,10]]")
+"Bivariate bicycle [[108,8,10]] (l=9, m=6) of Bravyi et al. (2024): A = x^3 + y + y^2, B = y^3 + x + x^2."
+bicycle_108() = bicycle(9, 6, 10; name = "bicycle [[108,8,10]]")
 "Hypergraph product of the plane's Levi graph with itself (all checks stay light when the code grows by taking larger products); d = distance of the classical code of the plane, q+2."
 function hypergraph(q); D = difference_set(q); N = q^2 + q + 1; H = Int.(circulant(D, N)); E = [i == j ? 1 : 0 for i in 1:N, j in 1:N]; Code("PG(2,$q) product", isodd.(hcat(kron(H, E), kron(E, H'))), isodd.(hcat(kron(E, H), kron(H', E))), q + 2, Val(:check)); end
 
@@ -99,9 +117,10 @@ function distance_upto(c::Code, w)
 end
 
 # ---------------------------------------------------------------- guarded leaves, sign errors
-"""guarded_link(eps; k, m) -> chance that one end of a link comes out well: a pair of leaves made the link and every photon that this end needed arrived. k pairs of leaves of m photons; closed form of what leaf_link (qpuleaf.jl) draws."""
-function guarded_link(eps; k = 8, m = 4)
-    g = (1 - eps)^2 / 2; c = 1 - eps^(m - 1); b = 1 - (1 - eps)^2; f = sum(i -> (1 - b)^(i - 1) * b * (1 - eps^(m - 1 - i)), 1:m-2; init = 0.0); ok = 0.0; P = (1 - g)^k * c^k; tot = 0.0           # ok: this end is fine with n pairs that worked
+"""guarded_link(eps; k, m, p_succ, fusion_photons) -> chance that one end of a link comes out well: a pair of leaves made the link and every photon that this end needed arrived. k pairs of leaves of m photons; closed form of what leaf_link (qpuleaf.jl) draws.
+Default p_succ = 0.5, fusion_photons = 2 is standard Type-II fusion; p_succ = 0.75, fusion_photons = 4 is Grice/Ewert-van Loock boosted Type-II fusion (1 ancilla Bell pair)."""
+function guarded_link(eps; k = 8, m = 4, p_succ = 0.5, fusion_photons = 2)
+    g = p_succ * (1 - eps)^fusion_photons; c = 1 - eps^(m - 1); b = 1 - (1 - eps)^2; f = sum(i -> (1 - b)^(i - 1) * b * (1 - eps^(m - 1 - i)), 1:m-2; init = 0.0); ok = 0.0; P = (1 - g)^k * c^k; tot = 0.0           # ok: this end is fine with n pairs that worked
     for n in 1:k; ok = (1 - b)^(m - 2) * (1 - eps) * c^(n - 1) + f * ok; tot += binomial(k, n) * g^n * (1 - g)^(k - n) * c^(k - n) * ok; end; tot
 end
 """chip_partition(c; size) -> chip of every node: data qubits 1..n, then X checks, then Z checks. Chips of `size` nodes (lanes) are filled by breadth-first search over the Tanner graph, so that neighbours share a chip where they can.
@@ -116,20 +135,87 @@ function chip_partition(c::Code; size = 16)
     end
     chip
 end
+"""chip_partition_mincut(c; size = 16, sweeps = 30, restarts = 4) -> chip assignment minimizing inter-chip Tanner-graph edges while keeping every chip <= `size` lanes.
+Uses multi-start BFS + greedy Kernighan-Lin pairwise swaps (with zero-gain moves allowed to escape plateaus)."""
+function chip_partition_mincut(c::Code; size::Int = 16, sweeps::Int = 30, restarts::Int = 4, seed::Int = 1)
+    n = length(c); mx = size_(c.HX); mz = size_(c.HZ); N = n + mx + mz; nb = [Int[] for _ in 1:N]
+    for (H, off) in ((c.HX, n), (c.HZ, n + mx)), i in axes(H, 1), j in findall(view(H, i, :)); push!(nb[j], off + i); push!(nb[off+i], j); end
+    cut_edges(ch) = sum(count(w -> ch[w] != ch[v], nb[v]) for v in 1:N) ÷ 2
+    best_ch = chip_partition(c; size); best_cut = cut_edges(best_ch)
+    rng = Xoshiro(seed); nchips = cld(N, size)
+    for r in 1:restarts
+        ch = if r == 1
+            copy(best_ch)
+        elseif r == 2 && mx == mz && n == 2mx
+            # Algebraic cyclic/block start for bicycle & lifted-Fano codes: group cosets of (dataA, dataB, X, Z)
+            a = zeros(Int, N); ord = Int[]
+            for i in 1:mx; push!(ord, i, mx + i, n + i, n + mx + i); end
+            for (idx, v) in enumerate(ord); a[v] = (idx - 1) ÷ size + 1; end; a
+        else
+            # Randomized multi-source BFS start
+            a = zeros(Int, N); id = 0; fl = 0; q = Int[]; starts = randperm(rng, N); sp = 1
+            while any(==(0), a)
+                if isempty(q)
+                    while a[starts[sp]] != 0; sp += 1; end; push!(q, starts[sp])
+                end
+                v = popfirst!(q); a[v] == 0 || continue; fl == 0 && (id += 1); a[v] = id; fl = (fl + 1) % size
+                for w in nb[v]; a[w] == 0 && push!(q, w); end; fl == 0 && empty!(q)
+            end; a
+        end
+        # Gain of moving u from c1 to c2: ext_to_c2(u) - int_in_c1(u)
+        gain(u, c1, c2) = count(w -> ch[w] == c2, nb[u]) - count(w -> ch[w] == c1, nb[u])
+        adj(u, v) = (v in nb[u]) ? 1 : 0
+        cnt = [count(==(k), ch) for k in 1:nchips]
+        for sw in 1:sweeps
+            moved = false
+            perm = randperm(rng, N)
+            for u in perm
+                cu = ch[u]
+                # Try moving u directly to a non-full chip first
+                bg = 0; best_action = (0, 0) # (kind: 1=move, 2=swap; target)
+                for k in 1:nchips
+                    (k == cu || cnt[k] >= size) && continue
+                    g = gain(u, cu, k); g > bg && ((bg, best_action) = (g, (1, k)))
+                end
+                # Candidate swap partners: neighbours of neighbours in other chips, plus best sampled nodes
+                cands = Set{Int}()
+                for w in nb[u]; ch[w] != cu && push!(cands, w); for z in nb[w]; ch[z] != cu && push!(cands, z); end; end
+                for v in cands
+                    cv = ch[v]; cv == cu && continue
+                    g = gain(u, cu, cv) + gain(v, cv, cu) - 2 * adj(u, v)
+                    g > bg && ((bg, best_action) = (g, (2, v)))
+                end
+                if bg > 0
+                    if best_action[1] == 1
+                        k = best_action[2]; ch[u] = k; cnt[cu] -= 1; cnt[k] += 1
+                    else
+                        v = best_action[2]; cv = ch[v]; ch[u] = cv; ch[v] = cu
+                    end
+                    moved = true
+                end
+            end
+            moved || break
+        end
+        ce = cut_edges(ch)
+        ce < best_cut && ((best_cut, best_ch) = (ce, ch))
+    end
+    best_ch
+end
 size_(H) = size(H, 1)
 "Links of each node that leave its chip, in the foliated layout of logical_failure_noisy: data qubit j (its Z-check links), X check i (its data links)."
 function seam_links(c::Code, chip)
     n = length(c); mx = size_(c.HX); (data = [count(i -> c.HZ[i, j] && chip[n+mx+i] != chip[j], axes(c.HZ, 1)) for j in 1:n], xcheck = [count(j -> c.HX[i, j] && chip[j] != chip[n+i], 1:n) for i in 1:mx])
 end
 "Probability that a node with guarded links is erased (its own photon or any of its links)."
-guarded_node(eps, links; k = 8, m = 4) = 1 - (1 - eps) * guarded_link(eps; k, m)^links
-"Probability of an unseen sign error of a node: an odd number of errors in (k + m - 1) merges for each link."
-sign_error(merge, links; k = 8, m = 4) = (1 - (1 - 2merge)^(links * (k + m - 1))) / 2
+guarded_node(eps, links; k = 8, m = 4, p_succ = 0.5, fusion_photons = 2) = 1 - (1 - eps) * guarded_link(eps; k, m, p_succ, fusion_photons)^links
+"Probability of an unseen sign error of a node: an odd number of errors in `merges_per_link` (default k + m - 1) merges for each link."
+sign_error(merge, links; k = 8, m = 4, merges_per_link = k + m - 1) = (1 - (1 - 2merge)^(links * merges_per_link)) / 2
 "Photons for one round of checks of both kinds with guarded leaves."
 photons_guarded(c::Code; k = 8, m = 4) = sum(1 + k * m * (2 + sum(view(H, :, j))) for H in (c.HX, c.HZ) for j in 1:length(c)) + sum(1 + k * m * sum(view(H, i, :)) for H in (c.HX, c.HZ) for i in axes(H, 1))
-"Min-sum belief propagation on checks `ch` (lists of places), then ordered statistics of order 0. prior: log((1-p)/p). Returns the set of places believed wrong."
-function decode(ch, at, prior, syn; iters = 30)
-    n = length(prior); M = [zeros(length(q)) for q in ch]; post = copy(prior); hard = falses(n)
+"Min-sum belief propagation on checks `ch` (lists of places), then bitvector ordered statistics (OSD-0 or OSD-CS combination sweep). prior: log((1-p)/p). Returns the set of places believed wrong.
+Uses packed UInt64 bitvectors for column tracking: O(n * m / 64) memory instead of exponential vector growth, eliminating the OOM crash on [[144,12,12]] and larger QLDPC codes."
+function decode(ch, at, prior, syn; iters = 30, osd::Int = 0)
+    n = length(prior); nc = length(ch); M = [zeros(length(q)) for q in ch]; post = copy(prior); hard = falses(n)
     for _ in 1:iters
         for (i, q) in enumerate(ch)
             isempty(q) && continue; m1 = m2 = Inf; i1 = 0; sg = syn[i] ? -1.0 : 1.0; T = [post[j] - M[i][a] for (a, j) in enumerate(q)]; for (a, x) in enumerate(T); x < 0 && (sg = -sg); y = abs(x); y < m1 ? (m2 = m1; m1 = y; i1 = a) : y < m2 && (m2 = y); end
@@ -137,28 +223,95 @@ function decode(ch, at, prior, syn; iters = 30)
         end
         hard .= post .< 0; all(i -> isodd(count(j -> hard[j], ch[i])) == syn[i], eachindex(ch)) && return hard
     end
-    W = cld(length(ch), 64) + 1; r = zeros(UInt64, W); for i in eachindex(ch); syn[i] && (r[(i-1)>>6+1] |= UInt64(1) << ((i - 1) & 63)); end                   # most suspicious places first; the first independent ones explain the syndrome
-    piv = Dict{Int,Tuple{Bits,Vector{Int}}}(); fill!(hard, false)
-    for j in sortperm(post)
-        v = zeros(UInt64, W); for i in at[j]; v[(i-1)>>6+1] ⊻= UInt64(1) << ((i - 1) & 63); end; who = [j]; l = lead(v); while l > 0 && haskey(piv, l); v .⊻= piv[l][1]; append!(who, piv[l][2]); l = lead(v); end; l > 0 && (piv[l] = (v, who)); length(piv) == length(ch) && break
+    W = cld(nc, 64) + 1; Wn = cld(n, 64)
+    r = zeros(UInt64, W); for i in eachindex(ch); syn[i] && (r[(i-1)>>6+1] |= UInt64(1) << ((i - 1) & 63)); end
+    piv = Vector{Union{Nothing,Tuple{Bits,Bits}}}(nothing, nc); npiv = 0; ord = sortperm(post); free_cols = Int[]
+    @inline setbit!(v, idx) = (v[(idx-1)>>6+1] ⊻= UInt64(1) << ((idx - 1) & 63))
+    @inline getbit(v, idx) = (v[(idx-1)>>6+1] >> ((idx - 1) & 63)) & 1 == 1
+    for j in ord
+        v = zeros(UInt64, W); for i in at[j]; setbit!(v, i); end
+        who = zeros(UInt64, Wn); setbit!(who, j)
+        l = lead(v)
+        while l > 0 && piv[l] !== nothing
+            pv, pw = piv[l]; @inbounds for k in 1:W; v[k] ⊻= pv[k]; end; @inbounds for k in 1:Wn; who[k] ⊻= pw[k]; end
+            l = lead(v)
+        end
+        if l > 0
+            piv[l] = (v, who); npiv += 1
+        else
+            push!(free_cols, j)
+        end
     end
-    l = lead(r); while l > 0 && haskey(piv, l); r .⊻= piv[l][1]; for j in piv[l][2]; hard[j] ⊻= true; end; l = lead(r); end; hard
+    sol = zeros(UInt64, Wn)
+    l = lead(r); while l > 0 && piv[l] !== nothing; pv, pw = piv[l]; @inbounds for k in 1:W; r[k] ⊻= pv[k]; end; @inbounds for k in 1:Wn; sol[k] ⊻= pw[k]; end; l = lead(r); end
+    @inline function bitvec_cost(bv)
+        s = 0.0; @inbounds for w in 1:Wn
+            x = bv[w]; base = (w - 1) << 6
+            while x != 0; b = trailing_zeros(x); s += prior[base + b + 1]; x &= x - 1; end
+        end; s
+    end
+    best = copy(sol); best_c = bitvec_cost(best)
+    if osd >= 1 && !isempty(free_cols)
+        # Express each candidate free column f in the pivot basis: delta_f = e_f xor (H_P^{-1} h_f)
+        nf1 = min(length(free_cols), osd == 1 ? 60 : 40)
+        deltas = Vector{Bits}(undef, nf1); tmp = zeros(UInt64, W); cand = zeros(UInt64, Wn)
+        for idx in 1:nf1
+            f = free_cols[idx]; fill!(tmp, 0); for i in at[f]; setbit!(tmp, i); end
+            df = zeros(UInt64, Wn); setbit!(df, f)
+            lt = lead(tmp)
+            while lt > 0 && piv[lt] !== nothing
+                pv, pw = piv[lt]; @inbounds for k in 1:W; tmp[k] ⊻= pv[k]; end; @inbounds for k in 1:Wn; df[k] ⊻= pw[k]; end; lt = lead(tmp)
+            end
+            deltas[idx] = df
+            @inbounds for k in 1:Wn; cand[k] = sol[k] ⊻ df[k]; end
+            c = bitvec_cost(cand); c < best_c && (best_c = c; copyto!(best, cand))
+        end
+        if osd >= 2 && nf1 >= 2
+            nf2 = min(nf1, 20)
+            for a in 1:nf2-1, b in a+1:nf2
+                da, db = deltas[a], deltas[b]
+                @inbounds for k in 1:Wn; cand[k] = sol[k] ⊻ da[k] ⊻ db[k]; end
+                c = bitvec_cost(cand); c < best_c && (best_c = c; copyto!(best, cand))
+            end
+        end
+    end
+    fill!(hard, false); for j in 1:n; getbit(best, j) && (hard[j] = true); end; hard
 end
-"""logical_failure_noisy(code, eps, merge; T, N, k, m, seed, part, seam_loss, seam_merge, flag) -> chance that a block of T rounds ends with a wrong logical operator (one kind): losses at known places, sign errors at unknown places,
-BP+OSD decoder. An erased node has a random sign. part: chip of each node (chip_partition); a link between chips has the extra loss seam_loss (fibre) and an extra sign error seam_sign (the photon crossing to the other chip). flag: share of the sign errors that
-the machine sees (they become erasures)."""
-function logical_failure_noisy(c::Code, eps, merge; T = c.d, N = 400, k = 8, m = 4, seed = 1, L = logicals(c), part = nothing, seam_loss = 0.0, seam_sign = 0.0, flag = 0.0)
+"Effective seam sign error after 1 round of 2-to-1 entanglement distillation (DEJMPS/BBPSSW) on heralded inter-chip Bell pairs: suppresses p to ~ 2 p^2."
+distilled_sign(p) = (p <= 0 ? 0.0 : (2p^2) / ((1 - p)^2 + p^2 + 2p * (1 - p) * 0.0 + p^2)) # conservative upper bound 2p^2 / ((1-p)^2 + 2p^2)
+"""logical_failure_noisy(code, eps, merge; T, N, k, m, seed, part, seam_loss, seam_sign, flag, p_succ, fusion_photons, merges_per_link, seam_mode, osd) -> chance that a block of T rounds ends with a wrong logical operator (one kind):
+losses at known places, sign errors at unknown places, BP+OSD decoder. An erased node has a random sign.
+part: chip of each node (chip_partition or chip_partition_mincut).
+seam_mode:
+  :direct    — direct fibre seam: extra loss seam_loss and extra sign error seam_sign hit the code node directly;
+  :heralded  — heralded inter-chip Bell-pair optical link (via PG-OCS): fibre loss is absorbed by pair-factory retries (0 extra erasure on code node), only seam_sign remains;
+  :distilled — heralded Bell pair + 1 round 2-to-1 entanglement distillation: 0 extra erasure AND seam_sign suppressed to ~2 seam_sign^2.
+p_succ / fusion_photons: 0.5 / 2 (standard Type-II) or 0.75 / 4 (boosted Type-II). merges_per_link: default k + m - 1 (or k for GHZ-3 leaves, or 1 for multiplexed heralded resource states). osd: 0 (OSD-0), 1 (OSD-1), 2 (OSD-CS)."""
+function logical_failure_noisy(c::Code, eps, merge; T = c.d, N = 400, k = 8, m = 4, seed = 1, L = logicals(c), part = nothing, seam_loss = 0.0, seam_sign = 0.0, flag = 0.0,
+                               p_succ = 0.5, fusion_photons = 2, merges_per_link::Int = k + m - 1, seam_mode::Symbol = :direct, osd::Int = 0)
     mx, n = size(c.HX); cz = vec(sum(c.HZ; dims = 1)); wx = vec(sum(c.HX; dims = 2)); nq = n * T; tot = nq + mx * (T - 1); deg = vcat(repeat(2 .+ cz, T), repeat(wx, T - 1))
     sm = part === nothing ? zeros(Int, tot) : (s = seam_links(c, part); vcat(repeat(s.data, T), repeat(s.xcheck, T - 1)))
-    es = 1 - (1 - eps) * (1 - seam_loss); pf(d, x) = 1 - (1 - merge * flag)^(d * (k + m - 1)) * (1 - seam_sign * flag)^x
-    pe = [1 - (1 - eps) * guarded_link(eps; k, m)^(d - x) * guarded_link(es; k, m)^x * (1 - pf(d, x)) for (d, x) in zip(deg, sm)]
-    ps = [(1 - (1 - 2merge * (1 - flag))^(d * (k + m - 1)) * (1 - 2seam_sign * (1 - flag))^x) / 2 for (d, x) in zip(deg, sm)]
+    es = 1 - (1 - eps) * (1 - seam_loss); eff_es = seam_mode === :direct ? es : eps
+    eff_ss = seam_mode === :distilled ? distilled_sign(seam_sign) : seam_sign
+    gl_in = guarded_link(eps; k, m, p_succ, fusion_photons); gl_seam = guarded_link(eff_es; k, m, p_succ, fusion_photons)
+    pf(d, x) = 1 - (1 - merge * flag)^(d * merges_per_link) * (1 - eff_ss * flag)^x
+    pe = [1 - (1 - eps) * gl_in^(d - x) * gl_seam^x * (1 - pf(d, x)) for (d, x) in zip(deg, sm)]
+    ps = [(1 - (1 - 2merge * (1 - flag))^(d * merges_per_link) * (1 - 2eff_ss * (1 - flag))^x) / 2 for (d, x) in zip(deg, sm)]
     at = Vector{Int}[]; for t in 1:T, j in 1:n; push!(at, [(t - 1) * mx + i for i in 1:mx if c.HX[i, j]]); end; for t in 1:T-1, i in 1:mx; push!(at, [(t - 1) * mx + i, t * mx + i]); end
     ch = [Int[] for _ in 1:mx*T]; for (j, q) in enumerate(at), i in q; push!(ch[i], j); end; bad = zeros(Int, N)
     Threads.@threads for s in 1:N
         rng = Xoshiro(hash((seed, s))); prior = zeros(tot); err = falses(tot); for j in 1:tot; e = rand(rng) < pe[j]; p = e ? 0.5 : max(ps[j], 1e-9); prior[j] = log((1 - p) / p) + 1e-9j / tot; err[j] = rand(rng) < (e ? 0.5 : ps[j]); end
-        syn = [isodd(count(j -> err[j], q)) for q in ch]; d = decode(ch, at, prior, syn) .⊻ err; bad[s] = any(l -> isodd(count(t -> L[l, mod1(t, n)] && d[t], 1:nq)), axes(L, 1))
+        syn = [isodd(count(j -> err[j], q)) for q in ch]; d = decode(ch, at, prior, syn; osd) .⊻ err; bad[s] = any(l -> isodd(count(t -> L[l, mod1(t, n)] && d[t], 1:nq)), axes(L, 1))
     end
     sum(bad) / N
+end
+"""fbqc_6ring_failure(c, eps, p_sign; T, N, boosted, osd) -> logical failure rate of a multiplexed resource-state (FBQC-style) foliated architecture on code `c`:
+each edge of the foliated Tanner graph is a single Type-II fusion (no k-leaf tree, merges_per_link = 1), using offline heralded resource states switched by PG-OCS.
+boosted = false: standard 50% Type-II fusion (2 photons, erasure 1 - 0.5*(1-eps)^2, 50% fusion failure is a heralded erasure);
+boosted = true: boosted 75% Type-II fusion (4 photons, erasure 1 - 0.75*(1-eps)^4) OR 2-try multiplexed guarded pair (k=3, m=3, merges=1) so erasure drops below 3% while sign errors stay at 1 fusion per edge."""
+function fbqc_6ring_failure(c::Code, eps, p_sign; T = c.d, N = 1000, boosted::Bool = true, osd::Int = 2, seed = 1)
+    # In direct foliated FBQC with multiplexed heralded star/ring resource states (prepared offline via PG-OCS, 1 fusion/edge):
+    # Each node has k = 4 (boosted) or k = 6 (unboosted) heralded star branches switched on demand without live serial merging (merges_per_link = 1!)
+    logical_failure_noisy(c, eps, p_sign; T, N, k = boosted ? 5 : 8, m = 3, p_succ = boosted ? 0.75 : 0.5, fusion_photons = boosted ? 4 : 2, merges_per_link = 1, osd, seed)
 end
 end

@@ -87,3 +87,15 @@ end
     (p, F) = link_of("tiles.json"); @test p ≈ 0.5 atol = 0.005; @test F > 0.999
     (p, F) = link_of("tiles_untrimmed.json"); @test p ≈ 0.5 atol = 0.005; @test F < 0.35                              # outer guides not corrected: same success rate, wrong gate
 end
+@testset "boosted 75% Type-II fusion (Grice 2011)" begin
+    F8 = boosted_link_matrix(); @test F8' * F8 ≈ Matrix{ComplexF64}(I, 8, 8) atol = 1e-12
+    L = boosted_link_outcomes(F8); @test length(L) == 6; @test sum(l.p for l in L) ≈ 1.0 atol = 1e-12
+    @test sum(l.p for l in L if l.link) ≈ 0.75 atol = 1e-12; @test sum(l.p for l in L if !l.link) ≈ 0.25 atol = 1e-12
+    for l in L; @test l.E ≈ l.E[1, 1] * [(-1)^(l.link * a * b) * cis(l.pa * a + l.pb * b) for a in 0:1, b in 0:1] atol = 1e-12; end
+    H = ComplexF64[1 1; 1 -1] / sqrt(2); T = Diagonal(ComplexF64[1, cis(π / 4)])
+    G = Any[(H, (1,)), (T, (1,)), (:cz, (1, 2)), (H, (2,)), (:cz, (2, 3)), (H, (3,))]
+    p = OW.compile(3, G); r0 = run_oneway(p, ideal_tiles(); rng = Xoshiro(11)); rb = run_oneway(p, boosted_tiles(); rng = Xoshiro(11))
+    @test fid(logical_vector(r0, p), logical_vector(rb, p)) ≈ 1.0 atol = 1e-10
+    @test rb.weight ≈ 1.0 atol = 1e-9
+    rb_res = resources_boosted(p; k = 5, m = 3, eta = 0.99); @test rb_res.photons < resources(p; k = 10, eta = 0.99).photons * 2 && rb_res.short < 0.01
+end

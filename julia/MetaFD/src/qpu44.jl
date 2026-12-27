@@ -58,3 +58,146 @@ function greedy_place(ops, n, g::Grid)
 end
 "Controlled signs of a plan that join sites that are not neighbours (must be empty after route_qasm)."
 grid_violations(pl, g::Grid) = [(o.q - 1, o.r - 1) for o in pl.ops if o.kind === :cz && !adjacent(g, o.q - 1, o.r - 1)]
+
+# ------------------------------------------------------------------ lookahead router + PG-OCS all-to-all + Sinai QRNG + <$20k BOM
+"""route_qasm_opt(src, g::Grid) -> (qasm, info): SABRE-style lookahead SWAP router on the 4x4 grid with post-routing adjacency-preserving CNOT cancellation.
+For each non-adjacent two-qubit gate it evaluates moving either endpoint along the shortest path that minimizes Manhattan distances of the next 8 two-qubit gates, tries 4 initial placements, and keeps the fewest two-qubit gates."""
+function route_qasm_opt(src, g::Grid)
+    raw = Any[]; c = qc_parse(src; maxq = sites(g), ops = raw); n = c.n; n <= sites(g) || throw(ApiError(400, "$n qubits do not fit on $(g.rows) x $(g.cols) sites"))
+    ops = QOP[]
+    for o in raw
+        x = (kind = o[1], g = nothing, q = o[1] == "gate" ? -1 : Int(o[2]), c = o[1] == "measure" ? Int(o[3]) : -1, cond = o[end-1], val = BigInt(o[end]))
+        o[1] == "gate" || (push!(ops, x); continue)
+        for l in qc_lower(c.gates[o[2]]); push!(ops, (; x..., g = l)); end
+    end
+    dist(a, b) = (p = xy(g, a); q = xy(g, b); abs(p[1] - q[1]) + abs(p[2] - q[2]))
+    # Candidate initial placements: greedy_place + alternative center seeds
+    w = zeros(Int, n, n); for o in ops; if o.kind == "gate" && length(o.g.qubits) == 2; a, b = o.g.qubits .+ 1; w[a, b] += 1; w[b, a] += 1; end; end
+    function place_from(mid)
+        pos = fill(-1, n); free = Set(0:sites(g)-1)
+        for q in sortperm([-sum(w[i, :]) for i in 1:n]; alg = MergeSort)
+            cost(s) = sum(w[q, j] * dist(s, pos[j]) for j in 1:n if pos[j] >= 0; init = 0) * 100 + dist(s, mid)
+            s = argmin(cost, collect(free)); pos[q] = s; delete!(free, s)
+        end; pos
+    end
+    starts = [greedy_place(ops, n, g), place_from(5), place_from(6), place_from(9)]
+    # Precompute future 2-qubit gates for lookahead scoring
+    two_idx = [i for (i, o) in enumerate(ops) if o.kind == "gate" && length(o.g.qubits) == 2]
+    function run_from(init_pos)
+        pos = copy(init_pos); out = QOP[]; swaps = 0; tptr = 1
+        for (idx, o) in enumerate(ops)
+            if o.kind != "gate"; push!(out, (; o..., q = pos[o.q + 1])); continue; end
+            q = o.g.qubits
+            if length(q) == 2
+                while tptr <= length(two_idx) && two_idx[tptr] <= idx; tptr += 1; end
+                fut = two_idx[tptr:min(length(two_idx), tptr + 7)]
+                hops = 0
+                while !adjacent(g, pos[q[1] + 1], pos[q[2] + 1])
+                    (hops += 1) > 2(g.rows + g.cols) && error("route_qasm_opt: routing stuck")
+                    p1, p2 = pos[q[1]+1], pos[q[2]+1]; cur_d = dist(p1, p2)
+                    # Evaluate every adjacent swap on p1 or p2 that strictly reduces dist(p1, p2)
+                    best_sc = (typemax(Int), typemax(Int)); best_mv = (p1, step_to(g, p1, p2), 1)
+                    for (side, u, other) in ((1, p1, p2), (2, p2, p1))
+                        for v in 0:sites(g)-1
+                            adjacent(g, u, v) && dist(v, other) < cur_d || continue
+                            # Simulate swap (u, v) on pos and score lookahead distance
+                            k = findfirst(==(v), pos); pos[q[side]+1] = v; k === nothing || (pos[k] = u)
+                            sc = 0
+                            for (wi, fi) in enumerate(fut)
+                                fq = ops[fi].g.qubits; sc += (9 - wi) * dist(pos[fq[1]+1], pos[fq[2]+1])
+                            end
+                            pos[q[side]+1] = u; k === nothing || (pos[k] = v)
+                            key_ = (sc, dist(v, 5))
+                            key_ < best_sc && ((best_sc, best_mv) = (key_, (u, v, side)))
+                        end
+                    end
+                    ua, ub, side = best_mv
+                    for (p_, q_) in ((ua, ub), (ub, ua), (ua, ub)); push!(out, qo_gate("cx", p_, q_; like = o)); end
+                    swaps += 1; displaced = findfirst(==(ub), pos); pos[q[side]+1] = ub; displaced !== nothing && (pos[displaced] = ua)
+                end
+            end
+            push!(out, (; o..., g = QcGate(o.g.name, [pos[x+1] for x in q], o.g.params)))
+        end
+        # Adjacent inverse/phase cancellation preserves exact grid adjacency (only removes/merges existing neighbour gates)
+        out = qo_cancel(out)
+        (out = out, swaps = swaps, two_qubit = qo_links(out), place = pos)
+    end
+    best = run_from(starts[1])
+    for st in starts[2:end]; cand = run_from(st); cand.two_qubit < best.two_qubit && (best = cand); end
+    c2 = (; qregs = [("s", 0, sites(g))], cregs = c.cregs)
+    (qasm = qo_write(best.out, c2), info = (swaps = best.swaps, two_qubit = best.two_qubit, place = best.place))
+end
+
+"""loss_budget_arch(arch; ...) -> NamedTuple: photon loss breakdown across four PRAMATRA 4x4 hardware architectures:
+  :grid_today   — nearest-neighbor 4x4, published parts (arXiv 2404.17570), link vs read photon separated (link photons bypass fast EO shifters)
+  :pgocs_target — 4x4 with our 4-stage WINC PG-OCS optical switch (0.032 dB/stage, pg_ocs.tex -> 0 SWAPs!), waveguide-integrated SNSPD (98 %), single recirculating fibre loop (two-tip taper 0.10 dB)
+  :pgocs_sin    — same PG-OCS 4x4 using an ultra-low-loss Si3N4 on-chip spiral delay (10 ns = 1.5 m at 0.05 dB/m -> 0.075 dB, ZERO chip-fibre crossings!)
+  :proto_810nm  — <20k USD room-temperature 810 nm Si3N4 MPW + Si-SPAD (62 % QE) benchtop 4x4 demonstrator."""
+function loss_budget_arch(arch::Symbol; role::Symbol = :link, inner_site::Bool = false)
+    if arch === :grid_today
+        # Published PsiQuantum parts (arXiv 2404.17570); link photons do NOT traverse fast EO shifters (only read photons do)
+        return loss_budget(; inner_site, delays = 1, delay_ns = 40.0, fast = (role === :read))
+    elseif arch === :pgocs_target
+        # 4-stage WINC MZI PG-OCS (4 * 0.032 = 0.128 dB from pg_ocs.tex), waveguide-integrated SNSPD (98 %), two-tip facet (100 mdB), boosted tile (5 columns)
+        dB = Dict("chip-fibre (2-tip)" => 2 * 0.10, "PG-OCS (4 WINC stages)" => 4 * 0.032, "couplers (link/read)" => (role === :link ? 5 : 2) * 0.0005,
+                  "crossings (SiN 1.4um)" => 4 * 0.0003, "guides (SiN 10 mm)" => 0.0002, "fast EO shifter" => role === :read ? 0.08 : 0.0)
+        part = Dict(k => 1 - 10^(-v / 10) for (k, v) in dB); part["detector (wg-SNSPD)"] = 1 - 0.98; part["fibre delay (40 ns)"] = 1 - (1 - 1e-5)^40
+        return (total = 1 - prod(1 - v for v in values(part)), parts = sort(collect(part); by = x -> -x[2]))
+    elseif arch === :pgocs_sin
+        # All-on-chip SiN spiral delay (10 ns = 1.5 m at 0.05 dB/m = 0.075 dB; zero chip-fibre loss!) + waveguide SNSPD (98 %) + PG-OCS
+        dB = Dict("SiN spiral delay (10 ns)" => 0.075, "PG-OCS (4 WINC stages)" => 4 * 0.032, "couplers" => 5 * 0.0005,
+                  "crossings (SiN)" => 4 * 0.0003, "fast EO shifter" => role === :read ? 0.08 : 0.0)
+        part = Dict(k => 1 - 10^(-v / 10) for (k, v) in dB); part["detector (wg-SNSPD)"] = 1 - 0.98
+        return (total = 1 - prod(1 - v for v in values(part)), parts = sort(collect(part); by = x -> -x[2]))
+    elseif arch === :proto_810nm
+        # <20k USD benchtop 810 nm Si3N4 MPW + room-temp Si-SPAD array (62 % QE, zero cryostat!)
+        dB = Dict("fibre-SiN edge coupler (2x)" => 2 * 0.80, "SiN 4-stage thermal OCS" => 0.40, "SiN waveguides + couplers" => 0.25,
+                  "bandpass filter (3 nm)" => 0.30, "fast EOM (read ch)" => role === :read ? 0.80 : 0.0)
+        part = Dict(k => 1 - 10^(-v / 10) for (k, v) in dB); part["Si-SPAD (810 nm, room-T)"] = 1 - 0.62
+        return (total = 1 - prod(1 - v for v in values(part)), parts = sort(collect(part); by = x -> -x[2]))
+    else
+        throw(ArgumentError("unknown architecture: $arch"))
+    end
+end
+
+"Co-integrated Hexagonal Sinai Billiard PIC QRNG specification (from Research/LaTeX/billiards_pic.tex) for Bell/CHSH basis selection and Pauli twirling."
+sinai_qrng_spec() = (
+    geometry = "Regular hexagon (side a = 30 um) with centred dispersing disc r = 0.76 a = 22.8 um (strictly > 3/4 a horizon theorem; <= 3 wall hits between disc visits)",
+    platform = "Si3N4 core (0.5 um film, neff = 1.8718, ng = 2.139; die 2.10 x 1.49 mm = 3.1 mm^2, directly co-integrable on PRAMATRA SiN PICs)",
+    keying = "Equiprobable 4-bit APSK (amplitude rings x phase sectors) read by 90-deg optical hybrids + balanced PDs",
+    min_entropy_bits_per_symbol = 3.27,
+    temp_range_bits = (3.19, 3.31),
+    rate_gbps = 16.0,
+    energy_pj_per_bit = 15.0,
+    laser_power_mW = 10.0,
+    roles_in_qpu = [
+        "Spacelike/independent random basis selection for CHSH and Mermin Bell-inequality certification",
+        "Randomized compiling (Pauli twirling) converting coherent FDTD phase/coupler bias into stochastic Pauli noise for QEC",
+        "Device-specific PUF attestation / session key seeding (cavity speckle key)"
+    ]
+)
+
+"Itemized <20,000 USD Bill of Materials for a practical room-temperature 810 nm Si3N4 4x4 PRAMATRA QPU prototype using readily available commercial and MPW components."
+function bom_20k()
+    items = [
+        (subsystem = "Photonic IC (MPW Die)", part = "5 x 5 mm Si3N4 MPW shuttle block (Ligentec AN150/AN800 or Cornerstone/SiEPIC): 4x4 tunable thermal MZI link mesh + 4-stage PG-OCS switch + Sinai billiard QRNG + V-groove fibre array attach", vendor = "Ligentec / Cornerstone / ANT MPW", qty = 1, unit_usd = 4800, total_usd = 4800),
+        (subsystem = "Pump Laser (SPDC)", part = "405 nm VHG-stabilized single-frequency CW/pulsed diode laser (40–100 mW, <1 MHz linewidth) + current/TEC controller", vendor = "Thorlabs / Ondax / Coherent OEM", qty = 1, unit_usd = 1400, total_usd = 1400),
+        (subsystem = "Entangled Photon Sources", part = "2x Type-II ppKTP crystals (10 mm, 405->810 nm degenerate, temperature-tuned ovens) + dichroics + 3 nm bandpass filters + PM fibre collimators", vendor = "Raicol / Castech + Semrock + Thorlabs", qty = 2, unit_usd = 1450, total_usd = 2900),
+        (subsystem = "Single-Photon Detectors (16 ch)", part = "16-ch room-temperature Si-SPAD fibre-coupled module / array (810 nm QE ~62 %, <60 ps jitter, <200 cps dark, ZERO cryostat)", vendor = "Pi Imaging SPAD23 / Micro Photon Devices / Excelitas OEM", qty = 1, unit_usd = 4600, total_usd = 4600),
+        (subsystem = "Clocked FPGA + TDC Controller", part = "Xilinx Kintex-7 / Zynq FPGA board (Genesys 2 / XEM7310) running 16-ch carry-chain TDC (<80 ps bin) + clocked PRAMATRA feed-forward FSM + USB/Ethernet .qpue telemetry", vendor = "Digilent / Opal Kelly", qty = 1, unit_usd = 1100, total_usd = 1100),
+        (subsystem = "Phase-Shifter DAC Drivers", part = "32-ch 16-bit DAC driver boards (2x TI DAC81416 EVM + op-amp current buffers for thermal MZI heaters on PIC, 16-bit grid 2pi/65536)", vendor = "Texas Instruments / custom 4-layer PCB", qty = 2, unit_usd = 350, total_usd = 700),
+        (subsystem = "Fast Feed-Forward Modulator", part = "810 nm fibre-coupled LiNbO3 electro-optic phase modulator + RF driver (for dynamic mid-circuit feed-forward in iterative QPE / teleportation)", vendor = "AdvR / iXblue / Thorlabs", qty = 1, unit_usd = 1600, total_usd = 1600),
+        (subsystem = "Optical Delays & PM Interconnect", part = "PM780-HP fibre delay coils (10–40 ns), FC/APC mating sleeves, manual polarization paddles, 2x2 fibre beam splitters (Phase-0 benchtop test)", vendor = "Thorlabs / OZ Optics", qty = 1, unit_usd = 650, total_usd = 650),
+        (subsystem = "Optomechanics & Thermal Control", part = "600 x 900 mm optical breadboard, 3-axis fibre-array stage, Peltier TEC mount + PID controller for PIC & ppKTP stabilization", vendor = "Thorlabs / Arroyo Instruments", qty = 1, unit_usd = 1350, total_usd = 1350),
+    ]
+    total = sum(x.total_usd for x in items)
+    # Realistic 810 nm pair-rate & coincidence calculation:
+    # Pair rate per ppKTP source ~ 2.0e5 pairs/s at 15 mW pump; single-photon heralding/system efficiency eta_tot = 1 - loss_budget_arch(:proto_810nm).total
+    eta = 1 - loss_budget_arch(:proto_810nm; role = :link).total
+    pair_rate = 2.0e5 # Hz per source
+    two_fold_Hz = pair_rate * eta^2
+    four_fold_Hz = (pair_rate^2 * 2e-9) * eta^4 # accidental/pulsed-equivalent 4-photon coincidence rate (or 80 MHz pulsed pump: p_pair=0.01 -> 80e6 * 0.01^2 * eta^4)
+    four_fold_pulsed_Hz = 80e6 * 0.01^2 * eta^4 # with 80 MHz pulsed 405 nm diode modulation (p_pair = 0.01 -> g2 < 0.02)
+    (items = items, total_usd = total, budget_usd = 20_000, margin_usd = 20_000 - total,
+     wavelength_nm = 810, system_transmission = eta, two_fold_Hz = two_fold_Hz, four_fold_pulsed_Hz = four_fold_pulsed_Hz)
+end
