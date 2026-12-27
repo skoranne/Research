@@ -1,0 +1,74 @@
+{
+  "total_files": 348,
+  "agree": 284,
+  "differ": 0,
+  "skips": {
+    "QASM 3": 15,
+    "refused": 17,
+    "too entangled": 10,
+    "too long": 22
+  },
+  "max_qubits": 500,
+  "max_links": 20806,
+  "worst_dev_std": 2.642296e-13,
+  "worst_dev_boosted": 1.372236e-12,
+  "worst_dev_route44": 2.636745e-13,
+  "replayed": 177,
+  "routed_4x4": 96,
+  "tries_std": 317869,
+  "tries_boosted": 1113329,
+  "try_reduction": 0.2855122,
+  "fdtd_allowed_mean": 0.9893333,
+  "fdtd_circuits": 250,
+  "by_corpus": [
+    {
+      "corpus": "minspm_qae",
+      "total": 30,
+      "agree": 14,
+      "differ": 0,
+      "skip": 16
+    },
+    {
+      "corpus": "pramatra_ex",
+      "total": 9,
+      "agree": 9,
+      "differ": 0,
+      "skip": 0
+    },
+    {
+      "corpus": "qasmbench",
+      "total": 185,
+      "agree": 148,
+      "differ": 0,
+      "skip": 37
+    },
+    {
+      "corpus": "quest_gen",
+      "total": 98,
+      "agree": 88,
+      "differ": 0,
+      "skip": 10
+    },
+    {
+      "corpus": "static_qasm",
+      "total": 8,
+      "agree": 7,
+      "differ": 0,
+      "skip": 1
+    },
+    {
+      "corpus": "static_qpu",
+      "total": 6,
+      "agree": 6,
+      "differ": 0,
+      "skip": 0
+    },
+    {
+      "corpus": "studio_jobs",
+      "total": 12,
+      "agree": 12,
+      "differ": 0,
+      "skip": 0
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+== PRAMATRA v2 Full QASM Corpus Regression vs Live MINSPM QCS (348 files discovered)
+   progress  50/348: 48 AGREE, 0 DIFFER, 2 skipped (worst dev std=2.2e-14, boosted=1.0e-13)
+   progress 100/348: 95 AGREE, 0 DIFFER, 5 skipped (worst dev std=4.4e-14, boosted=1.0e-13)
+   progress 150/348: 137 AGREE, 0 DIFFER, 13 skipped (worst dev std=2.6e-13, boosted=2.6e-13)
+   progress 200/348: 184 AGREE, 0 DIFFER, 16 skipped (worst dev std=2.6e-13, boosted=2.6e-13)
+   progress 250/348: 232 AGREE, 0 DIFFER, 18 skipped (worst dev std=2.6e-13, boosted=1.4e-12)
+   progress 300/348: 275 AGREE, 0 DIFFER, 25 skipped (worst dev std=2.6e-13, boosted=1.4e-12)
+   progress 348/348: 284 AGREE, 0 DIFFER, 64 skipped (worst dev std=2.6e-13, boosted=1.4e-12)
+== Summary by QASM corpus:
+   minspm_qae    :  30 total |  14 AGREE | 0 DIFFER |  16 skipped
+   pramatra_ex   :   9 total |   9 AGREE | 0 DIFFER |   0 skipped
+   qasmbench     : 185 total | 148 AGREE | 0 DIFFER |  37 skipped
+   quest_gen     :  98 total |  88 AGREE | 0 DIFFER |  10 skipped
+   static_qasm   :   8 total |   7 AGREE | 0 DIFFER |   1 skipped
+   static_qpu    :   6 total |   6 AGREE | 0 DIFFER |   0 skipped
+   studio_jobs   :  12 total |  12 AGREE | 0 DIFFER |   0 skipped
+== TOTAL: 348 files discovered | 284 AGREE | 0 DIFFER | skips=Dict("QASM 3" => 15, "refused" => 17, "too entangled" => 10, "too long" => 22)
+   max qubits verified = 500, max links = 20806; worst rel prob dev: std=2.64e-13, boosted=1.37e-12, 4x4-routed=2.64e-13
+   .qpue causality + exact quantum replay passed: 177 circuits; 4x4 lookahead router verified: 96 circuits
+   total link tries logged: sequential std=317869 vs parallel guarded boosted(spare=7)=1113329
+   FDTD 16-bit DAC boosted allowed-readout rate: 98.93 % across 250 circuits
