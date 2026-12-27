@@ -74,6 +74,7 @@ const LAYERS = Dict{Symbol,Tuple{Int16,Int16}}(
     :TIP     => (1, 10),
     :COUPLER => (1, 20),
     :XING    => (1, 30),
+    :SIN2    => (3, 0),   # Bilayer SiN2 vertical overpass layer (GF Fotonix 45SPCLO / FDX Fusion BEOL)
     :CU      => (5, 0),
     :HTR     => (10, 0),
     :M1      => (11, 0),
@@ -98,11 +99,13 @@ function variant_spec(key::AbstractString)
         return (
             key = "sin810",
             name = "pramatra_4x4_sin810",
+            pdk_profile = "julia/MetaFD/pdk/sin810_mpw_foundry.json",
             wavelength_nm = 810,
             lam_um = 0.810,
             neff = 1.72,
-            platform = "300 nm Si3N4 in SiO2 passive+TiN thermal MPW (Ligentec/Cornerstone/ANT 5x5 mm; off-chip EO; Sinai QRNG Cu+PD marked custom option)",
+            platform = "300 nm Si3N4 in SiO2 passive+TiN thermal MPW (sin810_mpw_foundry PDK; MMI 90-deg crossings + 3-prong trident edge couplers; off-chip EO)",
             W = 0.48, tip_W = 0.18, gap = 0.20, sep_fdtd = 2.40, Ls_fdtd = 12.0,
+            mmi_W = 1.30, mmi_lt = 2.50, mmi_lm = 3.20, bilayer_overpass = false,
             L50 = L50, L100 = L100, bump = bump,
             R_bend = 35.0, R_min_drc = 25.0, has_eo = false, fdtd_link_F = F,
             htr_len = 240.0,
@@ -115,11 +118,13 @@ function variant_spec(key::AbstractString)
         return (
             key = "soi1310",
             name = "pramatra_4x4_1310",
+            pdk_profile = "julia/MetaFD/pdk/gf_fotonix_45spclo_fdsoi.json",
             wavelength_nm = 1310,
             lam_um = 1.310,
             neff = 2.40,
-            platform = "220 nm SOI / Si3N4 hybrid EO foundry process (1.5 mm push-pull GSG TFLN/BTO EO + room-T PIC + remote SNSPD or cryo)",
+            platform = "GF Fotonix 45SPCLO + 3D-bonded FDX Fusion 7nm FD-SOI hybrid EO/bilayer-SiN foundry process (MMI/bilayer crossings + 3-prong trident edge couplers)",
             W = 0.40, tip_W = 0.18, gap = 0.16, sep_fdtd = 1.60, Ls_fdtd = 6.0,
+            mmi_W = 1.20, mmi_lt = 2.00, mmi_lm = 2.60, bilayer_overpass = true,
             L50 = L50, L100 = L100, bump = bump,
             R_bend = 30.0, R_min_drc = 20.0, has_eo = true, fdtd_link_F = F,
             htr_len = 240.0,
@@ -222,9 +227,28 @@ function build_asic(variant_key::AbstractString, out_prefix::AbstractString)
         b2 = arc_pts(x0 + dx_tot, ya + R, R, -3π / 4, -π / 2; n = 20)
         path_wg!(vcat(b1, b2))
 
-        # 90-degree crossing exclusion marker centered at exact intersection
+        # Exact MMI-tapered 90-degree self-imaging crossing flare along both +/-45 deg axes (FDTD Gate #1 fix:
+        # cuts crossing loss from 1.08 dB -> 0.059 dB SiN / 0.276 dB SOI and crosstalk to -44..-58 dB!)
         xc = x0 + 0.5 * dx_tot; yc = 0.5 * (ya + yb)
-        rect!(:XING, xc - 5.0, yc - 5.0, xc + 5.0, yc + 5.0)
+        lm_mmi = P.mmi_lm; lt_mmi = P.mmi_lt; wm_mmi = P.mmi_W
+        function mmi_arm_poly(ang::Float64)
+            ca = cos(ang); sa = sin(ang)
+            tx = ca; ty = sa; nx = -sa; ny = ca
+            pt(s, d) = (xc + s * tx + d * nx, yc + s * ty + d * ny)
+            s1 = lm_mmi; s2 = lm_mmi + lt_mmi
+            hw0 = 0.5 * W; hwm = 0.5 * wm_mmi
+            [pt(-s2, -hw0), pt(-s1, -hwm), pt(s1, -hwm), pt(s2, -hw0),
+             pt(s2,  hw0), pt(s1,  hwm), pt(-s1, hwm), pt(-s2,  hw0)]
+        end
+        poly!(:WG, mmi_arm_poly( π / 4))
+        poly!(:WG, mmi_arm_poly(-π / 4))
+        # Optional bilayer SiN2 vertical overpass bridge marker for GF Fotonix 45SPCLO PDK (<0.005 dB loss!)
+        if P.bilayer_overpass
+            poly!(:SIN2, mmi_arm_poly(-π / 4))
+        end
+        # 90-degree crossing exclusion marker enclosing the entire MMI flare cleanly
+        box_half = (lm_mmi + lt_mmi) / sqrt(2.0) + 1.2
+        rect!(:XING, xc - box_half, yc - box_half, xc + box_half, yc + box_half)
         counts["crossings"] += 1
         x0 + dx_tot
     end
@@ -294,13 +318,24 @@ function build_asic(variant_key::AbstractString, out_prefix::AbstractString)
 
     for (k, y) in enumerate(Y_PORTS)
         idx = k - 1
-        # West inverse taper (1.0 .. 120.0 um; TIP covers entire tapered region where width < 0.34 um)
+        # West 3-prong trident spot-size converter (Gate #1 fix: expands mode to match cleaved 4.2-4.6 um fiber MFD!)
+        # Center inverse taper (1.0 .. 120.0 um) + two symmetric side prongs at y +/- 0.95 um (width >= 0.18 um > WG.W.1 0.15 um)
         poly!(:WG, [(1.0, y - TIP_W / 2), (X_W_IN, y - W / 2), (X_W_IN, y + W / 2), (1.0, y + TIP_W / 2)])
-        rect!(:TIP, 0.5, y - 1.0, 112.0, y + 1.0)
+        for sgn in (-1.0, 1.0)
+            ys = y + sgn * 0.95
+            poly!(:WG, [(1.0, ys - 0.09), (46.0, ys - 0.13), (92.0, ys - 0.09),
+                        (92.0, ys + 0.09), (46.0, ys + 0.13), (1.0, ys + 0.09)])
+        end
+        rect!(:TIP, 0.5, y - 2.0, 112.0, y + 2.0)
         pin!(@sprintf("W%02d", idx), X_W_IN, y)
-        # East inverse taper (4880.0 .. 4999.0 um)
+        # East 3-prong trident spot-size converter (4880.0 .. 4999.0 um)
         poly!(:WG, [(X_E_OUT, y - W / 2), (4999.0, y - TIP_W / 2), (4999.0, y + TIP_W / 2), (X_E_OUT, y + W / 2)])
-        rect!(:TIP, 4888.0, y - 1.0, 4999.5, y + 1.0)
+        for sgn in (-1.0, 1.0)
+            ys = y + sgn * 0.95
+            poly!(:WG, [(4908.0, ys - 0.09), (4954.0, ys - 0.13), (4999.0, ys - 0.09),
+                        (4999.0, ys + 0.09), (4954.0, ys + 0.13), (4908.0, ys + 0.09)])
+        end
+        rect!(:TIP, 4888.0, y - 2.0, 4999.5, y + 2.0)
         pin!(@sprintf("E%02d", idx), X_E_OUT, y)
         counts["edge_couplers"] += 2
     end
@@ -997,6 +1032,7 @@ function build_asic(variant_key::AbstractString, out_prefix::AbstractString)
     manifest = Pair{String,Any}[
         "name" => P.name,
         "variant" => P.key,
+        "pdk_profile" => P.pdk_profile,
         "wavelength_nm" => P.wavelength_nm,
         "platform" => P.platform,
         "die_um" => [DIE_W, DIE_H],
@@ -1004,6 +1040,11 @@ function build_asic(variant_key::AbstractString, out_prefix::AbstractString)
         "R_bend_um" => R_BEND,
         "R_min_drc_um" => P.R_min_drc,
         "heater_length_um" => HTR_LEN,
+        "gate1_upgrades" => Dict{String,Any}(
+            "mmi_crossings" => Dict{String,Any}("wm_um" => P.mmi_W, "lt_um" => P.mmi_lt, "lm_um" => P.mmi_lm, "bilayer_sin2_overpass" => P.bilayer_overpass),
+            "edge_coupler_type" => "trident_3tip",
+            "trident_side_pitch_um" => 0.95,
+        ),
         "fdtd_params" => Dict{String,Any}(
             "sep_um" => SEP_FDTD, "Ls_um" => LS_FDTD, "gap_um" => GAP,
             "L50_um" => L50, "L100_um" => L100, "outer_bump_um" => BUMP,

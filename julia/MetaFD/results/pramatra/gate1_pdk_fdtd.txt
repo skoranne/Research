@@ -1,0 +1,37 @@
+== 1. Foundry JSON PDK 3D Trapezoidal FDE Sign-Off (Etch Bias, Sidewall Angle, Sellmeier, Payne-Lacey, +/-3sigma)
+-- PDK: gf_fotonix_45spclo_fdsoi | layer=si_core @ 1.31 um
+   nom : w_mid=0.392 (bot=0.400/top=0.384)um, t=0.160um, sw=87.0deg | neff_3D=2.2836 (TE=96.5%) | alpha=3.470 dB/cm | L50_3D=8.284, L100_3D=16.567 um
+   fast: w_mid=0.404 (bot=0.408/top=0.400)um, t=0.165um, sw=88.5deg | neff_3D=2.3585 (TE=96.8%) | alpha=2.860 dB/cm | L50_3D=8.390, L100_3D=16.780 um
+   slow: w_mid=0.380 (bot=0.392/top=0.368)um, t=0.155um, sw=85.5deg | neff_3D=2.2528 (TE=96.4%) | alpha=3.739 dB/cm | L50_3D=8.317, L100_3D=16.635 um
+-- PDK: gf_fotonix_45spclo_fdsoi | layer=si_220_compat @ 1.31 um
+   nom : w_mid=0.394 (bot=0.404/top=0.384)um, t=0.220um, sw=87.5deg | neff_3D=2.5525 (TE=97.7%) | alpha=1.509 dB/cm | L50_3D=12.944, L100_3D=25.888 um
+   fast: w_mid=0.406 (bot=0.410/top=0.402)um, t=0.225um, sw=89.0deg | neff_3D=2.6059 (TE=97.9%) | alpha=1.307 dB/cm | L50_3D=12.836, L100_3D=25.673 um
+   slow: w_mid=0.382 (bot=0.397/top=0.367)um, t=0.215um, sw=86.0deg | neff_3D=2.5190 (TE=97.6%) | alpha=1.654 dB/cm | L50_3D=13.073, L100_3D=26.146 um
+-- PDK: gf_fotonix_45spclo_fdsoi | layer=sin1 @ 1.31 um
+   nom : w_mid=0.840 (bot=0.858/top=0.822)um, t=0.300um, sw=86.5deg | neff_3D=1.6170 (TE=99.7%) | alpha=0.066 dB/cm | L50_3D=14.062, L100_3D=28.124 um
+   fast: w_mid=0.852 (bot=0.863/top=0.841)um, t=0.305um, sw=88.0deg | neff_3D=1.6271 (TE=99.6%) | alpha=0.066 dB/cm | L50_3D=14.301, L100_3D=28.602 um
+   slow: w_mid=0.828 (bot=0.854/top=0.802)um, t=0.295um, sw=85.0deg | neff_3D=1.6066 (TE=99.7%) | alpha=0.067 dB/cm | L50_3D=13.781, L100_3D=27.562 um
+-- PDK: gf_fdx_fusion_beol_sin | layer=sin1 @ 1.31 um
+   nom : w_mid=0.842 (bot=0.860/top=0.824)um, t=0.300um, sw=86.5deg | neff_3D=1.5954 (TE=99.7%) | alpha=0.093 dB/cm | L50_3D=12.911, L100_3D=25.821 um
+   fast: w_mid=0.850 (bot=0.861/top=0.839)um, t=0.306um, sw=88.0deg | neff_3D=1.6050 (TE=99.7%) | alpha=0.093 dB/cm | L50_3D=13.189, L100_3D=26.379 um
+   slow: w_mid=0.834 (bot=0.860/top=0.808)um, t=0.294um, sw=85.0deg | neff_3D=1.5856 (TE=99.7%) | alpha=0.093 dB/cm | L50_3D=12.607, L100_3D=25.214 um
+-- PDK: sin810_mpw_foundry | layer=sin1 @ 0.81 um
+   nom : w_mid=0.474 (bot=0.487/top=0.461)um, t=0.300um, sw=87.5deg | neff_3D=1.7249 (TE=99.7%) | alpha=0.176 dB/cm | L50_3D=10.956, L100_3D=21.912 um
+   fast: w_mid=0.489 (bot=0.494/top=0.484)um, t=0.305um, sw=89.0deg | neff_3D=1.7391 (TE=99.7%) | alpha=0.165 dB/cm | L50_3D=10.980, L100_3D=21.960 um
+   slow: w_mid=0.459 (bot=0.480/top=0.438)um, t=0.295um, sw=86.0deg | neff_3D=1.7096 (TE=99.7%) | alpha=0.189 dB/cm | L50_3D=10.975, L100_3D=21.950 um
+== 2. Bilayer SiN1/SiN2 Vertical Overpass Crossing 2D FDTD (pic_interlayer, PDK gap = 0.50 & 0.55 um)
+   Bilayer SiN1/SiN2 overpass gap=0.35 um (54.1s): T=0.972994 (loss=0.1189 dB), R=2.76e-05 (-45.6 dB)
+   Bilayer SiN1/SiN2 overpass gap=0.50 um (54.1s): T=0.992184 (loss=0.0341 dB), R=1.81e-06 (-57.4 dB)
+   Bilayer SiN1/SiN2 overpass gap=0.55 um (54.1s): T=0.994803 (loss=0.0226 dB), R=7.26e-07 (-61.4 dB)
+   Bilayer SiN1/SiN2 overpass gap=0.70 um (54.1s): T=0.998317 (loss=0.0073 dB), R=5.85e-08 (-72.3 dB)
+== 3. Upgraded 8-Mode Grice Boosted Tile (MMI-Tapered SiN & Bilayer Overpass Crossings) + Shor-21 Recovery
+   BEFORE: Plain SOI 90-deg FDTD    : surv=0.3988, p_CZ=0.3119, CZ_fid=0.861801 (infid=1.38e-01) | Shor-21 (N=1999): TVD=0.4400, Fc=0.872872, chi2=4979.31
+   AFTER-A: MMI-Tapered SiN FDTD    : surv=0.9242, p_CZ=0.6933, CZ_fid=0.999715 (infid=2.85e-04) | Shor-21 (N=1995): TVD=0.0272, Fc=0.999408, chi2=10.10
+   AFTER-B: Bilayer SiN1/SiN2 FDTD  : surv=0.9558, p_CZ=0.7169, CZ_fid=0.999901 (infid=9.94e-05) | Shor-21 (N=1984): TVD=0.0278, Fc=0.999530, chi2=7.45
+== 4. 3-Prong Trident Edge Coupler 2D FDTD (Cleaved Fiber MFD 4.2-4.6 um, PDK-Driven)
+   810nm SiN 3-prong trident (80.4s): exit=1.0262, cleaved MFD=4.6um eta=0.4964 (3.042 dB vs 4.068 dB single-tip!), opt MFD=2.00um (0.837 dB), R=-40.2 dB
+  1310nm SiN 3-prong trident (93.0s): exit=1.0105, cleaved MFD=4.2um eta=0.9433 (0.254 dB vs 3.388 dB single-tip!), opt MFD=3.00um (0.038 dB), R=-41.7 dB
+== 5. Bulge-Phase-Trimmed Broadband O-Band WINC Coupler 2D FDTD (Centering 0.50 Plateau Across 1271-1331 nm)
+   Cand 1 (La=17.5, Lb=7.5, A=0.696; 325.0s): cross=[0.4948, 0.4905, 0.481, 0.4614] (max|k-0.5|=0.0386, worst MZI XT=-22.3 dB)
+   Cand 2 (La=17.5, Lb=7.5, A=0.704; 325.0s): cross=[0.5234, 0.5199, 0.51, 0.4886] (max|k-0.5|=0.0234, worst MZI XT=-26.6 dB)
+   Cand 3 (La=17.5, Lb=7.5, A=0.712; 325.0s): cross=[0.5524, 0.5499, 0.5399, 0.5169] (max|k-0.5|=0.0524, worst MZI XT=-19.6 dB)

@@ -1,13 +1,24 @@
 {
   "name": "pramatra_4x4_1310",
   "variant": "soi1310",
+  "pdk_profile": "julia/MetaFD/pdk/gf_fotonix_45spclo_fdsoi.json",
   "wavelength_nm": 1310,
-  "platform": "220 nm SOI / Si3N4 hybrid EO foundry process (1.5 mm push-pull GSG TFLN/BTO EO + room-T PIC + remote SNSPD or cryo)",
+  "platform": "GF Fotonix 45SPCLO + 3D-bonded FDX Fusion 7nm FD-SOI hybrid EO/bilayer-SiN foundry process (MMI/bilayer crossings + 3-prong trident edge couplers)",
   "die_um": [5000.0, 5000.0],
   "guide_width_um": 0.4,
   "R_bend_um": 30.0,
   "R_min_drc_um": 20.0,
   "heater_length_um": 240.0,
+  "gate1_upgrades": {
+    "edge_coupler_type": "trident_3tip",
+    "mmi_crossings": {
+      "bilayer_sin2_overpass": true,
+      "lm_um": 2.6,
+      "lt_um": 2.0,
+      "wm_um": 1.2
+    },
+    "trident_side_pitch_um": 0.95
+  },
   "fdtd_params": {
     "L100_um": 19.40279,
     "L50_um": 8.583809,
