@@ -1,0 +1,85 @@
+% Chapter 5: Full Photonic QPU ASIC Design in Binary GDSII
+\chapter[Full Photonic QPU ASIC in GDSII]{Full Photonic QPU ASIC Design in Binary GDSII}
+\label{ch:asic}
+
+To verify that PRAMATRA translates into a physically manufacturable photonic integrated circuit rather than a schematic block diagram, we implemented a \textbf{100\,\% pure-Julia} hierarchical GDSII layout generator and binary stream library (\code{pramatra\_asic/gdsii.jl}, \code{pramatra\_asic/gen\_pramatra\_asic.jl}), an independent polygon-connectivity optical/electrical LVS and bend-radius verifier (\code{pramatra\_asic/check\_asic.jl}), a pure-Julia GDSII renderer (\code{pramatra\_asic/draw\_asic.jl}), and a 27-rule KLayout batch DRC deck (\code{pramatra\_asic/rules.drc}). Both hardware variants --- the \textbf{810\,nm passive $\SiN$ + TiN thermal MPW die} (\code{pramatra\_4x4\_sin810.gds}) and the \textbf{1{,}310\,nm scalable SOI/$\SiN$ hybrid EO die} (\code{pramatra\_4x4\_1310.gds}) --- compile into standard $5.0\times5.0\,\mathrm{mm}$ ($25\,\mathrm{mm}^2$) MPW dies embedding the exact FDTD-calibrated coupler pitch, $L_{50}, L_{100}$, and passive \code{outer\_bumps} from Chapter~\ref{ch:fdtd}.
+
+\section{Die Floorplan: Six Independently Addressable Optical Macros}
+Figure~\ref{fig:asic_gds_mono} renders the full $5.0\times5.0\,\mathrm{mm}$ binary GDSII tape-out together with zoomed inspections of the core subsystems. Crucially, rather than hardwiring optical subsystems in series (which prevents independent device characterization), the 20-channel West (\code{W00}--\code{W19}) and East (\code{E00}--\code{E19}) $127\um$-pitch V-groove edge-coupler arrays expose \textbf{six independently testable optical macros}:
+\begin{itemize}[nosep]
+\item \textbf{Macro 1 (Zone A, \code{W01..W04} $\leftrightarrow$ \code{E01..E04}): Genuine Non-Blocking $4\times4$ 3-Stage Benes WINC OCS.} Six wavelength-insensitive asymmetric directional-coupler (WINC) MZIs (each built from two cascaded $L_{50}$ couplers with a calibrated $\lambda/(2 n_{\text{eff}})$ differential dispersion-cancellation arm) arranged across 3 Benes stages linked by two exact $90^\circ$ circular-arc inner-swap crossings ($R = 35\um$ on $\SiN$, $R = 30\um$ on SOI). Every West input \code{W01..W04} reaches every East output \code{E01..E04} across all $4!=24$ permutations. All 12 TiN phase-shifter heaters are $240\um$ long (realistic $\Delta T_\pi \approx 75\text{--}110$\,K in $\SiN$, flanked by deep oxide thermal isolation trenches on layer \code{TRENCH}).
+\item \textbf{Macro 2 (Zone B1, \code{W05..W08} $\leftrightarrow$ \code{E05..E08}): FDTD-Calibrated Passive Path-Matched 4-Mode Link Tile.} Smooth $R > 75\um$ fan-in/fan-out S-bends paired with exact 3-bump inner-rail geometric path equalizers transition from the $127\um$ V-groove pitch down to the \textbf{exact FDTD 4-mode pitch} ($\text{sep}=2.40\um, L_s=12.0\um$ at $810$\,nm; $\text{sep}=1.60\um, L_s=6.0\um$ at $1310$\,nm) preserving $L_{50}$, $L_{100}$, and \code{outer\_bumps} verbatim. An explicit geometric $\pi/2$ optical path bump ($\Delta L = \lambda/(4 n_{\text{eff}})$) on rail~3 (\code{B1}) plus two $240\um$ TiN trim heaters on rails~0 and~3 provide both passive phase alignment and post-fabrication trimming.
+\item \textbf{Macro 3 (Zone B2, \code{W09..W16} $\leftrightarrow$ \code{E09..E16}): True Grice (2011) 8-Mode 75\,\% Boosted Type-II $\CZ$ Fusion Tile.} Implements $U_8 = (H_4^{\text{even}} \oplus H_4^{\text{odd}})P_8$ faithfully: geometric $S^\dagger$ ($3\lambda/(4n_{\text{eff}})$) phase bumps on rails $0,2,4,6$, four $P_8$ balanced $L_{50}$ couplers, a \textbf{3-layer, 6-crossing exact $90^\circ$ even/odd permutation network} genuinely mixing signal modes (\code{W09..W12}) with ancilla Bell-pair modes (\code{W13..W16}), dual 4-mode Butler $H_4$ interferometers with inner $90^\circ$ swaps, and 4 phase-trim TiN heaters routed cleanly to \code{E09..E16}. (As noted in Chapter~\ref{ch:tiles}, realizing the full $75\,\%$ success rate requires photon-number-resolving detectors at \code{E09..E16}.)
+\item \textbf{Macro 4 (Zone C, \code{W17..W18} $\leftrightarrow$ \code{E17..E18}): Push-Pull Read / Feed-Forward MZI Tile.} Variant-matched to foundry process capability: on \code{soi1310}, a \textbf{$1.5$\,mm push-pull GSG travelling-wave electro-optic modulator} ($3.8\um$ electrode-to-waveguide clearance $\ge 2.5\um$ \code{EO.S.1}, with \emph{both} upper and lower ground rails explicitly routed to dedicated bond pads \code{EO\_GT}/\code{EO\_GB} --- zero floating metal!) plus a DC thermal bias heater; on \code{sin810}, a pure passive $\SiN$ MPW-compatible $240\um$ push-pull TiN thermal MZI (with GHz feed-forward performed off-chip in fibre-coupled $\LN$, Chapter~\ref{ch:bom}).
+\item \textbf{Macro 5 (Top, \code{W19} $\leftrightarrow$ \code{E19}): Calibrated $27.27$\,mm Propagation-Loss Racetrack Loop.} Seven folded passes connected by exact $R = 45\um$ $180^\circ$ circular arcs characterize waveguide propagation loss (dB/cm) directly on wafer; multi-nanosecond ($10\text{--}40$\,ns, $1.5\text{--}6$\,m) QPU optical buffering is implemented in low-loss off-chip PM fibre coils.
+\item \textbf{Zones D \& E (\code{W00}, \code{E00}): Hexagonal Sinai Billiard QRNG and PCM Calibration Strip.} Bottom-left Zone~D houses the $30^\circ$-rotated hexagonal Sinai billiard cavity ($a=30\um$, Cu dispersing disc $r=0.76a=22.8\um$, flat West/East perpendicular apertures) feeding 4 balanced photodiodes (\code{PD0..PD3}) whose anodes and common cathode are fully verified by Electrical LVS (\emph{process note:} co-integrated Cu walls and integrated PDs require a custom foundry option beyond standard passive $\SiN$ MPW). Bottom-right Zone~E provides standalone $L_{50}$, $L_{100}$, and WINC PCM test couplers plus an \code{E00} monitor reference, all using smooth $R \ge 35\um$ curves with \textbf{zero sharp $90^\circ$ corners}.
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\textwidth,height=0.68\textheight,keepaspectratio]{../julia/MetaFD/results/pramatra/pramatra_asic_layout.png}
+\caption{Full $5.0\times5.0\,\mathrm{mm}$ PRAMATRA v2 Photonic QPU ASIC rendered directly from binary GDSII in pure Julia (\code{pramatra\_asic/draw\_asic.jl}, \code{pramatra\_4x4\_sin810.gds}). (a)~Complete die showing the six independently addressable optical macros, 40 West/East V-groove edge couplers, 31 perimeter wirebond pads, and collision-free Manhattan M1/V1/M2 routing. Zoomed panels: (b)~exact-pitch FDTD passive path-matched link core with sinusoidal \code{outer\_bumps}, (c)~true Grice 8-mode even/odd $90^\circ$ crossing shuffle and dual $H_4$ interferometers, (d)~Hexagonal Sinai Billiard QRNG ($a=30\um, r=22.8\um$), and (e)~non-blocking $4\times4$ Benes WINC OCS with $240\um$ TiN heaters and $90^\circ$ inner swaps.}\label{fig:asic_gds_mono}
+\end{figure}
+
+\section{Dual-Variant Tape-Out Sign-Off and Layer Stack}
+Table~\ref{tab:asic_gds_mono} summarizes both pure-Julia GDSII tape-outs and their independent LVS, bend-radius, KLayout DRC, and 7-fault planted-defect sign-off results, and Table~\ref{tab:gds_layers} lists the 16-layer GDSII stack.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrr}\toprule
+\textbf{ASIC GDSII Parameter / Sign-Off Check} & \textbf{810\,nm Passive $\SiN$ MPW} & \textbf{1,310\,nm SOI/$\SiN$ Hybrid EO} \\ \midrule
+Binary GDSII file (\code{pramatra\_asic/out/}) & \code{pramatra\_4x4\_sin810.gds} ($360.2$\,kB, 1{,}626 polys) & \code{pramatra\_4x4\_1310.gds} ($366.9$\,kB, 1{,}669 polys) \\
+Generator / verifier toolchain & Pure Julia (\code{gdsii.jl}, \code{gen/check/draw\_asic.jl}) & Pure Julia (\code{gdsii.jl}, \code{gen/check/draw\_asic.jl}) \\
+Foundry JSON PDK profile & \code{sin810\_mpw\_foundry.json} ($300$\,nm $\SiN$) & \code{gf\_fotonix\_45spclo\_fdsoi.json} (+FDX Fusion 3D) \\
+Die dimensions / area & $5.0\times5.0\,\mathrm{mm}$ ($25.0\,\mathrm{mm}^2$) & $5.0\times5.0\,\mathrm{mm}$ ($25.0\,\mathrm{mm}^2$) \\
+Waveguide width / coupler gap / FDTD pitch & $0.48\um$ / $0.20\um$ / $2.40\um$ & $0.40\um$ / $0.16\um$ / $1.60\um$ \\
+FDTD $L_{50}$ / $L_{100}$ / passive bump ($F$) & $\SinLfifty\um$ / $\SinLhundred\um$ / $\SinBump\um$ ($\SinF$) & $8.584\um$ / $19.403\um$ / $1.214\um$ ($\MatchedF$) \\
+Total WG length (loss-cal racetrack loop) & $124.69$\,mm ($27.27$\,mm) & $124.85$\,mm ($27.27$\,mm) \\
+Edge couplers (W + E, $127\um$ V-groove) & 40 \textbf{3-prong tridents} ($y\pm0.95\um$) & 40 \textbf{3-prong tridents} ($y\pm0.95\um$, $0.254\dB$ FDTD) \\
+Non-blocking $4\times4$ Benes WINC MZIs / WINC & 6 MZIs / 13 WINC couplers & 6 MZIs / 13 WINC couplers \\
+$90^\circ$ crossings (Gate \#1 upgrade) & 10 \textbf{MMI-tapered} ($w_m=1.30\um$) & 10 \textbf{MMI + \code{SIN2} (3,0) bilayer overpass} \\
+Link / Grice 8-mode / Read (EO) / Loss Loop & 1 / 1 / 1 (thermal; off-chip EO) / 1 & 1 / 1 / 1 ($1.5$\,mm dual-GND GSG EO) / 1 \\
+Sinai QRNG / Routed PDs / $240\um$ Heaters / Pads & 1 (Cu+PD opt.) / 4 / 20 / 31 & 1 (Cu+PD opt.) / 4 / 19 / 33 \\
+\textbf{Optical LVS (\code{check\_asic.jl})} & \textbf{10/10 isolated macros, 0 faults} & \textbf{10/10 isolated macros, 0 faults} \\
+\textbf{Electrical LVS (Heaters + EO + PDs)} & \textbf{48/48 terminals, 31 pads, 0 shorts} & \textbf{49/49 terminals, 33 pads, 0 shorts} \\
+\textbf{Waveguide Bend-Radius Audit} & \textbf{$\min R = 34.26\um \ge 25\um$, 0 sharp} & \textbf{$\min R = 29.00\um \ge 20\um$, 0 sharp} \\
+\textbf{KLayout~0.28.5 DRC (27 rules)} & \textbf{0 errors} & \textbf{0 errors} \\
+\textbf{Synthetic Planted-Fault Injection} & \textbf{7/7 caught (100\,\%)} & \textbf{7/7 caught (100\,\%)} \\
+\bottomrule\end{tabular}}
+\caption{Complete specification and independent pure-Julia LVS, bend-radius, and KLayout DRC sign-off of both binary GDSII ASIC tape-outs.}\label{tab:asic_gds_mono}
+\end{table}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllp{6.2cm}}\toprule
+\textbf{GDS Layer} & \textbf{Name} & \textbf{Min W} & \textbf{Min S} & \textbf{Physical Function \& DRC Rule Coverage} \\ \midrule
+\code{(1, 0)} & \code{WG} & $0.34\um$ & $1.0\um$ & Optical waveguide core ($\ge0.15\um$ at 3-prong trident tips; \code{WG.W.1/2, WG.S.1}) \\
+\code{(3, 0)} & \code{SIN2} & $0.34\um$ & $1.0\um$ & Upper bilayer $\SiN$ vertical overpass bridge (\code{soi1310} Gate \#1 crossings) \\
+\code{(1,10/20/30)} & \code{TIP/CPLR/XING} & -- & -- & Exclusion markers for inverse tapers, directional couplers, $90^\circ$ crossings \\
+\code{(5, 0)} & \code{CU} & $0.28\um$ & -- & Sinai billiard metallic mirror wall (no core overlap: \code{CU.W.1, CU.WG.1}) \\
+\code{(10, 0)} & \code{HTR} & $2.0\um$ & $8.0\um$ & Resistive TiN thermal heaters ($240\um$ long; must sit on \code{WG}: \code{HTR.WG.1}) \\
+\code{(11, 0)} & \code{M1} & $3.0\um$ & $3.0\um$ & Corridor horizontal buses \& EO GSG electrodes ($\ge2.5\um$ from \code{WG}: \code{EO.S.1}) \\
+\code{(12, 0)} & \code{V1} & $3.0\um$ & $3.0\um$ & $4\times4\um$ M1--M2 via ($\ge1.5\um$ enclosure by M1 \& M2: \code{V1.EN.1/2}) \\
+\code{(13, 0)} & \code{M2} & $3.0\um$ & $3.0\um$ & Strictly distinct vertical drop columns ($\ge18\um$ pitch) \& bond-pad metal \\
+\code{(14, 0)} & \code{PAD} & $50\um$ & $15\um$ & $70\times70\um$ passivation wirebond openings ($115\um$ pitch, North + South) \\
+\code{(18, 0)} & \code{TRENCH} & $4.0\um$ & -- & Deep oxide thermal isolation trenches (zero \code{WG} overlap: \code{TR.W.1/WG.1}) \\
+\code{(20, 0)} & \code{EO} & -- & -- & Hybrid $\LN/\BTO$ EO window (\code{soi1310} only; \code{EO.WG.1, EO.S.1}) \\
+\code{(30, 0)} & \code{PD} & -- & $5.0\um$ & Balanced QRNG monitor photodiodes (full anode+cathode LVS; \code{PD.1/S.1}) \\
+\code{(63/68/99,0)} & \code{PIN/DEV/DIE} & -- & $30\um$ & Pin labels, device recognition, $5\times5$\,mm die outline (\code{EDGE.1/2}) \\
+\bottomrule\end{tabular}}
+\caption{16-layer GDSII stack and 27-rule KLayout DRC summary (\code{pramatra\_asic/rules.drc}).}\label{tab:gds_layers}
+\end{table}
+
+\section{Collision-Free Manhattan Routing and Independent Sign-Off}
+Every electrical terminal --- 12 Benes OCS heaters, 2 link-tile trims, 4 Grice phase trims, 1--2 read/bias heaters, 3 dual-grounded EO GSG rails (\code{soi1310}), and all 4 balanced Sinai QRNG photodiodes (anodes + cathode) --- routes via provably collision-free two-layer Manhattan wiring: each terminal drops on a strictly unique vertical \code{M2} column ($\ge 18\um$ separation) into dedicated North/South routing corridors where horizontal \code{M1} tracks ($14\um$ pitch) connect cleanly to the $70\times70\um$ wirebond pads.
+
+The independent verifier (\code{pramatra\_asic/check\_asic.jl}) reads only the raw binary \code{.gds} polygons (zero trust in the generator) and executes five checks:
+\begin{enumerate}[nosep]
+\item \textbf{Optical LVS:} Spatial-grid polygon union-find verifies exact isomorphism to all 10 expected optical nets (confirming full Benes $4\times4$ connectivity, signal-to-ancilla mixing across the Grice 8-mode tile, and strict isolation between macros).
+\item \textbf{Full Electrical LVS:} Extracts \code{M1}, \code{V1}, and \code{M2} connectivity to verify every heater terminal, all 3 EO GSG rails (signal + both ground rails), and all 4 QRNG photodiode anodes/cathodes connect 1-to-1 with zero pad shorts and zero open vias.
+\item \textbf{Heater-on-Waveguide Alignment \& Waveguide Bend-Radius Audit:} Samples along every TiN heater to verify centering on its waveguide, and computes discrete Menger curvature radii across every routing waveguide polygon outside coupler/tip/crossing exclusions, confirming $\min R = 34.26\um \ge 25\um$ (\code{sin810}) and $29.00\um \ge 20\um$ (\code{soi1310}) with \textbf{0 sharp $90^\circ$ corners}.
+\item \textbf{KLayout~0.28.5 Batch DRC + 7/7 Planted-Fault Self-Test:} Confirms \textbf{0 violations} across all 27 rules in \code{rules.drc}, then injects 7 synthetic defects directly into binary \code{.gds} copies (\code{wg\_open}, \code{metal\_short}, \code{metal\_open}, \code{missing\_via}, \code{heater\_misaligned}, \code{tight\_bend\_90deg}, \code{drc\_wg\_space}) and proves \textbf{7/7 (100\,\%)} are caught!
+\end{enumerate}
+
+\begin{auditbox}{Foundry PDK Substitution \& Passive MPW Compatibility}
+\code{pramatra\_asic/rules.drc} encodes 27 assumed MPW design rules representative of Ligentec AN150/AN800 and Cornerstone $\SiN$ processes; commercial tape-out substitutes the target foundry's signed PDK layer table in \code{gen\_pramatra\_asic.jl}. Note explicitly that standard \$4,800 passive $\SiN$ MPW shuttles fabricate waveguide core + TiN heaters + trenches (Macros 1--5 and Zone~E), whereas the co-integrated Sinai QRNG's Cu mirrors and active photodiodes (Zone~D) and the \code{soi1310} hybrid EO window (Macro~4) require custom foundry options (or removal of Zone~D on a pure passive MPW shuttle).
+\end{auditbox}

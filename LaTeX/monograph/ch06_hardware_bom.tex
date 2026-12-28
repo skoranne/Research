@@ -1,0 +1,95 @@
+% Chapter 6: Hardware Engineering, Lasers, PIC, MEMS, and Bill of Materials
+\chapter[Hardware Subsystems, Lasers, MEMS \& BOM]{Hardware Subsystems, Lasers, PIC, MEMS, and Detailed Bill of Materials}
+\label{ch:bom}
+
+A frequent criticism of photonic quantum computing is that even a small laboratory prototype appears to require a \$200,000+ cryogenic superconducting nanowire single-photon detector (SNSPD) refrigerator before a single Bell state can be measured. This chapter presents the complete physical hardware engineering of PRAMATRA across every subsystem --- \textbf{pump lasers, nonlinear SPDC crystals, photonic integrated circuits, MEMS and integrated optical switches, fast modulators, single-photon detectors, and FPGA/TDC electronics} --- distinguishing rigorously between what fits inside a \textbf{\$19,350~USD ($<$\$20k) Phase-1A two-photon room-temperature demonstrator} and the \textbf{+\$95,000~USD Phase-1B sub-picosecond upgrade} physically required for high-purity independent-source four-photon interference.
+
+\section{Subsystem-by-Subsystem Hardware Engineering}
+
+\subsection{Pump Lasers and the Independent-Source Spectral-Purity Wall}
+The photon-pair pump laser determines two-photon Hong--Ou--Mandel visibility $V$, which directly governs both multi-photon interference and QEC sign-error thresholds. Crucially, \emph{single-pair (2-photon) interference} and \emph{independent-source (4-photon) interference} impose fundamentally different pump bandwidth constraints:
+\begin{itemize}[nosep]
+\item \textbf{Phase-1A ($<$\$20k, 2-photon single-pair benchtop):} A \textbf{$405$\,nm Volume-Holographic-Grating (VHG) stabilized single-frequency CW diode laser} ($40\text{--}100$\,mW, $<1$\,MHz linewidth, integrated TEC lock; Thorlabs / Ondax / Coherent OEM, \$1,400) holds a single longitudinal mode, driving one $10$\,mm Type-II ppKTP crystal at $15$\,mW to produce $\sim2.0\times10^5$ degenerate $810$\,nm pairs/s. Because signal and idler photons come from the \emph{same} pair, their arrival times are intrinsically correlated and single-pair HOM visibility inside the link tile or CHSH Bell measurements reaches $>98\,\%$.
+\item \textbf{Why a CW or $100$\,ps diode CANNOT run 4-photon independent-source interference:} Consider two independent SPDC crystals pumped by a narrow-linewidth CW or $100$\,ps gain-switched diode ($\Delta\nu_p \le 4.4$\,GHz) filtered through $3$\,nm Semrock bandpass filters at $810$\,nm ($\Delta\nu_f = c\Delta\lambda/\lambda^2 = \mathbf{1.371\,\mathrm{THz}}$, coherence time $\tau_c \approx 0.32$\,ps). Because the filter bandwidth exceeds the pump bandwidth by $\Delta\nu_f / \Delta\nu_p \approx \mathbf{312}$, strong frequency anti-correlation ($\omega_s + \omega_i = \omega_p$) yields a heralded single-photon spectral purity of only $P \sim \Delta\nu_p/\Delta\nu_f \approx \mathbf{0.003}$, collapsing independent-source 4-photon HOM visibility below $1\,\%$!
+\item \textbf{Phase-1B (+\$95k, 4-photon independent-source upgrade):} Matching the pump bandwidth to the $3$\,nm filter (matching our 1D nonlinear FDTD purity benchmark in Chapter~\ref{ch:fdtd}, where $\Delta\nu_f / \Delta\nu_p \in [0.25, 0.40]$ yields spectral purity $0.969\text{--}0.994$) requires an \textbf{$80$\,MHz sub-picosecond mode-locked oscillator} ($\sim150$\,fs pulses, $\Delta\nu_p \approx 3$\,THz, frequency-doubled via BBO SHG to $405$\,nm; Spectra-Physics / Coherent / Toptica FemtoFiber, $\sim$\$55,000) driving two ppKTP crystals with $<50$\,fs motorized timing overlap.
+\item \textbf{Phase-2/3 $1310$\,nm fault-tolerant upgrade:} Upgrades to telecom-band mode-locked pumps driving multiplexed PPLN waveguides or deterministic InAs/GaAs quantum-dot / spin-photon single-photon emitters.
+\end{itemize}
+
+\subsection{Nonlinear SPDC Pair Sources and Spectral Filtering}
+Each $10$\,mm \textbf{Type-II periodically poled potassium titanyl phosphate (ppKTP)} crystal (poling period $\Lambda \approx 10\um$, $405\,\mathrm{nm}\to 810\,\mathrm{nm}+810\,\mathrm{nm}$ degenerate orthogonal-polarization down-conversion; Raicol / Castech) sits inside a $\pm0.05^\circ$C Peltier temperature-tuned oven: temperature tuning shifts quasi-phase-matching degeneracy by $\sim0.04\,\mathrm{nm/K}$ onto $810.00$\,nm, long-pass dichroics strip the $405$\,nm pump ($>60\dB$), and $3$\,nm Semrock bandpass filters ($0.30\dB$) couple pairs into PM780-HP fibres.
+
+\subsection{Photonic Integrated Circuit (PIC): Passive $300$\,nm $\SiN$ MPW vs.\ $220$\,nm SOI}
+Operating Phase~1 at \textbf{$810$\,nm on $300$\,nm passive low-pressure CVD $\SiN$ in $\SiO$} (Ligentec AN150/AN800, Cornerstone, or SiEPIC/ANT; $5\times5$\,mm die with V-groove fibre-array attach for \$4,800) provides:
+\begin{enumerate}[nosep]
+\item \textbf{Optical transparency and zero two-photon absorption:} Silicon absorbs below $1100$\,nm; $\SiN$ is transparent from $400$\,nm to $2300$\,nm with $<0.05\dB/\mathrm{m}$ annealed waveguide loss and $7.6\times$ lower $dn/dT$ than silicon.
+\item \textbf{Process-honest passive MPW integration:} Our verified \code{pramatra\_4x4\_sin810.gds} die (Chapter~\ref{ch:asic}) uses strictly passive $\SiN$ + TiN thermal heaters (Macros 1--5 and PCM Zone~E) with zero hybrid EO layers on the passive MPW die; fast EO modulation sits off-chip in fibre-coupled $\LN$, and the Sinai QRNG (Zone~D, requiring Cu mirrors + active PDs) is flagged as a custom foundry option.
+\item \textbf{Room-temperature Si-SPAD compatibility:} $810$\,nm enables commercial room-temperature reach-through silicon SPADs ($62\,\%$ QE), eliminating any cryostat during Phase~1A/1B.
+\end{enumerate}
+
+\subsection{Single-Photon Detectors: Reach-Through Si-SPADs vs.\ CMOS SPAD Arrays vs.\ PNR}
+A critical procurement distinction must be respected: inexpensive free-space CMOS SPAD arrays (such as Pi Imaging SPAD23) have only $\sim10\text{--}15\,\%$ photon detection efficiency (PDE) at $810$\,nm and no native low-loss single-mode fibre coupling. Achieving \textbf{$62\,\%$ fibre-coupled QE at $810$\,nm} ($<60$\,ps jitter, $<200$\,cps dark counts, zero cryostat) requires thick-junction \textbf{reach-through silicon SPAD modules} (Excelitas SPCM-AQRH OEM, Laser Components COUNT, or MPD, priced at $\sim$\$1,850--\$2,200/channel in OEM quantities):
+\begin{itemize}[nosep]
+\item \textbf{Phase-1A ($<$\$20k):} Four fibre-coupled $62\,\%$-QE reach-through Si-SPADs (\$7,400 total) directly read all 4 output ports of the $4\times4$ Benes OCS or the 4-mode FDTD link tile for two-photon HOM, dual-rail MZI tomography, and CHSH Bell tests.
+\item \textbf{Phase-1B (4-photon \& Grice PNR testing):} Adds 12 reach-through Si-SPADs (16 channels total) plus low-loss $1\times4$ PM fibre splitters (pseudo-PNR multiplexing), because \textbf{Grice 75\,\% boosted fusion strictly requires photon-number resolution} (Chapter~\ref{ch:tiles}); true high-efficiency PNR arrives in Phase~2 with multi-element / superconducting transition-edge or PNR-SNSPD arrays.
+\end{itemize}
+
+\subsection{Electronics, Off-Chip Fast EO Modulator, and Optical Switching}
+\begin{itemize}[nosep]
+\item \textbf{Clocked FPGA + Carry-Chain TDC (\$1,100):} Xilinx Kintex-7 / Zynq board (Digilent Genesys~2 / Opal Kelly XEM7310) implementing $<80$\,ps tapped carry-chain TDCs, the PRAMATRA Pauli-frame FSM, DAC control, and USB/Ethernet \code{.qpue} telemetry.
+\item \textbf{Phase-Shifter DAC Drivers (\$700):} $2\times$ TI DAC81416 16-channel, 16-bit EVM boards + op-amp heater buffers ($2\pi/65536$ discrete grid).
+\item \textbf{Off-Chip Fast EO Modulator (\$1,400):} Commercial $810$\,nm fibre-coupled $\LN$ phase modulator + RF driver ($V_\pi \approx 2.5$\,V, $>1$\,GHz, $0.80\dB$) for mid-circuit feed-forward; upgraded to monolithic $1.5$\,mm push-pull GSG $\BTO$/TFLN in \code{pramatra\_4x4\_1310.gds} (Phase~2).
+\item \textbf{Off-Chip MEMS OCS (Phase~2/3):} Commercial 3D MEMS Palomar-class rack backplane ($0.8\text{--}1.5\dB$, $<-60\dB$ crosstalk, $\approx 0$\,W static hold) interconnecting 9--512 chiplets.
+\end{itemize}
+
+\section{Single-Photon Loss Budgets Across Hardware Architectures}
+Separating \emph{link photons} (which never enter a fast electro-optic read shifter) from \emph{read photons} produces the single-photon loss budgets in Table~\ref{tab:loss_arch_mono} (\code{loss\_budget\_arch} in \code{src/qpu44.jl}). Note carefully the distinction between \textbf{chip-to-detector link loss} (excluding source/filter/mux) and \textbf{end-to-end source-to-detector loss} (analyzed fully in Chapter~\ref{ch:noncryo}).
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrl}\toprule
+\textbf{$4\times4$ Hardware Architecture} & \textbf{Link Photon} & \textbf{Read Photon} & \textbf{Dominant Loss Breakdown (Chip-to-Detector)} \\ \midrule
+v1 $4\times4$ grid ($1310$\,nm, published parts~\cite{psiq2024}) & $11.84\,\%$ & $13.84\,\%$ & SNSPD ($6.60\,\%$), chip--fibre ($5.38\,\%$), fast EO ($2.28\,\%$) \\
+v2 PG-OCS ($1310$\,nm, 2-tip fibre loop) & $9.25\,\%$ & $10.87\,\%$ & 2-tip facet ($4.50\,\%$), 4-stage WINC ($2.90\,\%$), wg-SNSPD ($2.00\,\%$) \\
+v2 PG-OCS ($1310$\,nm, $10$\,ns $\SiN$ spiral) & \textbf{6.55\,\%} & \textbf{8.26\,\%} & 4-stage WINC ($2.90\,\%$), wg-SNSPD ($2.00\,\%$), spiral ($1.71\,\%$) \\
+Split-T 300\,K $\SiN$ + 2\,K SNSPD (Demo $0.24\dB$ + Mux, e2e) & $23.45\,\%$ & $25.1\,\%$ & Source/mux ($0.50\dB$), $0.24\dB$ exit, $95\,\%$ SNSPD, WINC \\
+Split-T 300\,K $\SiN$ + 2\,K SNSPD (Aspirational OCS+Spiral) & $9.75\,\%$ ($19.6\,\%$ e2e) & $11.4\,\%$ & $0.10\dB$ exit, WINC ($2.90\,\%$), $98\,\%$ SNSPD, spiral ($1.71\,\%$) \\
+Split-T 300\,K $\SiN$ + 2\,K SNSPD (Aspirational Direct $0.05\dB$) & $3.25\,\%$ ($13.8\,\%$ e2e) & $5.0\,\%$ & $0.05\dB$ exit, $0.03\dB$ splice, $99\,\%$ SNSPD (excl.\ source/mux) \\
+Phase-1A prototype ($810$\,nm $\SiN$, room-T Si-SPAD) & $65.53\,\%$ & $71.33\,\%$ & Si-SPAD $62\,\%$ QE ($38.0\,\%$), $2\times$ edge coupler ($30.8\,\%$) \\
+\bottomrule\end{tabular}}
+\caption{Single-photon loss budgets separating link photons from read photons across cryogenic, non-cryogenic Split-T (demonstrated end-to-end vs.\ aspirational chip-to-detector), and room-temperature $810$\,nm architectures.}\label{tab:loss_arch_mono}
+\end{table}
+
+\section{Itemized Phase-1A (<\$20k) and Phase-1B (+\$95k) Bills of Materials}
+Table~\ref{tab:bom20k_mono} itemizes the \textbf{\$19,350~USD Phase-1A two-photon demonstrator} (\$650 contingency under \$20,000, \code{bom\_20k()}) alongside the \textbf{+\$95,000~USD Phase-1B upgrade} (\code{bom\_4photon\_upgrade()}) required to enter the high-purity 4-photon regime.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{6.4cm}lrr}\toprule
+\textbf{Subsystem} & \textbf{Component / MPW Specification} & \textbf{Vendors} & \textbf{Qty} & \textbf{USD} \\ \midrule
+\multicolumn{5}{l}{\textbf{Phase-1A: Room-Temperature 810\,nm $\SiN$ Two-Photon Demonstrator (HOM, Benes OCS, Link Tile, CHSH)}} \\ \midrule
+Photonic IC (Passive MPW) & $5\times5$\,mm passive $\SiN$ + TiN thermal MPW (\code{pramatra\_4x4\_sin810.gds}): Benes OCS, passive link tile, Grice tile, PCM, V-groove attach & Ligentec / Cornerstone / ANT & 1 & \$4,800 \\
+Si-SPAD Detectors (4 ch) & $4\times$ fibre-coupled reach-through Si-SPADs ($810$\,nm QE $62\,\%$, $<60$\,ps jitter, $<200$\,cps dark; \$0 cryostat) & Excelitas OEM / COUNT / MPD & 4 & \$7,400 \\
+Entangled Pair Source (1$\times$) & $1\times$ Type-II ppKTP ($10$\,mm, $405\to810$\,nm) + oven + dichroics + $3$\,nm BP filters + PM collimators & Raicol + Semrock + Thorlabs & 1 & \$1,550 \\
+Pump Laser (CW 2-Photon) & $405$\,nm VHG-stabilized single-frequency CW diode ($40\text{--}100$\,mW, $<1$\,MHz linewidth) + TEC controller & Thorlabs / Ondax / Coherent & 1 & \$1,400 \\
+Off-Chip Fast EO Modulator & $810$\,nm fibre-coupled $\LN$ phase modulator + RF driver (benchtop feed-forward / iterative QPE) & AdvR / iXblue / Thorlabs & 1 & \$1,400 \\
+Clocked FPGA + TDC & Xilinx Kintex-7 / Zynq board (Genesys~2 / XEM7310): carry-chain TDC ($<80$\,ps) + PRAMATRA FSM + \code{.qpue} & Digilent / Opal Kelly & 1 & \$1,100 \\
+Phase-Shifter DACs & 32-ch 16-bit DAC driver boards ($2\times$ TI DAC81416 EVM + heater buffers; $2\pi/65536$ grid) & Texas Instruments + 4L PCB & 2 & \$700 \\
+Optical Delays \& PM & PM780-HP delay coils ($10\text{--}40$\,ns), FC/APC sleeves, paddles, $2\times2$ fibre BS & Thorlabs / OZ Optics & 1 & \$500 \\
+Optomechanics \& TEC & $600\times900$\,mm breadboard, 3-axis V-groove stage, Peltier TEC mount + PID controller & Thorlabs / Arroyo & 1 & \$500 \\ \midrule
+\multicolumn{4}{l}{\textbf{PHASE-1A TOTAL (2-Photon Demonstrator; Budget \$20,000, Margin \$650)}} & \textbf{\$19,350} \\ \midrule
+\multicolumn{5}{l}{\textbf{Phase-1B Incremental Upgrade: High-Purity Independent-Source 4-Photon Fusion \& GHZ-3}} \\ \midrule
+Sub-ps Mode-Locked Pump & $80$\,MHz $\sim150$\,fs Ti:Sapphire / Yb-fibre + BBO SHG $405$\,nm ($\Delta\nu_p \approx 3$\,THz $\Rightarrow$ purity $>95\,\%$) & Coherent / Spectra-Physics / Toptica & 1 & \$55,000 \\
+Second ppKTP Source & 2nd Type-II ppKTP + oven + $3$\,nm filters + motorized $<50$\,fs HOM delay stage & Raicol + Semrock + Thorlabs & 1 & \$3,500 \\
+Additional Si-SPADs (+12 ch) & 12 additional $62\,\%$-QE reach-through Si-SPAD modules (total 16 ch for 4-photon / pseudo-PNR) & Excelitas / COUNT / MPD & 12 & \$26,400 \\
+Pseudo-PNR + TDC Expansion & Low-loss $1\times4$ PM fibre splitters + expanded TDC channels for Grice 2-photon/port resolution & Thorlabs / Swabian / Opal Kelly & 1 & \$10,100 \\ \midrule
+\multicolumn{4}{l}{\textbf{PHASE-1B UPGRADE TOTAL (Cumulative Phase-1A + 1B: \$114,350 USD)}} & \textbf{+\$95,000} \\
+\bottomrule\end{tabular}}
+\caption{Honest two-stage room-temperature $810$\,nm $\SiN$ BOM: Phase-1A ($<$\$20k, single-pair 2-photon PIC validation, \code{bom\_20k()}) and Phase-1B (+\$95k, bandwidth-matched sub-ps 4-photon fusion, \code{bom\_4photon\_upgrade()}).}\label{tab:bom20k_mono}
+\end{table}
+
+\paragraph{Coincidence rate budget.}
+With single-photon system transmission $\eta = 1 - 0.6553 = 34.47\,\%$ (Table~\ref{tab:loss_arch_mono}), Phase-1A's single ppKTP crystal ($R_{\text{pair}} = 2.0\times10^5$\,pairs/s CW) delivers $R_{\text{2-fold}} = R_{\text{pair}}\,\eta^2 = \mathbf{23{,}758\,\mathrm{Hz}}$ detected coincidences ($5\sigma$ CHSH violation and on-chip link-tile HOM dip in $<0.1$\,s). Upgrading to Phase-1B's $80$\,MHz sub-picosecond pump ($p_{\text{pair}} = 0.01$, spectral purity $>95\,\%$) delivers $R_{\text{4-fold, pulsed}} = f_{\text{rep}}\,p_{\text{pair}}^2\,\eta^4 = \mathbf{112.9\,\mathrm{Hz}}$ high-purity four-fold coincidences (accumulating thousands of Mermin, Grover, QPE-1/3, and $[[4,2,2]]$ events in minutes).
+
+\begin{auditbox}{Honest Capability Boundary of Phase-1A vs.\ Phase-1B vs.\ Phase-2}
+(1) The \$19,350 Phase-1A unit is a genuine programmable $810$\,nm $\SiN$ photonic benchtop that validates the passive FDTD link tile, non-blocking Benes OCS, 2-photon HOM interference, and CHSH Bell violation at room temperature, but \emph{cannot} perform high-visibility 4-photon independent-source interference because CW/100\,ps pumping with $3$\,nm filters has heralded purity $\sim0.003$. (2) Adding Phase-1B's sub-ps mode-locked pump (+\$95k) unlocks high-purity 4-photon NISQ demonstrations, still well above the $50\,\%$ no-cloning loss bound ($65.5\,\%$ link loss). (3) Crossing fault-tolerant QEC thresholds in Phase~2 requires switching to $1310$\,nm with remote $2$\,K PNR-SNSPDs and ultra-low-loss sources/multiplexers (Chapter~\ref{ch:noncryo}).
+\end{auditbox}

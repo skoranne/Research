@@ -1,0 +1,11 @@
+sweep,param,value,T_cross,XT_dB,RL_dB
+bend,Rmin_um,6.74,0.781055,-7.05,-54.79
+bend,Rmin_um,15.17,0.940253,-12.39,-46.86
+bend,Rmin_um,26.96,0.998820,-61.55,-43.68
+temperature,dT_C,0,0.998820,-61.55,-43.68
+temperature,dT_C,25,0.998736,-47.55,-43.50
+temperature,dT_C,55,0.998614,-41.64,-43.54
+ler,ler_nm_rms,0,0.998820,-61.55,-43.68
+ler,ler_nm_rms,1,0.998696,-51.75,-42.55
+ler,ler_nm_rms,2,0.996831,-28.16,-44.93
+ler,ler_nm_rms,4,0.982515,-18.13,-46.03

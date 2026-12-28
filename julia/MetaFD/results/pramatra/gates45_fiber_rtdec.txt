@@ -1,0 +1,14 @@
+== GATE #4: Asynchronous Pre-Generated Fiber-Buffered Distilled Palomar PG(2,5) OCS Reservoir (round = 100 ns)
+   code                  chips trk pool | mean_wait(p99)   timeout%  underflow% | fiber_age_mean  fib_loss   SiN_10ns_local
+   Surface d=11 (16ch)    16    4    6  |   1.0 (  1.0)ns     0.0%      0.00%   |    109.5 ns     1.09e-03    1.71e-02
+   Bicycle [[108,8,10]]   14    8    6  |   1.0 (  1.0)ns     0.0%      0.00%   |    115.1 ns     1.15e-03    1.71e-02
+   Bicycle [[144,12,12]]  18    8    6  |   1.0 (  1.0)ns     0.0%      0.00%   |    108.7 ns     1.09e-03    1.71e-02
+   Bicycle [[144,12,12]]  18    6    8  |  14.6 ( 50.0)ns     0.0%      0.92%   |    104.7 ns     1.05e-03    1.71e-02
+== GATE #5: Two-Tier Real-Time QEC Decoder (Tier-1 Layered BP+Peeling -> Tier-2 BP+OSD-2) + GF FDX Fusion 7nm ASIC
+   Target CMOS Die: GF_FDX_Fusion_7nm_class (193nm_ArF_immersion_non_EUV_SAQP, clk=2.5 GHz, 0.22 pJ/op, 500.0 GHz RF)
+   code                  fail(full->2T)   esc%   CPU_mean(full->2T us, speedup) | ASIC T1/T2(ns)  mean_ASIC  rho_1eng  rho_4eng  area(mm2)  pwr(mW)
+   Surface d=7 (7ch)     0.0020->0.0020  2.40%     62.2->  52.0 (  1.2x) |  4.0 /    653 ns    19.7 ns   0.028     0.007      0.54        6.5
+   Surface d=11 (16ch)   0.0000->0.0000  7.25%    784.5-> 539.1 (  1.5x) |  4.8 /   7104 ns   519.8 ns   0.473     0.118      2.02       29.8
+   Bicycle [[72,12,6]]   0.0000->0.0000  0.20%    190.9-> 103.4 (  1.8x) |  4.0 /   1704 ns     7.4 ns   0.012     0.003      0.71       38.4
+   Bicycle [[108,8,10]]  0.0000->0.0000  0.25%    543.9-> 359.2 (  1.5x) |  4.1 /   8033 ns    24.2 ns   0.024     0.006      1.67       60.8
+   Bicycle [[144,12,12]] 0.0000->0.0000  0.67%   1470.4-> 647.8 (  2.3x) |  4.6 /  20410 ns   140.6 ns   0.117     0.029      2.63      105.7

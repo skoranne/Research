@@ -1,0 +1,5 @@
+pairs per mode made by the pump, from the idler of a seeded 1D FDTD run, against sinh^2(gL); pump 0.655 um, seed 1.25 um, idler 1.376 um, index 2.2, x = 2 d E(pump)
+x 0.002 (4.0e+07 V/m for d = 25 pm/V), L 20 um: 1.8943e-03, theory 1.8980e-03
+x 0.004 (8.0e+07 V/m for d = 25 pm/V), L 20 um: 7.5321e-03, theory 7.6066e-03
+x 0.008 (1.6e+08 V/m for d = 25 pm/V), L 20 um: 2.9495e-02, theory 3.0658e-02
+x 0.004 (8.0e+07 V/m for d = 25 pm/V), L 40 um: 2.9421e-02, theory 3.0658e-02

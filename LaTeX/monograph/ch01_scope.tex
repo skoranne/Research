@@ -1,0 +1,73 @@
+% Chapter 1: Scope, Motivation, and the PRAMATRA Paradigm
+\chapter[Scope and the PRAMATRA Paradigm]{Scope, Motivation, and the PRAMATRA Paradigm}
+\label{ch:scope}
+
+\section{Why Photonic Quantum Processing Units?}
+A quantum processor must satisfy two conflicting physical demands: qubits must remain isolated from thermal decoherence while stored, yet interact strongly and controllably when executing multi-qubit logic. Superconducting transmons and trapped ions solve interaction via strong electromagnetic dipole coupling, paying the price of millikelvin dilution refrigerators or ultra-high-vacuum RF traps, tight crosstalk floors, and difficult inter-module networking.
+
+Optical photons invert this trade-off. A single photon at $810$\,nm ($\hbar\omega \approx 1.53\,\mathrm{eV}$) or $1310$\,nm ($\hbar\omega \approx 0.95\,\mathrm{eV}$) sits more than $35\,k_B T$ above the room-temperature thermal bath ($k_B T \approx 0.026\,\mathrm{eV}$ at $300$\,K). Thermal excitation of optical waveguide modes is effectively zero ($\exp(-\hbar\omega/k_B T) < 10^{-16}$), photons travel at $c/n_g \approx 1.5\times10^8\,\mathrm{m/s}$ through standard telecom fibre with $<0.2\dB/\mathrm{km}$ loss, and integrated photonic circuits (PICs) fabricate on commercial CMOS-compatible silicon-on-insulator (SOI) and silicon nitride ($\SiN$) wafer lines.
+
+The central challenge of photonic quantum computing is the exact flip side of that isolation: \emph{photons do not directly scatter off one another in vacuum or in ordinary dielectrics}. In our $220$\,nm SOI waveguide geometry, a $1$\,ps single photon shifts the phase of a co-propagating second photon through the third-order Kerr nonlinearity $\chi^{(3)}$ by only
+\begin{equation}
+  \Delta\phi_{\text{Kerr}} \approx \KerrPhase\,\mathrm{rad},
+\end{equation}
+nearly nine orders of magnitude below the $\pi$ phase shift required for a controlled-$Z$ ($\CZ$) gate. Nonlinear optics ($\chi^{(2)}$ spontaneous parametric down-conversion in periodically poled $\LN$ or ppKTP, Chapter~\ref{ch:fdtd}) is therefore reserved for generating entangled photon pairs, while all quantum logic is mediated by \emph{linear optical interference plus single-photon detection}~\cite{klm,brownerudolph,rb,fbqc}.
+
+\section{From Post-Selected Coincidence Gates ($2\times2$) to Heralded One-Way Execution}
+To establish the baseline physics and verify our FDTD-to-permanent simulation chain, PRAMATRA begins with a four-qubit $2\times2$ coincidence-basis chip ($19\times146\um$ on $220$\,nm SOI at $1.31\um$, Figure~\ref{fig:chip22}). Four dual-rail qubits $A,B,C,D$ arranged in waveguide order \code{vA A0 A1 B1 B0 D0 D1 C1 C0 vC} avoid all waveguide crossings. A single column of five $1/3$-transmittivity directional couplers implements three coincidence $\CZ$ gates simultaneously~\cite{ralph,hofmann}: when two photons meet inside a $1/3$ coupler, the two-photon permanent amplitude for exiting one per qubit is $\frac{1}{3} - \frac{2}{3} = -\frac{1}{3}$, whereas all other basis configurations pick up $+\frac{1}{3}$.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{../julia/MetaFD/results/qpu22/qpu22.png}
+\caption{The $2\times2$ post-selected baseline chip ($19\times146\um$, $1.31\um$ SOI). Top: whole-chip 2D compact-4 FDTD steady-state $|H_z|$ field for one CNOT input rail. Bottom: CNOT truth table (process fidelity \CnotF), one-query Grover search (minimum marked probability \GroverMin), and four-photon cluster-state amplitudes (fidelity \ClusterF), computed directly from whole-chip FDTD scattering matrices.}\label{fig:chip22}
+\end{figure}
+
+Evaluated directly from whole-chip 2D compact-4 FDTD amplitudes (\code{src/qpu22.jl}), the $2\times2$ chip achieves:
+\begin{itemize}[nosep]
+\item CNOT process fidelity \textbf{\CnotF} (post-selected coincidence probability \CnotP, ideal $1/81 = 0.01235$),
+\item four-photon linear cluster-state fidelity \textbf{\ClusterF}, and
+\item one-query Grover search success probability at least \textbf{\GroverMin} for every marked item.
+\end{itemize}
+
+Despite these near-unit fidelities, coincidence gates cannot scale: success is only known \emph{after} all photons are destroyed at the final detectors, gates cannot be cascaded across depth without exponential blowup, and $N$-qubit post-selection fails as $3^{-N}$. Scalable photonic computation replaces post-selection with \textbf{heralded one-way (measurement-based / fusion-based) execution}~\cite{rb,varnava,fbqc}:
+\begin{enumerate}[nosep]
+\item Small entangled resource states (GHZ nodes $\ket{0\dots0}+\ket{1\dots1}$ and Bell pairs $\ket{\Phi^+}$) are heralded \emph{offline} by auxiliary detectors before entering the processor.
+\item Entangling $\CZ$ links are created by linear-optical Type-II fusion tiles whose detector clicks \emph{announce} whether the link succeeded ($50\,\%$ standard; $75\,\%$ Grice boosted) or failed safely (leaving known Pauli phases so another leaf can retry).
+\item Arbitrary single-qubit gates reduce to measuring an old node at a feed-forward phase $\theta(t)$ calculated in real time by a clocked FPGA controller from prior clicks, tracking random Pauli outcomes $(x,\phi)$ in classical registers at zero optical cost.
+\end{enumerate}
+
+\section{Critical Audit: From PRAMATRA v1 to PRAMATRA v2.1}
+A rigorous critical audit of our first-generation PRAMATRA~v1 stack uncovered five electromagnetic/calibration defects and four architectural bottlenecks that previously blocked Shor-21 factoring, multi-qubit $4\times4$ demonstrations, and multi-chip QLDPC error correction. Table~\ref{tab:v1_v2_audit} summarizes every defect discovered and its verified resolution documented across this monograph.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.4cm}p{5.0cm}p{5.8cm}}\toprule
+\textbf{Subsystem} & \textbf{PRAMATRA v1 Defect / Bottleneck} & \textbf{PRAMATRA v2 / Monograph Resolution} \\ \midrule
+2D FDTD solver (\code{chip2d.jl}) & Cell-indexed monitors sat $0.48\um$ from source on fine grids $\Rightarrow$ unphysical gain $|S|^2=1.0012$; linearized \code{chip\_dn} gave $+0.0101$\,rad phase error. & Physical monitor distances, exact leapfrog $t_H$, biorthogonal modal projection, nonlinear Newton \code{chip\_dn} + raised-cosine window $\Rightarrow$ strictly passive $|S|^2 \le 0.9999$, $4.5\times$ lower phase error. \\
+Link calibration (\code{tiletune.jl}) & Optimizing only 4 CZ outcomes caused $-\pi/2$ branch jump on $h=0.032\um$ and hid passive path mismatch ($F_{\text{bare}}=0.30$). & Canonical 8-outcome trim optimization (smooth convergence across $h=0.032,0.020,0.016\um$) + passive \code{outer\_bumps} ($F=\MatchedF$ at $1310$\,nm, $\SinF$ at $810$\,nm, $0$\,W heater). \\
+Fusion \& resource overhead & Unboosted 50\,\% fusion ($k=10,m=4$) required $13$ live merges/link end; Shor-21 failed at $V=0.995$ ($\TVD=0.423$). & Grice 8-mode 75\,\% PNR boosted fusion ($p=0.750000$, 218 exact Fock patterns, $+2k$ ancilla photons/link); deterministic spin-photon emitters ($1$ merge/link) recover $21=7\times3$ at $V=0.995$ (linear-optical GHZ-3 requires $m\le3\times10^{-4}$). \\
+$4\times4$ routing & Greedy grid router added 8 SWAPs on Shor-21, leaving only 3/1200 surviving runs on QPE-1/3. & SABRE lookahead router ($8\to3$ SWAPs, \code{cancel=false} on link chains) + on-chip Benes/Palomar WINC OCS ($0.128\dB$, \textbf{0 SWAPs}) improves QPE-1/3 \& $[[4,2,2]]$ survival. \\
+QEC decoder \& multi-chip seams & \code{append!} vector blowup OOM-killed $[[144,12,12]]$; direct $5.4\,\%$ fibre seams ruined QLDPC ($99.6\,\%$ fail). & Packed \code{UInt64} bitvector BP+OSD-2 ($<1$\,MB, $40$\,ms), exact $(1-\varepsilon)^2$ final-photon survival, local-gate-limited distillation ($p_{\text{dist}}=2.08\times10^{-4}$ at $m=10^{-4} \Rightarrow [[144,12,12]]$ drops $0.996\to0.002$; raw heralded PG-OCS outperforms distillation at $V=0.995$). \\
+ASIC, QASM regression \& thermal path & No physical GDSII tape-out, partial QASM regression, cryo PIC assumed mandatory. & Pure-Julia $5\times5$\,mm binary GDSII ($0$ KLayout DRC, $0$ LVS, $R_{\min}\ge29/34\um$, 7/7 faults), 348-file/7-corpus regression (\textbf{284 AGREE, 0 DIFFER}), Quantum BCH/\code{GB-BCH}, honest Phase-1A (\$19.35k 2-ph) / Phase-1B (+\$95k 4-ph) BOM, and quantitative Split-T 300\,K PIC analysis. \\
+\bottomrule\end{tabular}}
+\caption{Summary of the end-to-end engineering audit transforming PRAMATRA~v1 into the verified architecture presented in this monograph.}\label{tab:v1_v2_audit}
+\end{table}
+
+\section{Overview of the End-to-End Verification Stack}
+Figure~\ref{fig:stack_overview} maps the seven vertically integrated layers of PRAMATRA. Each layer exposes a concrete machine-checked contract to its neighbours: Maxwell's equations emit passive $S$-matrices; exact permanents map $S$-matrices into Kraus/Clifford tile operators; the 6-pass transpiler emits semantically identical OpenQASM~2.0; the clocked controller emits a causal 40-byte \code{.qpue} hardware trace; \code{replay()} independently verifies the quantum state from hardware events alone; and live \code{MINSPMQCS} verifies both exact amplitudes and 2,000-shot FDTD readout statistics.
+
+\begin{figure}[ht]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\footnotesize,node distance=0.42cm]
+\tikzset{layer/.style={draw=#1!70!black,fill=#1!8,rounded corners=3pt,minimum width=14.6cm,minimum height=0.88cm,align=left,inner sep=6pt,line width=0.8pt}}
+\node[layer=violet] (L1) {\textbf{Layer 7 · Quantum Algorithms \& OpenQASM 2.0:} \quad Shor-15/21, QPE, Grover, QFT, Adder-511, 348-file / 7-corpus benchmark suite};
+\node[layer=blue,below=of L1] (L2) {\textbf{Layer 6 · 6-Pass Transpiler \& Router (\code{qpuopt.jl}, \code{qpu44.jl}):} \quad Reachable-set reduction, Margolus Toffoli, MITM CNOT, SABRE / PG-OCS};
+\node[layer=teal,below=of L2] (L3) {\textbf{Layer 5 · Clocked 1\,GHz FPGA Runtime \& \code{.qpue} Micro-Code (\code{qpuclock.jl}):} \quad Pauli frame $(x,\phi)$, 16-bit DAC, 12 opcodes, \code{check\_events}/\code{replay}};
+\node[layer=orange,below=of L3] (L4) {\textbf{Layer 4 · Fault-Tolerant QEC \& Optical Networking (\code{qpuqec.jl}, \code{qpu\_bch.jl}):} \quad Bitvector BP+OSD-2, BB/Fano/GB-BCH/Steane$\times$BCH, Palomar $\PG(2,q)$};
+\node[layer=red,below=of L4] (L5) {\textbf{Layer 3 · Bosonic Permanents \& Boosted Fusion (\code{oneway.jl}, \code{qpuleaf.jl}):} \quad Grice 8-mode 75\,\% CZ (330 4-photon patterns), guarded leaves};
+\node[layer=blue,below=of L5] (L6) {\textbf{Layer 2 · Compact-4 2D Linear \& 1D Nonlinear FDTD (\code{chip2d.jl}, \code{tiletune.jl}):} \quad Maxwell's eqs., passive $|S|^2\!\le\!1$, $1310$\,nm SOI \& $810$\,nm $\SiN$};
+\node[layer=pramcrimson,below=of L6] (L7) {\textbf{Layer 1 · Physical Hardware \& Foundry GDSII ASIC (\code{pramatra\_asic/}):} \quad $5\times5$\,mm GDSII ($0$ DRC, $0$ LVS), 405\,nm laser, ppKTP, MEMS/WINC OCS, SPAD/SNSPD};
+
+\foreach \a/\b in {L1/L2,L2/L3,L3/L4,L4/L5,L5/L6,L6/L7} \draw[<->,thick,pramslate] (\a.south) -- (\b.north);
+\end{tikzpicture}}
+\caption{The seven vertically integrated design, simulation, control, and fabrication layers of PRAMATRA.}\label{fig:stack_overview}
+\end{figure}

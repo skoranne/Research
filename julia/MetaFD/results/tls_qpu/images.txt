@@ -1,0 +1,8 @@
+Vacuum between perfect plates by images (Brown and Maclay 1969); a = 1 um, z = 0.3 um, SI units
+T (K)   energy density J/m^3   pressure Pa   <E^2> V^2/m^2   tangential null energy J/m^3 (never negative)
+     0  -4.333753e-04          -1.300126e-03  +8.645393e+09   0.000e+00
+     4  -4.333752e-04          -1.300126e-03  +8.645393e+09   9.672e-11
+    77  -4.329153e-04          -1.300126e-03  +8.645445e+09   6.899e-07
+   300  -4.061736e-04          -1.300126e-03  +8.648465e+09   4.080e-05
+  1000  +6.171180e-04          -1.267434e-03  +8.765183e+09   1.559e-03
+stress tensor and field squares at T > 0: 904 ns per point, no allocation

@@ -1,0 +1,60 @@
+% Chapter 12: Foliated QEC, Bitvector BP+OSD-2, and Multi-Chip Optical Scale-Out
+\chapter[Foliated QEC \& Multi-Chip Scale-Out]{Foliated Quantum Error Correction, Bitvector BP+OSD-2, and Multi-Chip Optical Scale-Out}
+\label{ch:qec}
+
+\section{Foliated Erasure Model and Low-Density Parity-Check Families}
+In a foliated cluster-state quantum memory~\cite{foliated}, each data qubit is a linear chain of photonic nodes linked to syndrome check nodes on alternating time layers. Under unguarded loss $\varepsilon$ with $k$ spare photons per $\ell$ incident links, node survival is $(1-\varepsilon)^{1+k\ell}\bigl(\sum_{j=1}^k ((1-\varepsilon)/2)^j\bigr)^\ell$, strongly favouring constant low check weight $w_c \le 6$ (Table~\ref{tab:qec_mono}). Direct projective-plane codes $\PG(2,2^s)$ achieve high asymptotic rate ($[[q^2+q+2,\, q^2+q-2\cdot3^s,\, q+2]]$) but fail catastrophically on photonic hardware because a single global qubit participates in every check. Lifting two Fano-plane incidence lines $\{0,1,3\}, \{0,2,6\} \pmod 7$ modulo $N=7m$ creates generalized bicycle codes~\cite{gb} of exact check weight 6 ($[[42,6,6]]$, $[[98,6,{\le}12]]$) that rival Bravyi et~al.'s bivariate bicycle $[[144,12,12]]$~\cite{bravyi} in smaller blocks.
+
+\begin{table}[ht]\centering\small\begin{tabular}{llrrrrr}\toprule
+code & parameters & photons per logical & \multicolumn{4}{c}{chance that the block fails at a loss of}\\
+ & & qubit and round & $0.2\,\%$ & $0.3\,\%$ & $0.5\,\%$ & $0.8\,\%$\\ \midrule
+\input{qpu_tab_qec.tex}\end{tabular}
+\caption{Eight foliated QEC rounds under pure photon loss (unguarded baseline, 1,000 samples, 7 spare photons/link).}\label{tab:qec_mono}\end{table}
+
+\section{Bitvector BP+OSD-2 Fix and the $15\times$ Sign-Error Threshold Jump}
+Auditing PRAMATRA~v1's GF(2) belief-propagation + ordered-statistics decoder (\code{src/qpuqec.jl}) uncovered a severe algorithmic bug: Gaussian elimination concatenated row-history vectors via \code{append!(who, piv[l][2])}, causing $O(2^d)$ exponential memory blowup that OOM-killed $[[144,12,12]]$ on a 64\,GB workstation. Replacing \code{who} with packed \code{UInt64} XOR bitvectors and upgrading OSD post-processing to order-2 combination-sweep (\code{osd=2}~\cite{osd}) drops memory below $1$\,MB and decodes 200 blocks of $[[144,12,12]]$ in $40$\,ms.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.98\textwidth,height=0.65\textheight,keepaspectratio]{../julia/MetaFD/results/pramatra/pramatra_qec_scaleout.png}
+\caption{PRAMATRA~v2 QEC thresholds, multi-chip scale-out, loss budgets, and Phase-1A BOM. (a)~Surface-code ($d=3,5,7$) sign-error threshold at $1\,\%$ loss (with exact $(1-\varepsilon)^2$ final-photon survival): v1 ($13$ merges, dashed), linear-optical GHZ-3 ($5$ merges, dash-dotted), and deterministic emitter ($1$ merge, solid) crossing $V=0.995$. (b)~Multi-chip $4\times4$ scale-out at $m=10^{-4}$ across 4--18 chiplets: direct fibre seams destroy QLDPC ($[[144,12,12]]$: $0.9960$), whereas 2-to-1 distilled PG-OCS optical links restore single-chip performance ($0.0020$). (c)~1310\,nm link vs.\ read single-photon loss. (d)~Itemized \$19,350~USD Phase-1A 810\,nm $\SiN$ 2-photon BOM.}\label{fig:qec_scaleout_mono}\end{figure}
+
+Evaluating $3{,}000$ blocks per operating point on surface codes $d=3,5,7$ with exact $(1-\varepsilon)^2$ final-photon loss (\code{scripts/106\_qec.jl}, Figure~\ref{fig:qec_scaleout_mono}a) establishes two decisive fault-tolerance thresholds:
+\begin{itemize}[nosep]
+\item \textbf{Pure photon-loss threshold ($2.5\text{--}2.8\,\%$):} Accounting rigorously for $(1-\varepsilon)^2$ final-photon survival (losing \emph{either} final equatorial leaf photon breaks both ends of the $\CZ$ bridge), both v1 ($k=10,m=4$) and v2 ($k=5,m=3$) suppress logical error exponentially at $2.0\,\%$ loss ($d=3,5,7$: v2 $0.0657 \to 0.0480 \to 0.0277$), cross threshold near $2.5\,\%$ ($0.110 \to 0.118 \to 0.118$), and invert by $3.0\,\%$ ($0.169 \to 0.235 \to 0.298$). (By comparison, 6-ring FBQC~\cite{fbqc} reaches $2.7\,\%$ raw erasure tolerance unencoded and $10.4\,\%$ with 24-photon Shor-$(2,2)$ boosted encoding.)
+\item \textbf{Sign-error threshold (linear-optical GHZ-3 vs.\ deterministic emitters):} At $1\,\%$ loss, v1 ($13$ merges/link) crosses threshold near $m \approx 2\times10^{-4}$, and linear-optical GHZ-3 boosted leaves ($5$ merges/link) cross near $m \approx 6\text{--}8\times10^{-4}$ ($V \gtrsim 0.9985$). Moving to \textbf{deterministic spin-photon / quantum-emitter resource states ($1$ live merge/link)} shifts the threshold to $\mathbf{\sim 3.0\text{--}3.5\times10^{-3}}$, reaching below-threshold $d=7$ improvement even at today's $V=0.995$ ($m=2.5\times10^{-3}$: $d=5$: $0.0477\,[0.0406,0.0559] \to d=7$: $\mathbf{0.0303\,[0.0248,0.0371]}$). At PsiQuantum's measured fusion infidelity $0.0078$~\cite{psiq2024}, flagging $80\,\%$ of suspect fusions drops emitter-based v2 failure to $0.0460 \to 0.0370 \to 0.0220$ ($d=3,5,7$), whereas v1 stays above $43\,\%$.
+\end{itemize}
+
+\section{Modular Multi-Chip Scale-Out via Heralded and Distilled PG-OCS Seams}
+Scaling beyond one $4\times4$ chiplet (16 physical lanes: enough for a complete zero-seam \textbf{Steane $[[7,1,3]]$} code in 13 lanes) requires optical links between chiplets ($5.4\,\%$ fibre-interface loss, $0.28\,\%$ sign error from $99.72\,\%$ chip-to-chip fidelity~\cite{psiq2024}). Across 11 QEC codes spanning 1--18 chiplets (\code{scripts/108\_scaleout.jl}, Table~\ref{tab:scaleout_mono}, Figure~\ref{fig:qec_scaleout_mono}b):
+\begin{enumerate}[nosep]
+\item \textbf{Balanced Kernighan--Lin min-cut partitioning (\code{chip\_partition\_mincut}):} Reduces inter-chip check cuts by $5\text{--}12$ percentage points over greedy BFS (e.g., Fano $[[42,6,6]]$: $65\,\% \to 54\,\%$; bicycle $[[90,8,10]]$: $69\,\% \to 57\,\%$).
+\item \textbf{Direct fibre seams destroy non-local QLDPC codes:} Because algebraic QLDPC Tanner graphs are high-expansion graphs, $54\text{--}59\,\%$ of stabilizer edges still cross chiplet boundaries after min-cut partitioning. Exposing code photons directly to $5.4\,\%$ seam loss ruins every QLDPC code ($[[72,12,6]]$: $100.0\,\%$ fail; $[[144,12,12]]$: $99.6\,\%$ fail).
+\item \textbf{Local-gate-limited 2-to-1 entanglement distillation (\code{distilled\_sign}):} Pre-generating heralded Bell pairs across our Palomar-class PG-OCS / MEMS backplane~\cite{nickerson2013} converts fibre/switch loss into a heralded retry rate (leaving only tiny buffer wait-loss scaling $(1-p_{\text{seam}})^{-4}\varepsilon_{\text{storage}}$). One round of 2-to-1 phase distillation~\cite{bennett1996} suppresses raw channel sign error $p_s$ to $p_{\text{raw}} = p_s^2 / [(1-p_s)^2 + p_s^2]$, \emph{composed with the local bilateral gate noise floor} $p_{\text{loc}} = 2 p_{\text{local}}(1 - p_{\text{local}})$:
+\begin{equation}
+  p_{\text{dist}}(p_s, p_{\text{local}}) = p_{\text{raw}}(1 - p_{\text{loc}}) + (1 - p_{\text{raw}}) p_{\text{loc}}.
+\end{equation}
+This reveals a sharp architectural rule:
+\begin{itemize}[nosep]
+  \item \textbf{At target $m = 10^{-4}$:} $p_{\text{dist}}(0.0028, 10^{-4}) = \mathbf{2.08\times10^{-4}}$ ($13.5\times$ below $0.28\,\%$), immune up to $37\,\%$ channel loss. Across 18 chiplets, \textbf{$[[144,12,12]]$ drops from $0.9960 \to 0.0020$}, matching single-chip performance identically (and $[[108,8,10]] \to 0.0000$, $[[98,6,{\le}12]] \to 0.0010$)!
+  \item \textbf{At today's $V = 0.995$ ($m = 2.5\times10^{-3}$):} Local bilateral gate error $2m \approx 0.0050$ \emph{exceeds} the raw $0.0028$ seam error, so distillation hurts ($[[144,12,12]]$: $0.6160$ distilled vs.\ $0.2820$ raw heralded PG-OCS)! Hence \textbf{raw heralded PG-OCS should be used directly whenever $p_{\text{local}} \ge p_s/2$}, switching on 2-to-1 distillation once local merge error improves toward $10^{-4}$.
+\end{itemize}
+\end{enumerate}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}\toprule
+\textbf{Code} & $[[n,k,d]]$ & \textbf{Chips} & \textbf{Seams (BFS$\to$MC)} & \textbf{1-Chip} & \textbf{Direct} & \textbf{Heralded} & \textbf{Distilled} & \textbf{v2 Her.\ ($V\!=\!0.995$)} & \textbf{Lanes/$k$} \\ \midrule
+Steane & $[[7,1,3]]$ & \textbf{1} & $0\,\% \to 0\,\%$ & 0.0350 & 0.0350 & 0.0350 & 0.0350 & -- & 13.0 \\
+surface $d=5$ & $[[25,1,5]]$ & 4 & $20\,\% \to 20\,\%$ & 0.0180 & 0.0530 & 0.0240 & 0.0220 & 0.0440 & 49.0 \\
+surface $d=7$ & $[[49,1,7]]$ & 7 & $29\,\% \to 27\,\%$ & 0.0070 & 0.0830 & 0.0110 & 0.0070 & 0.0370 & 97.0 \\
+surface $d=9$ & $[[81,1,9]]$ & 11 & $27\,\% \to 27\,\%$ & 0.0040 & 0.1150 & 0.0020 & 0.0010 & 0.0400 & 161.0 \\
+$\PG(2,4)$ & $[[22,2,6]]$ & 4 & $65\,\% \to 56\,\%$ & 0.0910 & 0.7350 & 0.1940 & 0.1030 & -- & 32.0 \\
+Fano & $[[42,6,6]]$ & 6 & $65\,\% \to 54\,\%$ & 0.0290 & 0.9450 & 0.0770 & 0.0360 & 0.2190 & 14.0 \\
+Fano & $[[98,6,{\le}12]]$ & 13 & $65\,\% \to 56\,\%$ & 0.0000 & 0.9820 & 0.0250 & 0.0010 & -- & 32.7 \\
+bicycle & $[[72,12,6]]$ & 9 & $63\,\% \to 58\,\%$ & 0.0330 & 1.0000 & 0.1030 & 0.0380 & 0.2810 & \textbf{12.0} \\
+bicycle & $[[90,8,10]]$ & 12 & $69\,\% \to 57\,\%$ & 0.0070 & 0.9960 & 0.0500 & 0.0060 & -- & 22.5 \\
+bicycle & $[[108,8,10]]$ & 14 & $64\,\% \to 56\,\%$ & 0.0000 & 0.9960 & 0.0280 & \textbf{0.0000} & -- & 27.0 \\
+\textbf{bicycle} & $\mathbf{[[144,12,12]]}$ & \textbf{18} & $64\,\% \to 59\,\%$ & \textbf{0.0020} & 0.9960 & 0.0260 & \textbf{0.0020} & 0.2820 & 24.0 \\
+\bottomrule\end{tabular}}
+\caption{Multi-chip $4\times4$ scale-out (16 lanes/chip, $T=d$ rounds, bitvector BP+OSD-2, $1\,\%$ on-chip loss with exact $(1-\varepsilon)^2$ final-photon survival). Columns 5--8: $m=10^{-4}$ ($p_{\text{dist}}=2.08\times10^{-4}$); column 9: deterministic-emitter v2 with raw heralded PG-OCS at $V=0.995$ (distillation is local-gate-limited at $V=0.995$).}\label{tab:scaleout_mono}
+\end{table}

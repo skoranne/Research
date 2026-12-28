@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "pdk_name": "gf_fdx_fusion_beol_sin",
+  "foundry_class": "GlobalFoundries FDX Fusion 7nm-class Non-EUV FD-SOI CMOS with Monolithic Upper-BEOL Bilayer Si3N4 Photonics",
+  "references": [
+    "GlobalFoundries Physical AI / FDX Fusion Roadmap (2028 Dresden, 7nm-class digital, >2x 22FDX density, 0.5 THz fT/fmax, non-EUV)",
+    "C. Fenouillet-Beranger et al., Solid-State Electronics 231, 109264 (Oct 2025): 10nm/7nm FD-SOI (t_Si=5-7nm, t_BOX=10nm UTBOX)"
+  ],
+  "integration_mode": "monolithic_fdx_fusion_beol_sin",
+  "wavelength_bands_um": [0.78, 1.36],
+  "design_wavelength_um": 1.310,
+  "wafer_substrate": {
+    "wafer_diameter_mm": 300,
+    "handle_material": "Si_high_res",
+    "handle_resistivity_ohm_cm": 1000.0,
+    "box_material": "SiO2_thermal",
+    "box_thickness_um": 0.010,
+    "box_3sigma_nm": 0.6,
+    "optical_imd_isolation_um": 2.60,
+    "cmos_fdsoi_3d_die": {
+      "node_class": "GF_FDX_Fusion_7nm_class",
+      "manufacturing_fab": "GF_Fab1_Dresden_2028",
+      "lithography": "193nm_ArF_immersion_non_EUV_SAQP",
+      "t_si_channel_nm": 5.5,
+      "t_utbox_nm": 10.0,
+      "ft_fmax_GHz": 500.0,
+      "logic_density_vs_22fdx": 2.2,
+      "abb_back_bias_V": [-2.0, 2.0],
+      "envm_integrated": true,
+      "bonding_pitch_um": 0.0,
+      "decoder_clock_GHz": 2.5,
+      "energy_per_op_pJ": 0.22,
+      "bposd_pe_area_mm2": 0.18
+    }
+  },
+  "materials": {
+    "Si3N4_BEOL": {
+      "model": "sellmeier",
+      "B": [2.8939, 39800.0, 0.0],
+      "C_um": [0.13967, 1240.0, 1.0],
+      "dn_dT_per_K": 2.45e-5,
+      "k_thermal_W_mK": 18.0,
+      "c_vol_J_m3K": 2.10e6
+    },
+    "SiO2_BEOL": {
+      "model": "sellmeier",
+      "B": [0.6961663, 0.4079426, 0.8974794],
+      "C_um": [0.0684043, 0.1162414, 9.896161],
+      "dn_dT_per_K": 1.00e-5,
+      "k_thermal_W_mK": 1.30,
+      "c_vol_J_m3K": 1.64e6
+    },
+    "TiN": {
+      "model": "constant",
+      "n_const": 2.50,
+      "dn_dT_per_K": 0.0,
+      "k_thermal_W_mK": 29.0,
+      "c_vol_J_m3K": 3.20e6
+    }
+  },
+  "lithography": {
+    "scanner": "193nm_ArF_immersion_SAQP_non_EUV",
+    "min_cd_nm": 45.0,
+    "min_gap_nm": 80.0,
+    "overlay_3sigma_nm": 3.5,
+    "corner_rounding_radius_nm": 25.0,
+    "cd_wiw_3sigma_nm": 4.0,
+    "cd_wtw_3sigma_nm": 8.0,
+    "opc_enabled": true
+  },
+  "waveguide_layers": {
+    "sin1": {
+      "material": "Si3N4_BEOL",
+      "cladding_material": "SiO2_BEOL",
+      "gds_layer": 1,
+      "gds_datatype": 0,
+      "z_bottom_um": 2.60,
+      "thickness_um": 0.300,
+      "thickness_3sigma_nm": 6.0,
+      "slab_etch_depth_um": 0.0,
+      "nominal_width_um": 0.850,
+      "coupler_gap_um": 0.300,
+      "min_bend_radius_um": 35.0,
+      "etch": {
+        "chemistry": "ICP_RIE_CHF3_CF4_Ar_lowT",
+        "etch_bias_nm": -8.0,
+        "sidewall_angle_deg": 86.5,
+        "sidewall_angle_3sigma_deg": 1.5,
+        "ler_rms_nm": 1.4,
+        "ler_corr_length_nm": 55.0,
+        "base_absorption_dB_cm": 0.06
+      }
+    },
+    "sin2": {
+      "material": "Si3N4_BEOL",
+      "cladding_material": "SiO2_BEOL",
+      "gds_layer": 3,
+      "gds_datatype": 0,
+      "z_bottom_um": 3.45,
+      "thickness_um": 0.300,
+      "thickness_3sigma_nm": 6.0,
+      "slab_etch_depth_um": 0.0,
+      "nominal_width_um": 0.850,
+      "coupler_gap_um": 0.300,
+      "min_bend_radius_um": 35.0,
+      "etch": {
+        "chemistry": "ICP_RIE_CHF3_CF4_Ar_lowT",
+        "etch_bias_nm": -8.0,
+        "sidewall_angle_deg": 86.5,
+        "sidewall_angle_3sigma_deg": 1.5,
+        "ler_rms_nm": 1.4,
+        "ler_corr_length_nm": 55.0,
+        "base_absorption_dB_cm": 0.06
+      }
+    }
+  },
+  "interlayer_stack": {
+    "gap_si_sin1_um": 2.60,
+    "gap_sin1_sin2_um": 0.55,
+    "top_clad_um": 1.20
+  },
+  "thermal_heaters": {
+    "material": "TiN",
+    "thickness_um": 0.120,
+    "width_um": 2.00,
+    "clad_above_core_um": 1.10,
+    "sheet_resistance_ohm_sq": 12.0,
+    "air_trench": {
+      "enabled": true,
+      "trench_at_um": 3.0,
+      "trench_width_um": 3.0,
+      "trench_depth_um": 4.2,
+      "target_xt_10um_dB": -65.0
+    }
+  },
+  "edge_coupler": {
+    "type": "trident_3tip",
+    "layer": "sin1",
+    "center_tip_width_um": 0.140,
+    "side_tip_width_um": 0.120,
+    "side_tip_pitch_um": 0.95,
+    "taper_length_um": 120.0,
+    "target_fiber_mfd_um": 4.2,
+    "target_loss_dB": 0.25
+  },
+  "crossing_spec": {
+    "primary_type": "bilayer_sin1_sin2_overpass",
+    "fallback_type": "mmi_tapered_sin",
+    "mmi_width_um": 1.80,
+    "taper_length_um": 3.00,
+    "mmi_length_um": 4.20,
+    "interlayer_gap_um": 0.55,
+    "target_loss_dB": 0.010,
+    "target_xt_dB": -58.0
+  },
+  "process_corners": {
+    "nom":  {"dw_nm": 0.0,  "dt_nm": 0.0,  "dtheta_deg": 0.0,  "dn_core": 0.0},
+    "fast": {"dw_nm": 8.0,  "dt_nm": 6.0,  "dtheta_deg": 1.5,  "dn_core": 0.005},
+    "slow": {"dw_nm": -8.0, "dt_nm": -6.0, "dtheta_deg": -1.5, "dn_core": -0.005}
+  }
+}

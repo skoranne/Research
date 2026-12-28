@@ -1,0 +1,54 @@
+== 1. Broadband JSA-Convolved FDTD Gate Fidelity Audit (1D chi^(2) FDTD JSA x 3-Wavelength 2D FDTD S(lam))
+-- Tile: soi1310_h020_trimmed (lam0 = 1.31 um, pump FWHM = 3.0 nm)
+   filt/pump  filt(nm)  purity(V)  herald   F_center   F_disp(V=1)  infid_disp  F_pulsed_full  infid_total
+      0.15      0.45    1.00000    0.2369   0.999999   0.999999     5.29e-07    0.999999       5.29e-07
+      0.25      0.75    0.99943    0.2570   0.999999   0.999998     2.06e-06    0.999802       1.98e-04
+      0.40      1.20    0.99042    0.3508   0.999999   0.999992     7.96e-06    0.996472       3.53e-03
+      0.60      1.80    0.96348    0.4600   0.999999   0.999980     1.99e-05    0.986074       1.39e-02
+      1.00      3.00    0.86358    0.5794   0.999999   0.999944     5.58e-05    0.887374       1.13e-01
+      1.50      4.50    0.71812    0.6412   0.999999   0.999914     8.65e-05    0.713067       2.87e-01
+-- Tile: soi1310_passive_bump (lam0 = 1.31 um, pump FWHM = 3.0 nm)
+   filt/pump  filt(nm)  purity(V)  herald   F_center   F_disp(V=1)  infid_disp  F_pulsed_full  infid_total
+      0.15      0.45    1.00000    0.2369   0.999746   0.999746     2.54e-04    0.999746       2.54e-04
+      0.25      0.75    0.99943    0.2570   0.999746   0.999745     2.55e-04    0.999504       4.96e-04
+      0.40      1.20    0.99042    0.3508   0.999746   0.999742     2.58e-04    0.995536       4.46e-03
+      0.60      1.80    0.96348    0.4600   0.999746   0.999733     2.67e-04    0.983327       1.67e-02
+      1.00      3.00    0.86358    0.5794   0.999746   0.999700     3.00e-04    0.911074       8.89e-02
+      1.50      4.50    0.71812    0.6412   0.999746   0.999647     3.53e-04    0.743075       2.57e-01
+-- Tile: sin810_passive_bump (lam0 = 0.81 um, pump FWHM = 3.0 nm)
+   filt/pump  filt(nm)  purity(V)  herald   F_center   F_disp(V=1)  infid_disp  F_pulsed_full  infid_total
+      0.15      0.45    1.00000    0.2369   0.999690   0.999690     3.10e-04    0.999690       3.10e-04
+      0.25      0.75    0.99943    0.2570   0.999690   0.999687     3.13e-04    0.999522       4.78e-04
+      0.40      1.20    0.99042    0.3508   0.999690   0.999673     3.27e-04    0.996685       3.31e-03
+      0.60      1.80    0.96348    0.4600   0.999690   0.999650     3.50e-04    0.987898       1.21e-02
+      1.00      3.00    0.86358    0.5794   0.999690   0.999604     3.96e-04    0.869739       1.30e-01
+      1.50      4.50    0.71812    0.6412   0.999690   0.999598     4.02e-04    0.707912       2.92e-01
+== 2. PNR Detector Confusion Matrix & SPDC g^(2) Multi-Pair Fault Injection (Whole-Tile 8-Mode Grice FDTD)
+   detector_config                       tile          p_pair  p_trueCZ  p_herEras  p_unhPNR   p_unh_g2   err|herCZ (PNR / g2)
+   Ideal PNR (100% QE, no g2)            Fine-B+MMI    0.000   0.7513    0.0000     0.00e+00   0.00e+00   0.00e+00 (0.0e+00 / 0.0e+00)
+   TES/PNR-SNSPD (98%, 0.5% PNR)         Fine-B+MMI    0.000   0.6901    0.0802     3.02e-05   0.00e+00   4.38e-05 (4.4e-05 / 0.0e+00)
+   TES/PNR-SNSPD (98%, 1.0% PNR, g2)     Fine-B+MMI    0.002   0.6817    0.0910     6.13e-05   5.04e-04   8.29e-04 (9.0e-05 / 7.4e-04)
+   TES/PNR-SNSPD (98%, 1.0% PNR, g2)     Fine-B+MMI    0.005   0.6735    0.1011     6.06e-05   1.26e-03   1.96e-03 (9.0e-05 / 1.9e-03)
+   TES/PNR-SNSPD (98%, 2.0% PNR, g2)     Fine-B+MMI    0.010   0.6543    0.1257     1.24e-04   2.64e-03   4.21e-03 (1.9e-04 / 4.0e-03)
+   Pseudo-PNR 1x4 SNSPD (98%, g2)        Fine-B+MMI    0.002   0.4833    0.4007     1.30e-07   2.08e-03   4.28e-03 (2.7e-07 / 4.3e-03)
+   Pseudo-PNR 1x8 SNSPD (98%, g2)        Fine-B+MMI    0.002   0.5791    0.2609     9.13e-08   1.49e-03   2.57e-03 (1.6e-07 / 2.6e-03)
+   Pseudo-PNR 1x16 SNSPD (98%, g2)       Fine-B+MMI    0.002   0.6317    0.1771     6.30e-08   1.05e-03   1.65e-03 (1.0e-07 / 1.7e-03)
+   Pseudo-PNR 1x4 Si-SPAD (62%, g2)      Fine-B+MMI    0.010   0.0749    0.9007     2.42e-06   6.18e-03   7.62e-02 (3.0e-05 / 7.6e-02)
+   Threshold-only SNSPD (98%, M=1)       Fine-B+MMI    0.002   0.1719    0.7691     1.14e-07   1.53e-03   8.83e-03 (6.6e-07 / 8.8e-03)
+   Ideal PNR (100% QE, no g2)            Full8-FDTD    0.000   0.3119    0.6012     0.00e+00   0.00e+00   0.00e+00 (0.0e+00 / 0.0e+00)
+   TES/PNR-SNSPD (98%, 1.0% PNR, g2)     Full8-FDTD    0.002   0.2830    0.6381     2.88e-05   2.11e-04   8.48e-04 (1.0e-04 / 7.5e-04)
+   Pseudo-PNR 1x8 SNSPD (98%, g2)        Full8-FDTD    0.002   0.2411    0.7035     3.74e-08   6.13e-04   2.54e-03 (1.5e-07 / 2.5e-03)
+   Threshold-only SNSPD (98%, M=1)       Full8-FDTD    0.002   0.0712    0.9084     5.31e-08   6.70e-04   9.33e-03 (7.4e-07 / 9.3e-03)
+== 3. Exact FDTD -> 2-Qubit Pauli Transfer Matrix (PTM) & Sinai-QRNG Pauli Twirling (Coherent vs Stochastic Decay)
+   4-port SOI h=0.020 (trimmed)   : avg_infid=4.14e-07, twirl_p=5.17e-07 (Z-sec=5.17e-07), ||R_offdiag||=4.38e-04 | L=100: coh=0.00e+00 vs twirl=5.17e-05 (-0.1x) | L=200: coh=0.00e+00 vs twirl=1.03e-04 (-1.3x)
+   4-port SOI h=0.020 (+2nm edge) : avg_infid=1.99e-04, twirl_p=2.48e-04 (Z-sec=2.48e-04), ||R_offdiag||=9.35e-04 | L=100: coh=2.42e-02 vs twirl=2.44e-02 (1.0x) | L=200: coh=4.71e-02 vs twirl=4.80e-02 (1.0x)
+   4-port SOI passive bump        : avg_infid=2.03e-04, twirl_p=2.54e-04 (Z-sec=2.54e-04), ||R_offdiag||=2.78e-03 | L=100: coh=2.25e-02 vs twirl=2.48e-02 (0.9x) | L=200: coh=3.92e-02 vs twirl=4.84e-02 (0.8x)
+   4-port SiN 810nm passive bump  : avg_infid=2.48e-04, twirl_p=3.10e-04 (Z-sec=3.10e-04), ||R_offdiag||=3.78e-03 | L=100: coh=2.57e-02 vs twirl=3.01e-02 (0.9x) | L=200: coh=4.14e-02 vs twirl=5.83e-02 (0.7x)
+   4-port SOI + 20mrad spiral drift: avg_infid=8.04e-05, twirl_p=1.01e-04 (Z-sec=1.01e-04), ||R_offdiag||=5.66e-02 | L=100: coh=7.08e-01 vs twirl=9.95e-03 (71.1x) | L=200: coh=8.27e-01 vs twirl=1.97e-02 (41.9x)
+   8-mode Grice Fine-B (h=0.020)  : avg_infid=1.81e-07, twirl_p=2.27e-07 (Z-sec=2.27e-07), ||R_offdiag||=1.03e-07 | L=100: coh=2.27e-05 vs twirl=2.27e-05 (1.0x) | L=200: coh=4.54e-05 vs twirl=4.54e-05 (1.0x)
+   8-mode Grice Full 2D FDTD      : avg_infid=1.11e-01, twirl_p=1.38e-01 (Z-sec=1.38e-01), ||R_offdiag||=6.82e-02 | L=100: coh=7.22e-01 vs twirl=7.50e-01 (1.0x) | L=200: coh=6.29e-01 vs twirl=7.50e-01 (0.8x)
+   8-mode Grice + 20mrad drift    : avg_infid=8.02e-05, twirl_p=1.00e-04 (Z-sec=1.00e-04), ||R_offdiag||=5.66e-02 | L=100: coh=7.08e-01 vs twirl=9.92e-03 (71.4x) | L=200: coh=8.27e-01 vs twirl=1.97e-02 (42.1x)
+== 4. Shor-21 (66 Links, 2000 Shots, 16-bit DAC) Statistical Re-Check: Coarse B (old) vs Fine h=0.020 B vs Full 8-Mode Grice FDTD
+   Old coarse h=0.032 B (218-pat)    : N_ok=1991, TVD=0.0351, F_c=0.999227, chi2=11.89 (df=7)
+   New fine h=0.020 B (218-pat)      : N_ok=1992, TVD=0.0153, F_c=0.999485, chi2=9.07 (df=7)
+   Full 8-mode Grice FDTD (218-pat)  : N_ok=1998, TVD=0.4163, F_c=0.882781, chi2=4715.26 (df=7)

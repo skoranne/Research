@@ -1,0 +1,13 @@
+step,stage,domain,value,unit,note
+1,bf16_encode,digital,0x3F80 (+1.0),,BF16 operand A
+2,bf16_encode,digital,0xBF00 (-0.5),,BF16 operand B
+3,ecc_encode,digital,0x07F800,22-bit,SECDED(22,16) optical WDM codeword
+4,dac_mod,electrical,0.455,mW/lane,OOK lane power (ON, 22 carriers)
+5,e2o_lane,optical,1.2816e-19,J/photon,E=hc/lambda at 1550 nm
+6,e2o_lane,optical,3.0857e+16,photons/s,aggregate lane photon rate
+7,ocs_route,optical,0,addr,bar state (dphi=pi)
+8,ocs_route,optical,1.569,mW,post-link power (OCS IL=-0.014 dB, link=-4.014 dB)
+9,o2e_pd_tia,electrical,1.2554e-03,A,photocurrent R=0.8 A/W
+10,adc_quant,digital,127,code,quantized BF16 lane code
+11,ecc_decode,digital,0,syndrome,SECDED(22,16) clean
+12,mac_accumulate,digital,-0.250000,BF16,exact IEEE-754 BF16 MAC result

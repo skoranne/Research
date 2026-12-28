@@ -1,0 +1,30 @@
+== A. Gate-by-Gate Circuit-Level Stabilizer QEC (Exact Hook Errors + Min-Cut 4x4 Chiplet Seams + BP+OSD-2)
+   Regime 1 (Target FT):     p_2q_local = 1.0e-3, p_2q_seam = 2.1e-4 (distilled), p_idle = 2.0e-4, p_meas = 1.0e-3
+   Regime 2 (PNR+g2+FDTD):   p_2q_local = 2.0e-3 (incl. 1% TES PNR + g2=0.002 + FDTD), p_2q_seam = 1.0e-3, p_idle = 3.0e-4, p_meas = 1.5e-3
+   Regime 3 (V=0.995 today): p_2q_local = 2.5e-3, p_2q_seam = 2.8e-3 (heralded PG-OCS), p_idle = 5.0e-4, p_meas = 2.0e-3
+   code                  n   k   d  lanes chips seam% hooks  R1_fail(p/lr)       R2_fail(p/lr)       R3_fail(p/lr)       dec_mean / p99 (us)
+   Surface d=5           25  1  5    49    4   20.0%    44  0.0000 (0.00e+00)  0.0025 (5.00e-04)  0.0025 (5.00e-04)     21.1 /   454.5
+   Surface d=7           49  1  7    97    7   26.8%    96  0.0000 (0.00e+00)  0.0000 (0.00e+00)  0.0000 (0.00e+00)    172.7 /  2913.6
+   Surface d=11 (16ch)  121  1 11   241   16   28.0%   260  0.0000 (0.00e+00)  0.0000 (0.00e+00)  0.0000 (0.00e+00)   1735.3 / 13582.6
+   GB-BCH [[62,10,<=6]]  62 10  6   124    8   50.8%   279  0.0000 (0.00e+00)  0.0050 (8.33e-05)  0.0100 (1.67e-04)    666.4 /  6367.3
+   Bicycle [[72,12,6]]   72 12  6   144    9   57.9%   324  0.0000 (0.00e+00)  0.0013 (1.74e-05)  0.0050 (6.94e-05)    289.7 /  2931.7
+   Bicycle [[108,8,10]] 108  8 10   216   14   56.5%   486  0.0000 (0.00e+00)  0.0000 (0.00e+00)  0.0000 (0.00e+00)   1237.9 / 11818.2
+   Bicycle [[144,12,12]] 144 12 12   288   18   58.6%   648  0.0000 (0.00e+00)  0.0000 (0.00e+00)  0.0000 (0.00e+00)   3064.1 / 51850.0
+== B. Circuit-Level Threshold Sweep (Uniform p_2q = p_meas, p_idle = 0.2*p_2q; Exact Hook Errors, BP+OSD-2)
+   p_2q       Surface d=5   Surface d=7   Surface d=11(16ch)   Bicycle [[72,12,6]]   Bicycle [[144,12,12]]
+   0.0010     0.0000        0.0000        0.0000               0.0000                0.0000
+   0.0020     0.0025        0.0000        0.0000               0.0000                0.0000
+   0.0040     0.0050        0.0025        0.0000               0.0175                0.0075
+   0.0060     0.0100        0.0100        0.0050               0.1275                0.1100
+   0.0080     0.0475        0.0275        0.0175               0.2825                0.4375
+   0.0100     0.0650        0.0575        0.0725               0.5450                0.8350
+== C. Inter-Block Transversal Logical CNOT Verification (Control Block -> Target Block across Palomar OCS)
+   Bicycle [[72,12,6]]   | Distilled seam (2.1e-4) | 12 parallel CNOTs: block_fail=0.0000 (ctrl=0.0000, targ=0.0000), per_logical_CNOT=0.00e+00
+   Bicycle [[72,12,6]]   | Heralded seam  (2.8e-3) | 12 parallel CNOTs: block_fail=0.0025 (ctrl=0.0013, targ=0.0013), per_logical_CNOT=2.08e-04
+   Bicycle [[108,8,10]]  | Distilled seam (2.1e-4) |  8 parallel CNOTs: block_fail=0.0000 (ctrl=0.0000, targ=0.0000), per_logical_CNOT=0.00e+00
+   Bicycle [[108,8,10]]  | Heralded seam  (2.8e-3) |  8 parallel CNOTs: block_fail=0.0000 (ctrl=0.0000, targ=0.0000), per_logical_CNOT=0.00e+00
+   Bicycle [[144,12,12]] | Distilled seam (2.1e-4) | 12 parallel CNOTs: block_fail=0.0000 (ctrl=0.0000, targ=0.0000), per_logical_CNOT=0.00e+00
+   Bicycle [[144,12,12]] | Heralded seam  (2.8e-3) | 12 parallel CNOTs: block_fail=0.0000 (ctrl=0.0000, targ=0.0000), per_logical_CNOT=0.00e+00
+== D. 256-Logical-Qubit Fault-Tolerant Processor + 15-to-1 Bravyi-Kitaev T-Factory Resource Budget
+   256 Logical @ d=6  (Moderate FT)  : Bicycle [[72,12,6]] | 264 logical (30 blocks) | 270 4x4 chiplets (4320 lanes) | p_T=3.00e-05 @ 273.6 kHz | Heaters=648 W std / 173 W undercut
+   256 Logical @ d=12 (Deep FT)      : Bicycle [[144,12,12]] | 264 logical (30 blocks) | 540 4x4 chiplets (8640 lanes) | p_T=3.00e-06 @ 138.8 kHz | Heaters=1296 W std / 346 W undercut

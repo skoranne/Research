@@ -1,0 +1,14 @@
+32 qubits, state vector of 2^32 amplitudes ComplexF32 = 34.36 GB, on CUDABackend; code [[22,2,6]], 10 ancillas, 2 noisy rounds, gate error 2.5e-03, waiting error 2.5e-04, seed 2
+logical input: Bloch angles [(1.1, 0.4), (2.0, -0.9)], then a controlled phase of 0.7 between the two logical qubits (entangled, not a stabiliser state)
+     73.5 s  round 1, X checks: 1000000000
+    114.5 s  round 1, Z checks: 0000000000
+    159.5 s  round 2, X checks: 0000000000
+    200.0 s  round 2, Z checks: 0000000000
+    283.2 s  decoded and corrected
+  fault after operation 1 (R on 22): X on [22], Z on Int64[]
+  fault after operation 969 (C on 28, 20): X on Int64[], Z on [20]
+faults drawn: 2; detectors equal to those of the Pauli-frame tables: true; decoder expected to succeed: true
+logical amplitudes read out: ComplexF64[0.46062 + 0.0im, 0.26012 + 0.10998im, 0.44593 - 0.56194im, 0.43106 + 0.08738im]
+wanted:                      ComplexF64[0.46062 + 0.0im, 0.26012 + 0.10998im, 0.44593 - 0.56194im, 0.43106 + 0.08738im]
+fidelity with the wanted logical state 0.9999999; 480 gates and readouts, 304.6 s in all
+GPU memory held by the state: 34.36 GB

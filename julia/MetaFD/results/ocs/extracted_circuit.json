@@ -1,0 +1,21 @@
+{
+  "schema": "ocs.extracted.v2",
+  "source": "ocs_tpu_attention.gds",
+  "cell": "TOP",
+  "gate_layers": {
+    "INV": 10032,
+    "AND2": 48160,
+    "OR2": 26320,
+    "XOR2": 28048,
+    "L10_0": 1,
+    "L20_0": 52,
+    "L21_0": 52,
+    "L30_0": 2
+  },
+  "total_gate_rects": 112560,
+  "exact_count_match": true,
+  "labels": [
+    ["BF16_4x4_SYSTOLIC_OCS_EXACT", 30.0, 2575.0],
+    ["GATES=112560", 30.0, 2560.0]
+  ]
+}

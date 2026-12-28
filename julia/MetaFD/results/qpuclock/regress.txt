@@ -1,0 +1,11 @@
+333 QASM files; 283 run on the clocked processor and compared with MINSPM, 0 differ
+  QASM 3: 15
+  agree: 283
+  refused by one of the readers: 3
+  too entangled for MINSPM: 4
+  too entangled for the simulation: 9
+  too long: 19
+  widest program 500 qubits (bv_n500), longest 95192 links (cmul2k_mod2m1_m64), most lanes alive at once 258 (cuccaro_m128)
+  5055 readouts compared, largest relative difference of a probability 1.5e-12
+  over 24 qubits: 63; register name repaired: 6; with measurement in mid-program, reset or if: 17
+  FDTD tiles: share of runs whose readout has a probability above 0 in MINSPM: mean 0.9953, lowest 0.846, over 193 programs

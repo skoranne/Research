@@ -69,6 +69,20 @@ cd julia/MetaFD
 julia --project=gui gui/tools/qc_compile.jl gui/static/qasm/qaoa2.qasm --name qaoa2 --cz-kind auto --M 8 --out /tmp/qaoa2
 ```
 
+## Run a QASM file on MINSPM and on the PRAMATRA processor
+
+```sh
+tools/pramatra.sh julia/examples/pramatra/bell.qasm                    # 1000 runs on both, readouts side by side
+tools/pramatra.sh my.qasm --shots 200 --tiles fdtd --out signals       # tiles of the field simulation; control signals of one run
+```
+
+1. Write the program in OpenQASM 2.0, with `measure` at the end if you want a histogram from MINSPM as well (up to 24 qubits; wider programs, up to 1024 qubits, are compared through the probability of each readout).
+2. Run the command. `RESULT readouts agree` and exit code 0 mean that both simulators agree; 1 means they differ, 2 wrong use. `tools/pramatra.sh --help` lists the options.
+3. With `--out DIR`, load `DIR/NAME.qpue` or `.tsv` on the studio page "QPU timeline".
+
+MINSPM is looked for in `~/GITHUB/minspm_qae-dict256`, then in the other checkouts; `MINSPM_QCS=/path/to/src/qspm.jl` overrides that. Registers above 512 qubits need the branch `qspm-dict256-fix`.
+"Too entangled" means that more than about 26 qubits are strongly entangled at one moment: neither simulator can hold that state.
+
 ## 2. Regression tests (run before every commit)
 
 ```sh
@@ -121,6 +135,24 @@ take a section argument; the header comment of each script lists its sections.
 | `82_ln_phonon`, `82b_ln_thermo_rcwa` | LN phonons, κ, G4CMP, thermo-optic limits | `julia --project=. scripts/82_ln_phonon.jl summary` |
 | `85_kronos_gallery` | studies of the Kronos gallery (kronosai.co/gallery) with their independent checks; so far the Bragg mirror | `julia --project=. scripts/85_kronos_gallery.jl bragg` |
 | `88_pic_cad` | PIC component CAD on the gallery's photonic studies (Y junction, MMI, crossing, heated ring), 2D effective-index FDTD plus heat conduction; writes `results/pic_cad/` | `julia -t auto --project=. scripts/88_pic_cad.jl yjunction` |
+| `88_skywater_tfln` | SkyWater SP90-class SiN + TFLN platform: EO Vπ·L, RF walk-off bandwidth, MZI crosstalk, SiN→TFLN taper (2D compact-4 FDTD vs Yee vs EME; lateral offset by 3D cross-section LZ), fiber edge coupling (overlap vs 2D FDTD), χ2/Kerr/TPA power limits (1D compact-4 FDTD vs CMT), thermal, III-V PD (`src/hetero_pic.jl`; writes `results/skywater_tfln/`) | `julia -t 16 --project=. scripts/88_skywater_tfln.jl transition` (`all`: ~1.5 h on the Mac CPU) |
+| `92_ocs_capstone` | C-band 1550 nm TFLN/SiN 2×2 OCS capstone + optical interference multiplier, corner/temp/LER FDTD sweep, SHG, GDSII/XLS/BF16 trace (`src/ocs_design.jl`, `ocs/ocs_tpu_attention*.json`; writes `results/ocs/`) | `julia -t 16 --project=. scripts/92_ocs_capstone.jl all` |
+| `95_cvqpu` | squeezed-light (continuous-variable) processor on a projective plane: source, mesh, homodyne program, verdict | `julia -O1 -t auto --project=. scripts/95_cvqpu.jl` |
+| `96_tls_qpu` | erbium-ion processor linked by photons, [[22,2,6]] code on 32 qubits: design tool, error rates, 32-qubit state vector (GPU host) | `julia -t auto --project=. scripts/96_tls_qpu.jl design` |
+| `97_qpu22` | 2 × 2 photonic processor: whole chip in 2D FDTD (GPU host), then gates, CNOT, cluster state and Grover search from its amplitudes | `julia -t auto --project=. scripts/97_qpu22.jl photons` |
+| `98_oneway` | one-way photonic processor: run an OpenQASM 2.0 file and compare with MINSPM; corpus regression, random programs, paper numbers | `julia -t auto --project=. scripts/98_oneway.jl qasm FILE.qasm` |
+| `99_qpuclock` | clocked one-way processor: control signals of a program as `results/qpuclock/NAME.qpue` and `.tsv` (load them in the studio, page "QPU timeline"); algorithms and corpus against MINSPM (`algorithms`, `regress`) | `julia --project=. scripts/99_qpuclock.jl events FILE.qasm` |
+| `100_qpuqec` | error-correcting codes for the photonic processor under photon loss: surface, bicycle, projective-plane codes, lifted Fano planes | `julia -t auto --project=. scripts/100_qpuqec.jl` |
+| `101_pramatra` | one QASM file on MINSPM and on the processor (used by `tools/pramatra.sh`, see below) | `tools/pramatra.sh FILE.qasm` from anywhere |
+| `103_tiles2` | GPU: coupler convergence over five grids, fabrication corners, link tile on three grids, tunable tile against wrong widths, GHZ and read tiles in one field run | `julia -t 8 --project=. scripts/103_tiles2.jl converge\|corners\|tile\|tuned\|ghzread gpu` |
+| `104_proof` | entanglement: \|U\|²−\|V\|²=1 and PPT test from nonlinear FDTD of poled LiNbO3, joint spectrum and purity, Mermin and CHSH on the FDTD tiles | `julia -t 8 --project=. scripts/104_proof.jl source\|jsa\|bell` |
+| `105_shor` | capstone: Shor for 15 and 21, transpiled, on guarded leaves with FDTD tiles, loss and sign errors, against exact probabilities | `julia -t 4 --project=. scripts/105_shor.jl 1000` |
+| `106_qec` | surface codes d = 3, 5, 7 with guarded leaves under loss and sign errors, 10^4 blocks, 95 % intervals | `julia -t 8 --project=. scripts/106_qec.jl` |
+| `107_qpu44` | 4x4 chip: loss budget, link tile on three grids, demo ladder (CHSH, phase 1/3, [[4,2,2]], link benchmark) routed onto the grid, with and without errors | `julia -t 4 --project=. scripts/107_qpu44.jl [shots]` |
+| `108_scaleout` | codes cut into 16-lane chips joined by fibre: flagged sign errors, seams, surface vs bicycle/projective/Fano codes (large codes need more memory than a laptop) | `julia -t 3 --project=. scripts/108_scaleout.jl [blocks]` |
+| `109_pramatra_figs` | pure-Julia figures 1–8 for the PRAMATRA monograph and webpage | `julia --project=. scripts/109_pramatra_figs.jl` |
+| `102_pramatra_page` | builds the web page `web/pramatra/index.html` from the results | `julia --project=. scripts/102_pramatra_page.jl` |
+| `120_gate1_*`–`125_*` | FD-SOI / GF Fotonix JSON PDKs, 5 scale-out gates, 4th-order FDTD complex V&V, Palomar OCS FDTD & live 91/136-engine LLM + 16-engine BF16 Attention verification | `julia -t 16 --project=. scripts/124_palomar_ocs_llm_fdtd.jl` |
 | `90_export_tex` | regenerate `LaTeX/data/*.dat` from the results | `julia --project=. scripts/90_export_tex.jl` |
 
 Heavy runs belong on spark (`/scratch1/skoranne/RESEARCH_MM/Research`), wrapped the same way every time:
@@ -167,8 +199,21 @@ scripts/gpu_jobs.sh JOB                                  # GPU runs with the loc
   (writes `results/gallery/comparison.txt`). Reference runs of the Bragg mirror: `meep/bragg_meep.py`,
   `khronos/bragg_khronos.jl`, `palace/bragg_palace.py`; MEEP time-stepping rate: `meep/box_meep.py`.
 - The original kernels are `cfd.nesl` sections a–e. Sections f–l are the constant-depth rewrite.
-- Runtimes: `cpp_cpu`, `cpp_gpu`, `cpp_gpu_nodag`, `cpp_gpu_t0`, `jl_cpu`, `jl_gpu`. They use vx-cpp from
-  `~/nesl-mtp/build/aarch64`; the `*_opt` drivers need its `nesl-slowdown-opt` branch.
+- Runtimes: `cpp_cpu`, `cpp_gpu`, `cpp_gpu_nodag`, `cpp_gpu_t0`, `jl_cpu`, `jl_gpu`. They use the NESL/VCODE tree in
+  `$NESL_HOME` (default `~/GITHUB/nesl`, else `~/nesl-mtp`, which no longer exists on spark). `tools/neslc.sh` and
+  `scripts/yee3d.jl` follow the same rule.
+- **Use the fixed build for now.** Until the nesl `fdtd-opt` branch is merged and `~/GITHUB/nesl` is rebuilt, its
+  19 Dec `vx-cpp` has three defects:
+  - it leaks GPU memory, about 20 GB/s after the result is printed;
+  - it gives wrong 3D fields from 64³ up;
+  - its NESL `time()` can stop before the GPU work ends.
+
+  For the `cpp_*` runtimes, run with `NESL_HOME=/scratch1/skoranne/fdtdopt_builds/r2`.
+- **Time GPU runs by wall clock**, not by the NESL `time()` value. The GPU rows of `perf_tables*.txt`, measured
+  with `time()` on older builds, need re-checking on a build that passes `tests/fdtd/check_gpu.py`.
+- **Check grids must exceed the runtime's 4096-element GPU threshold**, or the GPU path is never exercised.
+- **Size limit.** Keep problems at or below 2^20 cells unless agreed. Note that 64³ is cache-resident on the GB10,
+  so rates there do not show memory-bound behaviour.
 - Results: `nesl/results/perf_tables_opt{,2}.txt` and `correctness_opt*.txt`.
 
 ## 5. Papers

@@ -1,0 +1,33 @@
+# OCS capstone — Updated 4th-Order Compact FDTD (Fixed Guided-Mode TFLN 2x2 MZI & Exact BF16)
+section = all  threads = 16
+
+== design artifacts ==
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention.xls
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/trace_bf16_photon.csv (12 rows, real SECDED(22,16) encode/decode)
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/ocs_tpu_attention_optical_mul.xls
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/trace_bf16_photon_optical.csv (12 rows, real SECDED(22,16) encode/decode)
+Run `julia --project=julia/MetaFD ocs/gen_bf16_ocs_gds.jl` for the 112,560-gate GDSII/netlist/logic check.
+
+== FDTD 2D C-Band 1550 nm TFLN 2x2 MZI OCS: Cross (addr=1, phi=0) & Bar (addr=0, phi=pi) ==
+grid (153, 1305) h=0.050 um time=127.3s residual=3.61e-03
+  Cross (addr=1, phi=0 ): T_cross=0.9988 (IL=0.005 dB), T_bar=0.00000 (XT=-61.5 dB), RL=-43.7 dB, sum=0.9988
+  Bar   (addr=0, phi=pi): T_bar  =0.9968 (IL=0.014 dB), T_crs=0.00000 (XT=-57.2 dB), RL=-43.6 dB, sum=0.9968
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/amp_phase.png
+
+== LiNbO3 SHG (1D NL Maxwell, compact4) ==
+|E(f)|=6.6529e-05  |E(2f)|=2.0631e-08  SHG ratio |E2f|/|Ef|=3.1010e-04
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/shg_ln.png
+
+== Bend-curvature / Temperature / Correlated-LER sensitivity sweep (Compact-4 FDTD) ==
+S-bend R_min (um) [6.7, 15.2, 27.0] -> T_cross: 0.7811, 0.9403, 0.9988 | XT(dB): -7.0, -12.4, -61.5
+dT (C) [0, 25, 55]                  -> T_cross: 0.9988, 0.9987, 0.9986 | XT(dB): -61.5, -47.5, -41.6
+LER (nm RMS) [0, 1, 2, 4]           -> T_cross: 0.9988, 0.9987, 0.9968, 0.9825 | XT(dB): -61.5, -51.7, -28.2, -18.1
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/corner_temp_ler.png
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/sensitivity.csv
+
+== Coherent TFLN Optical Interference Multiplier (Compact-4 FDTD cos^2(phi/2) Verification) ==
+max |T_cross_FDTD - cos^2(phi/2)| = 0.0012 (vs old Research-studio bug: 0.000 flat!)
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/amp_phase_optical_mul.png
+wrote /Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/julia/MetaFD/scripts/../results/ocs/optical_multiplier.csv
+
+== done ==

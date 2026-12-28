@@ -1,0 +1,58 @@
+# Foundry-style assumed DRC rules for the PRAMATRA 4x4 Photonic QPU ASIC (810 nm Si3N4 MPW & 1310 nm scalable).
+# Usage: klayout -b -r rules.drc -rd input=out/pramatra_4x4_sin810.gds -rd output=out/pramatra_4x4_sin810.lyrdb
+source($input)
+report("PRAMATRA 4x4 Photonic QPU ASIC DRC", $output)
+
+wg     = input(1, 0).merged
+tip    = input(1, 10)
+cplr   = input(1, 20)
+xing   = input(1, 30)
+cu     = input(5, 0)
+htr    = input(10, 0)
+m1     = input(11, 0)
+v1     = input(12, 0)
+m2     = input(13, 0)
+pad    = input(14, 0)
+trench = input(18, 0)
+eo     = input(20, 0)
+pd     = input(30, 0)
+die    = input(99, 0)
+
+# Waveguide core width & spacing (with coupler/tip/crossing exclusions)
+wg.width(0.15.um, angle_limit(80)).output("WG.W.1", "waveguide narrower than 0.15 um (edge taper tip)")
+wg.not(tip).width(0.34.um, angle_limit(80)).output("WG.W.2", "waveguide narrower than 0.34 um outside taper tips")
+wg.not(cplr).not(tip).not(xing).space(1.0.um, angle_limit(80)).output("WG.S.1", "routing waveguides closer than 1.0 um")
+
+# Sinai billiard QRNG metallic mirror wall
+cu.width(0.28.um, angle_limit(80)).output("CU.W.1", "Sinai cavity wall thinner than 0.28 um")
+cu.and(wg).sized(-0.005.um).output("CU.WG.1", "Sinai metallic wall overlaps waveguide core")
+
+# Heaters & thermal isolation trenches (critical for room-temperature 300 K PIC stability)
+htr.width(2.0.um, angle_limit(80)).output("HTR.W.1", "heater narrower than 2.0 um")
+htr.space(8.0.um, angle_limit(80)).output("HTR.S.1", "heaters closer than 8.0 um")
+htr.not_interacting(wg).output("HTR.WG.1", "heater without underlying waveguide")
+trench.width(4.0.um, angle_limit(80)).output("TR.W.1", "thermal trench narrower than 4.0 um")
+trench.and(wg).output("TR.WG.1", "thermal trench intersects waveguide")
+
+# Fast electro-optic modulator electrodes (must sit beside waveguide, not over it)
+m1.and(eo).and(wg).output("EO.WG.1", "EO electrode overlaps waveguide core")
+m1.and(eo).separation(wg.and(eo), 2.5.um, angle_limit(80)).output("EO.S.1", "EO electrode closer than 2.5 um to waveguide")
+
+# Metal 1, Via 1, Metal 2, and Bond Pads
+m1.width(3.0.um, angle_limit(80)).output("M1.W.1", "metal 1 narrower than 3.0 um")
+m1.space(3.0.um, angle_limit(80)).output("M1.S.1", "metal 1 spacing below 3.0 um")
+m2.width(3.0.um, angle_limit(80)).output("M2.W.1", "metal 2 narrower than 3.0 um")
+m2.space(3.0.um, angle_limit(80)).output("M2.S.1", "metal 2 spacing below 3.0 um")
+v1.width(3.0.um, angle_limit(80)).output("V1.W.1", "via 1 smaller than 3.0 um")
+v1.space(3.0.um, angle_limit(80)).output("V1.S.1", "via 1 spacing below 3.0 um")
+v1.not(m1.sized(-1.0.um)).output("V1.EN.1", "metal 1 encloses via 1 by less than 1.0 um")
+v1.not(m2.sized(-1.0.um)).output("V1.EN.2", "metal 2 encloses via 1 by less than 1.0 um")
+pad.width(50.0.um, angle_limit(80)).output("PAD.W.1", "pad opening smaller than 50.0 um")
+pad.space(15.0.um, angle_limit(80)).output("PAD.S.1", "pad openings closer than 15.0 um")
+pad.not(m2.sized(-2.0.um)).output("PAD.EN.1", "metal 2 encloses pad opening by less than 2.0 um")
+
+# Monitor photodiodes (Sinai QRNG) & die boundary rules
+pd.not_interacting(wg).output("PD.1", "photodiode without waveguide")
+pd.space(5.0.um, angle_limit(80)).output("PD.S.1", "photodiodes closer than 5.0 um")
+(cu + htr + m1 + m2 + pad).not(die.sized(-30.um)).output("EDGE.1", "metal/pad within 30 um of die edge")
+wg.not(die).output("EDGE.2", "waveguide extends outside die boundary")

@@ -1,0 +1,8 @@
+%OASIS-STUB 1.0
+canonical_gds=ocs_tpu_attention.gds
+gates=112560
+laser_um=1.55
+multiplier=electrical_systolic_BF16_exact
+name=ocs_tpu_attention
+schema=ocs.design.v1
+note=Generate binary OASIS via KLayout: klayout -rd in_gds=ocs_tpu_attention.gds -rd out_oas=ocs_tpu_attention.oas -e 'ly=RBA::Layout.new; ly.read($in_gds); ly.write($out_oas)'

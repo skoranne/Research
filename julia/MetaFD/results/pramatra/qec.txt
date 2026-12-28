@@ -1,0 +1,36 @@
+== v1 photon loss (50% fusion, k=10, m=4), no sign errors: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7
+   loss 0.010 merge 0.0e+00: 0.0097 [0.0067, 0.0138] | 0.0017 [0.0007, 0.0039] | 0.0000 [0.0000, 0.0013]  not resolved
+   loss 0.020 merge 0.0e+00: 0.0573 [0.0496, 0.0662] | 0.0397 [0.0333, 0.0473] | 0.0183 [0.0141, 0.0238]  larger d better
+   loss 0.025 merge 0.0e+00: 0.0937 [0.0838, 0.1046] | 0.0897 [0.0800, 0.1004] | 0.0777 [0.0686, 0.0878]  not resolved
+   loss 0.030 merge 0.0e+00: 0.1447 [0.1325, 0.1577] | 0.1797 [0.1663, 0.1938] | 0.2150 [0.2007, 0.2301]  larger d worse
+   loss 0.035 merge 0.0e+00: 0.2033 [0.1893, 0.2181] | 0.2940 [0.2780, 0.3106] | 0.3810 [0.3638, 0.3985]  larger d worse
+   loss 0.040 merge 0.0e+00: 0.2580 [0.2427, 0.2740] | 0.3867 [0.3694, 0.4042] | 0.4523 [0.4346, 0.4702]  larger d worse
+== v1 sign errors per merge (13 merges/link), 1 % loss: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7
+   loss 0.010 merge 5.0e-05: 0.0173 [0.0132, 0.0227] | 0.0100 [0.0070, 0.0142] | 0.0020 [0.0009, 0.0044]  not resolved
+   loss 0.010 merge 1.0e-04: 0.0263 [0.0212, 0.0327] | 0.0193 [0.0150, 0.0249] | 0.0060 [0.0038, 0.0095]  not resolved
+   loss 0.010 merge 2.0e-04: 0.0423 [0.0357, 0.0501] | 0.0490 [0.0418, 0.0573] | 0.0263 [0.0212, 0.0327]  not resolved
+   loss 0.010 merge 3.0e-04: 0.0627 [0.0545, 0.0719] | 0.0863 [0.0768, 0.0969] | 0.0670 [0.0586, 0.0765]  not resolved
+   loss 0.010 merge 5.0e-04: 0.1080 [0.0974, 0.1196] | 0.1600 [0.1473, 0.1736] | 0.1970 [0.1832, 0.2116]  larger d worse
+   loss 0.010 merge 1.0e-03: 0.2213 [0.2068, 0.2365] | 0.3287 [0.3121, 0.3457] | 0.4430 [0.4253, 0.4608]  larger d worse
+== v2 boosted photon loss (75% PNR fusion, k=5, m=3), no sign errors: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7
+   loss 0.010 merge 0.0e+00: 0.0100 [0.0070, 0.0142] | 0.0027 [0.0014, 0.0053] | 0.0000 [0.0000, 0.0013]  larger d better
+   loss 0.020 merge 0.0e+00: 0.0657 [0.0573, 0.0751] | 0.0480 [0.0409, 0.0562] | 0.0277 [0.0224, 0.0342]  larger d better
+   loss 0.025 merge 0.0e+00: 0.1103 [0.0996, 0.1220] | 0.1177 [0.1066, 0.1297] | 0.1183 [0.1073, 0.1304]  not resolved
+   loss 0.030 merge 0.0e+00: 0.1693 [0.1563, 0.1832] | 0.2347 [0.2198, 0.2502] | 0.2980 [0.2819, 0.3146]  larger d worse
+   loss 0.035 merge 0.0e+00: 0.2383 [0.2234, 0.2539] | 0.3517 [0.3348, 0.3689] | 0.4360 [0.4183, 0.4538]  larger d worse
+   loss 0.040 merge 0.0e+00: 0.3040 [0.2878, 0.3207] | 0.4320 [0.4144, 0.4498] | 0.4880 [0.4701, 0.5059]  larger d worse
+== v2 boosted+GHZ3 sign errors (linear-optical, 5 merges/link), 1 % loss: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7
+   loss 0.010 merge 2.0e-04: 0.0237 [0.0188, 0.0297] | 0.0157 [0.0118, 0.0208] | 0.0063 [0.0041, 0.0099]  not resolved
+   loss 0.010 merge 5.0e-04: 0.0407 [0.0342, 0.0483] | 0.0477 [0.0406, 0.0559] | 0.0303 [0.0248, 0.0371]  not resolved
+   loss 0.010 merge 1.0e-03: 0.0793 [0.0702, 0.0896] | 0.1157 [0.1047, 0.1276] | 0.1217 [0.1105, 0.1339]  not resolved
+   loss 0.010 merge 1.5e-03: 0.1270 [0.1156, 0.1394] | 0.1967 [0.1828, 0.2113] | 0.2550 [0.2397, 0.2709]  larger d worse
+   loss 0.010 merge 2.5e-03: 0.2170 [0.2026, 0.2321] | 0.3267 [0.3101, 0.3437] | 0.4320 [0.4144, 0.4498]  larger d worse
+== v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss: failure of a block of d rounds (95 % interval), d = 3 | 5 | 7
+   loss 0.010 merge 5.0e-04: 0.0167 [0.0127, 0.0219] | 0.0103 [0.0073, 0.0146] | 0.0017 [0.0007, 0.0039]  not resolved
+   loss 0.010 merge 1.0e-03: 0.0237 [0.0188, 0.0297] | 0.0157 [0.0118, 0.0208] | 0.0063 [0.0041, 0.0099]  not resolved
+   loss 0.010 merge 2.0e-03: 0.0343 [0.0284, 0.0415] | 0.0360 [0.0299, 0.0433] | 0.0177 [0.0135, 0.0230]  not resolved
+   loss 0.010 merge 2.5e-03: 0.0407 [0.0342, 0.0483] | 0.0477 [0.0406, 0.0559] | 0.0303 [0.0248, 0.0371]  not resolved
+   loss 0.010 merge 3.5e-03: 0.0560 [0.0483, 0.0648] | 0.0753 [0.0664, 0.0853] | 0.0627 [0.0545, 0.0719]  not resolved
+   loss 0.010 merge 5.0e-03: 0.0797 [0.0705, 0.0899] | 0.1163 [0.1053, 0.1283] | 0.1250 [0.1136, 0.1373]  not resolved
+   loss 0.010 merge 7.8e-03: 0.1327 [0.1210, 0.1453] | 0.2057 [0.1916, 0.2205] | 0.2733 [0.2577, 0.2896]  larger d worse
+Model: independent erasures (with exact (1-eps)^2 final-photon survival) and sign errors per node, bitvector BP+OSD-2. Linear-optical GHZ-3 guarded leaves (5 merges/link) require merge error ~1e-3 (V ~ 0.998); deterministic spin-photon/quantum-emitter resource states (1 live fusion/link) + Grice 75% PNR boosted fusion push the sign-error threshold above V = 0.995 (merge = 2.5e-3).

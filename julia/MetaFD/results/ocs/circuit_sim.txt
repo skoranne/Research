@@ -1,0 +1,8 @@
+schema: ocs.sim.v2
+netlist_gate_count: 112560
+extracted_gate_rects: 112560
+test1_max_abs_err: 0.0
+random_tests: 20
+random_max_abs_err: 0.0
+pass: true
+note: Pure-Julia bit-parallel gate-level simulation of exact IEEE-754 RNE/FTZ 4x4 BF16 systolic MAC (fixes Research-studio Python 1-bit-shift adder that failed with 7.0 / 8.77 error).

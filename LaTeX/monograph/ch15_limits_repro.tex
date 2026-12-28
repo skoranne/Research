@@ -1,0 +1,66 @@
+% Chapter 15: Honest Scientific Limits, Open Problems, and Complete Reproduction Guide
+\chapter[Scientific Limits \& Reproduction Guide]{Honest Scientific Limits, Open Problems, and Complete Reproduction Guide}
+\label{ch:limits}
+
+\section{Honest Engineering and Scientific Boundaries}
+Rigorous verification requires stating clearly what has been proved and what remains open:
+\begin{enumerate}[nosep]
+\item \textbf{Foundry JSON PDK 3D-FDE vs.\ full-tile 3D EM sign-off:} Waveguide cross-sections, sidewall slope, etch bias, Sellmeier dispersion, Payne--Lacey roughness loss, and $\pm3\sigma$ wafer corners are now modeled directly from JSON foundry PDKs via full-vectorial 3D trapezoidal FDE (\code{pdk/*.json}, \code{src/pic\_pdk.jl}, Section~\ref{sec:pdk_json}), and MMI/bilayer crossings, 3-prong tridents, and bulge-trimmed O-band WINCs are verified by 2D/3D compact-4 FDTD (\code{scripts/116,120}). Full 3D FDTD of the complete 8-mode bilayer shuffle, 3D vertical trident taper, and GHz RF travelling-wave EO modulators remains required for final commercial foundry tape-out sign-off.
+\item \textbf{Deterministic emitters vs.\ linear-optical resource assembly \& PNR detection:} Offline linear-optical heralding removes probabilistic failure and photon loss, \emph{not} unheralded HOM sign errors. Achieving $M_{\text{merges}}=1$ per link (crossing $V=0.995$ on Shor-21 and surface-code QEC) requires deterministic spin-photon/quantum-emitter resource states; linear-optical GHZ-3 guarded leaves ($M_{\text{merges}}=5$) require $m \lesssim 3\text{--}6\times10^{-4}$. Likewise, Grice 75\,\% boosted fusion requires photon-number-resolving (PNR) detectors and $2k$ ancilla Bell-pair photons per boosted link.
+\item \textbf{Assumed MPW DRC deck, passive MPW scope, and \code{GB-BCH} distance bounds:} \code{pramatra\_asic/rules.drc} encodes 27 assumed MPW design rules; foundry submission substitutes the target PDK layer map and rule deck. On a standard \$4,800 passive $\SiN$ MPW shuttle, Zone~D's Sinai QRNG (requiring Cu mirrors + active PDs) requires a custom foundry option or omission. Likewise, \code{GB-BCH} code distances ($d_{\text{ub}}$) are randomized-RREF upper bounds over both $X$ and $Z$ logicals (\code{QPUQEC.distance\_bound}).
+\item \textbf{Compiled factoring demonstrators and noiseless statistical audit scope:} Both Shor-15 and Shor-21 compile modular exponentiation over the known cyclic subgroup~\cite{smolin2013}, and the 2,000-shot statistical adherence audit in Chapter~\ref{ch:stats} tests single-wavelength ($1310$\,nm), noiseless ($\varepsilon=0, V=1$) 16-bit DAC fidelity against MINSPM QCS; noisy physical performance under loss and $V<1$ is evaluated separately in Chapters~\ref{ch:shor} and~\ref{ch:qec}.
+\item \textbf{Phase-1A (2-photon) vs.\ Phase-1B (4-photon) vs.\ Split-T fault tolerance:} The \$19,350 Phase-1A room-temperature $810$\,nm Si-SPAD system ($65.5\,\%$ link loss, CW VHG pump) is a 2-photon single-pair demonstrator; independent-source 4-photon interference requires the +\$95k Phase-1B sub-ps mode-locked pump upgrade. Fault-tolerant QEC requires moving to $1310$\,nm with remote $2$\,K PNR-SNSPDs and closing the gap between demonstrated $23.45\,\%$ end-to-end loss and aspirational $<10.4\,\%$ (Shor-$(2,2)$ FBQC) / $<2.5\,\%$ (guarded-leaf) budgets.
+\end{enumerate}
+
+\section{Complete End-to-End Pure-Julia Reproduction Guide}
+Every figure, table, binary GDSII tape-out, statistical $p$-value, website build, and unit/mutation check in this monograph reproduces deterministically in \textbf{100\,\% pure Julia} (plus KLayout batch DRC) from the repository root:
+
+\paragraph{1. Single-command OpenQASM check against live MINSPM QCS (exit code 0 on agreement):}
+\begin{lstlisting}
+./tools/pramatra.sh julia/examples/pramatra/shor21.qasm --opt --boosted --shots 200
+\end{lstlisting}
+
+\paragraph{2. Pure-Julia binary GDSII ASIC generation, optical/electrical LVS, bend-radius audit, KLayout DRC, 7/7 planted-fault self-test, and rendering:}
+\begin{lstlisting}
+julia pramatra_asic/gen_pramatra_asic.jl --variant sin810
+julia pramatra_asic/gen_pramatra_asic.jl --variant soi1310
+julia pramatra_asic/check_asic.jl pramatra_asic/out/pramatra_4x4_sin810 --plant
+julia pramatra_asic/check_asic.jl pramatra_asic/out/pramatra_4x4_1310 --plant
+julia --project=julia/MetaFD pramatra_asic/draw_asic.jl \
+  pramatra_asic/out/pramatra_4x4_sin810 pramatra_asic/out/pramatra_asic_layout.png
+\end{lstlisting}
+
+\paragraph{3. All FDTD, Shor, $4\times4$, QEC, Quantum BCH, 348-file QASM regression, 2,000-shot statistical audit, pure-Julia figures, website, and unit + mutation tests:}
+\begin{lstlisting}
+cd julia/MetaFD
+julia -t 8 --project=. scripts/111_fdtd_v2.jl              # fixed FDTD passivity, 1310nm & 810nm SiN tiles
+julia -t 4 --project=. scripts/105_shor.jl 800             # Shor-15 & Shor-21 (v1 vs v2 GHZ3/emitter)
+julia -t 4 --project=. scripts/107_qpu44.jl 1200           # 4x4 loss budgets, lookahead/PG-OCS ladder, BOM
+julia -t 4 --project=. scripts/106_qec.jl 3000             # surface d=3,5,7 loss & sign-error thresholds
+julia -t 4 --project=. scripts/108_scaleout.jl 2000        # 11-code multi-chip scale-out (bitvector BP+OSD-2)
+julia -t 4 --project=. scripts/110_minspm_verify.jl        # 18 circuits + 60 fuzz + 37/37 planted bugs
+julia -t 4 --project=. scripts/113_qasm_full_regression.jl # 348-file / 7-corpus QASM regression (284 AGREE)
+julia -t 4 --project=. scripts/114_bch_and_scaleout.jl     # Quantum BCH, GB-BCH, Palomar T0-T5, non-cryo 300K
+julia -t 4 --project=. scripts/115_fdtd_stat_audit.jl      # 2,000-shot Real FDTD & 218-pattern audit vs MINSPM
+julia -t 8 --project=. scripts/116_fdtd_grice_3d.jl        # Grice 8-mode, crossings, WINC, edge taper, 3D FDE & 3D FDTD
+julia -t 16 --project=. scripts/117_broadband_pnr_audit.jl # Broadband JSA, PNR+g^(2), PTM Pauli twirling, fine-Grice Shor-21
+julia -t 8 --project=. scripts/118_scaleout_256_qec.jl 800 # 256-qubit circuit-level QEC (hooks), logical CNOT, T-factory
+julia -t 4 --project=. scripts/119_multichip_system_sim.jl # 2D thermal XT, 16-chip ensemble yield, OCS queue & decoder backlog
+julia -t 16 --project=. scripts/120_gate1_mmi_bilayer_trident.jl # JSON PDK 3D-FDE corners, bilayer/MMI Grice, trident & trimmed WINC
+julia -t 4 --project=. scripts/121_gates23_pnr_locks_twirl.jl    # Gate #2 aperiodic source + TES/PNR; Gate #3 100Hz PI lock & 99.9% yield
+julia -t 4 --project=. scripts/122_gates45_fiberbuf_rtdecoder.jl # Gate #4 async fiber OCS; Gate #5 2-tier RT decoder + FDX Fusion 7nm ASIC
+julia -t 16 --project=. scripts/123_fdtd4_complex_vv.jl          # 4th-order FDTD V&V on 4 complex structures + 2D FDFD & 3D FDTD
+julia -t 16 --project=. scripts/124_palomar_ocs_llm_fdtd.jl      # Palomar WINC-MZI, 1x4 tree FDTD + 91/136-eng LLM simulation
+julia -t 16 --project=. scripts/125_studio_tpu_bf16_palomar.jl   # Fixed C-band TFLN MZI FDTD + 112k-gate BF16 Attention over Palomar
+julia --project=. scripts/109_pramatra_figs.jl             # regenerate all 8 figures in pure Julia
+julia --project=. scripts/102_pramatra_page.jl             # rebuild web/pramatra/index.html
+julia -t 4 --project=. test/runtests.jl qpu22 oneway qpuclock qpuopt qpupro qpu44 qpuqec qpu_bch
+julia -t 4 --project=. test/t_pic_pdk.jl                   # 30/30 JSON foundry PDK & 3D trapezoidal FDE unit tests
+julia -t 4 --project=. test/t_scaleout256.jl               # 78/78 256-qubit verification & scale-out unit tests
+julia -t 4 --project=. test/t_gates_1_to_5.jl              # 155/155 async fiber OCS & 2-tier real-time decoder unit tests
+julia -t 4 --project=. test/t_fdtd_vv.jl                   # 21/21 4th-order FDTD V&V (TMM, 2D FDFD, reciprocity, 3D div H=0)
+julia -t 16 --project=. test/t_palomar_llm.jl              # 66/66 Palomar OCS, KP4-FEC, 91/136-eng LLM & BF16 gate-level CI tests
+julia --project=. test/mutation.jl "fdtd_vv"               # 5/5 FDTD V&V mutations killed
+julia --project=. test/mutation.jl "qpu_bch"               # 6/6 BCH & non-cryo mutations killed
+julia --project=. test/mutation.jl "qpu44"                 # 13/13 4x4, seam, distillation & leaf mutations killed
+\end{lstlisting}

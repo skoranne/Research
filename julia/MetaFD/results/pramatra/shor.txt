@@ -1,0 +1,49 @@
+link tile on the grid h = 0.02 (lengths fitted there), trim 0.961 rad: fidelity 0.999999; GHZ and read tiles on h = 0.032 (lengths fitted there)
+== shor15.qasm: N = 15, a = 7; two-qubit gates 44 -> 5 after transpiling, largest change of a readout probability 1.7e-16
+   links 125 -> 14, clock cycles 925 -> 133
+   ideal tiles, no loss                  :  777 of 800 runs kept (97.1 %), 1242 node (+0 anc = 1242 tot) ph; TVD 0.023; r=4 (74%) -> 15 = 3 x 5
+      readout y (phase y/8): 0: 199 (194.2), 1: 0 (0.0), 2: 184 (194.2), 3: 0 (0.0), 4: 207 (194.2), 5: 0 (0.0), 6: 187 (194.2), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss  1 %, merge 0.0025      :  442 of 800 runs kept (55.2 %), 1242 node (+0 anc = 1242 tot) ph; TVD 0.025; r=4 (74%) -> 15 = 3 x 5
+      readout y (phase y/8): 0: 117 (110.5), 1: 0 (0.0), 2: 115 (110.5), 3: 0 (0.0), 4: 106 (110.5), 5: 0 (0.0), 6: 104 (110.5), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss  3 %, merge 0.0025      :  158 of 800 runs kept (19.8 %), 1242 node (+0 anc = 1242 tot) ph; TVD 0.063; r=4 (72%) -> 15 = 3 x 5
+      readout y (phase y/8): 0: 44 (39.5), 1: 0 (0.0), 2: 30 (39.5), 3: 0 (0.0), 4: 45 (39.5), 5: 0 (0.0), 6: 39 (39.5), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss  5 %, merge 0.0025      :   35 of 800 runs kept (4.4 %), 1242 node (+0 anc = 1242 tot) ph; TVD 0.164; r=4 (74%) -> 15 = 3 x 5
+      readout y (phase y/8): 0: 9 (8.7), 1: 0 (0.0), 2: 14 (8.7), 3: 0 (0.0), 4: 9 (8.7), 5: 0 (0.0), 6: 3 (8.7), 7: 0 (0.0)   (expected counts in brackets)
+   v1 FDTD, loss 10 %, merge 0.0025      :    0 of 800 runs kept (0.0 %), 0 node (+0 anc = 0 tot) ph; TVD 1.000; r=0 (0%) -> too few runs to say
+      readout y (phase y/8): 0: 0 (0.0), 1: 0 (0.0), 2: 0 (0.0), 3: 0 (0.0), 4: 0 (0.0), 5: 0 (0.0), 6: 0 (0.0), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+GHZ3, loss 1 %, m 0.0025   :  453 of 800 runs kept (56.6 %), 528 node (+170 anc = 698 tot) ph; TVD 0.030; r=4 (77%) -> 15 = 3 x 5
+      readout y (phase y/8): 0: 104 (113.2), 1: 0 (0.0), 2: 121 (113.2), 3: 0 (0.0), 4: 119 (113.2), 5: 0 (0.0), 6: 109 (113.2), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+emit, loss 1 %, m 0.0025   :  453 of 800 runs kept (56.6 %), 528 node (+170 anc = 698 tot) ph; TVD 0.030; r=4 (77%) -> 15 = 3 x 5
+      readout y (phase y/8): 0: 104 (113.2), 1: 0 (0.0), 2: 121 (113.2), 3: 0 (0.0), 4: 119 (113.2), 5: 0 (0.0), 6: 109 (113.2), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+emit, loss 3 %, m 0.0025   :  113 of 800 runs kept (14.1 %), 528 node (+170 anc = 698 tot) ph; TVD 0.049; r=4 (71%) -> 15 = 3 x 5
+      readout y (phase y/8): 0: 33 (28.2), 1: 0 (0.0), 2: 25 (28.2), 3: 0 (0.0), 4: 29 (28.2), 5: 0 (0.0), 6: 26 (28.2), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+emit, loss 5 %, m 0.0025   :   18 of 800 runs kept (2.2 %), 528 node (+170 anc = 698 tot) ph; TVD 0.222; r=4 (61%) -> too few runs to say
+      readout y (phase y/8): 0: 7 (4.5), 1: 0 (0.0), 2: 3 (4.5), 3: 0 (0.0), 4: 2 (4.5), 5: 0 (0.0), 6: 6 (4.5), 7: 0 (0.0)   (expected counts in brackets)
+   first design, loss  1 %, merge 0.0025 :   13 of 800 runs kept (1.6 %), 358 node (+0 anc = 358 tot) ph; TVD 0.192; r=4 (92%) -> too few runs to say
+      readout y (phase y/8): 0: 1 (3.2), 1: 0 (0.0), 2: 5 (3.2), 3: 0 (0.0), 4: 4 (3.2), 5: 0 (0.0), 6: 3 (3.2), 7: 0 (0.0)   (expected counts in brackets)
+== shor21.qasm: N = 21, a = 4; two-qubit gates 48 -> 20 after transpiling, largest change of a readout probability 7.2e-16
+   links 134 -> 60, clock cycles 1020 -> 489
+   ideal tiles, no loss                  :  700 of 800 runs kept (87.5 %), 4804 node (+0 anc = 4804 tot) ph; TVD 0.012; r=3 (48%) -> 21 = 7 x 3
+      readout y (phase y/8): 0: 239 (240.6), 1: 9 (10.2), 2: 44 (43.7), 3: 171 (164.8), 4: 21 (21.9), 5: 163 (164.8), 6: 41 (43.7), 7: 12 (10.2)   (expected counts in brackets)
+   v1 FDTD, loss  1 %, merge 0.0025      :   97 of 800 runs kept (12.1 %), 4804 node (+0 anc = 4804 tot) ph; TVD 0.423; r=6 (41%) -> no factors
+      readout y (phase y/8): 0: 10 (33.3), 1: 13 (1.4), 2: 9 (6.1), 3: 13 (22.8), 4: 17 (3.0), 5: 15 (22.8), 6: 10 (6.1), 7: 10 (1.4)   (expected counts in brackets)
+   v1 FDTD, loss  1 %, merge 0.0078      :   97 of 800 runs kept (12.1 %), 4804 node (+0 anc = 4804 tot) ph; TVD 0.464; r=6 (40%) -> no factors
+      readout y (phase y/8): 0: 8 (33.3), 1: 12 (1.4), 2: 13 (6.1), 3: 11 (22.8), 4: 14 (3.0), 5: 15 (22.8), 6: 11 (6.1), 7: 13 (1.4)   (expected counts in brackets)
+   v1 FDTD, loss  3 %, merge 0.0025      :    2 of 800 runs kept (0.2 %), 4804 node (+0 anc = 4804 tot) ph; TVD 0.906; r=6 (50%) -> too few runs to say
+      readout y (phase y/8): 0: 0 (0.7), 1: 0 (0.0), 2: 0 (0.1), 3: 0 (0.5), 4: 1 (0.1), 5: 0 (0.5), 6: 1 (0.1), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+GHZ3, loss 1 %, m 0.0025   :   85 of 800 runs kept (10.6 %), 2032 node (+660 anc = 2692 tot) ph; TVD 0.289; r=6 (31%) -> no factors
+      readout y (phase y/8): 0: 21 (29.2), 1: 4 (1.2), 2: 9 (5.3), 3: 16 (20.0), 4: 10 (2.7), 5: 8 (20.0), 6: 5 (5.3), 7: 12 (1.2)   (expected counts in brackets)
+   v2 boosted+GHZ3, loss 1 %, m 0.0003   :   85 of 800 runs kept (10.6 %), 2032 node (+660 anc = 2692 tot) ph; TVD 0.136; r=3 (40%) -> 21 = 7 x 3
+      readout y (phase y/8): 0: 31 (29.2), 1: 0 (1.2), 2: 7 (5.3), 3: 24 (20.0), 4: 4 (2.7), 5: 10 (20.0), 6: 5 (5.3), 7: 4 (1.2)   (expected counts in brackets)
+   v2 boosted+emit, loss 1 %, m 0.0025   :   85 of 800 runs kept (10.6 %), 2032 node (+660 anc = 2692 tot) ph; TVD 0.167; r=3 (39%) -> 21 = 7 x 3
+      readout y (phase y/8): 0: 25 (29.2), 1: 2 (1.2), 2: 8 (5.3), 3: 23 (20.0), 4: 6 (2.7), 5: 10 (20.0), 6: 6 (5.3), 7: 5 (1.2)   (expected counts in brackets)
+   v2 boosted+emit, loss 2 %, m 0.0025   :   11 of 800 runs kept (1.4 %), 2032 node (+660 anc = 2692 tot) ph; TVD 0.239; r=3 (55%) -> too few runs to say
+      readout y (phase y/8): 0: 2 (3.8), 1: 0 (0.2), 2: 1 (0.7), 3: 3 (2.6), 4: 1 (0.3), 5: 3 (2.6), 6: 0 (0.7), 7: 1 (0.2)   (expected counts in brackets)
+   v2 boosted+emit, loss 3 %, m 0.0025   :    1 of 800 runs kept (0.1 %), 2032 node (+660 anc = 2692 tot) ph; TVD 0.656; r=0 (100%) -> too few runs to say
+      readout y (phase y/8): 0: 1 (0.3), 1: 0 (0.0), 2: 0 (0.1), 3: 0 (0.2), 4: 0 (0.0), 5: 0 (0.2), 6: 0 (0.1), 7: 0 (0.0)   (expected counts in brackets)
+   v2 boosted+emit, loss 2 %, m 0.0003   :    9 of 800 runs kept (1.1 %), 2032 node (+660 anc = 2692 tot) ph; TVD 0.226; r=3 (56%) -> too few runs to say
+      readout y (phase y/8): 0: 2 (3.1), 1: 0 (0.1), 2: 1 (0.6), 3: 2 (2.1), 4: 1 (0.3), 5: 3 (2.1), 6: 0 (0.6), 7: 0 (0.1)   (expected counts in brackets)
+   first design, loss  1 %, merge 0.0025 :    0 of 800 runs kept (0.0 %), 0 node (+0 anc = 0 tot) ph; TVD 1.000; r=0 (0%) -> too few runs to say
+      readout y (phase y/8): 0: 0 (0.0), 1: 0 (0.0), 2: 0 (0.0), 3: 0 (0.0), 4: 0 (0.0), 5: 0 (0.0), 6: 0 (0.0), 7: 0 (0.0)   (expected counts in brackets)
+Shor for 15 with a = 7 is a weak test (uniform over 0,2,4,6); Shor for 21 (a = 4, uneven readout peaking at 0,3,5) is the real test: linear-optical GHZ-3 leaves (merges=5/link) still require visibility >0.9994 (m<=3e-4) to recover 21=3x7 cleanly, whereas deterministic spin-photon emitter resource states (merges=1/link) + Grice 75% PNR boosted fusion recover r = 3 -> 21 = 3 x 7 even at V = 0.995 (at the cost of 2k ancilla Bell-pair photons per boosted link).
+This is a compiled demonstrator: the circuits use what is known about the answer (Smolin, Smith and Vargo 2013), so they show that the machine runs such programs, not that it factors.

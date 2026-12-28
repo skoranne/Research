@@ -1,0 +1,51 @@
+# SP-PKG-type fiber interface modelled as butt (edge) coupling to a SiN inverse taper (t = 0.4 um, SiO2 clad), index-matched gap
+  (n = n_SiO2, no Fresnel loss). SkyWater states SP-PKG uses tapered-fiber interfaces and gives only '< 0.5 dB' (Quantum Solutions
+  page) / '< 0.2 dB in visible bands' (press); their structure is not public, so this is the generic inverse-taper edge coupler.
+  Fibers: SMF-28-like (Marcuse w(λ), core 8.2 um, index-step NA 0.12 -> datasheet MFD) and a tapered/lensed fiber with MFD 3.0 um at 1550 (assumption).
+   SMF mode-field diameter at 1310 / 1550 nm: 9.13 / 10.42 um (Corning SMF-28: 9.2 / 10.4)
+## (1) coupling loss vs tip width at 1550 nm (2D cross-section overlap)
+   tip 0.10 um: neff 1.44207 (n_SiO2 1.44402), box-edge power 3.7e-03 NOT CONFINED in the ±13 um box: excluded (box-mode artefact), loss SMF 4.643 dB, tapered fiber (MFD 3 um) 9.166 dB
+   tip 0.12 um: neff 1.44218 (n_SiO2 1.44402), box-edge power 3.4e-03 NOT CONFINED in the ±13 um box: excluded (box-mode artefact), loss SMF 3.920 dB, tapered fiber (MFD 3 um) 7.839 dB
+   tip 0.15 um: neff 1.44246 (n_SiO2 1.44402), box-edge power 3.0e-03 NOT CONFINED in the ±13 um box: excluded (box-mode artefact), loss SMF 2.968 dB, tapered fiber (MFD 3 um) 6.002 dB
+   tip 0.18 um: neff 1.44327 (n_SiO2 1.44402), box-edge power 2.3e-03 NOT CONFINED in the ±13 um box: excluded (box-mode artefact), loss SMF 2.118 dB, tapered fiber (MFD 3 um) 3.829 dB
+   tip 0.22 um: neff 1.44561 (n_SiO2 1.44402), box-edge power 1.1e-03 NOT CONFINED in the ±13 um box: excluded (box-mode artefact), loss SMF 1.957 dB, tapered fiber (MFD 3 um) 1.773 dB
+   tip 0.27 um: neff 1.45119 (n_SiO2 1.44402), box-edge power 1.3e-04, loss SMF 3.143 dB, tapered fiber (MFD 3 um) 0.491 dB
+   tip 0.33 um: neff 1.46294 (n_SiO2 1.44402), box-edge power 5.5e-07, loss SMF 5.644 dB, tapered fiber (MFD 3 um) 0.453 dB
+   tip 0.40 um: neff 1.48557 (n_SiO2 1.44402), box-edge power 1.6e-10, loss SMF 8.178 dB, tapered fiber (MFD 3 um) 1.112 dB
+   tip 0.50 um: neff 1.51514 (n_SiO2 1.44402), box-edge power 1.9e-11, loss SMF 9.999 dB, tapered fiber (MFD 3 um) 1.894 dB
+   grid/box check: h = 0.05 in a ±8 um box gave 0.411 dB (tapered, 0.33 um tip) vs h = 0.06, ±13 um used here: ±0.04 dB model uncertainty.
+   A single 0.4-um SiN tip that stays confined cannot reach the 10.4 um SMF mode; SkyWater's '< 0.5 dB' is consistent with a tapered fiber.
+## (2) offsets at the best tips (SMF: 0.27 um; tapered fiber: 0.33 um)
+   SMF      lateral 0.5 um: x (in-plane) 3.216 dB, y (vertical) 3.200 dB (+0.073 / +0.057 over aligned)
+   SMF      lateral 1.0 um: x (in-plane) 3.419 dB, y (vertical) 3.383 dB (+0.276 / +0.240 over aligned)
+   SMF      lateral 2.0 um: x (in-plane) 4.214 dB, y (vertical) 4.122 dB (+1.071 / +0.979 over aligned)
+   SMF      gap  2.0 um (index-matched): 3.154 dB
+   SMF      gap  5.0 um (index-matched): 3.178 dB
+   SMF      gap 10.0 um (index-matched): 3.236 dB
+   SMF      gap 20.0 um (index-matched): 3.416 dB
+   SMF      +1 dB lateral tolerance ±1.95 um
+   tapered  lateral 0.5 um: x (in-plane) 0.999 dB, y (vertical) 1.015 dB (+0.545 / +0.561 over aligned)
+   tapered  lateral 1.0 um: x (in-plane) 2.598 dB, y (vertical) 2.654 dB (+2.144 / +2.200 over aligned)
+   tapered  lateral 2.0 um: x (in-plane) 8.517 dB, y (vertical) 8.687 dB (+8.064 / +8.234 over aligned)
+   tapered  gap  2.0 um (index-matched): 0.621 dB
+   tapered  gap  5.0 um (index-matched): 1.356 dB
+   tapered  gap 10.0 um (index-matched): 3.040 dB
+   tapered  gap 20.0 um (index-matched): 6.138 dB
+   tapered  +1 dB lateral tolerance ±0.70 um
+## (3) wavelength 1260-1625 nm at the 1550-nm-optimal tips (fiber w(λ) by Marcuse; the tapered fiber MFD scaled ∝ λ)
+   λ = 1.260 um: SMF 7.868 dB, tapered fiber 1.674 dB
+   λ = 1.310 um: SMF 6.991 dB, tapered fiber 1.407 dB
+   λ = 1.360 um: SMF 6.116 dB, tapered fiber 1.155 dB
+   λ = 1.450 um: SMF 4.586 dB, tapered fiber 0.760 dB
+   λ = 1.550 um: SMF 3.143 dB, tapered fiber 0.453 dB
+   λ = 1.565 um: SMF 2.968 dB, tapered fiber 0.423 dB
+   λ = 1.625 um: SMF 2.400 dB, tapered fiber 0.349 dB
+## (4) 2D compact-4 FDTD (side view, vertical cut; tip slab with the lateral effective index) vs the 1D overlap of the same
+   slab mode with the diffracted Gaussian. Checks the overlap + no-reflection + paraxial-gap model the 3D numbers use.
+   SMF      tip 0.27 gap  1.0 off 0.0: FDTD 0.6009 (2.212 dB), overlap 0.5980 (2.233 dB), ratio 1.0049
+   SMF      tip 0.27 gap 10.0 off 0.0: FDTD 0.5961 (2.246 dB), overlap 0.5944 (2.259 dB), ratio 1.0029
+   SMF      tip 0.27 gap  1.0 off 1.0: FDTD 0.5638 (2.489 dB), overlap 0.5611 (2.510 dB), ratio 1.0049
+   tapered  tip 0.33 gap  1.0 off 0.0: FDTD 0.9435 (0.252 dB), overlap 0.9390 (0.273 dB), ratio 1.0048
+   tapered  tip 0.33 gap  5.0 off 0.0: FDTD 0.8452 (0.730 dB), overlap 0.8473 (0.719 dB), ratio 0.9975
+   tapered  tip 0.33 gap  1.0 off 0.5: FDTD 0.8253 (0.834 dB), overlap 0.8222 (0.850 dB), ratio 1.0038
+   Yee h = 0.04 (tapered, gap 1): FDTD 0.9401 vs overlap 0.9390 (ratio 1.0012)

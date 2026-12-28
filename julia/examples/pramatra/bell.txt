@@ -1,0 +1,14 @@
+$ tools/pramatra.sh julia/examples/pramatra/bell.qasm --out signals
+program      bell: 2 qubits, 2 classical bits, 6 operations after compiling
+PRAMATRA     ideal tiles, phases on 2pi/65536, 10 spare photons per link; first run: 2 links in 4 tries, 26 cycles (26 ns at the assumed 1 GHz), 2 lanes at once
+             999 of 1000 runs good, 1 ran out of spare photons
+photons      43 in a run; all must arrive: 0.96 of the runs survive at 0.1 % loss per photon, 0.65 at 1 %
+probability  20 readouts looked up in MINSPM: largest relative difference 2.2e-16, readouts that MINSPM rules out: 0
+
+readout   PRAMATRA    MINSPM
+00             518       514
+11             481       485
+chance of a larger difference between two samples of one distribution: 0.84
+signals      23 events of the first good run in signals/bell.qpue and .tsv; broken rules: 0
+
+RESULT       readouts agree

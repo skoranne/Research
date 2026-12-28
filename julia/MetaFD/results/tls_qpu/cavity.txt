@@ -1,0 +1,5 @@
+Nanobeam cavity, 3D FDTD (yee2, lossless index 2.211): (a = 0.52, w = 1.2, t = 0.4, f0 = 0.2, f1 = 0.1, ntaper = 22, nmirror = 8)
+h 0.0450, 8 mirror holes on the output side: lambda 1.6442 um, Q 7.761e+05, V 0.464 um3 = 1.13 (lambda/n)^3, V from the work of the source 0.464 um3; scaled to 1.532 um: V 0.375 um3; grid (733, 89, 71), 24139 steps, 181 s
+h 0.0375, 8 mirror holes on the output side: lambda 1.6335 um, Q 8.555e+06, V 0.499 um3 = 1.24 (lambda/n)^3, V from the work of the source 0.485 um3; scaled to 1.532 um: V 0.411 um3; grid (875, 101, 79), 28964 steps, 320 s
+h 0.0450, 2 mirror holes on the output side: lambda 1.6442 um, Q 1.401e+05, V 0.464 um3 = 1.13 (lambda/n)^3, V from the work of the source 0.464 um3; scaled to 1.532 um: V 0.375 um3; grid (733, 89, 71), 24139 steps, 176 s
+h 0.0450, 0 mirror holes on the output side: lambda 1.6442 um, Q 5.861e+04, V 0.464 um3 = 1.13 (lambda/n)^3, V from the work of the source 0.464 um3; scaled to 1.532 um: V 0.375 um3; grid (733, 89, 71), 24139 steps, 177 s

@@ -1,0 +1,4 @@
+GHZ state                          1024 qubits, 2 lanes alive, 2046 links, 18227 cycles, 83887 photons; 10 readouts against MINSPM: within 2.2e-16; runs that had enough spare photons: 10 of 10
+Bernstein--Vazirani                1024 qubits, 2 lanes alive, 1536 links, 5752 cycles, 63659 photons; 10 readouts against MINSPM: within 1.5e-13; runs that had enough spare photons: 10 of 10
+511-bit adder                      1024 qubits, 1024 lanes alive, 23509 links, 153426 cycles, 956716 photons; 10 readouts against MINSPM: within 0.0e+00; runs that had enough spare photons: 10 of 10
+chain of CZ and random rotations   1024 qubits, 3 lanes alive, 6142 links, 26803 cycles, 250800 photons; 10 readouts against MINSPM: within 5.7e-13; runs that had enough spare photons: 10 of 10

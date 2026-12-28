@@ -1,0 +1,26 @@
+// Phase estimation of the phase 1/3 (u1(2 pi/3) on the eigenstate |1>), four counting bits. 1/3 has no exact 4-bit fraction, so the readout is uneven: 5 (0101) and 6 (0110) carry most of it. c = phase * 16.
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg a[4];
+qreg t[1];
+creg c[4];
+x t[0];
+h a;
+cu1(2*pi/3) a[0],t[0];
+cu1(4*pi/3) a[1],t[0];
+cu1(8*pi/3) a[2],t[0];
+cu1(16*pi/3) a[3],t[0];
+h a[3];
+cu1(-pi/2) a[2],a[3];
+h a[2];
+cu1(-pi/4) a[1],a[3];
+cu1(-pi/2) a[1],a[2];
+h a[1];
+cu1(-pi/8) a[0],a[3];
+cu1(-pi/4) a[0],a[2];
+cu1(-pi/2) a[0],a[1];
+h a[0];
+measure a[0] -> c[3];
+measure a[1] -> c[2];
+measure a[2] -> c[1];
+measure a[3] -> c[0];

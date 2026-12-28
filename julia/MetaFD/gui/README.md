@@ -38,6 +38,7 @@ The server binds to loopback, and every `/api` call needs the session token that
 | | Invariants check | Tangential T(k,k) ≥ 0, 3ρ̄ ≥ P̄ and the QEI in the vacuum region Ω of the unit cell. Permittivity-fit audit. Checks on solver job output. | `invariants_api.jl` |
 | | SPDC & squeezing | Pair rates by quantum–classical correspondence, the JSA and Schmidt number, squeezing r = √(η P) against pump and thermal limits, and the QEI on the emitted squeezed (Hadamard) state. | `spdc_api.jl` |
 | Quantum computing | Quantum computer | Load OpenQASM 2.0. Then: circuit diagram, exact statevector, compilation to dual-rail LNOI photonics (MZI / Clements, Ralph, Knill and auto CZ gadgets), fusion-based and CV/GKP resource counts, a Fock-space (permanent) simulation, a noise budget, the support-preserving phase rounding, and a chip view. MINSPM hand-off. | `qc_qasm.jl`, `qc_photonic.jl`, `qc_api.jl` |
+| | QPU timeline | Run OpenQASM 2.0 on the clocked one-way processor and see its control signals cycle by cycle: link tiles, phase drives, lanes, readout bits. Save them, or load a `.qpue` (binary) or `.tsv` file; the server checks the timing and recomputes the readout from the signals alone. Readout histogram next to MINSPM's for the example programs. Clock numbers are assumptions. | `qpu_api.jl` |
 
 ## Solvers
 

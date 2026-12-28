@@ -1,0 +1,66 @@
+== loss of one photon, by architecture and role (link vs read photon)
+   grid_today    link photon: 11.84 %  (detector 6.60 %, chip-fibre 5.38 %, couplers 0.12 %, guides 0.09 %, fibre delay 0.04 %)
+   grid_today    read photon: 13.84 %  (detector 6.60 %, chip-fibre 5.38 %, fast shifter 2.28 %, couplers 0.12 %, guides 0.09 %, fibre delay 0.04 %)
+   pgocs_target  link photon:  9.25 %  (chip-fibre (2-tip) 4.50 %, PG-OCS (4 WINC stages) 2.90 %, detector (wg-SNSPD) 2.00 %, couplers (link/read) 0.06 %, fibre delay (40 ns) 0.04 %, crossings (SiN 1.4um) 0.03 %)
+   pgocs_target  read photon: 10.87 %  (chip-fibre (2-tip) 4.50 %, PG-OCS (4 WINC stages) 2.90 %, detector (wg-SNSPD) 2.00 %, fast EO shifter 1.83 %, fibre delay (40 ns) 0.04 %, crossings (SiN 1.4um) 0.03 %, couplers (link/read) 0.02 %)
+   pgocs_sin     link photon:  6.55 %  (PG-OCS (4 WINC stages) 2.90 %, detector (wg-SNSPD) 2.00 %, SiN spiral delay (10 ns) 1.71 %, couplers 0.06 %, crossings (SiN) 0.03 %)
+   pgocs_sin     read photon:  8.26 %  (PG-OCS (4 WINC stages) 2.90 %, detector (wg-SNSPD) 2.00 %, fast EO shifter 1.83 %, SiN spiral delay (10 ns) 1.71 %, couplers 0.06 %, crossings (SiN) 0.03 %)
+   proto_810nm   link photon: 65.53 %  (Si-SPAD (810 nm, room-T) 38.00 %, fibre-SiN edge coupler (2x) 30.82 %, SiN 4-stage thermal OCS 8.80 %, bandpass filter (3 nm) 6.67 %, SiN waveguides + couplers 5.59 %)
+   proto_810nm   read photon: 71.33 %  (Si-SPAD (810 nm, room-T) 38.00 %, fibre-SiN edge coupler (2x) 30.82 %, fast EOM (read ch) 16.82 %, SiN 4-stage thermal OCS 8.80 %, bandpass filter (3 nm) 6.67 %, SiN waveguides + couplers 5.59 %)
+== legacy single-photon loss budget (published parts; 40 ns fibre delay)
+   edge  site, 1 delay loop : 13.8 %  (detector 6.60 %, chip-fibre 5.38 %, fast shifter 2.28 %, couplers 0.12 %, guides 0.09 %, fibre delay 0.04 %)
+   edge  site, 3 delay loops: 22.9 %  (chip-fibre 15.28 %, detector 6.60 %, fast shifter 2.28 %, fibre delay 0.12 %, couplers 0.12 %, guides 0.09 %)
+   inner site, 1 delay loop : 13.9 %  (detector 6.60 %, chip-fibre 5.38 %, fast shifter 2.28 %, couplers 0.12 %, guides 0.09 %, crossings 0.07 %, fibre delay 0.04 %)
+   inner site, 3 delay loops: 23.0 %  (chip-fibre 15.28 %, detector 6.60 %, fast shifter 2.28 %, fibre delay 0.12 %, couplers 0.12 %, guides 0.09 %, crossings 0.07 %)
+== link tile on three grids, lengths fitted on each grid, canonical trim solved (all 8 outcomes)
+   h = 0.032 um, 1.308 um: link infid 2.2e-04, tile infid 1.9e-04, trim +0.990 rad
+   h = 0.032 um, 1.310 um: link infid 1.2e-06, tile infid 1.0e-06, trim +0.993 rad
+   h = 0.032 um, 1.312 um: link infid 2.7e-04, tile infid 2.4e-04, trim +0.996 rad
+   h = 0.020 um, 1.308 um: link infid 2.2e-04, tile infid 2.0e-04, trim +0.958 rad
+   h = 0.020 um, 1.310 um: link infid 5.2e-07, tile infid 3.4e-07, trim +0.961 rad
+   h = 0.020 um, 1.312 um: link infid 2.4e-04, tile infid 2.1e-04, trim +0.964 rad
+   h = 0.016 um, 1.308 um: link infid 2.4e-04, tile infid 2.1e-04, trim +1.102 rad
+   h = 0.016 um, 1.310 um: link infid 7.3e-07, tile infid 5.5e-07, trim +1.105 rad
+   h = 0.016 um, 1.312 um: link infid 2.3e-04, tile infid 2.0e-04, trim +1.108 rad
+== no errors (FDTD tiles, V = 1)
+   CHSH                2.796 +- 0.083 (bound 2, ideal 2.828), 1193 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.023 to exact, readout 5 or 6 in 84.5 % (exact 85.7 %), 5 swaps, 1090 runs kept
+   [[4,2,2]]           checks pass in 100.0 % of 1110 runs; logical error among them 0.0000 (5 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 1.0000, 0.9992, 1.0000, 1.0000
+== v1 grid target: loss 2 %, merge 3e-4
+   CHSH                2.715 +- 0.099 (bound 2, ideal 2.828), 888 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.490 to exact, readout 5 or 6 in 66.7 % (exact 85.7 %), 5 swaps, 3 runs kept
+   [[4,2,2]]           checks pass in 64.7 % of 17 runs; logical error among them 0.0000 (5 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9674, 0.9550, 0.8981, 0.7964
+== v2 grid lookahead + boosted+emit: loss 2 %, m 0.0025
+   CHSH                2.664 +- 0.100 (bound 2, ideal 2.828), 890 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.969 to exact, readout 5 or 6 in 0.0 % (exact 85.7 %), 4 swaps, 2 runs kept
+   [[4,2,2]]           checks pass in 61.1 % of 36 runs; logical error among them 0.0000 (4 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9784, 0.9520, 0.8684, 0.7600
+== v2 PG-OCS + boosted+GHZ3 (5m): loss 2 %, m 0.0025
+   CHSH                2.434 +- 0.106 (bound 2, ideal 2.828), 890 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.721 to exact, readout 5 or 6 in 17.4 % (exact 85.7 %), 0 swaps, 23 runs kept
+   [[4,2,2]]           checks pass in 53.3 % of 259 runs; logical error among them 0.0000 (0 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9180, 0.8607, 0.6857, 0.5100
+== v2 PG-OCS + boosted+emit (1m): loss 2 %, m 0.0025
+   CHSH                2.664 +- 0.100 (bound 2, ideal 2.828), 890 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.377 to exact, readout 5 or 6 in 52.2 % (exact 85.7 %), 0 swaps, 23 runs kept
+   [[4,2,2]]           checks pass in 80.3 % of 259 runs; logical error among them 0.0000 (0 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9784, 0.9520, 0.8684, 0.7600
+== v2 PG-OCS + boosted+emit (1m): loss 2 %, m 3e-4
+   CHSH                2.754 +- 0.097 (bound 2, ideal 2.828), 889 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.187 to exact, readout 5 or 6 in 82.6 % (exact 85.7 %), 0 swaps, 23 runs kept
+   [[4,2,2]]           checks pass in 97.7 % of 260 runs; logical error among them 0.0000 (0 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.9968, 0.9928, 0.9765, 0.9802
+== today: loss 10 %, merge 0.0078
+   CHSH                1.356 +- 0.263 (bound 2, ideal 2.828), 205 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 1.000 to exact, readout 5 or 6 in 0.0 % (exact 85.7 %), 5 swaps, 0 runs kept
+   [[4,2,2]]           checks pass in 0.0 % of 0 runs; logical error among them NaN (5 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.6479, 0.4274, 0.0000, NaN
+== errors on: loss 2 %, merge 0.05
+   CHSH                0.161 +- 0.134 (bound 2, ideal 2.828), 886 runs kept of 1200 per setting
+   phase 1/3, 4 bits   distance 0.990 to exact, readout 5 or 6 in 0.0 % (exact 85.7 %), 5 swaps, 2 runs kept
+   [[4,2,2]]           checks pass in 11.8 % of 17 runs; logical error among them 0.5000 (5 swaps)
+   link benchmark      survival after 2, 4, 8, 16 controlled signs: 0.2606, 0.2424, 0.2644, 0.2156
+== Shor for 21 routing onto 4x4: greedy 8 swaps (44 2q) -> lookahead 3 swaps (29 2q) -> PG-OCS 0 swaps (20 2q)
+== Phase-1A (<20k USD) 810 nm SiN 2-photon prototype BOM: $19350 USD (margin $650), 4x 62%-QE Si-SPAD, eta=0.345, 2-fold=23758 Hz; Phase-1B 4-photon sub-ps upgrade: +$95000 USD (cumulative $114350 USD)

@@ -1,0 +1,1 @@
+24 qubits, 1 round, gate error 3e-2, 40 seeds: same detectors and same outcome in 40 of 40; corrected 33, logical error 7

@@ -1,0 +1,8 @@
+%OASIS-STUB 1.0
+canonical_gds=ocs_tpu_attention_optical_mul.gds
+gates=112560
+laser_um=1.55
+multiplier=photonic_interference_MZI
+name=ocs_tpu_attention_optical_mul
+schema=ocs.design.v1
+note=Generate binary OASIS via KLayout: klayout -rd in_gds=ocs_tpu_attention_optical_mul.gds -rd out_oas=ocs_tpu_attention_optical_mul.oas -e 'ly=RBA::Layout.new; ly.read($in_gds); ly.write($out_oas)'

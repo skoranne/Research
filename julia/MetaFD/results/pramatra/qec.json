@@ -1,0 +1,272 @@
+[
+  {
+    "suite": "v1 photon loss (50% fusion, k=10, m=4), no sign errors",
+    "loss": 0.01,
+    "merge": 0.0,
+    "fail": [0.009666667, 0.001666667, 0.0],
+    "lo": [0.006738982, 0.0007120934, 1.084202e-19],
+    "hi": [0.01384852, 0.003895873, 0.001278896],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v1 photon loss (50% fusion, k=10, m=4), no sign errors",
+    "loss": 0.02,
+    "merge": 0.0,
+    "fail": [0.05733333, 0.03966667, 0.01833333],
+    "lo": [0.04956639, 0.03325083, 0.01411239],
+    "hi": [0.06623252, 0.04725994, 0.02378628],
+    "order": "larger d better"
+  },
+  {
+    "suite": "v1 photon loss (50% fusion, k=10, m=4), no sign errors",
+    "loss": 0.025,
+    "merge": 0.0,
+    "fail": [0.09366667, 0.08966667, 0.07766667],
+    "lo": [0.0837537, 0.07996074, 0.06862009],
+    "hi": [0.1046189, 0.1004221, 0.08779349],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v1 photon loss (50% fusion, k=10, m=4), no sign errors",
+    "loss": 0.03,
+    "merge": 0.0,
+    "fail": [0.1446667, 0.1796667, 0.215],
+    "lo": [0.1325332, 0.166341, 0.2006683],
+    "hi": [0.157709, 0.1938117, 0.2300607],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v1 photon loss (50% fusion, k=10, m=4), no sign errors",
+    "loss": 0.035,
+    "merge": 0.0,
+    "fail": [0.2033333, 0.294, 0.381],
+    "lo": [0.1893144, 0.2779686, 0.3637845],
+    "hi": [0.218111, 0.3105583, 0.3985199],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v1 photon loss (50% fusion, k=10, m=4), no sign errors",
+    "loss": 0.04,
+    "merge": 0.0,
+    "fail": [0.258, 0.3866667, 0.4523333],
+    "lo": [0.2426595, 0.3693956, 0.4345948],
+    "hi": [0.2739595, 0.4042276, 0.4701938],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v1 sign errors per merge (13 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 5.0e-5,
+    "fail": [0.01733333, 0.01, 0.002],
+    "lo": [0.01324271, 0.007013659, 0.0009169178],
+    "hi": [0.02265851, 0.01423966, 0.004356862],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v1 sign errors per merge (13 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0001,
+    "fail": [0.02633333, 0.01933333, 0.006],
+    "lo": [0.02118083, 0.01498568, 0.003798671],
+    "hi": [0.03269738, 0.02491043, 0.009464877],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v1 sign errors per merge (13 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0002,
+    "fail": [0.04233333, 0.049, 0.02633333],
+    "lo": [0.03569434, 0.04183547, 0.02118083],
+    "hi": [0.05014295, 0.0573181, 0.03269738],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v1 sign errors per merge (13 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0003,
+    "fail": [0.06266667, 0.08633333, 0.067],
+    "lo": [0.05454066, 0.07680459, 0.05859543],
+    "hi": [0.07191128, 0.09692015, 0.07651209],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v1 sign errors per merge (13 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0005,
+    "fail": [0.108, 0.16, 0.197],
+    "lo": [0.0973903, 0.1473172, 0.1831587],
+    "hi": [0.1196124, 0.1735525, 0.2116163],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v1 sign errors per merge (13 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.001,
+    "fail": [0.2213333, 0.3286667, 0.443],
+    "lo": [0.2068392, 0.3120861, 0.4253085],
+    "hi": [0.2365402, 0.3456855, 0.4608373],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v2 boosted photon loss (75% PNR fusion, k=5, m=3), no sign errors",
+    "loss": 0.01,
+    "merge": 0.0,
+    "fail": [0.01, 0.002666667, 0.0],
+    "lo": [0.007013659, 0.001351848, 1.084202e-19],
+    "hi": [0.01423966, 0.00525356, 0.001278896],
+    "order": "larger d better"
+  },
+  {
+    "suite": "v2 boosted photon loss (75% PNR fusion, k=5, m=3), no sign errors",
+    "loss": 0.02,
+    "merge": 0.0,
+    "fail": [0.06566667, 0.048, 0.02766667],
+    "lo": [0.05734663, 0.0409116, 0.02237423],
+    "hi": [0.07509764, 0.05624452, 0.03416724],
+    "order": "larger d better"
+  },
+  {
+    "suite": "v2 boosted photon loss (75% PNR fusion, k=5, m=3), no sign errors",
+    "loss": 0.025,
+    "merge": 0.0,
+    "fail": [0.1103333, 0.1176667, 0.1183333],
+    "lo": [0.0996163, 0.1066224, 0.10726],
+    "hi": [0.122047, 0.1296889, 0.1303829],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted photon loss (75% PNR fusion, k=5, m=3), no sign errors",
+    "loss": 0.03,
+    "merge": 0.0,
+    "fail": [0.1693333, 0.2346667, 0.298],
+    "lo": [0.1563373, 0.2198468, 0.2818997],
+    "hi": [0.1831752, 0.2501652, 0.314617],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v2 boosted photon loss (75% PNR fusion, k=5, m=3), no sign errors",
+    "loss": 0.035,
+    "merge": 0.0,
+    "fail": [0.2383333, 0.3516667, 0.436],
+    "lo": [0.2234276, 0.3347795, 0.4183479],
+    "hi": [0.2539084, 0.3689333, 0.4538158],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v2 boosted photon loss (75% PNR fusion, k=5, m=3), no sign errors",
+    "loss": 0.04,
+    "merge": 0.0,
+    "fail": [0.304, 0.432, 0.488],
+    "lo": [0.287799, 0.4143721, 0.4701397],
+    "hi": [0.3207023, 0.4498019, 0.505891],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v2 boosted+GHZ3 sign errors (linear-optical, 5 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0002,
+    "fail": [0.02366667, 0.01566667, 0.006333333],
+    "lo": [0.01880575, 0.01180213, 0.004058313],
+    "hi": [0.02974595, 0.02077003, 0.00987105],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+GHZ3 sign errors (linear-optical, 5 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0005,
+    "fail": [0.04066667, 0.04766667, 0.03033333],
+    "lo": [0.03416619, 0.04060385, 0.02477142],
+    "hi": [0.04834202, 0.05588646, 0.03709655],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+GHZ3 sign errors (linear-optical, 5 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.001,
+    "fail": [0.07933333, 0.1156667, 0.1216667],
+    "lo": [0.07019148, 0.1047102, 0.11045],
+    "hi": [0.08955117, 0.1276062, 0.133851],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+GHZ3 sign errors (linear-optical, 5 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0015,
+    "fail": [0.127, 0.1966667, 0.255],
+    "lo": [0.1155598, 0.1828348, 0.2397231],
+    "hi": [0.1393942, 0.2112744, 0.2709036],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v2 boosted+GHZ3 sign errors (linear-optical, 5 merges/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0025,
+    "fail": [0.217, 0.3266667, 0.432],
+    "lo": [0.2026164, 0.3101149, 0.4143721],
+    "hi": [0.2321074, 0.3436618, 0.4498019],
+    "order": "larger d worse"
+  },
+  {
+    "suite": "v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0005,
+    "fail": [0.01666667, 0.01033333, 0.001666667],
+    "lo": [0.01266508, 0.007289298, 0.0007120934],
+    "hi": [0.02190451, 0.01462983, 0.003895873],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.001,
+    "fail": [0.02366667, 0.01566667, 0.006333333],
+    "lo": [0.01880575, 0.01180213, 0.004058313],
+    "hi": [0.02974595, 0.02077003, 0.00987105],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.002,
+    "fail": [0.03433333, 0.036, 0.01766667],
+    "lo": [0.02839007, 0.02990499, 0.01353219],
+    "hi": [0.04146767, 0.04328183, 0.02303485],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0025,
+    "fail": [0.04066667, 0.04766667, 0.03033333],
+    "lo": [0.03416619, 0.04060385, 0.02477142],
+    "hi": [0.04834202, 0.05588646, 0.03709655],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0035,
+    "fail": [0.056, 0.07533333, 0.06266667],
+    "lo": [0.04832587, 0.06642231, 0.05454066],
+    "hi": [0.06480979, 0.08533057, 0.07191128],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.005,
+    "fail": [0.07966667, 0.1163333, 0.125],
+    "lo": [0.07050591, 0.1053475, 0.1136428],
+    "hi": [0.08990255, 0.1283005, 0.1373164],
+    "order": "not resolved"
+  },
+  {
+    "suite": "v2 boosted+emitter sign errors (deterministic source, 1 merge/link), 1 % loss",
+    "loss": 0.01,
+    "merge": 0.0078,
+    "fail": [0.1326667, 0.2056667, 0.2733333],
+    "lo": [0.1209965, 0.1915838, 0.2576827],
+    "hi": [0.1452764, 0.2205024, 0.2895638],
+    "order": "larger d worse"
+  }
+]

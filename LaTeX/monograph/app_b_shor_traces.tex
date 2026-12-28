@@ -1,0 +1,95 @@
+% Appendix B: Verbatim Shor-21 Listings and Annotated .qpue Micro-Code
+\chapter[Shor-21 Listings \& Micro-Code]{Verbatim Shor-21 OpenQASM Listings and Annotated Micro-Code}
+\label{app:shor_traces}
+
+For full reproducibility of Chapter~\ref{ch:shor}, Listings~\ref{lst:shor21_raw} and~\ref{lst:shor21_opt} provide the verbatim raw and 6-pass transpiled OpenQASM~2.0 programs for Shor-21 ($N=21, a=4$, order $r=3$, compressing $48 \to 20$ two-qubit gates and $134 \to 60$ links with maximum readout probability shift $7.2\times10^{-16}$).
+
+\noindent\begin{minipage}[t]{0.46\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,caption={Raw \code{shor21.qasm} (48 2q gates).},label={lst:shor21_raw}]
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[1]; qreg y[5];
+creg c0[1]; creg c1[1]; creg c2[1];
+x y[0];
+h q[0];
+cswap q[0],y[2],y[4];
+cswap q[0],y[0],y[2];
+h q[0];
+measure q[0] -> c0[0];
+reset q[0];
+h q[0];
+cswap q[0],y[0],y[2];
+cswap q[0],y[2],y[4];
+if(c0==1) u1(-pi/2) q[0];
+h q[0];
+measure q[0] -> c1[0];
+reset q[0];
+h q[0];
+cswap q[0],y[2],y[4];
+cswap q[0],y[0],y[2];
+if(c0==1) u1(-pi/4) q[0];
+if(c1==1) u1(-pi/2) q[0];
+h q[0];
+measure q[0] -> c2[0];
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize,caption={Transpiled \code{shor21} (20 2q, $\Delta p\!=\!7.2\!\times\!10^{-16}$).},label={lst:shor21_opt}]
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[1]; qreg y[5];
+creg c0[1]; creg c1[1]; creg c2[1];
+x y[0];
+h q[0]; cx q[0],y[2]; h q[0];
+measure q[0] -> c0[0]; reset q[0];
+h q[0];
+cx q[0],y[2]; cx y[2],y[0];
+h y[4]; t y[4]; h y[4]; s y[4];
+cx y[2],y[4];
+sdg y[4]; h y[4]; t y[4]; h y[4]; s y[4];
+cx q[0],y[4];
+sdg y[4]; h y[4]; tdg y[4]; h y[4]; s y[4];
+cx y[2],y[4];
+sdg y[4]; h y[4]; tdg y[4]; h y[4]; s y[4];
+if(c0==1) sdg q[0];
+h q[0];
+measure q[0] -> c1[0]; reset q[0];
+h q[0]; h y[4]; cx y[2],y[4]; tdg y[4];
+cx q[0],y[4]; t y[4]; cx y[2],y[4]; tdg y[4];
+cx q[0],y[4]; t y[2]; t y[4]; h y[4];
+cx q[0],y[2]; s q[0]; tdg y[2]; cx q[0],y[2];
+cx y[4],y[2]; cx y[2],y[0];
+h y[2]; cx y[0],y[2]; tdg y[2]; cx q[0],y[2];
+t y[2]; cx y[0],y[2]; tdg y[2]; cx q[0],y[2];
+t y[0]; t y[2]; h y[2];
+cx q[0],y[0]; tdg y[0]; cx q[0],y[0];
+if(c0==1) tdg q[0]; if(c1==1) sdg q[0];
+h q[0]; measure q[0] -> c2[0];
+\end{lstlisting}
+\end{minipage}
+
+\clearpage
+\section*{Annotated Iterative-QPE Dynamic Feed-Forward Micro-Code Excerpt}
+Listing~\ref{lst:qpe5_tsv} reproduces the header and opening cycles of \code{results/qpuclock/qpe5\_iterative.tsv} ($2$ physical lanes executing 5-bit quantum phase estimation of $\phi = 0.3$ via mid-circuit measurement, reset, and dynamic 16-bit DAC phase updates), demonstrating non-Clifford arbitrary-angle DAC words such as \code{dac = 9830} ($\theta = 2.51324$\,rad $\to \theta - \pi/2 = 0.94244$\,rad $= \frac{9830}{65536}\cdot 2\pi$!).
+
+\begin{lstlisting}[caption={Verbatim excerpt from \code{results/qpuclock/qpe5\_iterative.tsv} showing dynamic arbitrary-angle DAC word \code{9830} and 4-cycle detector / 3-cycle settle pipelining.},label={lst:qpe5_tsv}]
+# QPU control events; lanes 2; clock_MHz 1000
+# meta {"name":"qpe5_iterative","qubits":2,"readout":"10","cbits":"01001","M":65536,
+#       "detect":4,"settle":3,"route":1,"links":8,"reads":8,"spare":10,"logp":-1.366909}
+cycle  time_ns  event   lane lane2 node node2 tile try  phase_rad            dac    res step
+0      0.0      NODE    0    -     1    0     -    31   0.0                  0      0   0
+0      0.0      NODE    1    -     2    0     -    21   0.0                  0      0   0
+1      1.0      LINK    0    1     1    2     0    1    1.5707963267948966   16384  0   1
+5      5.0      HERALD  0    1     1    2     0    1    0.0                  0      0   1
+6      6.0      LINK    0    1     1    2     1    2    1.5707963267948966   16384  0   1
+9      9.0      NODE    1    -     3    0     -    21   0.0                  0      0   2
+10     10.0     HERALD  0    1     1    2     1    2    0.0                  0      130 1
+10     10.0     LINK    1    1     2    3     2    1    1.5707963267948966   16384  0   2
+14     14.0     HERALD  1    1     2    3     2    1    0.0                  0      133 2
+14     14.0     PHASE   1    -     2    0     0    0    1.5707963267948966   0      0   2
+17     17.0     READ    1    -     2    0     0    0    1.5707963267948966   0      0   2
+21     21.0     SPARE   1    -     2    0     -    17   0.0                  0      0   2
+21     21.0     CLICK   1    -     2    0     0    0    0.0                  0      1   2
+21     21.0     PHASE   1    -     3    0     1    0    2.5132357733521373   9830   0   3
+24     24.0     READ    1    -     3    0     1    0    2.5132357733521373   9830   0   3
+\end{lstlisting}

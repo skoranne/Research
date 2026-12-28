@@ -1,0 +1,23 @@
+== GATE #2A: Custom-Poled Aperiodic Pure chi^(2) Source vs Standard Periodic ppKTP (jsa.json)
+   filt/pump | Periodic ppKTP: purity V / herald (filter dB) | Aperiodic Pure: purity V / herald (filter dB)
+      0.25   |  V=0.99943 /  25.7% (5.90 dB)             |  V=0.99999 /  34.9% (4.57 dB)
+      0.50   |  V=0.97932 /  41.1% (3.86 dB)             |  V=0.99970 /  56.3% (2.50 dB)
+      1.00   |  V=0.86358 /  57.9% (2.37 dB)             |  V=0.99875 /  80.6% (0.94 dB)
+      2.00   |  V=0.59643 /  66.9% (1.75 dB)             |  V=0.99771 /  93.9% (0.28 dB)
+      4.00   |  V=0.34478 /  75.1% (1.24 dB)             |  V=0.99724 /  98.3% (0.07 dB)
+== GATE #2B: Native TES/PNR-SNSPD (98% QE, <=1% PNR, p_pair<=0.002) on Upgraded Gate-1 MMI & Bilayer Grice Tiles
+   MMI-SiN Grice FDTD          | TES/PNR-SNSPD (98%, 0.5% PNR, p_pair=0.001) : p_trueCZ=0.6343, herEras=0.1544, unh_err|CZ=4.02e-04 (PASS FT SPEC)
+   MMI-SiN Grice FDTD          | TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.002) : p_trueCZ=0.6292, herEras=0.1613, unh_err|CZ=8.29e-04 (PASS FT SPEC)
+   MMI-SiN Grice FDTD          | TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.005) : p_trueCZ=0.6215, herEras=0.1706, unh_err|CZ=1.96e-03 (ABOVE 1e-3)
+   Bilayer-Overpass Grice FDTD | TES/PNR-SNSPD (98%, 0.5% PNR, p_pair=0.001) : p_trueCZ=0.6559, herEras=0.1255, unh_err|CZ=4.02e-04 (PASS FT SPEC)
+   Bilayer-Overpass Grice FDTD | TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.002) : p_trueCZ=0.6506, herEras=0.1326, unh_err|CZ=8.29e-04 (PASS FT SPEC)
+   Bilayer-Overpass Grice FDTD | TES/PNR-SNSPD (98%, 1.0% PNR, p_pair=0.005) : p_trueCZ=0.6427, herEras=0.1423, unh_err|CZ=1.96e-03 (ABOVE 1e-3)
+== GATE #3A: Closed-Loop 1-Hour 1.5 m Spiral PID Phase-Lock & Foundry PDK Air-Trench Thermal Isolation
+   1-hour +/-10 mK spiral drift: open-loop RMS=1.239 rad (max=2.575 rad) -> PID closed-loop RMS=0.0031 rad (max=0.0148 rad, 400.5x suppression!)
+   PDK Air-Trench Thermal (gf_fotonix_45spclo sin1): P_pi=67.9 mW, settle99=38.9 us, XT@10um=8.94e-08 (-70.5 dB)
+   PDK Air-Trench Thermal (gf_fdx_fusion_beol sin1): P_pi=66.5 mW, settle99=38.9 us, XT@10um=8.41e-08 (-70.8 dB)
+== GATE #3B: 1,000-Wafer 16-Chiplet (256-Lane) 4-Lock Ensemble Yield (PDK 3D Corners) + Sinai-QRNG Twirling
+   FDX Fusion BEOL SiN 3D-FDE 3-sigma coupler shift: L50=[12.607, 12.911, 13.189] um -> 1-sigma df=0.80% (well inside +/-21% MZI tune range!)
+   4-Lock 16-Chiplet Ensemble Yield (1,000 wafers, GF FDX Fusion PDK): 99.9% PASS | worst_infid med=1.19e-04 (p95=1.66e-04) | worst_V_seam p05=0.9914
+   Upgraded Bilayer Grice + PID residual (3.09 mrad): L=100 untwirled=3.33e-02 vs Sinai-QRNG twirled=1.01e-02 (3.3x suppression!)
+   Upgraded Bilayer Grice + 15.0 mrad static bias   : L=100 untwirled=4.70e-01 vs Sinai-QRNG twirled=1.54e-02 (30.5x suppression!)

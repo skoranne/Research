@@ -1,0 +1,29 @@
+== 1. Full-Wave 4th-Order Compact FDTD: Complete 2x2 Broadband CWDM4 WINC-MZI Switch (Bar & Cross)
+   WINC-MZI FDTD (grid (215, 2769), h=0.040 um, 849.6s, residual=6.43e-03):
+     lam=1.271 um | Cross: IL=0.0265 dB, XT=-40.4 dB, RL=-34.5 dB, iso=-50.3 dB, pass=0.99718 | Bar: IL=0.0493 dB, XT=-26.3 dB, RL=-37.1 dB
+     lam=1.291 um | Cross: IL=0.0442 dB, XT=-34.4 dB, RL=-31.2 dB, iso=-34.6 dB, pass=0.99548 | Bar: IL=0.0644 dB, XT=-32.7 dB, RL=-31.0 dB
+     lam=1.311 um | Cross: IL=0.0317 dB, XT=-33.2 dB, RL=-40.2 dB, iso=-43.1 dB, pass=0.99664 | Bar: IL=0.0574 dB, XT=-54.7 dB, RL=-41.2 dB
+     lam=1.331 um | Cross: IL=0.0281 dB, XT=-38.2 dB, RL=-35.1 dB, iso=-34.2 dB, pass=0.99700 | Bar: IL=0.0360 dB, XT=-31.6 dB, RL=-33.3 dB
+== 2. Full-Wave 4th-Order Compact FDTD: Complete 2-Stage 1x4 Cascaded MZI Selector Tree (All 4 States)
+   1x4 Selector Tree FDTD (grid (285, 2280), h=0.040 um, 1323.1s, residual=5.81e-03):
+     State 00 -> Out 0: P_out=[0.9927, 0.0001, 0.0001, 0.0000] | IL=0.032 dB, XT=-38.7 dB, RL=-40.7 dB, sum=0.9928
+     State 01 -> Out 1: P_out=[0.0001, 0.9933, 0.0001, 0.0000] | IL=0.029 dB, XT=-38.5 dB, RL=-40.6 dB, sum=0.9934
+     State 02 -> Out 2: P_out=[0.0000, 0.0000, 0.9932, 0.0000] | IL=0.030 dB, XT=-42.3 dB, RL=-46.8 dB, sum=0.9933
+     State 03 -> Out 3: P_out=[0.0000, 0.0000, 0.0000, 0.9943] | IL=0.025 dB, XT=-44.7 dB, RL=-46.5 dB, sum=0.9943
+== 3. FDTD + JSON PDK Palomar OCS Fabric Budgets & 400G-FR4 CWDM4 PAM4 (KP4-FEC) Link Closure
+== 4. Live 91-Engine Autoregressive LLM Pool Simulation on PG(2,9) Incidence OCS (`tern_qwen05b`)
+   PG(2,9) Optical Link (400G-FR4 CWDM4 PAM4): switch_IL=0.515 dB (+2*trident=1.023 dB total), XT=-49.3 dB, RL=-22.5 dB (coh -13.2)
+     PAM4 KP4-FEC: Rx_OMA=-1.63 dBm, margin=+4.87 dB, Q_eff=10.46, BER_pre=9.92e-26, BER_post=0.00e+00 (PASS=true)
+   PG(2,9) Live 91-Engine Simulation (100 tokens x 7 slots = 63700 transfers, Si heater 24.1 us):
+     Exact engine-tokens: 9100 / 9100 | Collisions: 0 | Bit errors: 0 | 1-hop KV handoffs: 1000 / 1000 | Failover (3 spares): true
+     Throughput: 42563 tok/s (guard 7.92%; SiN 38.9us: 40604 tok/s, guard 12.16%) | Weight memory: 390.2 GB -> 81.9 GB (4.76x saving!)
+== 5. Live 128/136-Engine Distributed LLM Collectives on Palomar 136x136 Any-to-Any PG(2,5)x5 OCS
+   Palomar 136x136 Fabric (PG(2,5)x5, GF Fotonix PDK + FDTD WINC-MZI): IL min=2.22 / mean=2.62 / p99=2.77 / max=2.79 dB (opt-MFD 2.36 dB vs 2.0 dB MEMS ref)
+     Worst XT=-47.8 dB (coh -42.7 dB) | RL=-20.2 dB (coh -7.8 dB) | PAM4 Margin=+3.08 dB, BER_pre=3.02e-12, BER_post=7.83e-141 (KP4 PASS=true)
+   Strict-Sense Non-Blocking Verification: 300/300 random 136x136 perms verified (compile 327.2 us/perm)
+   128-Engine Recursive-Doubling AllReduce (7 optical phases, 64 MB tensor @ 2x400G): 7/7 verified, num_err=1.42e-14
+     Latency: Palomar PIC=1439.3 us (BusBW=88.2 GB/s, 11.3 TB/s agg) vs 10ms MEMS=71270 us (49.5x faster!)
+   128-Engine Ring AllReduce (127 traced shifts): verified=true, num_err=2.49e-14, latency=1300.5 us (BusBW=97.7 GB/s)
+   128-Engine 50-Layer Zipfian MoE All-to-All: 50/50 perms verified | Dynamic hitless protocol (64 untouched, 0 moves): true
+     Per-layer MoE latency (16 MB dispatch): Palomar PIC=184.1 us vs 10ms MEMS=10160 us (55.2x faster!)
+   1+1 ProtectedFabric Hub-Failure Survival: single-hub failure lost=0/23870 connections (100% survival!)
