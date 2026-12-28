@@ -1,0 +1,33 @@
+HloModule redwood_60ghz_radar_beamformer_gdn, entry_computation_layout={...}
+
+ENTRY %radar_60ghz_frame_step (
+  %adc_re: f16[8,16384],
+  %adc_im: f16[8,16384],
+  %w_bf_re: i8[16,8],
+  %w_bf_im: i8[16,8],
+  %w_proj_qkv: i8[768,64],
+  %gdn_state_prev: f16[4,64,64]
+) -> (f16[16,128,64], f16[4,64], f16[4,64,64]) {
+  // Stage 1: Full-wave calibrated 60 GHz N=8->16 complex digital beamformer on CMXM (4 real GEMMs)
+  %bf_rr = f16[16,16384] dot_general(%w_bf_re, %adc_re), lhs_contracting_dims={1}, rhs_contracting_dims={0}
+  %bf_ii = f16[16,16384] dot_general(%w_bf_im, %adc_im), lhs_contracting_dims={1}, rhs_contracting_dims={0}
+  %bf_ri = f16[16,16384] dot_general(%w_bf_re, %adc_im), lhs_contracting_dims={1}, rhs_contracting_dims={0}
+  %bf_ir = f16[16,16384] dot_general(%w_bf_im, %adc_re), lhs_contracting_dims={1}, rhs_contracting_dims={0}
+  %beam_re = f16[16,16384] subtract(%bf_rr, %bf_ii)
+  %beam_im = f16[16,16384] add(%bf_ri, %bf_ir)
+  %cube_re = f16[16,256,64] reshape(%beam_re)
+  %cube_im = f16[16,256,64] reshape(%beam_im)
+
+  // Stage 2: Batched 2D FMCW Range-Doppler FFT across all 16 beams (fused tile custom-call)
+  %rd_mag = f16[16,128,64] custom-call(%cube_re, %cube_im), custom_call_target="fft2d_range_doppler"
+
+  // Stage 3: CA-CFAR Peak Reduction + Feature Projection into GDN State Space
+  %cfar_feat = f16[64] custom-call(%rd_mag), custom_call_target="cfar_topk_extract"
+  %qkv = f16[768] dot_general(%w_proj_qkv, %cfar_feat), lhs_contracting_dims={1}, rhs_contracting_dims={0}
+
+  // Stage 4: Gated DeltaNet Recurrent Multi-Target Tracker (S_t = gamma_t S_{t-1} + beta_t k_t v_t^T)
+  %gdn_out = (f16[4,64], f16[4,64,64]) custom-call(%qkv, %gdn_state_prev), custom_call_target="gdn_fwd_step"
+  %track_y = f16[4,64] get-tuple-element(%gdn_out), index=0
+  %state_next = f16[4,64,64] get-tuple-element(%gdn_out), index=1
+  ROOT %out = tuple(%rd_mag, %track_y, %state_next)
+}

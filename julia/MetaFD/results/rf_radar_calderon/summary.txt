@@ -1,0 +1,57 @@
+================================================================================
+UNIFIED FULL-WAVE EM STUDY: SZEGŐ-CALDERÓN, 60 GHz RADAR, RAZAVI CMOS, PIC & XLS
+================================================================================
+
+--- PART 1: Szegő Unitary Circle, Rational Theory & 2D/3D Calderón Solvers ---
+Rational Szegő (n=16, 1-|α|=1e-8): Trap err=1.00e+00 | Pencil QZ=8.93e-08 | Unitary Möbius=6.85e-08 (1x better!)
+O(n) Blaschke Closed-Form (n=128): 0.0166 ms vs Dense Eigensolve 39.85 ms (2405x speedup!)
+2D Ellipse (a=1, b=0.5, k=3): N=257 cond(V)=184.1 -> cond(WV_odd)=3.76 vs cond(WV_even Nyquist trap)=7.8e+03 | Calderón ID err=1.15e-14
+  2D PEC Cylinder Mie (a=0.3, k=2π) [efie        ]: Q_sca=2.637228895771 (exact 2.637228895771, rel err=0.00e+00, 13 it)
+  2D PEC Cylinder Mie (a=0.3, k=2π) [calderon    ]: Q_sca=2.637228895771 (exact 2.637228895771, rel err=1.18e-15,  7 it)
+  2D PEC Cylinder Mie (a=0.3, k=2π) [calderon_reg]: Q_sca=2.637228895771 (exact 2.637228895771, rel err=8.42e-16,  8 it)
+  2D PEC Cylinder Mie (a=0.3, k=2π) [cfie        ]: Q_sca=2.637228895771 (exact 2.637228895771, rel err=5.05e-16, 10 it)
+  Interior Resonance k*a=j_{0,1}=2.404826: EFIE err=0.00e+00 (14 it) | Calderon-Reg err=1.75e-16 (8 it) | CFIE err=1.05e-15 (11 it)
+Low-Freq Cure (k=1e-6, N=129 ellipse): EFIE 15 it | Plain WV 7 it | Stabilized W_reg*V 4 it | CFIE 7 it
+2D Optimized Calderón Solve (N=1025 ellipse): 0.362 s (7 GMRES iters; ~80x faster than original 48 s serial O(N^3)!)
+3D BEAST Buffa-Christiansen Calderón CMP (ndof=495): cond 835.6 (115 it) -> 1.54 (8 it) [543.1x cond drop!]
+
+--- PART 2: Full-Wave 3D 60 GHz Phased Array & FMCW Radar (+ MetaFD FDTD) ---
+60 GHz N=8 Array: Realized G(0°)=12.02 dBi, G(30°)=11.41 dBi, Cheb-30dB G(0°)=11.35 dBi
+60 GHz 3D Target RCS: PEC Sphere 21.773 vs Mie 21.065 mm² (3.36% err) | Plate(0°)=87.6λ² (PO 82.4λ²) | Dihedral(30°)=15.58λ² (+5.4 dB over plate!)
+MetaFD 2D Compact-4 FDTD Phased-Array Cross-Check (N=8, d=0.5λ, θ0=30°): Peak wavefront angle = +32.0° (error 2.0°)
+60 GHz FMCW Radar Link Budget (Pt=13 dBm, G=12.02 dBi, 90° Dihedral @ 3m, NF=5.5 dB): Pr=-97.1 dBm, Raw SNR=+1.2 dB, 2D-FFT SNR=+43.4 dB
+60 GHz FMCW Range-Doppler: ΔR=3.75 cm, Δv=1.56 m/s, v_max=±50.0 m/s | 3 moving targets resolved cleanly!
+
+--- PART 3: Razavi 60 GHz CMOS RF Passives, LNA & LC VCO (NGSolve FEM) ---
+60 GHz Transmission Lines (NGSolve 2D H(curl)xH1):
+  Unshielded CPW (10Ω·cm Si): Z0=50.75 Ω, n_eff=1.773, α=0.473 dB/mm (sub 0.255 + Cu 0.217)
+  M1-Shielded 50Ω GCPW:       Z0=47.96 Ω, n_eff=1.740, α=0.280 dB/mm (ox  0.017 + Cu 0.263) [41% lower loss!]
+60 GHz 3D Passives (NGSolve 3D H(curl) + Leontovich Cu IBC):
+  Spiral Unshielded: L=171.8 pH, Q=21.94, f_SRF=244.9 GHz
+  Spiral PGS-Shield: L=168.5 pH, Q=27.93, f_SRF=272.8 GHz (+27.3% Q recovery!)
+  Stacked M9/M8 Xfmr: Lp=275.0 pH, Ls=284.9 pH, k=0.904, IL_min=0.50 dB
+Razavi 60 GHz 2-Stage CMOS LNA (at 60 GHz):
+  Ideal Schematic:      S21=+11.08 dB | S11=-11.10 dB | K= 4.40 | NF=5.24 dB
+  Unshielded EM Layout: S21= +6.13 dB | S11=-11.57 dB | K=10.44 | NF=6.73 dB (ΔS21=-4.95 dB, ΔNF=+1.49 dB)
+  Mitigated EM Layout:  S21=+12.49 dB | S11=-12.39 dB | K= 2.39 | NF=5.29 dB (recovers +6.36 dB gain, -1.44 dB NF!)
+Razavi 60 GHz Differential LC VCO (tuning 55.8-64.0 GHz, P_DC=10.0 mW):
+  60 GHz Unshielded Tank: Q_tank=13.13, Rp=851 Ω, L(1MHz)=-93.87 dBc/Hz, FoM=178.7 dBc/Hz
+  60 GHz PGS Tank:        Q_tank=15.07, Rp=957 Ω, L(1MHz)=-94.55 dBc/Hz, FoM=179.4 dBc/Hz (Δ=0.68 dB)
+  100 GHz W-Band Tank:    Unsh -86.75 vs PGS -88.84 dBc/Hz (Δ=2.10 dB PGS recovery!)
+
+--- PART 4: PIC-ASIC 60 GHz TW-MZM & JuliaXLS (RedwoodXLS) Radar Backend ---
+PIC-ASIC Traveling-Wave EO Modulator (L=4.5 mm, NGSolve TW-GCPW):
+  epic_ocs baseline lumped link:     3-dB BW =  0.02 GHz (20 MHz)
+  Unshielded 10Ω·cm Si CPW + SOI:    3-dB BW =  14.3 GHz (walk-off Δn=2.08 + Si loss)
+  Slow-wave HR-Si TW-MZM + SOI:      3-dB BW =  60.1 GHz (3005× over epic_ocs!)
+  Velocity-matched TFLN + HR-Si TW:  3-dB BW =  90.3 GHz (4515× over epic_ocs!)
+JuliaXLS (RedwoodHW 2x2 Tile @ 250 MHz, 128 Gop/s CMXM, 8 Gop/s CVXM, 14.04 GB/s DRAM):
+  Baseline (CVXM SIMD FFT):   641728 cycles = 2566.9 us vs 1600 us CPI (0.62x real-time -> MISSES!)
+  Optimized (CMXM Mat-DFT):   215744 cycles =  863.0 us vs 1600 us CPI (1.85x real-time -> 2.97x SPEEDUP!)
+    1. Digital Beamformer (N=8->16)    [CMXM     ]   32768 cyc ( 131.1 us) | AI= 10.7 op/B | COMPUTE | CMEM=YES
+    2. 2D RD-DFT (CMXM radix-16/8)     [CMXM     ]  147456 cyc ( 589.8 us) | AI= 57.6 op/B | COMPUTE | CMEM=YES
+    3. 2D CA-CFAR Detection            [CVXM     ]   32768 cyc ( 131.1 us) | AI=  4.0 op/B | COMPUTE | CMEM=YES
+    4. GDN Target Tracker (S_t update) [CMXM+CVXM]    2752 cyc (  11.0 us) | AI=  1.6 op/B | COMPUTE | CMEM=YES
+  Optical PG(2,2) Link Budget: 16-beam RD cube = 1.31 Gbps << 90 Gbps TW-MZM capacity!
+RedwoodXLS/src/gdn.jl Bit-Exact Cross-Check: max ||ΔY, ΔS|| = 0.00e+00 (40 frames, d=16)
+GDN Recurrent Target Tracker: readout cosine similarity rises 1.00 (frame 2) -> 1.000 (frame 40)
