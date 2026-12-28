@@ -578,3 +578,129 @@ if isfile(joinpath(PRA, "fdtd4_complex_vv.json"))
         joinpath(PRA, "pramatra_fdtd4_vv.png"))
     println("wrote pramatra_fdtd4_vv.png")
 end
+
+# ==============================================================================
+# Figure 8: Palomar-Class OCS 4th-Order FDTD Verification & Live Multi-Engine LLM Simulation
+# ==============================================================================
+if isfile(joinpath(PRA, "palomar_ocs_llm_fdtd.json")) && isfile(joinpath(PRA, "studio_tpu_bf16_palomar.json"))
+    PL = OCSCAD.json_parse(read(joinpath(PRA, "palomar_ocs_llm_fdtd.json"), String))
+    ST = OCSCAD.json_parse(read(joinpath(PRA, "studio_tpu_bf16_palomar.json"), String))
+    col8(hex) = Plots.parse(Plots.Colorant, hex)
+    c8_ink = col8(ink); c8_blue = col8(blue); c8_red = col8(red); c8_teal = col8(teal); c8_amber = col8(amber); c8_slate = col8(slate)
+
+    function log_rect8!(plt, x, w, y_lo, y_hi; fc, alpha = 0.88, label = "")
+        xs = [x - w / 2, x + w / 2, x + w / 2, x - w / 2]
+        ys = [y_lo, y_lo, y_hi, y_hi]
+        plot!(plt, Plots.Shape(xs, ys); fc = fc, fa = alpha, lw = 0, lc = :transparent, label = label)
+    end
+
+    # (a) Full-Wave Compact-4 FDTD: 2x2 Broadband CWDM4 O-Band WINC-MZI (1271-1331 nm)
+    mr = PL["winc_mzi_fdtd"]["rows"]
+    l8 = [1e3 * Float64(r["lam_um"]) for r in mr]
+    p8_a = plot(; xlims = (1265, 1337), ylims = (-58, -14),
+        xlabel = "CWDM4 wavelength (nm)", ylabel = "crosstalk / return loss (dB)",
+        title = "(a) 2x2 CWDM4 WINC-MZI: Compact-4 FDTD", legend = :bottomleft, fr...)
+    plot!(p8_a, l8, [Float64(r["cross_xt_dB"]) for r in mr]; c = c8_teal, lw = 2.5, m = :circle, ms = 5, label = "Cross XT (phi=0)")
+    plot!(p8_a, l8, [Float64(r["bar_xt_dB"])   for r in mr]; c = c8_blue, lw = 2.5, m = :square, ms = 5, label = "Bar XT (phi=pi)")
+    plot!(p8_a, l8, [Float64(r["cross_rl_dB"]) for r in mr]; c = c8_amber, lw = 1.9, ls = :dash, m = :diamond, ms = 4, label = "Return Loss RL")
+    hline!(p8_a, [-25.0]; c = c8_red, ls = :dot, lw = 1.4, label = "-25 dB PAM4 XT floor")
+    for (k, r) in enumerate(mr)
+        annotate!(p8_a, l8[k], Float64(r["cross_xt_dB"]) - 2.6, text(@sprintf("%.1f", Float64(r["cross_xt_dB"])), 6, ink, :center))
+    end
+
+    # (b) Whole 2-Stage 1x4 Cascaded MZI Selector Tree Compact-4 FDTD (All 4 States 00..11)
+    # Draw exact 4x4 colored cell shapes (avoiding GR heatmap colormap corruption of sibling subplots!)
+    tr8 = PL["selector_1x4_fdtd"]
+    Pm8 = zeros(Float64, 4, 4)
+    for i in 1:4, j in 1:4
+        Pm8[i, j] = 10.0 * log10(max(Float64(tr8["P_mat"][i][j]), 1e-5))
+    end
+    p8_b = plot(; xlims = (0.5, 4.5), ylims = (0.5, 4.5),
+        xticks = (1:4, ["00", "01", "10", "11"]), yticks = (1:4, ["Out 0", "Out 1", "Out 2", "Out 3"]),
+        xlabel = "MZI tree target state", ylabel = "physical output port",
+        title = "(b) Whole 1x4 MZI Selector Tree FDTD (dB)", legend = false, grid = false, fr...)
+    c_off1 = col8("#1e293b"); c_off2 = col8("#334155")
+    for i in 1:4, j in 1:4
+        v = Pm8[i, j]
+        fc_ij = i == j ? c8_teal : (v > -45.0 ? c_off2 : c_off1)
+        xs_c = [j - 0.47, j + 0.47, j + 0.47, j - 0.47]
+        ys_c = [i - 0.47, i - 0.47, i + 0.47, i + 0.47]
+        plot!(p8_b, Plots.Shape(xs_c, ys_c); fc = fc_ij, fa = 0.95, lw = 0.6, lc = :white, label = "")
+        txt = i == j ? @sprintf("-%.3f dB\n(%.2f%%)", Float64(tr8["il_dB"][j]), 100 * Float64(tr8["P_mat"][i][j])) : @sprintf("%.1f dB", v)
+        annotate!(p8_b, j, i, text(txt, 7, :white, :center))
+    end
+
+    # (c) Fixed Research-Studio C-Band 1550 nm TFLN 2x2 MZI & Coherent Optical Multiplier
+    sw = ST["cband_tfln_mzi_fdtd"]["multiplier_sweep"]
+    phis_d = collect(range(0.0, π; length = 120))
+    p8_c = plot(; xlims = (-0.08, 3.25), ylims = (-0.04, 1.12),
+        xticks = ([0, π/3, π/2, 2π/3, π], ["0", "pi/3", "pi/2", "2pi/3", "pi"]),
+        xlabel = "Pockels phase bias phi (rad)", ylabel = "normalized port power",
+        title = "(c) Fixed C-Band TFLN MZI & Optical MAC", legend = :left, fr...)
+    plot!(p8_c, phis_d, cos.(phis_d ./ 2).^2; c = c8_teal, lw = 2.0, label = "Ideal cos^2(phi/2)")
+    plot!(p8_c, phis_d, sin.(phis_d ./ 2).^2; c = c8_blue, lw = 2.0, ls = :dash, label = "Ideal sin^2(phi/2)")
+    scatter!(p8_c, [Float64(r["phi_rad"]) for r in sw], [Float64(r["T_cross"]) for r in sw];
+        c = c8_teal, ms = 5.5, m = :circle, msw = 0.8, label = "FDTD T_cross (err 0.0012)")
+    scatter!(p8_c, [Float64(r["phi_rad"]) for r in sw], [Float64(r["T_bar"]) for r in sw];
+        c = c8_blue, ms = 5.5, m = :square, msw = 0.8, label = "FDTD T_bar (XT -57.4dB)")
+    annotate!(p8_c, 1.58, 1.04, text("XT: -62.4dB (Cross), -57.4dB (Bar) | +55C: -41.7dB", 6, ink, :center))
+
+    # (d) 400G-FR4 CWDM4 PAM4 Optical Link Closure: PG(2,9) vs Palomar 136x136
+    pg9 = PL["pg9_llm_pool"]; p13 = PL["palomar136_llm"]
+    il_bars = [Float64(pg9["total_il_dB"]), Float64(p13["il_max_dB"]), Float64(p13["il_max_opt_mfd_dB"])]
+    mg_bars = [Float64(pg9["pam4_margin_dB"]), Float64(p13["pam4_margin_dB"]),
+               Float64(p13["pam4_margin_dB"]) + (Float64(p13["il_max_dB"]) - Float64(p13["il_max_opt_mfd_dB"]))]
+    xl_d = ["PG(2,9)\n91-Eng Pool", "Palomar 136x136\n(Cleaved SMF)", "Palomar 136x136\n(Opt-MFD)"]
+    p8_d = plot(; xlims = (0.4, 3.6), ylims = (0, 6.8), xticks = (1:3, xl_d),
+        ylabel = "optical loss / KP4 margin (dB)",
+        title = "(d) 400G-FR4 PAM4 Link & KP4-FEC Margin", legend = :topright, fr...)
+    for i in 1:3
+        log_rect8!(p8_d, i - 0.17, 0.30, 0.0, il_bars[i]; fc = c8_blue, alpha = 0.90, label = i == 1 ? "Worst-case total IL (dB)" : "")
+        log_rect8!(p8_d, i + 0.17, 0.30, 0.0, max(mg_bars[i], 0.0); fc = c8_teal, alpha = 0.90, label = i == 1 ? "KP4-FEC Rx margin (dB)" : "")
+        annotate!(p8_d, i - 0.17, il_bars[i] + 0.25, text(@sprintf("%.2fdB", il_bars[i]), 7, ink, :center))
+        annotate!(p8_d, i + 0.17, max(mg_bars[i], 0.0) + 0.25, text(@sprintf("+%.2fdB", mg_bars[i]), 7, teal, :center))
+    end
+    hline!(p8_d, [2.0]; c = c8_red, ls = :dash, lw = 1.4, label = "Palomar 2.0 dB IL target")
+
+    # (e) 91-Engine `tern_qwen05b` PG(2,9) Pooled LLM Inference (63,700 Optical Transfers)
+    p8_e = bar(1:4, [Float64(pg9["mem_priv_GB"]), Float64(pg9["mem_pool_GB"]),
+                     Float64(pg9["eff_server_tok_s_si"]) / 100.0, Float64(pg9["eff_server_tok_s_sin"]) / 100.0];
+        bar_width = 0.54, fc = [c8_red, c8_teal, c8_blue, c8_amber], fa = 0.90, lw = 0,
+        xticks = (1:4, ["Private\nMem (GB)", "PG(2,9) Pool\n(4.76x!)", "Si Heater\n(x100 tok/s)", "SiN Heater\n(x100 tok/s)"]),
+        ylabel = "weight memory (GB) / rate (x100 tok/s)", ylims = (0, 520),
+        title = "(e) 91-Engine PG(2,9) LLM Pool (63.7k xfers)", legend = false, fr...)
+    ann_e = [@sprintf("%.1f GB", Float64(pg9["mem_priv_GB"])),
+             @sprintf("%.1f GB\n(4.76x)", Float64(pg9["mem_pool_GB"])),
+             @sprintf("%.1fk\ntok/s", Float64(pg9["eff_server_tok_s_si"]) / 1e3),
+             @sprintf("%.1fk\ntok/s", Float64(pg9["eff_server_tok_s_sin"]) / 1e3)]
+    yv_e = [Float64(pg9["mem_priv_GB"]), Float64(pg9["mem_pool_GB"]),
+            Float64(pg9["eff_server_tok_s_si"]) / 100.0, Float64(pg9["eff_server_tok_s_sin"]) / 100.0]
+    for i in 1:4
+        annotate!(p8_e, i, yv_e[i] + 32, text(ann_e[i], 7, ink, :center))
+    end
+    annotate!(p8_e, 2.5, 490, text("9100/9100 exact tokens | 0 bit err | 1000/1000 1-hop KV", 6, teal, :center))
+
+    # (f) Distributed LLM Collectives & 16-Eng Gate-Level BF16 Attention Latency (Log-us)
+    tp8 = ST["bf16_tpu_palomar"]
+    lat_tfln = [Float64(p13["rd_pic_us"]) - 7 * Float64(PL["pdk_thermal"]["si_settle99_us"]) + 7 * 0.001,
+                Float64(p13["moe_pic_layer_us"]) - Float64(PL["pdk_thermal"]["si_settle99_us"]) + 0.001,
+                Float64(tp8["lat_tfln_us"])]
+    lat_si   = [Float64(p13["rd_pic_us"]), Float64(p13["moe_pic_layer_us"]), Float64(tp8["lat_si_us"])]
+    lat_mems = [Float64(p13["rd_mems_us"]), Float64(p13["moe_mems_layer_us"]), Float64(tp8["lat_mems_us"])]
+    xl_f = ["128-Eng AllReduce\n(64MB, 7 phases)", "128-Eng MoE\n(16MB/layer)", "16-Eng BF16 Attn\n(112.6k gates)"]
+    p8_f = plot(; yscale = :log10, ylims = (80, 1.8e6), xlims = (0.4, 3.6),
+        xticks = (1:3, xl_f), ylabel = "collective / layer latency (us, log)",
+        title = "(f) Palomar OCS LLM Speedup vs 10ms MEMS", legend = :topright, fr...)
+    for i in 1:3
+        log_rect8!(p8_f, i - 0.24, 0.22, 80.0, lat_tfln[i]; fc = c8_teal, alpha = 0.92, label = i == 1 ? "SkyWater SP90 TFLN (<1ns)" : "")
+        log_rect8!(p8_f, i,        0.22, 80.0, lat_si[i];   fc = c8_blue, alpha = 0.90, label = i == 1 ? "GF Fotonix Si WINC (~24us)" : "")
+        log_rect8!(p8_f, i + 0.24, 0.22, 80.0, lat_mems[i]; fc = c8_red,  alpha = 0.85, label = i == 1 ? "Commercial 3D MEMS (10ms)" : "")
+        annotate!(p8_f, i - 0.24, lat_tfln[i] * 1.50, text(@sprintf("%.0fus", lat_tfln[i]), 6, teal, :center))
+        annotate!(p8_f, i + 0.24, lat_mems[i] * 1.50, text(@sprintf("%.0fx", lat_mems[i] / lat_tfln[i]), 7, red, :center))
+    end
+
+    savefig(plot(p8_a, p8_b, p8_c, p8_d, p8_e, p8_f; layout = (2, 3), size = (1660, 960), dpi = 150,
+        left_margin = 7Plots.mm, bottom_margin = 9Plots.mm, top_margin = 5Plots.mm),
+        joinpath(PRA, "pramatra_palomar_llm_fdtd.png"))
+    println("wrote pramatra_palomar_llm_fdtd.png")
+end

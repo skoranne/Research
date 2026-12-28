@@ -50,13 +50,16 @@ julia -t 16 --project=. scripts/120_gate1_mmi_bilayer_trident.jl # JSON PDK 3D-F
 julia -t 4 --project=. scripts/121_gates23_pnr_locks_twirl.jl    # Gate #2 aperiodic source + TES/PNR; Gate #3 100Hz PI lock & 99.9% yield
 julia -t 4 --project=. scripts/122_gates45_fiberbuf_rtdecoder.jl # Gate #4 async fiber OCS; Gate #5 2-tier RT decoder + FDX Fusion 7nm ASIC
 julia -t 16 --project=. scripts/123_fdtd4_complex_vv.jl          # 4th-order FDTD V&V on 4 complex structures + 2D FDFD & 3D FDTD
-julia --project=. scripts/109_pramatra_figs.jl             # regenerate all 7 figures in pure Julia
+julia -t 16 --project=. scripts/124_palomar_ocs_llm_fdtd.jl      # Palomar WINC-MZI, 1x4 tree FDTD + 91/136-eng LLM simulation
+julia -t 16 --project=. scripts/125_studio_tpu_bf16_palomar.jl   # Fixed C-band TFLN MZI FDTD + 112k-gate BF16 Attention over Palomar
+julia --project=. scripts/109_pramatra_figs.jl             # regenerate all 8 figures in pure Julia
 julia --project=. scripts/102_pramatra_page.jl             # rebuild web/pramatra/index.html
 julia -t 4 --project=. test/runtests.jl qpu22 oneway qpuclock qpuopt qpupro qpu44 qpuqec qpu_bch
 julia -t 4 --project=. test/t_pic_pdk.jl                   # 30/30 JSON foundry PDK & 3D trapezoidal FDE unit tests
 julia -t 4 --project=. test/t_scaleout256.jl               # 78/78 256-qubit verification & scale-out unit tests
 julia -t 4 --project=. test/t_gates_1_to_5.jl              # 155/155 async fiber OCS & 2-tier real-time decoder unit tests
 julia -t 4 --project=. test/t_fdtd_vv.jl                   # 21/21 4th-order FDTD V&V (TMM, 2D FDFD, reciprocity, 3D div H=0)
+julia -t 16 --project=. test/t_palomar_llm.jl              # 66/66 Palomar OCS, KP4-FEC, 91/136-eng LLM & BF16 gate-level CI tests
 julia --project=. test/mutation.jl "fdtd_vv"               # 5/5 FDTD V&V mutations killed
 julia --project=. test/mutation.jl "qpu_bch"               # 6/6 BCH & non-cryo mutations killed
 julia --project=. test/mutation.jl "qpu44"                 # 13/13 4x4, seam, distillation & leaf mutations killed
