@@ -1,0 +1,53 @@
+# PRAMATRA Technical Review — Live 4th-Order Compact FDTD (Realistic vs Pessimistic) & GF(n,q)/PG(n,q) Scale-Out
+threads = 16
+
+== PART 1: Full-Wave 4th-Order Compact FDTD Stress Test (2x2 TFLN MZI OCS & 50:50 Coupler) ==
+Running 7-corner batched 4th-order Compact FDTD (h=0.050 um, 153x1305x7) ...
+FDTD complete in 542.8 s | grid=(153, 1305) | residual=3.12e-03
+  1. Nominal Ideal (Cross)               | T_crs=0.99882 T_bar=0.00000 sum=0.99882 | IL= 0.005 dB | XT= -61.5 dB | RL=-43.7 dB
+  2. Realistic Foundry (Cross)           | T_crs=0.99393 T_bar=0.00486 sum=0.99879 | IL= 0.026 dB | XT= -23.1 dB | RL=-40.9 dB
+  3. Realistic 3-sigma (Cross)           | T_crs=1.00085 T_bar=0.00101 sum=1.00186 | IL=-0.004 dB | XT= -30.0 dB | RL=-52.3 dB
+  4. PESSIMISTIC Stacked (Cross)         | T_crs=0.99186 T_bar=0.00695 sum=0.99881 | IL= 0.035 dB | XT= -21.5 dB | RL=-44.9 dB
+  5. PESSIMISTIC Stacked (Bar)           | T_crs=0.00893 T_bar=0.98899 sum=0.99792 | IL= 0.048 dB | XT= -20.4 dB | RL=-39.3 dB
+  6. PESSIMISTIC + Active Trim (Cross)   | T_crs=0.99041 T_bar=0.00840 sum=0.99881 | IL= 0.042 dB | XT= -20.7 dB | RL=-44.9 dB
+  7. PESSIMISTIC + Active Trim (Bar)     | T_crs=0.01058 T_bar=0.98737 sum=0.99795 | IL= 0.055 dB | XT= -19.7 dB | RL=-39.3 dB
+
+== PART 1B: 50:50 Coupler Corner FDTD -> Exact 218-Pattern Grice 8-Mode PTM Physical Gate Error ==
+Coupler FDTD complete in 94.0 s:
+  Nominal (dw=0, LER=0)              | kappa=0.4996 (dk=-0.0004) tot=0.9992 | Grice PTM p_err_twirled=1.335e-06 (coh=4.854e-07)
+  Realistic (dw=-6nm, LER=1nm)       | kappa=0.4965 (dk=-0.0035) tot=0.9989 | Grice PTM p_err_twirled=9.164e-05 (coh=3.334e-05)
+  3-sigma (dw=-12nm, LER=2nm)        | kappa=0.4959 (dk=-0.0041) tot=0.9997 | Grice PTM p_err_twirled=1.236e-04 (coh=4.496e-05)
+  PESSIMISTIC (dw=-20nm, LER=4nm)    | kappa=0.4955 (dk=-0.0045) tot=0.9980 | Grice PTM p_err_twirled=1.484e-04 (coh=5.400e-05)
+
+== PART 1C: Circuit-Level BP+OSD-2 QEC Under FDTD-Derived Realistic vs Pessimistic Regimes ==
+  1. Target FT (V=0.9995, 1% loss, trim)           | Steane=0.0080 Surface5=0.0000 Surface7=0.0000 Bicycle=0.0000
+  2. Realistic Foundry (V=0.995, 3-sig+trim)       | Steane=0.0240 Surface5=0.0000 Surface7=0.0040 Bicycle=0.0040
+  3. PESSIMISTIC + Active Trim (V=0.990, 2% PNR)   | Steane=0.0360 Surface5=0.0080 Surface7=0.0160 Bicycle=0.0800
+  4. PESSIMISTIC Untrimmed (-20nm, 4nm LER, V=.985) | Steane=0.0720 Surface5=0.0560 Surface7=0.1040 Bicycle=0.6920
+
+== PART 2: Exact Galois-Field PG(n, q) = (GF(q)^(n+1) \ {0})/GF(q)* Higher-Dimensional Scale-Out ==
+FDTD-calibrated per-MZI optical parameters: Real-3sig IL=0.025 dB (XT=-30.0 dB) | Pess+Trim Cross IL=0.045 dB (XT=-20.7 dB) | Pess+Trim Bar IL=0.055 dB (XT=-19.7 dB)
+  Note: IL_real / IL_pess include 2x Gate-1 FDTD trident facets (0.51 dB) + switch-and-select MZI stages + bilayer crossings (0.005/0.015 dB) + waveguide routing.
+
+Architecture                  | Field       | Chiplets(N) | PhysSites | LogQ(d=12) | HubRadix(K) | Redund(Lam) | Stages | IL_real(dB) | IL_pess(dB) | XT_pess(dB) | CRT Torus | Verified
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+PG(2,2) Fano Plane            | GF(2^3)     |           7 |       112 |          0 |           3 |           1 |      8 |        0.78 |        1.02 |       -32.3 | Ring Z7   | EXACT
+PG(2,4) Dhillon-Karmarkar     | GF(4^3)     |          21 |       336 |         12 |           5 |           1 |     12 |        0.92 |        1.31 |       -30.3 | Z3xZ7     | EXACT
+PG(2,5) Palomar Base          | GF(5^3)     |          31 |       496 |         12 |           6 |           1 |     12 |        0.95 |        1.36 |       -29.9 | Ring Z31  | EXACT
+PG(2,9) Dhillon-Karmarkar     | GF(9^3)     |          91 |      1456 |         60 |          10 |           1 |     16 |        1.15 |        1.76 |       -28.0 | Z7xZ13    | EXACT
+PG(2,16) Hyper-Plane          | GF(16^3)    |         273 |      4368 |        180 |          17 |           1 |     20 |        1.42 |        2.32 |       -26.2 | Z3xZ7xZ13 | EXACT
+PG(3,2) 3D Hyperplane OCS     | GF(2^4)     |          15 |       240 |          0 |           7 |           3 |     12 |        0.92 |        1.31 |       -29.5 | Z3xZ5     | EXACT
+PG(3,3) 3D Hyperplane OCS     | GF(3^4)     |          40 |       640 |         24 |          13 |           4 |     16 |        1.10 |        1.68 |       -27.3 | Z5xZ8     | EXACT
+PG(3,4) 3D Hyperplane OCS     | GF(4^4)     |          85 |      1360 |         48 |          21 |           5 |     20 |        1.30 |        2.09 |       -25.5 | Z5xZ17    | EXACT
+PG(3,5) 3D Hyperplane OCS     | GF(5^4)     |         156 |      2496 |         96 |          31 |           6 |     20 |        1.41 |        2.37 |       -24.2 | Z3xZ4xZ13 | EXACT
+PG(3,8) 3D Hyperplane OCS     | GF(8^4)     |         585 |      9360 |        384 |          73 |           9 |     28 |        2.06 |        3.83 |       -20.8 | Z5xZ9xZ13 | EXACT
+PG(3,16) 3D Hyperplane OCS    | GF(16^4)    |        4369 |     69904 |       2904 |         273 |          17 |     36 |        4.09 |        8.87 |       -15.4 | Z17xZ257  | EXACT
+PG(4,2) 4D Hyperplane OCS     | GF(2^5)     |          31 |       496 |         12 |          15 |           7 |     16 |        1.09 |        1.68 |       -26.8 | Ring Z31  | EXACT
+PG(4,3) 4D Hyperplane OCS     | GF(3^5)     |         121 |      1936 |         72 |          40 |          13 |     24 |        1.53 |        2.63 |       -23.1 | Ring Z121 | EXACT
+PG(3,4) 1-Flat Line-Hub       | GF(4^4)     |          85 |      1360 |         48 |           5 |           1 |     16 |        1.12 |        1.67 |       -29.7 | Z5xZ17    | 1-flat
+PG(3,8) 1-Flat Line-Hub       | GF(8^4)     |         585 |      9360 |        384 |           9 |           1 |     22 |        1.59 |        2.60 |       -27.7 | Z5xZ9xZ13 | 1-flat
+Hier PG(2,4) x PG(2,4)        | PG2(4)x2    |         441 |      7056 |        288 |           5 |     2-tier* |     12 |        0.92 |        1.31 |       -30.3 | Pod+Spine | 2-tier
+Hier PG(2,9) x PG(2,9)        | PG2(9)x2    |        8281 |    132496 |       5520 |          10 |     2-tier* |     16 |        1.15 |        1.76 |       -28.0 | Pod+Spine | 2-tier
+
+== PART 2B: Native PG(3, 2) (GF(2^4)) Projective-Geometry CSS Code Check ==
+  PG(3,2) extended CSS code: n=16, rank(H)=5, k=6, exact distance d=4 -> [[16, 6, 4]] (Reed-Muller RM(1,4) self-dual CSS family!)
