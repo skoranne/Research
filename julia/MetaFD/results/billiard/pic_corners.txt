@@ -1,9 +1,9 @@
 # corners
 Temperature. Laser free: 0.07 nm/K (assumed); locked: 940 nm. Shift in line widths, similarity of the transfer matrix to 25 C, equal symbols for equal challenges (chance: 0.0625), then the random mode: quantum over classical noise, bits per symbol
    -40 C: free +2.87, 0.66, 0.15 | locked -0.64, 0.89, 0.34 | 12.5 dB, 3.31 bits; copper loss -0.011 per side
-     0 C: free +1.10, 0.57, 0.12 | locked -0.25, 0.98, 0.63 | 12.1 dB, 3.29 bits; copper loss -0.004 per side
-    25 C: free +0.00, 1.00, 1.00 | locked +0.00, 1.00, 1.00 | 11.9 dB, 3.27 bits; copper loss +0.000 per side
-    85 C: free -2.62, 0.72, 0.19 | locked +0.59, 0.93, 0.44 | 11.4 dB, 3.23 bits; copper loss +0.010 per side
+     0 C: free +1.10, 0.57, 0.12 | locked -0.25, 0.98, 0.63 | 12.1 dB, 3.28 bits; copper loss -0.004 per side
+    25 C: free +0.00, 1.00, 1.00 | locked +0.00, 1.00, 1.00 | 11.8 dB, 3.27 bits; copper loss +0.000 per side
+    85 C: free -2.62, 0.72, 0.19 | locked +0.59, 0.93, 0.44 | 11.3 dB, 3.23 bits; copper loss +0.010 per side
    125 C: free -4.36, 0.40, 0.08 | locked +0.99, 0.68, 0.17 | 10.7 dB, 3.19 bits; copper loss +0.017 per side
 Wavelength error at 25 C that keeps 90 % and 50 % of the symbols: 
   31.4 and 237 GHz; at a fixed wavelength 90 % is kept within 7.2 K

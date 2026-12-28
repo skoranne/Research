@@ -1,13 +1,13 @@
 # budget
 Losses of the parts from the three-dimensional runs
-Laser 10 mW in the guide (assumed), guide loss 1.0 dB/cm (assumed). Reference path to the diodes, without the division by 40: 1.18 to 1.23 dB; weakest: 188 uW on each diode
-Challenge path 1.1 to 1.3 dB, reading path 0.7 to 0.9 dB, share of one feed's light in one reading 0.0224: with 1 % of the laser as challenge a reading gets 13409 photons per frame
-Responsivity 0.66 A/W, 125 uA per diode. Shot noise over all other noise: 11.9 dB (dark current 8.0e-06, amplifier 0.043, laser intensity noise 0.022 of the shot noise)
-  the light must stay in the silicon of the diode (silicon on oxide): in bulk silicon it leaves the guide downwards at 63 degrees and only 6 % is absorbed in the upper 3 um, which leaves 2.23 bits
-Entropy given all classical noise: 3.27 of 4 bits per symbol; perfect receiver 4; ten readings at 500 million frames/s: 16.4 Gbit/s before hashing
+Laser 10 mW in the guide (assumed), guide loss 1.0 dB/cm (assumed). Reference path to the diodes, without the division by 40: 1.39 to 1.39 dB; weakest: 182 uW on each diode
+Challenge path 1.4 to 1.5 dB, reading path 0.9 to 1.0 dB, share of one feed's light in one reading 0.0224: with 1 % of the laser as challenge a reading gets 12292 photons per frame
+Responsivity 0.66 A/W, 121 uA per diode. Shot noise over all other noise: 11.8 dB (dark current 8.3e-06, amplifier 0.044, laser intensity noise 0.022 of the shot noise)
+  the light must stay in the silicon of the diode (silicon on oxide): in bulk silicon it leaves the guide downwards at 63 degrees and only 6 % is absorbed in the upper 3 um, which leaves 2.21 bits
+Entropy given all classical noise: 3.27 of 4 bits per symbol; perfect receiver 4; ten readings at 500 million frames/s: 16.3 Gbit/s before hashing
   frames for a 256-bit seed (320 bits of min-entropy in, SP 800-90B 3.1.5.1.2): 10
-  the tap cannot switch the challenge off: its coupler leaves -47 dB, that is 29 photons per reading; known to an attacker and not subtracted they leave 0.20 bits. Offset left after subtraction, equal to 1, 0.1, 0.01 photons: 1.58, 2.88, 3.25 bits
-  coupler with width errors of 0, +20, -20 nm (mode propagation): -44, -42, -45 dB; the worst leaves 80 photons and 0.11 bits
+  the tap cannot switch the challenge off: its coupler leaves -47 dB, that is 27 photons per reading; known to an attacker and not subtracted they leave 0.21 bits. Offset left after subtraction, equal to 1, 0.1, 0.01 photons: 1.58, 2.88, 3.25 bits
+  coupler with width errors of 0, +20, -20 nm (mode propagation): -44, -42, -45 dB; the worst leaves 74 photons and 0.12 bits
   converters of 4, 6, 8, 10 bits with one sigma at a quarter of full scale: 3.51, 3.86, 3.96, 3.99 bits per symbol (ties on the sector edges)
   health tests for a claimed 2 bits per symbol and one false alarm in 2^20: repetition 11, proportion 177 of 512
 Power (assumed figures): laser 80 mW (3 dB to the guide, 25 % efficiency), 20 amplifiers 100 mW, 20 converters 60 mW; together 240 mW, 14.7 pJ per bit of min-entropy, without hash

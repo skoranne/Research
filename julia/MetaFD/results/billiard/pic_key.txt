@@ -8,7 +8,7 @@ Rereading of one chip: laser off the cavity by f, relative error of the matrix a
    3 GHz (0.7 K at a fixed wavelength): 2.2e-05, 0.99
   10 GHz (2.3 K at a fixed wavelength): 2.5e-04, 0.96
   30 GHz (6.9 K at a fixed wavelength): 2.3e-03, 0.89
-  noise of the light and the electronics, 1 % of the laser as challenge, one frame per feed: 7.9e-05
+  noise of the light and the electronics, 1 % of the laser as challenge, one frame per feed: 8.7e-05
 Laser that follows the cavity exactly; the loss of the copper still changes with temperature:
    -40 C: error 3.7e-05, equal symbols 0.98
    125 C: error 8.1e-05, equal symbols 0.96

@@ -11,11 +11,11 @@ C = {(15, 0): ("#a8dadc", 0.75), (5, 0): ("#c4622d", 1.0), (30, 0): ("#8fb996", 
 c = gdstk.read_gds(sys.argv[1] + ".gds").top_level()[0]; P = {}
 for p in c.get_polygons(): P.setdefault((p.layer, p.datatype), []).append(p.points)
 
-def pic(box, size, name, lw, cu_lw):
+def pic(box, size, name, lw, cu_lw, htr=1.0):
     f, a = plt.subplots(figsize=size, dpi=300); a.set_position([0, 0, 1, 1])
     for k in ((13, 0), (11, 0), (14, 0), (15, 0), (30, 0), (10, 0), (1, 0), (5, 0)):
         w = lw if k == (1, 0) else 2.2 if k == (10, 0) else cu_lw if k == (5, 0) else 0.0
-        a.add_collection(PolyCollection(P.get(k, []), facecolors=C[k][0], alpha=C[k][1], edgecolors=C[k][0], linewidths=w))
+        a.add_collection(PolyCollection(P.get(k, []), facecolors=C[k][0], alpha=htr if k == (10, 0) else C[k][1], edgecolors=C[k][0], linewidths=w))
     a.set_xlim(box[0], box[2]); a.set_ylim(box[1], box[3]); a.set_aspect("equal"); a.axis("off"); f.savefig(name, facecolor="white"); plt.close(f)
 
 d = P[(99, 0)][0]
@@ -24,4 +24,4 @@ pic((d[:, 0].min(), d[:, 1].min(), d[:, 0].max(), d[:, 1].max()), (7.2, round(7.
 cu_pts = [pt for poly in P[(5, 0)] for pt in poly]
 r_cav = max(abs(x) for x, _ in cu_pts)
 span = max(130.0, r_cav + 95.0)
-pic((-span, -span * 0.92, span, span * 1.02), (3.6, 3.49), sys.argv[2] + "_cavity.png", 0.35, 1.4)
+pic((-span, -span * 0.92, span, span * 1.02), (3.6, 3.49), sys.argv[2] + "_cavity.png", 0.35, 1.4, 0.18)      # the heater over the cavity is shown as a veil

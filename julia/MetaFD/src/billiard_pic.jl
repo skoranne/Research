@@ -168,11 +168,16 @@ end
 
 # ------------------------------------------------------------------ cavity as a part
 "Transfer matrix reading x feed of the table `t` at the carrier `om` (units of the side): one pulse per feed, Fourier sum over the time `Tmax`. `loss`: further power loss per side, the same for all rays."
-function bp_transfer(t::BLTable, om, ppw; wall, feeds, reads, Tmax = 22.0, shift = (0.37, 0.41), loss = 0.0, rough = nothing)
-    C = BWCavity(t, 2π / om / ppw; wall, ports = [feeds; reads], shift, rough); n = floor(Int, Tmax / C.dt); nf = length(feeds); H = zeros(ComplexF64, length(reads), nf); o = zeros(nf + length(reads)); a = zero(o)
+bp_transfer(t::BLTable, om, ppw; o...) = bp_transfer_set(t, om, ppw, [(0.0, 0.0)]; o...)[1]
+"The same for several small changes of the conditions from one run: `vary` lists (relative change of the frequency, extra loss per side)."
+function bp_transfer_set(t::BLTable, om, ppw, vary; wall, feeds, reads, Tmax = 22.0, shift = (0.37, 0.41), loss = 0.0, rough = nothing)
+    C = BWCavity(t, 2π / om / ppw; wall, ports = [feeds; reads], shift, rough); n = floor(Int, Tmax / C.dt); nf = length(feeds); o = zeros(nf + length(reads)); a = zero(o)
+    Hs = [zeros(ComplexF64, length(reads), nf) for _ in vary]
     for f in 1:nf
-        S = BWState(C); X = 0.0im; for i in 0:n-1; τ = i * C.dt; x = exp(-((τ - 0.1) / 0.02)^2) * cos(om * (τ - 0.1)); a[f] = x; bw_step!(S, C, a, o); w = cis(-om * τ); X += w * x; @views H[:, f] .+= w * exp(-loss * τ / 2) .* o[nf+1:end]; end; H[:, f] ./= X; a[f] = 0.0
-    end; H
+        S = BWState(C); X = zeros(ComplexF64, length(vary)); for i in 0:n-1; τ = i * C.dt; x = exp(-((τ - 0.1) / 0.02)^2) * cos(om * (τ - 0.1)); a[f] = x; bw_step!(S, C, a, o)
+            for (k, (d, g)) in enumerate(vary); w = cis(-om * (1 + d) * τ); X[k] += w * x; @views Hs[k][:, f] .+= w * exp(-(loss + g) * τ / 2) .* o[nf+1:end]; end; end
+        for k in eachindex(vary); Hs[k][:, f] ./= X[k]; end; a[f] = 0.0
+    end; Hs
 end
 "A copy of the regular table whose vertices are displaced at random (each coordinate with standard deviation `s`, in sides) and whose disc radius changes likewise."
 bp_device(n, r, s; rng) = (t = bl_regular(n, r); BLTable([(t.vx[k] + s * randn(rng), t.vy[k] + s * randn(rng)) for k in 1:n], r + s * randn(rng)))

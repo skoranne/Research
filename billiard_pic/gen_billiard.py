@@ -271,6 +271,47 @@ for k, (n, y) in enumerate(zip(feeds, YS)):
 m2(XS1 - 16, YS[-1] - 6, XS1 + 16, YTOP); pad("HG", XS1, YTOP)
 for nm, x in (("HT", to[0][0] + 50), ("HTG", xc - 50)): via2x2(x, yh); m2(x - 4, YB, x + 4, yh); pad(nm, x, YB)
 
+# ---------------------------------------------------------------- wavelength lock: 1 % of the reference light, a ring with two buses, a diode on each, a heater on the ring
+LK = SPEC.get("lock"); lock = None
+if LK:
+    rr, gr, gt, Lp = LK["radius"], LK["gap"], LK["tap_gap"], LK["tap_length"]; x0 = round(g_ref.pts[0][0] + 60.0 + R + 190.0, 1); up = WG + gt; yr = min(p[1] for p in g_ref.pts)
+    dead = Guide("lock.end", x0, yr + up, 180).S(-8.0).F(3.0).end(); xb = x0 + Lp + R; yc = yr + up + R + 45.0
+    rect("BOX", x0 - 45.0, yr - 1.5, x0 + Lp + 14.0, yr + 12.0); comps["lock_tap"] = "lock_tap"
+    pin("lock_tap.i1", x0 - 45.2, yr); pin("lock_tap.o1", x0 + Lp + 14.2, yr)
+    xr = xb + WG + gr + rr; xd = xr + rr + gr + WG; yb, yt = yc - rr - 2.5, yc + 13.0; XQ = xd + R + 40.0
+    bus = Guide("lock.bus", x0, yr + up, 0).F(Lp).B(90).Y(yc + rr + 2.5).B(-90).X(XQ + LD).end()                      # tap, ring, through port
+    top = math.acos(14.2 / R); pin("lock_tap.o2", x0 + Lp + 14.2, yr + up + R - R * math.sin(top))
+    drop = Guide("lock.drop", xd, yt, 270).Y(yb).B(90).X(XQ + LD).end()                                               # light runs down here, against the ring's far side
+    annulus = lambda r: gdstk.Polygon([(xr + r * math.cos(t), yc + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 721)[:-1]])
+    for q in gdstk.boolean(annulus(rr + WG / 2), annulus(rr - WG / 2), "not", precision=1e-4): poly("WG", q.points)
+    rect("BOX", xb - 1.5, yc - rr - 1.5, xd + 1.5, yc + rr + 1.5); comps["lock_ring"] = "ring"
+    pin("lock_ring.i1", xb, yc - rr - 1.7); pin("lock_ring.drop", xd, yc - rr - 1.7); pin("lock_ring.through", xb, yc + rr + 1.7)
+    yd1, yd2 = drop.y, bus.y
+    # heater over 300 degrees of the ring, contacts above it
+    a0, a1 = math.radians(120.0), math.radians(420.0); arc = lambda r, u, v: [(xr + r * math.cos(t), yc + r * math.sin(t)) for t in np.linspace(u, v, 121)]
+    poly("HTR", arc(rr + 1.5, a0, a1) + arc(rr - 1.5, a1, a0)); xh = (xr - rr / 2, xr + rr / 2); comps["lock.heater"] = "heater"
+    lock = dict(ring=[xr, yc, rr], gap=gr, heater=[[x, yc + rr * math.sin(math.radians(60.0))] for x in xh], pds={})
+    for nm, yd in (("drop", yd1), ("through", yd2)):
+        rect("PD", XQ, yd - WD / 2, XQ + LD, yd + WD / 2); comps["lockpd." + nm] = "photodiode"; pin("lockpd." + nm, XQ - 0.3, yd)
+        m1(XQ + 5, yd + WD / 2 - 0.5, XQ + LD, yd + WD / 2 + 2.5); m1(XQ + 5, yd - WD / 2 - 2.5, XQ + LD, yd - WD / 2 + 0.5); lock["pds"][nm] = [XQ, yd]
+    XP0 = xb - 30.0; px = {n: XP0 + 80.0 * i for i, n in enumerate(("LH", "LHG", "LB", "LD", "LT"))}
+    for n, x in px.items(): pad(n, x, YB)
+    cy, ay = WD / 2 + 1, -WD / 2 - 1
+    def drop_wire(name, x, ys, jog):
+        for v in ys: via(x, v)
+        m2(x - 2, jog - 2, x + 2, max(ys)); m2(min(x, px[name]) - 2, jog - 2, max(x, px[name]) + 2, jog + 2); m2(px[name] - 2, YB, px[name] + 2, jog + 2)
+    yj = YB + 40.0
+    drop_wire("LB", XQ + 20.0, [yd1 + cy, yd2 + cy], yj); drop_wire("LD", XQ + 80.0, [yd1 + ay], yj + 8.0); drop_wire("LT", XQ + 130.0, [yd2 + ay], yj + 16.0)
+    yh2 = lock["heater"][0][1]                                                                                         # heater contacts: metal 1, then metal 2 outside the ring
+    for (x, y), n, xv in zip(lock["heater"], ("LH", "LHG"), (xb - 16.0, xd + 12.0)):
+        m1(x - 4, y - 4, x + 4, y + 4); m1(min(x, xv) - 2, y - 2, max(x, xv) + 2, y + 2)
+        jog = yj + (24.0 if n == "LH" else 32.0); drop_wire(n, xv, [y], jog)
+
+    # oven: a heater sheet over the cavity between two bars of metal 1; the current runs from top to bottom
+    q = LK["oven"] / 2; rect("HTR", -q, -q, q, q); comps["oven"] = "oven"; lock["oven"] = [q, q + 2.0]
+    for sg, n, ye in ((1, "CH", YTOP), (-1, "CHG", YB)):
+        m1(-q, sg * (q - 3.0), q, sg * (q + 9.0)); [via2x2(x, sg * (q + 3.0)) for x in (-24.0, -8.0, 8.0, 24.0)]; m2(-30.0, sg * (q - 3.0), 30.0, sg * (q + 9.0)); m2(-16.0, sg * q, 16.0, ye); pad(n, 0.0, ye)
+
 # ---------------------------------------------------------------- crossings: challenge guides over reading guides
 def crossings(A, B):
     o = []; a, b = np.array(A.pts), np.array(B.pts)
@@ -298,6 +339,8 @@ for k, c in enumerate(xl):
 DIE = (XE, YB - 50, X_PAD_R + 55.0, YTOP + 50); rect("DIE", *DIE)
 nets = [["laser", "tap_in.i1"], ["tap_in.o1", "tap_out.i1"], ["tap_in.o2", "tap_out.i2"], ["tap_out.o1", "split6.i1"], ["tap_out.o2", "split10.i1"]] + [[f"split6.o{k+1}", "cavity." + f] for k, f in enumerate(feeds)]
 hy = lambda i, k: f"hyb{i+1}.i{k}"; nets += [["cavity." + n, hy(i, 2)] for i, n in enumerate(order)] + [[f"split10.o{i+1}", hy(i, 1)] for i in range(10)] + [[f"hyb{i+1}.o{k+1}", f"pd{i+1}.{k+1}"] for i in range(10) for k in range(4)]
+if lock:
+    nets = [n for n in nets if n != ["tap_out.o2", "split10.i1"]] + [["tap_out.o2", "lock_tap.i1"], ["lock_tap.o1", "split10.i1"], ["lock_tap.o2", "lock_ring.i1"], ["lock_ring.through", "lockpd.through"], ["lock_ring.drop", "lockpd.drop"]]
 wgs = [p for p in cell.get_polygons() if (p.layer, p.datatype) == L["WG"]]; cell.filter([L["WG"]], True)
 for p in gdstk.boolean(wgs, [], "or", precision=1e-3, layer=1, datatype=0): cell.add(p)
 lib = gdstk.Library(unit=1e-6, precision=1e-9); lib.add(cell); os.makedirs(os.path.dirname(PRE), exist_ok=True); lib.write_gds(PRE + ".gds", max_points=8000)
@@ -317,7 +360,7 @@ info = dict(format="billiard-pic-layout/2", die_mm=[round((DIE[2] - DIE[0]) / 1e
             area_mm2=round((DIE[2] - DIE[0]) * (DIE[3] - DIE[1]) / 1e6, 3), counts=cnt,
             pads=sum(p.startswith("pad.") for p in pins), pd_width=WD, pd_length=LD, guide_width=WG,
             heaters={**{f"phase.{n}": (XS0, XS1, y, "H" + n, "HG") for n, y in zip(feeds, YS)}, "tap": (to[0][0] + 50, xc - 50, yh, "HT", "HTG")},
-            rows=order, feeds=feeds, matching=match_info, nets=nets, pins=pins, crossings=xl,
+            lock=lock, rows=order, feeds=feeds, matching=match_info, nets=nets, pins=pins, crossings=xl,
             paths={k: dict(length=round(g.len, 2), bends=round(g.bend / (math.pi / 2), 2), crossings=sum(k in (c["a"], c["b"]) for c in xl)) for k, g in paths.items()})
 json.dump(info, open(PRE + ".json", "w"), indent=1)
 with open(PRE + ".toml", "w") as f:
