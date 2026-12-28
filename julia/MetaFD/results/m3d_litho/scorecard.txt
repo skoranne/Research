@@ -1,0 +1,35 @@
+=====================================================================================
+STRESSED THICK-MASK M3D, ANISOTROPIC EUV MIRROR/LENS & FLARE MULTI-SOLVER SCORECARD
+=====================================================================================
+1. DUV 193.3 nm Thick Metallic Cr-on-Quartz BIM (73nm Cr [Re ε=-2.02] + 20nm CrO):
+   Li-RCWA vs Laurent TM @ M=40: Li |Δt|=2.95e-05 (0.058 mrad) vs Laurent |Δt|=1.66e-02 (2.07 mrad) [562x better!]
+   NGSolve QuasiPeriodic FEM (p=3) vs Li-RCWA: TE |Δt0|=6.23e-06 (0.009 mrad) | TM |Δt0|=3.18e-04 (0.132 mrad)
+   MEEP Drude-Cr FDTD (dx=1.0nm) vs Li-RCWA:   TE |Δt0|=1.42e-02 (24.66 mrad) | TM |Δt0|=1.28e-02 (21.73 mrad)
+2. DUV 193.3 nm 2-Layer Etched-Quartz Alt-PSM & 6% MoSi Att-PSM:
+   Alt-PSM TE |t0| M3D imbalance = 0.25359 (Kirchhoff TMA = 0.00000!)
+   Alt-PSM TE vs Golden: NGSolve FEM |Δt0|=8.55e-06 (0.034 mrad) | MEEP FDTD (2nm) |Δt0|=3.26e-03 (4.57 mrad)
+   Att-PSM TE vs Golden: NGSolve FEM |Δt0|=2.17e-06 (0.000 mrad) | MEEP FDTD (1nm) |Δt0|=1.38e-02 (17.81 mrad)
+3. EUV 13.5 nm Thick-Mask M3D (40-Bilayer Mo/Si + TaBN / Low-n RuTa):
+   NGSolve 40-Bilayer FEM (X6=6°) vs Li-RCWA: TE |Δr0|=3.73e-05 (0.108 mrad) | TM |Δr0|=1.50e-04 (0.443 mrad)
+   MetaFD compact4 h=1.00 nm (12 beams): max|Δr|=4.42e-03 | max|Δφ|=20.00 mrad | ord0 Δφ=11.631 mrad (22.7s)
+   MetaFD compact4 h=0.50 nm (12 beams): max|Δr|=1.27e-03 | max|Δφ|=7.96 mrad | ord0 Δφ=2.969 mrad (31.7s)
+   MetaFD compact4 h=0.25 nm (12 beams): max|Δr|=3.17e-04 | max|Δφ|=3.62 mrad | ord0 Δφ=0.755 mrad (967.7s)
+   MetaFD yee2     h=0.50 nm (12 beams): max|Δr|=2.92e-03 | max|Δφ|=39.10 mrad | ord0 Δφ=7.313 mrad (6.8s)
+   MetaFD yee2     h=0.25 nm (12 beams): max|Δr|=7.25e-04 | max|Δφ|=9.65 mrad | ord0 Δφ=1.816 mrad (699.2s)
+   MetaFD Richardson (c4 0.5->0.25 nm):   max|Δr|=2.35e-04 | max|Δφ|=3.940 mrad | ord0 Δφ=0.017 mrad
+   MetaFD 3D Contact Hole ch128 (h=1nm):  |Δr00|=2.98e-03 | Δφ00=16.02 mrad | max|Δr|=2.98e-03 (288.1s)
+   Pupil32 (32 sunflower pts x s,p = 64 beams) Throughput:
+     Li-RCWA M=10       :  0.010s (  0.15 ms/beam) | max|Δr0|=1.05e-04 | max|Δφ0|=0.0987 mrad
+     Li-RCWA M=20       :  0.047s (  0.74 ms/beam) | max|Δr0|=1.43e-05 | max|Δφ0|=0.0144 mrad
+     Li-RCWA M=40       :  0.401s (  6.27 ms/beam) | max|Δr0|=1.93e-06 | max|Δφ0|=0.0021 mrad
+     Li-RCWA M=80       :  1.926s ( 30.10 ms/beam) | max|Δr0|=2.01e-07 | max|Δφ0|=0.0002 mrad
+     MetaFD c4 h=1.0    : 54.954s (858.66 ms/beam) | max|Δr0|=4.03e-03 | max|Δφ0|=9.3742 mrad
+     MetaFD c4 h=0.5    : 279.467s (4366.67 ms/beam) | max|Δr0|=1.29e-03 | max|Δφ0|=3.1432 mrad
+4. Anisotropic Tilted 40-Bilayer EUV Projection Mirror (4×4 Berreman vs NGSolve Tensor FEM):
+   AOI= 0.0°: Rs=0.70849 Rp=0.68956 |r_sp|=4.1591e-02 ret= +33.62 mrad | FEM max|ΔJ|=5.88e-08 Δret=0.0000 mrad
+   AOI= 6.0°: Rs=0.72510 Rp=0.70184 |r_sp|=3.6957e-02 ret= +21.74 mrad | FEM max|ΔJ|=5.49e-08 Δret=0.0000 mrad
+   AOI=12.0°: Rs=0.54866 Rp=0.42733 |r_sp|=2.8677e-02 ret=-112.26 mrad | FEM max|ΔJ|=4.03e-08 Δret=0.0000 mrad
+   AOI=20.0°: Rs=0.07321 Rp=0.03654 |r_sp|=2.5529e-02 ret= -82.09 mrad | FEM max|ΔJ|=1.35e-08 Δret=0.0000 mrad
+5. EUV & DUV Projection Mirror Lens Flare (MSFR Roughness & Full-Wave Corrugated Mirror):
+   6-Mirror System (σ_MSFR=0.15 nm @ 6°): EUV 13.5nm flare=10.93% vs DUV 193.3nm flare=0.0564% (205x ratio)
+   Corrugated Mirror (a=0.25nm, σ=0.177nm): Curved FEM TIS_TE=2.66360e-02 | Rayleigh-Rice=2.69052e-02 (diff 1.00%)
