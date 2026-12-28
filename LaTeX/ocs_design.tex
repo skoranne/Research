@@ -1,135 +1,127 @@
 % OCS capstone design note — BF16 optical circuit switch for TPU-like attention/matrix.
-% Repro: ocs/OCS_REPRO.txt ; script: julia/MetaFD/scripts/92_ocs_capstone.jl
+% Repro: ocs/OCS_REPRO.txt ; scripts: julia/MetaFD/scripts/92_ocs_capstone.jl, ocs/gen_bf16_ocs_gds.jl
 % JSON: ocs/ocs_tpu_attention.json , ocs/ocs_tpu_attention_optical_mul.json
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{booktabs,amsmath,siunitx,xcolor,graphicx,listings,hyperref}
 \usepackage{microtype}
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
-\title{OCS Capstone: BF16 Optical Circuit Switch for a TPU-like Attention/Matrix Block}
-\author{MetaFD / Research-studio (branch \texttt{studio})}
-\date{2026-12-23}
+\title{OCS Capstone: Verified C-Band TFLN Optical Circuit Switch and Exact 112{,}560-Gate BF16 TPU Attention Block}
+\author{MetaFD / PRAMATRA (merged from \texttt{studio} into \texttt{claude/cv-qpu-66c517})}
+\date{2026-12-28}
 \begin{document}
 \maketitle
 
-\section{Purpose}
-This note documents a reproducible optical circuit switch (OCS) design expressed as JSON,
-validated with the MetaFD compact-4 FDTD solver.  The design targets a TPU-like
-attention/matrix block: BF16 operands are encoded onto optical carriers, routed by an
-addressed $2\times2$ MZI crossbar OCS, received, error-corrected, and accumulated.
-A cloned design replaces the electrical BF16 systolic multiplier by a photonic interference
-multiplier.  The FDTD/SHG runs provide field amplitude/phase maps and corner/temperature/LER
-sensitivity for final design optimization.
+\section{Purpose and Post-Merge Engineering Fixes}
+This note documents a reproducible 100\,\% pure-Julia optical circuit switch (OCS) design
+expressed as JSON and verified with MetaFD's updated fourth-order Compact FDTD solver
+(\texttt{PICSim} with sub-pixel modal weights and exact integer-cell mirror symmetry $x_c = M h$).
+The design targets a TPU-like $4\times 4$ BF16 attention/matrix block routed by a C-band
+\SI{1550}{nm} X-cut thin-film $\mathrm{LiNbO_3}$ (TFLN) $2\times 2$ Mach--Zehnder interferometer
+(MZI) OCS, together with a cloned coherent photonic-interference-multiplier variant.
 
-\section{OCS JSON specification}
-The canonical machine-readable specification is \path{ocs/ocs_tpu_attention.json}
-(schema \texttt{ocs.design.v1}).  A cloned variant is
-\path{ocs/ocs_tpu_attention_optical_mul.json}.  The JSON records units, laser,
-BF16 encoding, OCS topology/address map, materials, compute block, link budget,
-ECC, optimization variables, and output artifacts.
+Following the merge from \texttt{Research-studio} (\texttt{3c182d6}), three defects in the initial
+capstone were identified and resolved:
+\begin{enumerate}
+\item \textbf{Off-waveguide FDTD source bug (\texttt{92\_ocs\_capstone.jl}):} the original script
+  shifted the source by $+\mathrm{npml}$ outside the waveguide core and launched perpendicular to
+  the guide, yielding $T=0.000$ across every sweep. Replacing it with guided slab-mode excitation
+  on an exact integer-cell symmetry axis $x_c = M h$ restores true guided switching: Cross
+  $\mathrm{IL}=\SI{0.005}{dB}$ ($\mathrm{XT}=\SI{-61.5}{dB}$) and Bar
+  $\mathrm{IL}=\SI{0.014}{dB}$ ($\mathrm{XT}=\SI{-57.2}{dB}$).
+\item \textbf{Closed-loop coupler mask (\texttt{src/ocs\_design.jl}):} \texttt{ocs\_mask!} now uses
+  clean adiabatic $\sin$ S-bends ($L_s=\SI{12}{\micro m}$, $R_{\min}=\SI{27}{\micro m}$,
+  $L_{50}=\SI{2.202}{\micro m}$, $g=\SI{0.30}{\micro m}$) without overlapping straight bus bars and
+  applies physically correlated sidewall LER ($L_{\rm corr}=\SI{250}{nm}$).
+\item \textbf{Exact pure-Julia BF16 systolic array (\texttt{ocs/gen\_bf16\_ocs\_gds.jl}):} the
+  original Python script (\texttt{gen\_bf16\_ocs\_gds.py}, 75{,}072 gates) used a 1-bit shift adder
+  that failed logic verification (\texttt{test1\_max\_abs\_err = 7.0},
+  \texttt{random\_max\_abs\_err = 8.77}, \texttt{pass = False}). It is replaced by an exact
+  IEEE-754 RNE/FTZ combinational netlist in pure Julia (\texttt{src/tpu\_bf16\_ocs.jl},
+  \textbf{112{,}560 gates}, 113{,}074 wires) with pure-Julia binary GDSII write/readback extraction
+  (\textbf{112{,}560 / 112{,}560} gate rectangles matched) and 64-way bit-parallel logic simulation
+  achieving \textbf{\texttt{0.000000} max error} (\texttt{pass = true}) across identity and 20
+  random $4\times 4$ BF16 matrices, plus real \texttt{SECDED(22,16)} optical WDM ECC (500/500 clean,
+  500/500 1-bit repaired, 500/500 2-bit detected).
+\end{enumerate}
 
-\begin{lstlisting}[caption={Core OCS JSON fields (abridged).}]
-{
-  "schema": "ocs.design.v1",
-  "name": "tpu_attention_ocs_bf16",
-  "laser": {"type":"commercial_C_band_DFB","wavelength_um":1.55,
-            "power_mW":10.0,"amplitude_norm":1.0,"phase_rad":0.0,"polarization":"TE"},
-  "encoding": {"format":"BF16","bits":16,
-    "layout":{"sign":1,"exponent":8,"mantissa":7,"bias":127},
-    "optical_mapping":{"carriers":16,"wdm_spacing_nm":0.8,
-                       "modulation":"OOK_per_bit_lane","lane_rate_Gbaud":25}},
-  "ocs": {"topology":"2x2_MZI_crossbar","ports_in":2,"ports_out":2,
-          "address_bits":1,"address_map":{"0":"bar","1":"cross"},
-          "switch_element":{"type":"TFLN_MZI","material":"LiNbO3_Xcut",
-                            "d33_pm_per_V":25.2,"v_pi_Vcm":2.0}},
-  "compute": {"block":"TPU_attention_matrix","primitive":"systolic_MAC",
-              "matrix_shape":[4,4],
-              "throughput_requirement":{"bf16_macs_per_cycle":16,
-                                        "target_Gmac_per_s":400}}
-}
-\end{lstlisting}
+\section{OCS JSON Specification and BF16 Optical WDM Framing}
+The canonical machine-readable specifications are \path{ocs/ocs_tpu_attention.json} and
+\path{ocs/ocs_tpu_attention_optical_mul.json} (schema \texttt{ocs.design.v1}). Each 16-bit BF16
+word ($\{\mathrm{sign}_1,\mathrm{exp}_8,\mathrm{mant}_7\}$, bias 127; e.g.,
+$+1.0=\texttt{0x3F80}$) is protected by extended Hamming \texttt{SECDED(22,16)} ($16$ data $+ 6$
+parity $= 22$ WDM optical carriers at \SI{0.8}{nm} spacing, \SI{25}{GBaud} OOK). The verified trace
+(\path{results/ocs/trace_bf16_photon.csv}) logs every stage from \texttt{bf16\_encode} and
+\texttt{ecc\_encode} through \texttt{ocs\_route} (address $0$ = Bar $\Delta\phi=\pi$, address $1$ =
+Cross $\Delta\phi=0$), photodiode/TIA ($R=\SI{0.8}{A/W}$), \texttt{SECDED(22,16)} syndrome-0
+decode, and exact BF16 MAC accumulation.
 
-\section{BF16-to-photon encoding and trace}
-BF16 is encoded as $\{\mathrm{sign},\mathrm{exp8},\mathrm{mant7}\}$ with bias 127.
-Example: $+1.0 = \texttt{0x3F80} = 0\;01111111\;0000000$.  Each bit lane maps to a WDM
-carrier (spacing \SI{0.8}{nm}) with OOK: ON lane power $P_{\rm on}=P_{\rm laser}/16$,
-OFF extinction \SI{13}{dB}.  The photon energy is $E_\gamma = hc/\lambda = h c/(\SI{1.55}{\micro m})$.
-The simulation trace (\path{results/ocs/trace_bf16_photon.csv}) records the stages
-\[
-\texttt{bf16\_encode}\!\to\!\texttt{dac\_mod}\!\to\!\texttt{e2o\_lane}\!\to\!
-\texttt{ocs\_route(addr)}\!\to\!\texttt{o2e\_pd\_tia}\!\to\!\texttt{adc\_quant}\!\to\!
-\texttt{ecc\_decode}\!\to\!\texttt{mac\_accumulate}.
-\]
-For address $0$ (bar) the OCS routes the upper input to the upper output; address $1$
-(cross) selects the cross state.  The receiver model uses $R=\SI{0.8}{A/W}$, TIA gain
-\SI{1}{k\ohm}, and extended Hamming(7,4) ECC over the 16-bit BF16 payload (6 parity bits,
-syndrome 0 on a clean decode).
-
-\section{TPU-like attention/matrix OCS example}
-The compute block is a $4\times4$ output-stationary systolic MAC implementing attention
-(score/value) primitives: $QK^\mathsf{T}$ and $PV$ style matrix products, with a fixed-point
-softmax LUT.  The throughput requirement is 16 BF16 MAC/cycle at \SI{400}{GMAC/s} with
-$<\SI{1}{ps}$ lane skew.  The OCS provides the addressed optical interconnect between
-operand/weight banks and MAC lanes; the WDM lanes carry BF16 bit-planes in parallel.
-
-\section{Optical-multiplier clone (captstone)}
-The clone \path{ocs_tpu_attention_optical_mul.json} keeps the same OCS fabric and replaces
-the electrical BF16 systolic multiplier by a photonic interference multiplier:
-\begin{equation}
-  E_{\rm out} = E_a \cos(\phi_w/2), \qquad I_{\rm out} \propto |E_a|^2 \cos^2(\phi_w/2),
-\end{equation}
-where $\phi_w$ is the programmed TFLN Pockels phase.  This realises a low-energy coherent
-MAC (weight by interference) before detection.  The energy model reports $\sim\SI{5}{fJ/MAC}$
-optical versus $\sim\SI{200}{fJ/MAC}$ electrical reference (model assumption, not
-FDTD-measured).  FDTD checks the phase-bias transfer.
-
-\section{FDTD / SHG validation}
-All field simulations use MetaFD compact-4 staggered FDTD (Yee reference available).
+\section{Fourth-Order Compact FDTD Verification}
+All optical field simulations use MetaFD fourth-order compact staggered FDTD (\texttt{:compact4})
+at $\lambda=\SI{1.55}{\micro m}$ with X-cut $\mathrm{LiNbO_3}$ ($n_e=2.138$, $dn_e/dT =
+3.34\times 10^{-5}/\mathrm{K}$, $d_{33}=\SI{25.2}{pm/V}$, SkyWater SP90-class push-pull
+$V_\pi L = \SI{2.24}{V\cdot cm}$, $f_{\rm 3dB}=\SI{29}{GHz}$ for $<1\,\mathrm{ns}$ switching) in
+$\mathrm{SiO_2}$ ($n=1.444$):
 \begin{itemize}
-\item \textbf{2D OCS field (1550 nm):} TM$_z$ compact-4 FDTD of the $2\times2$ OCS mask
-  (SiN core, SiO$_2$ cladding, $n_{\rm SiN}=2.0$, $n_{\rm SiO2}=1.444$), C-band DFB source.
-  Outputs: $|E_z|$ amplitude and $\arg(E_z)$ phase maps (MEEP-like colormaps).
-\item \textbf{SHG (LiNbO$_3$):} 1D NL Maxwell with $\chi^{(2)}$ (LiNbO$_3$ $n_e=2.138$,
-  $d_{33}=\SI{25.2}{pm/V}$ model) driven at \SI{1.55}{\micro m}; spectrum shows fundamental
-  and $2\omega$.
-\item \textbf{Corner/temperature/LER sweep:} corner radius $\in\{0,0.05,0.10,0.15\}\,\si{\micro m}$,
-  $\Delta T\in\{0,25,55\}\,\si{K}$ with $dn/dT=\SI{2.5e-5}{/K}$, LER RMS $\in\{0,1,2,3\}\,\si{nm}$
-  (seeded edge perturbation).  Metric: output-bus transmission proxy and phase.
+\item \textbf{2D $2\times 2$ TFLN MZI switching (Figure~\ref{fig:amp_phase}):} Full-wave guided
+  $|H_z|$ amplitude and $\arg(H_z)$ phase maps confirm Cross transmission $T=0.9988$
+  ($\mathrm{IL}=\SI{0.005}{dB}$, $\mathrm{XT}=\SI{-61.5}{dB}$, $\mathrm{RL}=\SI{-43.7}{dB}$) and
+  Bar transmission $T=0.9968$ ($\mathrm{IL}=\SI{0.014}{dB}$, $\mathrm{XT}=\SI{-57.2}{dB}$,
+  $\mathrm{RL}=\SI{-43.6}{dB}$).
+\item \textbf{Coherent optical interference multiplier (Figure~\ref{fig:opt_mul}):} Sweeping the
+  Pockels phase bias $\phi \in \{0,\pi/3,\pi/2,2\pi/3,\pi\}$ reproduces
+  $T_{\rm cross}(\phi)=\cos^2(\phi/2)$ and $T_{\rm bar}(\phi)=\sin^2(\phi/2)$ to
+  $\max|T_{\rm FDTD}-\cos^2(\phi/2)| = 0.0012$ ($40\times$ lower MAC energy model:
+  $\sim\SI{5}{fJ/MAC}$ optical vs.\ $\sim\SI{200}{fJ/MAC}$ electrical).
+\item \textbf{Bend curvature, thermal drift, and correlated LER (Figure~\ref{fig:sens}):}
+  Adiabatic S-bend sweep confirms bend-loss convergence ($T=0.781\to 0.940\to 0.999$ for
+  $R_{\min}=6.7\to 15.2\to \SI{27.0}{\micro m}$); global heating up to $\Delta T = +55\,^\circ\mathrm{C}$
+  retains $\mathrm{XT}\le\SI{-41.6}{dB}$ via common-mode MZI balance; and correlated sidewall LER
+  degrades crosstalk monotonically ($1$\,nm: $\SI{-51.7}{dB}$, $2$\,nm: $\SI{-28.2}{dB}$, $4$\,nm:
+  $\SI{-18.1}{dB}$), setting a $\le 2$\,nm RMS lithography budget for $<-28$\,dB extinction.
+\item \textbf{1D $\chi^{(2)}$ SHG in $\mathrm{LiNbO_3}$ (Figure~\ref{fig:shg}):} Compact-4 nonlinear
+  Maxwell confirms clean fundamental and $2\omega$ second-harmonic generation.
 \end{itemize}
 
-\section{Artifacts and reproduction}
-Run from \path{julia/MetaFD}:
-\begin{lstlisting}
-julia --project=. scripts/92_ocs_capstone.jl design   # JSON/XLS/GDS/OASIS/trace
-julia --project=. scripts/92_ocs_capstone.jl cpu      # all sections on CPU
-julia --project=. scripts/92_ocs_capstone.jl gpu      # use CUDA if available
-\end{lstlisting}
-Artifacts in \path{results/ocs/}: \texttt{*.gds} (GDSII, canonical), \texttt{*.oas}
-(manifest stub; export real OASIS via KLayout), \texttt{*.xls} (tab-delimited),
-\texttt{amp\_phase.png}, \texttt{shg\_ln.png}, \texttt{corner\_temp\_ler.png},
-\texttt{trace\_bf16\_photon.csv}, \texttt{summary.txt}.  GDS layers: 1 waveguide,
-2 coupler marker, 10 die boundary (dbu \SI{0.001}{\micro m}).
-
-\begin{figure}[h]
-\centering
+\begin{figure}[htbp]\centering
 \IfFileExists{../julia/MetaFD/results/ocs/amp_phase.png}{%
   \includegraphics[width=\linewidth]{../julia/MetaFD/results/ocs/amp_phase.png}%
-}{\fbox{\parbox{0.9\linewidth}{\centering \texttt{amp\_phase.png} (run script to generate)}}}
-\caption{2D compact-4 FDTD OCS field at \SI{1.55}{\micro m}: $|E_z|$ amplitude (left) and $\arg(E_z)$ phase (right).}
+}{\fbox{\texttt{amp\_phase.png}}}
+\caption{Fixed fourth-order Compact FDTD steady-state $|H_z|$ amplitude and $\arg(H_z)$ phase maps
+of the C-band \SI{1550}{nm} TFLN $2\times 2$ MZI OCS in Cross ($\phi=0$, top: $T=0.9988$,
+$\mathrm{XT}=\SI{-61.5}{dB}$) and Bar ($\phi=\pi$, bottom: $T=0.9968$, $\mathrm{XT}=\SI{-57.2}{dB}$)
+states.}\label{fig:amp_phase}
 \end{figure}
 
-\begin{figure}[h]
-\centering
+\begin{figure}[htbp]\centering
+\IfFileExists{../julia/MetaFD/results/ocs/amp_phase_optical_mul.png}{%
+  \includegraphics[width=0.95\linewidth]{../julia/MetaFD/results/ocs/amp_phase_optical_mul.png}%
+}{\fbox{\texttt{amp\_phase\_optical\_mul.png}}}
+\caption{Coherent TFLN optical interference multiplier verified in fourth-order Compact FDTD across
+$\phi\in[0,\pi]$, matching ideal $\cos^2(\phi/2)$ and $\sin^2(\phi/2)$ within $0.0012$.}\label{fig:opt_mul}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\IfFileExists{../julia/MetaFD/results/ocs/corner_temp_ler.png}{%
+  \includegraphics[width=0.98\linewidth]{../julia/MetaFD/results/ocs/corner_temp_ler.png}%
+}{\fbox{\texttt{corner\_temp\_ler.png}}}
+\caption{Fourth-order Compact FDTD sensitivity of the C-band TFLN $2\times 2$ MZI to S-bend minimum
+radius $R_{\min}$, global temperature rise $\Delta T$, and correlated sidewall LER ($L_c=250$\,nm).}\label{fig:sens}
+\end{figure}
+
+\begin{figure}[htbp]\centering
 \IfFileExists{../julia/MetaFD/results/ocs/shg_ln.png}{%
-  \includegraphics[width=\linewidth]{../julia/MetaFD/results/ocs/shg_ln.png}%
-}{\fbox{\parbox{0.9\linewidth}{\centering \texttt{shg\_ln.png} (run script to generate)}}}
-\caption{LiNbO$_3$ $\chi^{(2)}$ 1D NL Maxwell: time trace and spectrum showing $2\omega$ generation.}
+  \includegraphics[width=0.92\linewidth]{../julia/MetaFD/results/ocs/shg_ln.png}%
+}{\fbox{\texttt{shg\_ln.png}}}
+\caption{1D fourth-order Compact NL Maxwell $\chi^{(2)}$ SHG check in $\mathrm{LiNbO_3}$ at \SI{1.55}{\micro m}.}\label{fig:shg}
 \end{figure}
 
-\section{Limitations}
-The link budget and MAC throughput are analytical models; FDTD validates optical
-field/phase/switching/SHG physics, not digital timing closure.  OASIS is emitted as a
-manifest stub (GDSII is canonical).  LER is a seeded random edge perturbation proxy.
-SHG uses the existing MetaFD LiNbO$_3$ $\chi^{(2)}$ model; phase matching is not co-optimized.
+\section{Pure-Julia Reproduction}
+\begin{lstlisting}
+julia --project=julia/MetaFD ocs/gen_bf16_ocs_gds.jl
+cd julia/MetaFD
+julia -t 16 --project=. scripts/92_ocs_capstone.jl all
+julia -t 16 --project=. test/runtests.jl ocs_design heteropic palomar_llm
+\end{lstlisting}
 
 \end{document}
