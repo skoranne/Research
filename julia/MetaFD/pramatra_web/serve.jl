@@ -13,6 +13,7 @@ const METAFD_ROOT = normpath(joinpath(PW_ROOT, ".."))
 const REPO_ROOT   = normpath(joinpath(METAFD_ROOT, "..", ".."))
 const STATIC_DIR  = joinpath(PW_ROOT, "static")
 const ASSETS_DIR  = joinpath(REPO_ROOT, "web", "pramatra")
+const STUDIO_OUT_DIR = joinpath(REPO_ROOT, "pramatra_asic", "out", "studio")
 
 using HTTP, JSON, Random, Dates, Printf
 
@@ -35,6 +36,7 @@ const MIME_MAP = Dict(
     ".txt"  => "text/plain; charset=utf-8",
     ".tsv"  => "text/tab-separated-values; charset=utf-8",
     ".pdf"  => "application/pdf",
+    ".gds"  => "application/octet-stream",
 )
 
 const SEC_HEADERS = [
@@ -108,6 +110,13 @@ function handle_request(req::HTTP.Request)
             end
         end
 
+        # Safe basename-only downloads of generated GDSII & Project JSON from pramatra_asic/out/studio
+        if req.method == "GET" && startswith(path, "/api/pramatra/studio-file/")
+            fname = basename(path[length("/api/pramatra/studio-file/")+1:end])
+            (isempty(fname) || occursin("..", fname)) && return make_resp(400, "invalid filename", "text/plain")
+            return serve_from_dir(STUDIO_OUT_DIR, fname)
+        end
+
         # API routes (session-token protected like MetaFD Studio / JuliaXLS)
         if !isempty(TOKEN[]) && HTTP.header(req, "X-PW-Token") != TOKEN[]
             throw(PramatraEngine.ApiError(403, "missing or stale session token (reload the page)"))
@@ -122,7 +131,10 @@ function handle_request(req::HTTP.Request)
                 "pid" => getpid(),
                 "routes" => ["GET /api/info", "GET /api/pramatra/arch", "GET /api/pramatra/audit",
                              "GET /api/pramatra/examples", "GET /api/pramatra/scaleout",
-                             "POST /api/pramatra/scaleout", "POST /api/pramatra/compile", "POST /api/pramatra/qec"]
+                             "POST /api/pramatra/scaleout", "POST /api/pramatra/pgnq",
+                             "GET /api/pramatra/flow/presets", "POST /api/pramatra/flow/compile",
+                             "POST /api/pramatra/asic/build", "POST /api/pramatra/asic/reprogram",
+                             "POST /api/pramatra/compile", "POST /api/pramatra/qec"]
             ))
         elseif req.method == "GET" && path == "/api/pramatra/arch"
             return json_resp(get_arch_cached())
@@ -139,6 +151,24 @@ function handle_request(req::HTTP.Request)
             length(req.body) <= MAX_REQ_BYTES || throw(PramatraEngine.ApiError(413, "request too large"))
             body = isempty(req.body) ? Dict{String,Any}() : JSON.parse(String(req.body))
             return json_resp(PramatraEngine.pramatra_scaleout_fabric(body))
+        elseif req.method == "POST" && path == "/api/pramatra/pgnq"
+            length(req.body) <= MAX_REQ_BYTES || throw(PramatraEngine.ApiError(413, "request too large"))
+            body = isempty(req.body) ? Dict{String,Any}() : JSON.parse(String(req.body))
+            return json_resp(PramatraEngine.pramatra_pg_nq_custom(body))
+        elseif req.method == "GET" && path == "/api/pramatra/flow/presets"
+            return json_resp(PramatraEngine.pramatra_flow_presets())
+        elseif req.method == "POST" && path == "/api/pramatra/flow/compile"
+            length(req.body) <= MAX_REQ_BYTES || throw(PramatraEngine.ApiError(413, "request too large"))
+            body = isempty(req.body) ? Dict{String,Any}() : JSON.parse(String(req.body))
+            return json_resp(PramatraEngine.pramatra_flow_compile(body))
+        elseif req.method == "POST" && path == "/api/pramatra/asic/build"
+            length(req.body) <= MAX_REQ_BYTES || throw(PramatraEngine.ApiError(413, "request too large"))
+            body = isempty(req.body) ? Dict{String,Any}() : JSON.parse(String(req.body))
+            return json_resp(PramatraEngine.pramatra_asic_build(body))
+        elseif req.method == "POST" && path == "/api/pramatra/asic/reprogram"
+            length(req.body) <= MAX_REQ_BYTES || throw(PramatraEngine.ApiError(413, "request too large"))
+            body = isempty(req.body) ? Dict{String,Any}() : JSON.parse(String(req.body))
+            return json_resp(PramatraEngine.pramatra_asic_reprogram(body))
         elseif req.method == "POST" && path == "/api/pramatra/compile"
             length(req.body) <= MAX_REQ_BYTES || throw(PramatraEngine.ApiError(413, "request too large"))
             body = isempty(req.body) ? Dict{String,Any}() : JSON.parse(String(req.body))
@@ -176,7 +206,10 @@ function warmup!()
             "scale_mode" => "cluster_64", "topology" => "dk_pgocs", "optimize" => true, "fusion" => "direct50", "shots" => 16
         ))
         PramatraEngine.pramatra_qec_round(Dict("code" => "steane713", "fault_type" => "X", "fault_data_idx" => 3))
-        println("PRAMATRA 4x4 & 64Q Scale-Out Web Studio: warmup complete (all compilers, audit & Torus/DK-OCS precompiled)")
+        PramatraEngine.pramatra_flow_presets()
+        PramatraEngine.pramatra_pg_nq_custom(Dict("mode" => "pg_hyp", "n_dim" => 3, "q" => 4, "src" => 0, "dst" => 17))
+        PramatraEngine.pramatra_flow_compile(Dict("flow_code" => Main.QPUFlowAlgebra.FLOW_PRESETS[1]["flow_code"]))
+        println("PRAMATRA 4x4, 64Q, PG(n,q) & FlowAlgebra/CAD Web Studio: warmup complete")
         flush(stdout)
     catch e
         @warn "PRAMATRA warmup warning" exception = (e, catch_backtrace())

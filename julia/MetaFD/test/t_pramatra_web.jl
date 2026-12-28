@@ -161,4 +161,117 @@ using .PramatraEngine
         @test any(r -> r["id"] == "dk_pg16x2" && r["chiplets"] == 546 && r["phys_sites"] == 8736 && r["logical_d12"] >= 256, sc0["catalog"])
         @test any(r -> r["id"] == "torus_4d_4x4x4x4" && r["chiplets"] == 256 && r["diameter_hops"] == 8, sc0["catalog"])
     end
+
+    @testset "9. User-Configurable Higher-Dimensional PG(n,q) & Hierarchical PG(2,q1)xPG(2,q2)" begin
+        p34 = PramatraEngine.pramatra_pg_nq_custom(Dict("mode" => "pg_hyp", "n_dim" => 3, "q" => 4, "src" => 0, "dst" => 17))
+        @test p34["ok"] === true
+        @test p34["chiplets"] == 85 && p34["hub_radix"] == 21 && p34["redundancy_lambda"] == 5
+        @test p34["singer_verified"] === true
+        @test length(p34["shared_hubs"]) == 5
+
+        p38_lin = PramatraEngine.pramatra_pg_nq_custom(Dict("mode" => "pg_line", "n_dim" => 3, "q" => 8, "src" => 0, "dst" => 29))
+        @test p38_lin["chiplets"] == 585 && p38_lin["hub_radix"] == 9 && p38_lin["redundancy_lambda"] == 1
+        @test p38_lin["il_dB"] < 2.4
+
+        p42 = PramatraEngine.pramatra_pg_nq_custom(Dict("mode" => "pg_hyp", "n_dim" => 4, "q" => 2, "src" => 0, "dst" => 9))
+        @test p42["chiplets"] == 31 && p42["hub_radix"] == 15 && p42["redundancy_lambda"] == 7
+        @test p42["singer_verified"] === true
+
+        h44 = PramatraEngine.pramatra_pg_nq_custom(Dict("mode" => "hier_pg2", "q1" => 4, "q2" => 4, "src" => 0, "dst" => 45))
+        @test h44["chiplets"] == 441 && h44["phys_sites"] == 7056 && h44["logical_d12"] == 288
+        @test h44["hub_radix"] == 5 && h44["il_dB"] < 1.5
+
+        h34 = PramatraEngine.pramatra_pg_nq_custom(Dict("mode" => "hier_pg3_pg2", "q1" => 3, "q2" => 4, "src" => 0, "dst" => 55))
+        @test h34["chiplets"] == 40 * 21 && h34["redundancy_lambda"] == 4
+    end
+
+    @testset "10. Quantum FlowAlgebra (JuliaXLS APL), Error Inflation & Shor PG(2,q1)xPG(2,q2) Feasibility" begin
+        pr = PramatraEngine.pramatra_flow_presets()
+        @test pr["ok"] === true && length(pr["presets"]) >= 7
+        # Shor feasibility study checks (with certified AQFT Cyclotomic Dictionary b*!)
+        sbb = pr["shor_study"]["bicycle"]
+        r2048_real = only(filter(r -> r["n_bits"] == 2048 && r["regime_id"] == "realistic_3sig", sbb))
+        r2048_raw  = only(filter(r -> r["n_bits"] == 2048 && r["regime_id"] == "pessimistic_raw", sbb))
+        @test r2048_real["feasible"] === true && r2048_real["aqft_cphase_saved_pct"] > 99.0 && r2048_real["d_required"] == 59
+        @test r2048_real["aqft_dict"] == "G_19" && r2048_real["aqft_delta_cert"] <= 0.05
+        @test r2048_raw["feasible"] === false && occursin("ABOVE THRESHOLD", r2048_raw["verdict"])
+
+        # Exact AQFT Cyclotomic Dictionary theorem checks (koranne2026aqft: Prop. 4, Prop. 5, Thm. 3.3, Thm. 4.x!)
+        FA = Main.QPUFlowAlgebra
+        d42 = FA.aqft_cyclotomic_dict(4, 2)
+        @test d42["delta_exact"] === true && isapprox(d42["delta_val"], 2 * sin(5π / 16); atol = 1e-12)
+        @test d42["dict_entries"] == 4 && d42["exact_clifford_t"] === true && d42["fits_16bit_dac"] === true
+        d52 = FA.aqft_cyclotomic_dict(5, 2)
+        @test d52["delta_exact"] === true && occursin("Stage 2", d52["algebraic_stage"])
+        d72 = FA.aqft_cyclotomic_dict(7, 2)
+        @test occursin("S_8", d72["algebraic_stage"])
+        d84 = FA.aqft_cyclotomic_dict(8, 4)
+        @test d84["k_kept"] == 18 && d84["k_full"] == 28 && d84["dict_entries"] == 16 && d84["delta_exact"] === true && d84["fits_dict256"] === true
+
+        # Compile AQFT vs Exact QFT from FlowAlgebra APL and verify ↑(3) + ⌷(G_4) pruning
+        c_aqft = PramatraEngine.pramatra_flow_compile(Dict("flow_code" => pr["presets"][3]["flow_code"], "p_phys" => 0.0025))
+        c_qft  = PramatraEngine.pramatra_flow_compile(Dict("flow_code" => pr["presets"][4]["flow_code"], "p_phys" => 0.0025))
+        @test c_aqft["flow"]["n_cphase"] == 18 && c_qft["flow"]["n_cphase"] == 28
+        @test "↑" in c_aqft["flow"]["apl_ops_used"] && "⍉" in c_aqft["flow"]["apl_ops_used"] && "⌷" in c_aqft["flow"]["apl_ops_used"]
+        @test c_aqft["flow"]["cyclotomic_dict"]["dict_symbol"] == "G_4"
+        @test c_aqft["scaleout"]["feasible"] === true && c_aqft["scaleout"]["d_required"] >= 11
+
+        # Verify above-threshold error rate triggers honest infeasible inflation verdict
+        c_bad = PramatraEngine.pramatra_flow_compile(Dict("flow_code" => pr["presets"][1]["flow_code"], "p_phys" => 0.0110))
+        @test c_bad["scaleout"]["feasible"] === false
+
+        # Verify compiled Shor-15 FlowAlgebra QASM runs cleanly through the live 4x4 PRAMATRA compiler!
+        c_shor = PramatraEngine.pramatra_flow_compile(Dict("flow_code" => pr["presets"][1]["flow_code"], "p_phys" => 0.0025))
+        run_shor = PramatraEngine.pramatra_compile_and_run(Dict(
+            "qasm" => c_shor["flow"]["qasm"], "scale_mode" => "native_4x4",
+            "topology" => "pgocs", "optimize" => true, "fusion" => "direct50", "shots" => 32
+        ))
+        @test run_shor["ok"] === true && run_shor["stage5_pic_control"]["replay_ok"] === true
+    end
+
+    @testset "11. 7-Stage QPU Bitstream, Project JSON, Real GDSII CAD & Zero-Mask Reprogramming" begin
+        pr = PramatraEngine.pramatra_flow_presets()
+        built = PramatraEngine.pramatra_asic_build(Dict(
+            "flow_code" => pr["presets"][1]["flow_code"],
+            "p_phys" => 0.0025, "fabric_mode" => "hier_pg2", "q1" => 4, "q2" => 4
+        ))
+        @test built["ok"] === true
+        cad = built["cad"]
+        @test cad["readback_verified"] === true
+        @test cad["gds_header_hex"] == "000600020258"
+        @test cad["polygon_count"] > 500 && cad["drc_violations"] == 0 && cad["lvs_violations"] == 0
+        @test cad["qrng_removed"] === true
+        @test isfile(cad["gds_path"]) && isfile(cad["project_json_path"])
+
+        # Verify all 7 mandatory industrial preface & execution stages exist in exact order!
+        stage_codes = [st["code"] for st in built["bitstream"]["stages"]]
+        @test stage_codes == [
+            "01_SELF_TEST", "02_CALIBRATION", "03_ERROR_CONTROL_MITIGATION",
+            "04_CHECKPOINT", "05_REUSABLE_COMPONENT_SPLICING",
+            "06_EXECUTION", "07_READOUT_ERROR_CORRECTION"
+        ]
+
+        # Reprogram the EXACT SAME fabricated GDSII ASIC with AQFT-8, QFT-8, and GROVER-4 -> 0 mask changes!
+        for idx in (3, 4, 5)
+            rp = PramatraEngine.pramatra_asic_reprogram(Dict(
+                "asic_template_id" => cad["asic_template_id"],
+                "new_flow_code" => pr["presets"][idx]["flow_code"],
+                "p_phys" => 0.0025
+            ))
+            @test rp["ok"] === true
+            @test rp["mask_unchanged"] === true
+            @test rp["mask_layers_changed"] == 0
+            @test rp["mask_sha256_before"] == rp["mask_sha256_after"]
+            @test rp["bitstream_reloaded"] === true
+            @test rp["reprogrammed_planes"]["1_tori_ocs_mzi_changed"] > 0
+        end
+    end
+
+    @testset "12. Web UI Zero-QRNG Hygiene Check" begin
+        web_static = normpath(joinpath(@__DIR__, "..", "pramatra_web", "static"))
+        for fname in ("index.html", "app.js", "flow_asic_ui.js", "animator.js", "scaleout_anim.js")
+            txt = read(joinpath(web_static, fname), String)
+            @test !occursin("QRNG", uppercase(txt))
+        end
+    end
 end

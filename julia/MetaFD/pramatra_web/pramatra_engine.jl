@@ -36,7 +36,8 @@ function init_modules!()
     # Order matters: qc_qasm -> qpu22 -> oneway -> qpuclock -> qpuclock_qasm -> qpuopt -> qpu44 -> pgocs -> ocs_cad -> qpuqec
     _load_once(joinpath(GUI_SERVER, "qc_qasm.jl"))
     for f in ("qpu22.jl", "oneway.jl", "qpuclock.jl", "qpuclock_qasm.jl",
-              "qpuopt.jl", "qpu44.jl", "pgocs.jl", "ocs_cad.jl", "qpuqec.jl")
+              "qpuopt.jl", "qpu44.jl", "pgocs.jl", "ocs_cad.jl", "qpuqec.jl",
+              "qpu_flow_algebra.jl", "qpu_reprog_cad.jl")
         _load_once(joinpath(SRC_DIR, f))
     end
     nothing
@@ -1279,8 +1280,139 @@ function pramatra_arch_data()
     )
 end
 
-# Load all MetaFD PRAMATRA modules at top-level world age, then include scale-out / audit engine
+# Load all MetaFD PRAMATRA modules at top-level world age, then include scale-out / audit / FlowAlgebra-CAD endpoints
 init_modules!()
 include(joinpath(@__DIR__, "scaleout_engine.jl"))
+
+# ------------------------------------------------------------------ FlowAlgebra (APL), PG(n,q) & Reprogrammable PIC ASIC CAD API
+const STUDIO_ASIC_CACHE = Dict{String,Dict{String,Any}}()
+const LAST_ASIC_ID = Ref("")
+const SHOR_STUDY_CACHE = Ref{Any}(nothing)
+
+function _get_shor_study()
+    if SHOR_STUDY_CACHE[] === nothing
+        FA = Main.QPUFlowAlgebra
+        SHOR_STUDY_CACHE[] = Dict(
+            "bicycle" => FA.shor_pg_feasibility_study(; bit_sizes = [4, 5, 16, 64, 128, 256, 512, 1024, 2048],
+                                                      regimes = ["target_ft", "realistic_3sig", "pessimistic_trim", "pessimistic_raw"],
+                                                      code_family = "bicycle_qldpc"),
+            "surface" => FA.shor_pg_feasibility_study(; bit_sizes = [16, 128, 2048],
+                                                      regimes = ["realistic_3sig", "pessimistic_trim", "pessimistic_raw"],
+                                                      code_family = "surface"),
+        )
+    end
+    SHOR_STUDY_CACHE[]
+end
+
+function pramatra_flow_presets()
+    FA = Main.QPUFlowAlgebra
+    Dict(
+        "ok" => true,
+        "presets" => FA.FLOW_PRESETS,
+        "error_regimes" => [Dict("id" => r.id, "label" => r.label, "p_2q" => r.p_2q, "p_seam" => r.p_seam,
+                                 "il_mzi_dB" => r.il_mzi_dB, "xt_mzi_dB" => r.xt_mzi_dB) for r in FA.ERROR_REGIMES],
+        "shor_study" => _get_shor_study(),
+    )
+end
+
+function pramatra_pg_nq_custom(req::AbstractDict = Dict{String,Any}())
+    FA = Main.QPUFlowAlgebra
+    mode   = string(get(req, "mode", "pg_hyp"))
+    n_dim  = _to_int(get(req, "n_dim", 3), 3)
+    q      = _to_int(get(req, "q", 4), 4)
+    q1     = _to_int(get(req, "q1", 4), 4)
+    q2     = _to_int(get(req, "q2", 4), 4)
+    src    = _to_int(get(req, "src", 0), 0)
+    dst    = _to_int(get(req, "dst", 11), 11)
+    regime = string(get(req, "regime_id", "realistic_3sig"))
+    FA.pg_nq_design(; mode = mode, n_dim = n_dim, q = q, q1 = q1, q2 = q2, src = src, dst = dst, regime_id = regime)
+end
+
+function pramatra_flow_compile(req::AbstractDict)
+    FA  = Main.QPUFlowAlgebra
+    CAD = Main.QPUReprogCAD
+    src = string(get(req, "flow_code", FA.FLOW_PRESETS[1]["flow_code"]))
+    p_phys_v = get(req, "p_phys", 0.0025)
+    p_phys = p_phys_v isa Number ? Float64(p_phys_v) : something(tryparse(Float64, string(p_phys_v)), 0.0025)
+    p_phys = clamp(p_phys, 0.0001, 0.025)
+    code_family = string(get(req, "code_family", "bicycle_qldpc"))
+    override_bits   = _to_int(get(req, "override_bits", 0), 0)
+    override_aqft_k = _to_int(get(req, "override_aqft_k", -1), -1)
+    fabric_mode = string(get(req, "fabric_mode", "auto"))
+
+    fp = FA.compile_flow_program(src; override_bits = override_bits, override_aqft_k = override_aqft_k)
+    sc = FA.error_aware_scaleout(n_logical = fp.n_logical, n_t_gates = fp.n_t_gates,
+                                 depth_cycles = fp.depth_est, p_phys = p_phys,
+                                 code_family = code_family)
+
+    reg_id = string(get(sc, "regime_id", "realistic_3sig"))
+    fab = if fabric_mode == "auto"
+        q1_a = max(2, Int(get(sc, "q1", 4)))
+        q2_a = max(2, Int(get(sc, "q2", 4)))
+        # Cap visual interactive plane order at 16 for responsive canvas rendering while keeping exact metrics in scaleout!
+        FA.pg_nq_design(mode = "hier_pg2", q1 = min(q1_a, 16), q2 = min(q2_a, 16), src = 0, dst = 13, regime_id = reg_id)
+    else
+        FA.pg_nq_design(
+            mode = fabric_mode,
+            n_dim = _to_int(get(req, "n_dim", 3), 3),
+            q = _to_int(get(req, "q", 4), 4),
+            q1 = _to_int(get(req, "q1", max(2, Int(get(sc, "q1", 4)))), 4),
+            q2 = _to_int(get(req, "q2", max(2, Int(get(sc, "q2", 4)))), 4),
+            src = _to_int(get(req, "src", 0), 0),
+            dst = _to_int(get(req, "dst", 13), 13),
+            regime_id = reg_id
+        )
+    end
+
+    bs = CAD.compile_qpu_bitstream(fp, sc, fab; p_phys = p_phys, asic_template_id = LAST_ASIC_ID[])
+    proj = CAD.build_project_json(fp, sc, fab, bs)
+
+    Dict(
+        "ok" => true,
+        "flow" => proj["flow_algebra"],
+        "scaleout" => sc,
+        "fabric" => fab,
+        "bitstream" => bs,
+        "project" => proj,
+    )
+end
+
+function pramatra_asic_build(req::AbstractDict)
+    CAD = Main.QPUReprogCAD
+    comp = pramatra_flow_compile(req)
+    proj = comp["project"]
+    cad  = CAD.build_reprogrammable_pic_asic(proj)
+    tid  = cad["asic_template_id"]
+    STUDIO_ASIC_CACHE[tid] = cad
+    LAST_ASIC_ID[] = tid
+    Dict(
+        "ok" => true,
+        "cad" => cad,
+        "flow" => comp["flow"],
+        "scaleout" => comp["scaleout"],
+        "fabric" => comp["fabric"],
+        "bitstream" => comp["bitstream"],
+        "project" => proj,
+        "gds_download_url" => "/api/pramatra/studio-file/" * cad["gds_filename"],
+        "project_download_url" => "/api/pramatra/studio-file/" * cad["project_json_filename"],
+    )
+end
+
+function pramatra_asic_reprogram(req::AbstractDict)
+    CAD = Main.QPUReprogCAD
+    FA  = Main.QPUFlowAlgebra
+    tid = string(get(req, "asic_template_id", LAST_ASIC_ID[]))
+    if !haskey(STUDIO_ASIC_CACHE, tid)
+        # Auto-build baseline Shor ASIC if user hits reprogram directly!
+        res0 = pramatra_asic_build(Dict("flow_code" => FA.FLOW_PRESETS[1]["flow_code"], "fabric_mode" => "hier_pg2", "q1" => 4, "q2" => 4))
+        tid = res0["cad"]["asic_template_id"]
+    end
+    asic = STUDIO_ASIC_CACHE[tid]
+    new_code = string(get(req, "new_flow_code", FA.FLOW_PRESETS[3]["flow_code"]))
+    p_phys_v = get(req, "p_phys", 0.0025)
+    p_phys = p_phys_v isa Number ? Float64(p_phys_v) : something(tryparse(Float64, string(p_phys_v)), 0.0025)
+    code_family = string(get(req, "code_family", "bicycle_qldpc"))
+    CAD.reprogram_pic_asic(asic, new_code; p_phys = clamp(p_phys, 0.0001, 0.025), code_family = code_family)
+end
 
 end # module PramatraEngine

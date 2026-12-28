@@ -1,6 +1,7 @@
 // PRAMATRA 4x4 -> 64Q -> PG(2,q) Photonic QPU Web Studio — Frontend Controller
 import { PramatraAnimator } from './animator.js';
 import { ScaleOutAnimator } from './scaleout_anim.js';
+import { initFlowAsicStudio } from './flow_asic_ui.js';
 
 const TOKEN = document.querySelector('meta[name=pw-token]')?.content || '';
 const $ = (id) => document.getElementById(id);
@@ -632,6 +633,12 @@ async function init() {
     EXAMPLES_64  = exs.examples_64 || [];
     renderPresets();
     await Promise.all([compileAndRun(), queryScaleOutFabric()]);
+    initFlowAsicStudio(api, toast, (qasmCode, flowName) => {
+      $('qasmInput').value = qasmCode;
+      $('presetDesc').textContent = `Loaded compiled OpenQASM 2.0 from JuliaXLS FlowAlgebra (@flow ${flowName})`;
+      $('studio').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(compileAndRun, 250);
+    });
   } catch (e) {
     $('serverBadge').textContent = 'Connection error';
     $('serverBadge').className = 'badge hot';

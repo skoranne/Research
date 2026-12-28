@@ -16,7 +16,8 @@
       <a class="nav-link" href="#gates">3. Gates</a>
       <a class="nav-link" href="#audit" style="color:#fda4af">4. Critical Audit</a>
       <a class="nav-link cta" href="#studio">▶ 4×4 &amp; 64Q IDE + Animation</a>
-      <a class="nav-link" href="#large-scale" style="color:#c4b5fd">5. Torus &amp; Dhillon–Karmarkar OCS</a>
+      <a class="nav-link" href="#large-scale" style="color:#c4b5fd">5. PG(n,q) &amp; Torus</a>
+      <a class="nav-link" href="#flow-asic" style="color:#5eead4">6. FlowAlgebra &amp; Reprog ASIC</a>
       <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
     </div>
   </nav>
@@ -702,6 +703,76 @@
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:20px;border-color:#a78bfa">
+        <h3 style="margin-top:0">5B. User-Configurable Higher-Dimensional Galois-Field <code>PG(n, q)</code> &amp; Hierarchical <code>PG(2, q₁) × PG(2, q₂)</code> Explorer</h3>
+        <p style="font-size:13px;color:var(--mute);margin:0 0 12px">
+          Configure dimension <strong>n ∈ {2, 3, 4}</strong> over <code>GF(qⁿ⁺¹)</code>, switch between <strong>Hyperplane Hubs</strong> ($\Lambda = (q^{n-1}-1)/(q-1)$ parallel redundant hubs!),
+          <strong>1-Flat Line-Hubs</strong> (tiny $q+1$ hubs), and <strong>2-Tier Hierarchical <code>PG(2, q₁) × PG(2, q₂)</code></strong> (heralded Bell-regenerated Pod + Spine up to 132,496+ sites), calibrated against our live 4th-order FDTD Realistic &amp; Pessimistic corners!
+        </p>
+        <div class="anim-toolbar" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label style="font-size:12px;font-weight:700">Architecture
+              <select id="pgnqMode" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                <option value="pg_hyp" selected>PG(n,q) Hyperplane-Hub (Λ-Redundant)</option>
+                <option value="pg_line">PG(3,q) 1-Flat Line-Hub (Tiny q+1 Hubs)</option>
+                <option value="hier_pg2">Hierarchical PG(2,q₁) × PG(2,q₂) (Pod+Spine)</option>
+                <option value="hier_pg3_pg2">Hybrid Redundant PG(3,q₁) × PG(2,q₂)</option>
+              </select>
+            </label>
+            <span id="pgnqFlatCtrls" style="display:flex;gap:8px;align-items:center">
+              <label style="font-size:12px;font-weight:700">Dim n
+                <select id="pgnqDim" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">n = 2 · PG(2,q)</option>
+                  <option value="3" selected>n = 3 · PG(3,q)</option>
+                  <option value="4">n = 4 · PG(4,q)</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:700">Prime Power q
+                <select id="pgnqQ" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">q = 2</option>
+                  <option value="3">q = 3</option>
+                  <option value="4" selected>q = 4</option>
+                  <option value="5">q = 5</option>
+                  <option value="7">q = 7</option>
+                  <option value="8">q = 8</option>
+                  <option value="9">q = 9</option>
+                  <option value="16">q = 16</option>
+                </select>
+              </label>
+            </span>
+            <span id="pgnqHierCtrls" style="display:none;gap:8px;align-items:center">
+              <label style="font-size:12px;font-weight:700">Pod q₁
+                <select id="pgnqQ1" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="7">7</option><option value="9">9</option><option value="16">16</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:700">Spine q₂
+                <select id="pgnqQ2" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="7">7</option><option value="9">9</option><option value="16">16</option>
+                </select>
+              </label>
+            </span>
+            <label style="font-size:12px;font-weight:700">FDTD Corner
+              <select id="pgnqRegime" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                <option value="target_ft">Target FT (0.014 dB/MZI)</option>
+                <option value="realistic_3sig" selected>Realistic 3σ (0.025 dB/MZI)</option>
+                <option value="pessimistic_trim">Pessimistic + Trim (0.045 dB/MZI)</option>
+                <option value="pessimistic_raw">Pessimistic Untrimmed (0.055 dB/MZI)</option>
+              </select>
+            </label>
+            <label style="font-size:12px;font-weight:700">Src <input id="pgnqSrc" type="number" min="0" value="0" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)"></label>
+            <label style="font-size:12px;font-weight:700">Dst <input id="pgnqDst" type="number" min="0" value="17" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)"></label>
+            <button class="btn sm primary" id="pgnqRunBtn" type="button">▶ Synthesize PG(n,q)</button>
+          </div>
+          <div id="pgnqBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+        <div class="canvas-frame"><canvas id="pgnqCanvas"></canvas></div>
+        <div class="narration-bar" style="margin-top:10px">
+          <span class="cyc" id="pgnqStats">PG(3,4)</span>
+          <span id="pgnqSummary" style="flex:1">Synthesizing exact Singer PG(n,q) hyperplane design…</span>
+        </div>
+      </div>
+
       <div class="card">
         <h3>Full Multi-Dimensional Scale-Out Comparison: 2D / 3D / 4D Torus vs Dhillon–Karmarkar PG(2,q) OCS</h3>
         <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
@@ -712,8 +783,128 @@
     </div>
   </section>
 
+  <!-- ==================== PART IV: QUANTUM FLOWALGEBRA (JULIAXLS APL) + SHOR FEASIBILITY + REPROGRAMMABLE PIC ASIC ==================== -->
+  <section class="band alt" id="flow-asic">
+    <div class="wrap">
+      <h2>6. Quantum FlowAlgebra (JuliaXLS APL) → Error-Aware Scale-Out → 7-Stage Bitstream → Reprogrammable PIC ASIC</h2>
+      <p class="sec-sub">
+        Describe high-level quantum algorithms (<strong>SHOR, AQFT, Exact QFT, GROVER</strong>) using authentic <strong>JuliaXLS FlowAlgebra APL notation</strong>
+        (<code>|&gt;</code>, <code>⊗</code>, <code>lanes</code>, <code>⌿</code>, <code>⍀</code>, <code>⍣</code>, <code>↑(k)</code>, <code>⍉()</code>, <code>∘ₒ</code>, <code>⊥</code>).
+        Adjust the predicted physical error rate to watch physical qubits inflate automatically into a <strong><code>PG(2, q₁) × PG(2, q₂)</code></strong> Pod-and-Spine decomposition,
+        inspect the <strong>7-stage host-loadable QPU Bitstream</strong>, export <strong>Project JSON</strong>, build the real <strong>binary GDSII v6.0 PIC ASIC</strong>,
+        and <strong>reprogram that exact same fabricated ASIC</strong> with a completely different FlowAlgebra algorithm at <strong>0 mask changes</strong>!
+      </p>
+
+      <div class="ide-grid">
+        <!-- LEFT: FlowAlgebra APL Editor + Error-Rate Inflation Controls -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">JuliaXLS Quantum FlowAlgebra (APL) Editor</h3>
+            <span class="badge ok">APL → QASM → Bitstream → GDSII</span>
+          </div>
+          <div class="preset-bar" id="flowPresetBar"></div>
+          <div id="flowPresetDesc" style="font-size:12.5px;color:var(--mute);margin-bottom:8px"></div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:11px;color:var(--mute);align-self:center;margin-right:4px">APL Glyphs:</span>
+            <button class="btn sm apl-chip" data-glyph=" |> " type="button">|&gt;</button>
+            <button class="btn sm apl-chip" data-glyph=" ⊗ " type="button">⊗</button>
+            <button class="btn sm apl-chip" data-glyph="lanes(H, 4)" type="button">lanes(H)</button>
+            <button class="btn sm apl-chip" data-glyph="⌿(CZ)" type="button">⌿(CZ)</button>
+            <button class="btn sm apl-chip" data-glyph="⍀(H |> ↑(3) ∘ₒ CPhase)" type="button">⍀ AQFT</button>
+            <button class="btn sm apl-chip" data-glyph="⍣(f, 4; arch=:folded)" type="button">⍣ power</button>
+            <button class="btn sm apl-chip" data-glyph="↑(3)" type="button">↑(k)</button>
+            <button class="btn sm apl-chip" data-glyph="⍉()" type="button">⍉() rev</button>
+            <button class="btn sm apl-chip" data-glyph="⊥(continued_frac)" type="button">⊥ decode</button>
+          </div>
+          <textarea class="qasm-editor" id="flowEditor" spellcheck="false" style="min-height:170px" aria-label="FlowAlgebra APL source"></textarea>
+
+          <div class="ctrl-grid" style="margin-top:10px">
+            <div class="field" style="grid-column:span 2">
+              <label for="flowErrSlider">Predicted Physical Error Rate <code>p_phys</code>: <strong id="flowErrVal" style="color:var(--teal)">0.25% (0.0025)</strong></label>
+              <input id="flowErrSlider" type="range" min="0.0005" max="0.0120" step="0.0005" value="0.0025" style="width:100%">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);font-family:var(--mono)">
+                <span>0.10% Target FT</span><span>0.25% Real 3σ</span><span>0.55% Pess+Trim</span><span>1.10% Untrimmed</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="flowCodeFam">QEC Code Family</label>
+              <select id="flowCodeFam">
+                <option value="bicycle_qldpc" selected>Bicycle QLDPC (p_th = 0.62%, 12× denser)</option>
+                <option value="surface">Rotated Surface Code (p_th = 0.88%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="flowFabMode">Scale-Out Decomposition</label>
+              <select id="flowFabMode">
+                <option value="auto" selected>Auto-Size PG(2,q₁) × PG(2,q₂) for Error Rate</option>
+                <option value="hier_pg2">Fixed PG(2,4) × PG(2,4) (441 Chips)</option>
+                <option value="pg_hyp">3D PG(3,4) Hyperplane (Λ=5 Redundant)</option>
+                <option value="pg_line">3D PG(3,8) 1-Flat Line-Hub (585 Chips)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn primary" id="flowCompileBtn" type="button" style="flex:1;justify-content:center">▶ Compile FlowAlgebra &amp; Inflate Scale-Out</button>
+            <button class="btn" id="btnSendFlowToIde" type="button" style="border-color:#38bdf8;color:#7dd3fc">↗ Run QASM in 4×4/64Q Animator</button>
+            <button class="btn" id="btnDlProjJson" type="button">⬇ Project JSON</button>
+          </div>
+
+          <div id="flowLawsBox" style="margin-top:12px;padding:10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line)"></div>
+        </div>
+
+        <!-- RIGHT: Error-Aware Physical Qubit Inflation + Animated PG(2,q1)xPG(2,q2) Decomposition -->
+        <div class="card">
+          <h3 style="margin-top:0">Error-Aware Physical Qubit Inflation &amp; Animated <code>PG(2, q₁) × PG(2, q₂)</code> Decomposition</h3>
+          <div class="kpis" id="flowInflateKpis" style="margin:8px 0 10px"></div>
+          <div id="flowVerdictBanner" style="margin-bottom:10px"></div>
+          <div class="canvas-frame">
+            <canvas id="flowFabricCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7-Stage Industrial QPU Bitstream Inspector -->
+      <div class="card" style="margin-top:20px">
+        <h3 style="margin-top:0">Host-Loadable Reprogrammable QPU Bitstream (7-Stage Industrial Preface + Execution)</h3>
+        <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+          Every PRAMATRA QPU Bitstream loaded by the host computer onto a fabricated scale-out PIC ASIC executes all seven mandatory lifecycle stages:
+          <code>01_SELF_TEST</code> → <code>02_CALIBRATION</code> → <code>03_ERROR_CONTROL_MITIGATION</code> → <code>04_CHECKPOINT</code> →
+          <code>05_REUSABLE_COMPONENT_SPLICING</code> → <code>06_EXECUTION</code> → <code>07_READOUT_ERROR_CORRECTION</code>.
+        </p>
+        <div class="scroll-x" id="bitstreamStagesBox"><p class="mute">Compiling FlowAlgebra bitstream…</p></div>
+      </div>
+
+      <!-- Backend CAD PIC ASIC Build + Zero-Mask Reprogramming Studio -->
+      <div class="card" style="margin-top:20px;border-color:#2dd4bf">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0">Backend PIC ASIC CAD Builder (Project JSON → Binary GDSII v6.0) &amp; Zero-Mask Reprogramming</h3>
+            <div style="font-size:12.5px;color:var(--mute)">Build the fixed PIC ASIC mask once; then reprogram the exact same fabricated chip with another FlowAlgebra algorithm (only Tori OCS phases, Registers, and Control Sequence change!).</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn primary" id="asicBuildBtn" type="button">⚙ Save Project JSON &amp; Build PIC ASIC (.gds)</button>
+            <select id="reprogTargetSel" style="padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:12.5px"></select>
+            <button class="btn" id="reprogBtn" type="button" style="border-color:#2dd4bf;color:#5eead4">⚡ Reprogram Same Fabricated ASIC</button>
+          </div>
+        </div>
+        <div id="asicCadOutput" style="margin-bottom:14px"><p class="mute" style="font-size:13px">Click <strong>⚙ Save Project JSON &amp; Build PIC ASIC (.gds)</strong> to synthesize the real foundry-layered binary GDSII v6.0 tape-out and SVG floorplan for this scale-out architecture.</p></div>
+        <div id="reprogOutput"></div>
+      </div>
+
+      <!-- Shor Feasibility Study into PG(2,q1) x PG(2,q2) -->
+      <div class="card" style="margin-top:20px">
+        <h3 style="margin-top:0">Feasibility Study: Shor's Algorithm Decomposed into <code>PG(2, q₁) × PG(2, q₂)</code> (Shor-15 → RSA-2048)</h3>
+        <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+          Uncapped circuit-level BP+OSD-2 distance $d^*$ inflation (Bicycle QLDPC $p_{\text{th}}=0.62\,\%$), Gidney–Ekerå windowed modular exponentiation, AQFT truncation $\uparrow(\lceil\log_2 n\rceil + 4)$ saving up to <strong>99.3%</strong> of CPhase rotations, and FDTD-calibrated per-tier Pod/Spine optical insertion loss:
+        </p>
+        <div class="scroll-x" id="shorStudyTable"><p class="mute">Loading live Shor PG(2,q₁)×PG(2,q₂) feasibility study…</p></div>
+      </div>
+    </div>
+  </section>
+
   <footer style="padding:24px 20px;text-align:center;font-size:13px;color:var(--mute);border-top:1px solid var(--line)">
-    PRAMATRA 4×4 → 64Q → PG(2,q) Photonic PIC-ASIC QPU Web Studio · Powered by Julia <code>HTTP.jl</code> &amp; <code>MetaFD</code> (<code>qpu44.jl</code>, <code>qpuopt.jl</code>, <code>qpuclock.jl</code>, <code>qpuqec.jl</code>, <code>pgocs.jl</code>, <code>ocs_router.jl</code>)
+    PRAMATRA 4×4 → 64Q → PG(n,q) → FlowAlgebra &amp; Reprogrammable PIC-ASIC Studio · Powered by Julia <code>HTTP.jl</code> &amp; <code>MetaFD</code> (<code>qpu_flow_algebra.jl</code>, <code>qpu_reprog_cad.jl</code>, <code>qpu44.jl</code>, <code>qpuopt.jl</code>, <code>qpuclock.jl</code>, <code>qpuqec.jl</code>, <code>pgocs.jl</code>)
   </footer>
 
   <div id="toast"></div>
