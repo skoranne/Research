@@ -1,0 +1,149 @@
+% Preliminary data sheet of the billiard device key. PROPOSED chip. Numbers from billiards_pic_numbers.tex (98_billiard_pic.jl tex), registers from billiard_pic/asic/regs.toml.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[margin=18mm,top=22mm,bottom=20mm]{geometry}\usepackage{graphicx,xcolor,booktabs,longtable,array,tabularx,listings,fancyhdr,enumitem,amsmath,colortbl,tikz}\usepackage[hidelinks]{hyperref}
+\definecolor{acc}{HTML}{1F5FA8}\definecolor{warn}{HTML}{A33B4A}\definecolor{soft}{HTML}{EEF2F7}
+\input{billiards_pic_numbers.tex}
+\newcommand{\degC}{\,^\circ\mathrm{C}}
+\pagestyle{fancy}\fancyhf{}\lhead{\textcolor{acc}{\textbf{Billiard device key}}}\rhead{\textcolor{warn}{\textbf{PRELIMINARY --- proposed design, no chip exists}}}\cfoot{\thepage}\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlist{nosep,leftmargin=5mm}
+\makeatletter\renewcommand{\section}{\@startsection{section}{1}{0pt}{10pt}{4pt}{\color{acc}\large\bfseries}}\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{7pt}{3pt}{\color{acc}\bfseries}}\makeatother
+\lstset{language=C,basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{soft},frame=single,rulecolor=\color{soft},keywordstyle=\color{acc},commentstyle=\color{gray},columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\Sm}{S}\newcommand{\As}{A}\newcommand{\Pp}{P}
+\begin{document}
+{\LARGE\bfseries\textcolor{acc}{Billiard device key}}\\[2pt]
+{\large Photonic key generator with a chaotic cavity, 940\,nm, SPI interface}
+
+\fcolorbox{warn}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{\textcolor{warn}{Read this first.}} This is the data sheet of a \emph{proposed} product. Nothing here has been measured. Every figure is marked: \textbf{S} computed in our simulations, \textbf{A} assumed, \textbf{P} proposed (a design choice). The photonic layout exists as a GDS file with one cavity. The control chip exists as Verilog for the registers, the SPI port, the laser lock and the sequencer; converters, drivers, key engine and laser are not designed.}}
+
+\begin{minipage}[t]{0.50\linewidth}
+\section*{Features}
+\begin{itemize}
+\item The key comes from the shape of a copper-walled cavity (hexagon with a disc, side 30\,\textmu m) and is made again at each start. Nothing secret is stored with the power off
+\item 6 optical inputs, 10 coherent readings: a matrix of 60 complex numbers
+\item Laser lock in three steps: oven, ring, helper data
+\item Commands for enrolment, key, derived keys, authentication and random numbers
+\item 4-wire SPI, interrupt, tamper input
+\item QFN-48, 7\,mm $\times$ 7\,mm, with photonic chip, control chip and laser chip
+\end{itemize}
+\section*{Not enough yet}
+One cavity gives \bpgridOne{} bits of min-entropy with walls rough by 1\,nm (\bpgridTwo{} at 2\,nm). A 128-bit key with a reserve of 64 bits needs \bpcavOne{} (\bpcavTwo) cavities. The present layout has one.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{billiard_key_package.pdf}\end{minipage}
+
+\section{Pins}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule Pin & Name & Function (all \Pp)\\\midrule
+5 & VDDIO & 1.8\,V, inputs and outputs\\
+11, 21 & VDDC & 0.9\,V, logic\\
+25 & VDDA & 1.8\,V, amplifiers and converters\\
+27 & VPD & 2.5\,V, reverse bias of the photodiodes\\
+2, 3 & VLAS & 2.5\,V, laser\\
+30, 32, 43 & VHTR & 3.3\,V, heaters; pin 43 goes straight to the oven\\
+12, 22, 49 & VSS & Ground of the logic; pad 49 on the underside also takes the heat\\
+26 \textbar{} 1, 4 \textbar{} 31, 33, 44 & VSSA \textbar{} VSSL \textbar{} VSSH & Grounds of the analog part, the laser, the heaters\\\midrule
+6, 7, 8, 9 & SCLK, CS\_N, MOSI, MISO & SPI, mode 0; MISO is high-impedance while CS\_N is high\\
+10 & IRQ\_N & Interrupt, open drain, low while an enabled flag of \texttt{IRQ} is set\\
+14 & READY & High when a command is accepted\\
+13 & RST\_N & Reset, low; erases the key\\
+15 & CLKIN & Clock, 50\,MHz\\
+16 & TAMPER\_N & Low erases the key at once\\
+17--20 & TCK, TMS, TDI, TDO & Test access; to be disabled by a fuse in production, since it could reach readings\\\midrule
+23 \textbar{} 24 & VREF \textbar{} RBIAS & Reference capacitor, 100\,nF \textbar{} bias resistor, 10\,k$\Omega$, 1\,\%\\
+28 \textbar{} 29 & TSENSE \textbar{} ATEST & Diode thermometer of the photonic chip \textbar{} analog test\\
+34--42, 45--48 & DNC & Do not connect\\\bottomrule\end{tabularx}\end{center}
+
+\section{How a key is read}
+\begin{enumerate}
+\item \textbf{Oven.} From $-40$ to $125\degC$ the resonances move by $+\bpswingCold$ to $-\bpswingHot$\,GHz, and the copper walls may grow by up to \bpcuHot\,nm. Either is enough to change the key. A heater above the cavity therefore holds it at \bpovenT$\degC$ while the key is read.
+\item \textbf{Ring.} The laser holds the flank of a ring filter in the same film, \bpringZero\,GHz beside the line. The error signal is the difference of two photodiodes over their sum, so the laser power drops out.
+\item \textbf{Fine step.} The laser goes through 21 settings, 4\,GHz apart, around the lock point. The chip stays where the reading fits the public helper data best (\texttt{SCAN}).
+\item \textbf{Key.} The readings are rounded on a grid with the public offsets, hashed with SHA-256 and compared with a check value.
+\end{enumerate}
+Eight simulated chips (corners moved by 5\,nm, walls rough by 1\,nm) returned their key without an error within 3\,GHz. At 10\,GHz all eight had errors, which is why the fine step is needed. With walls grown by \bpcuHot\,nm none returned its key, which is why the oven is needed.
+
+\section{Characteristics}
+No maximum ratings can be given before a chip has been tested.
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{@{}Xrll@{}}\toprule Quantity & Value & Unit & Source\\\midrule
+\rowcolor{soft}\multicolumn{4}{@{}l}{\textbf{Key}}\\
+Min-entropy per cavity, roughness 1 \textbar{} 2\,nm, 5\,nm in shape & \bpgridOne{} \textbar{} \bpgridTwo & bits & \Sm, roughness \As\\
+Upper limit for any code, 1\,nm & \bpgridLimitOne & bits & \Sm\\
+Failure of the whole key at the assumed noise & $10^{-6}$ & & \Pp\\
+Helper data, one cavity & 40 bytes + \bpgridDims{} & bytes & \Sm\\
+Misfit: own chip within 3\,GHz, largest \textbar{} other chip, smallest & \bpfitThree{} \textbar{} \bpfitOther & step$^2$ & \Sm\\
+\rowcolor{soft}\multicolumn{4}{@{}l}{\textbf{Oven, ring and lock}}\\
+Oven power per kelvin \textbar{} at $-40\degC$ outside & \bpovenK\,mW/K \textbar{} \bpovenW\,W & & \Sm\\
+Oven settled to 0.5\,\% & \bpovenSettle & ms & \Sm\\
+Unevenness of the oven over the cavity, of the rise & \bpovenEven & \% & \Sm\\
+Ring heater at $-40\degC$ & \bpringmW & mW & \Sm\\
+Line spacing \textbar{} width of the ring & \bpringFSR{} \textbar{} \bpringWidth & GHz & \Sm\\
+Capture range beside the ring line & $-\bploopLow$ to $+\bploopHigh$ & GHz & \Sm\\
+Shift by 1\,\% error of one photodiode & \bpringOffset & MHz & \Sm\\
+Operating temperature & $-40$ to $125$ & $\degC$ & \Pp; laser \As\\
+\rowcolor{soft}\multicolumn{4}{@{}l}{\textbf{Time and energy}}\\
+Command KEYGEN: oven 0.45\,ms, scan 21 $\times$ about 30\,\textmu s & about 1.1 & ms & \Sm, \As\\
+Heater energy per start at $-40\degC$, oven wait only & \bpovenmJ & mJ & \Sm\\
+Laser, amplifiers, converters while reading & \bpmW & mW & \As\\
+\rowcolor{soft}\multicolumn{4}{@{}l}{\textbf{Random numbers}}\\
+Min-entropy per 4-bit symbol, receiver noise known to the attacker & \bpH & bits & \Sm\\
+Raw min-entropy, ten readings & \bprate & Gbit/s & \Sm\\\bottomrule\end{tabularx}\end{center}
+Random numbers need no lock and no oven. Tests of simulated output with the NIST SP 800-22 programs passed; that is no certificate, and SP 800-90B validation needs a real chip.
+
+\section{SPI}
+Mode 0, most significant bit first, SCLK at most CLKIN/8 (6.25\,MHz). The first byte is \texttt{W} and a 7-bit register address.
+\begin{center}\footnotesize\begin{tabular}{@{}lllll@{}}\toprule & Byte 0 & Byte 1 & Bytes 2--5 & Then\\\midrule Write & \texttt{1} + address & data, 4 bytes from here & & further words to the same address\\Read & \texttt{0} + address & not used & data, 4 bytes & further words from the same address\\\bottomrule\end{tabular}\end{center}
+
+\section{Commands}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{@{}rlXX@{}}\toprule Code & Name & Input in the FIFO & Result\\\midrule
+1 & ENROLL & --- & Helper data (public). Once, at the factory\\
+2 & KEYGEN & helper data & \texttt{STATUS.KEY\_VALID}\\
+3 & DERIVE & context, \texttt{LEN} bytes & 32 bytes, HMAC-SHA-256 with the key\\
+4 & AUTH & challenge, \texttt{LEN} bytes & 32 bytes, HMAC-SHA-256 with another prefix\\
+5 & RANDOM & --- & \texttt{LEN} bytes\\
+6 & LOCK & --- & \texttt{STATUS.LOCKED}\\
+7 & SELFTEST & --- & \texttt{ERR.HEALTH} on failure\\
+15 & ZEROIZE & --- & Key erased, also during another command\\\bottomrule\end{tabularx}\end{center}
+The host sees neither readings nor grid numbers nor the key.
+
+\section{Programming interface}
+C99, two callbacks for the bus and for waiting, no allocation (\texttt{billiard\_pic/asic/billiard\_key.h}, \texttt{.c}). Tested against a model of the chip that uses the simulated cavities.
+\begin{lstlisting}
+#include "billiard_key.h"
+
+bk_dev dev = { .transfer = my_spi_transfer, .wait = my_wait_us, .ctx = &spi1 };
+uint8_t helper[BK_HELPER_MAX], tag[32]; size_t n;
+
+/* factory, once */
+bk_open(&dev);
+bk_enroll(&dev, helper, &n);                 /* store helper[0..n-1] in flash; it is public */
+
+/* each start */
+bk_result r = bk_open(&dev);
+if (r == BK_OK) r = bk_lockdown(&dev, 1, 1); /* freeze settings, refuse a new enrolment     */
+if (r == BK_OK) r = bk_keygen(&dev, helper, n);
+if (r == BK_OK) r = bk_auth(&dev, challenge, sizeof challenge, tag);
+if (r != BK_OK) report(bk_text(r));
+bk_zeroize(&dev);
+\end{lstlisting}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule Function & Use\\\midrule
+\texttt{bk\_open} & Checks the identification, clears old flags\\
+\texttt{bk\_enroll}, \texttt{bk\_keygen} & Makes helper data; makes the key again from them\\
+\texttt{bk\_derive}, \texttt{bk\_auth} & Key for a context; answer to a challenge of 1 to 256 bytes\\
+\texttt{bk\_random}, \texttt{bk\_selftest} & Random bytes; health tests\\
+\texttt{bk\_zeroize}, \texttt{bk\_lockdown} & Erases the key; one-way switches until the next reset\\
+\texttt{bk\_run}, \texttt{bk\_read}, \texttt{bk\_write}, \texttt{bk\_text} & Any command; single registers; text of a result\\\bottomrule\end{tabularx}\end{center}
+Results: \texttt{BK\_OK} 0, otherwise negative. \texttt{BK\_E\_LOCK}: no laser lock. \texttt{BK\_E\_MISFIT}: wrong chip, wrong helper data or wrong temperature. \texttt{BK\_E\_KEYCHECK}: helper data changed, or a reading error; one more try is reasonable. \texttt{BK\_E\_TAMPER}: key erased.
+
+\section{Registers}
+32 bits each. \texttt{rw} read and write; \texttt{rwl} as rw until \texttt{LOCKDOWN.CFG} is set; \texttt{ro} read only; \texttt{wo} write only; \texttt{w1c} writing 1 clears; \texttt{w1s} writing 1 sets. Addresses count words. Unlisted addresses and bits read 0.
+{\footnotesize\setlength{\LTpre}{4pt}\begin{longtable}{@{}l>{\ttfamily}lll>{\raggedright\arraybackslash}p{0.49\linewidth}@{}}\toprule Address & \textrm{Bits} & Field & Access, reset & Meaning\\\endhead\bottomrule\endfoot
+\csname @@input\endcsname billiard_key_regs.tex \end{longtable}}
+
+\section{Open before a test chip}
+\begin{itemize}
+\item At least \bpcavTwo{} to \bpcavOne{} cavities, or an error-correcting code that comes closer to the limit of \bpgridLimitOne{} bits
+\item Roughness of real copper walls; all key lengths rest on assumed values
+\item Oven: the heater rises \bpovenHeater{} times as much as the film, so its resistance alone is no thermometer of the cavity; the outside temperature must be taken off. Life of copper and film at \bpovenT$\degC$
+\item Laser at 940\,nm with a ring as filter that stays within one line spacing over the temperature range
+\item Key engine, converters, drivers; attacks through the test port, the supply and the light
+\end{itemize}
+\end{document}

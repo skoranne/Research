@@ -1,0 +1,77 @@
+% written by billiard_pic/asic/gen_regs.jl from regs.toml; do not edit
+\midrule\texttt{0x00} & \multicolumn{4}{l}{\textbf{\texttt{ID}}\enspace Identification}\\*
+ & 31:0 & \texttt{ID} & ro, 0x424B3031 & ASCII BK01\\
+\midrule\texttt{0x01} & \multicolumn{4}{l}{\textbf{\texttt{CTRL}}\enspace Switches of the analog parts}\\*
+ & 0 & \texttt{OVEN} & rw, 0 & Cavity heater on between commands\\
+ & 1 & \texttt{LASER} & rw, 0 & Laser and ring heater on between commands\\
+ & 2 & \texttt{LOCK} & rw, 0 & Laser lock closed between commands\\
+\midrule\texttt{0x02} & \multicolumn{4}{l}{\textbf{\texttt{CMD}}\enspace Starts a command}\\*
+ & 3:0 & \texttt{OP} & wo, 0 & 1 ENROLL, 2 KEYGEN, 3 DERIVE, 4 AUTH, 5 RANDOM, 6 LOCK, 7 SELFTEST, 15 ZEROIZE\\
+\midrule\texttt{0x03} & \multicolumn{4}{l}{\textbf{\texttt{STATUS}}\enspace State}\\*
+ & 0 & \texttt{READY} & ro, 0 & Accepts a command\\
+ & 1 & \texttt{BUSY} & ro, 0 & Command running\\
+ & 2 & \texttt{OVEN\_OK} & ro, 0 & Oven has settled\\
+ & 3 & \texttt{LOCKED} & ro, 0 & Laser on the flank of the ring\\
+ & 4 & \texttt{KEY\_VALID} & ro, 0 & A key is held in the key memory\\
+ & 10:8 & \texttt{STATE} & ro, 0 & Sequencer: 0 idle, 1 oven, 2 lock, 3 scan, 4 engine, 5 finish\\
+\midrule\texttt{0x04} & \multicolumn{4}{l}{\textbf{\texttt{ERR}}\enspace Errors}\\*
+ & 0 & \texttt{BUSY} & w1c, 0 & Command while busy\\
+ & 1 & \texttt{OPCODE} & w1c, 0 & Unknown command\\
+ & 2 & \texttt{LOCK\_TMO} & w1c, 0 & Laser did not lock in LOCK\_TMO steps\\
+ & 3 & \texttt{MISFIT} & w1c, 0 & Best misfit above SCAN.MAX: wrong chip, helper data or temperature\\
+ & 4 & \texttt{KEYCHECK} & w1c, 0 & Key check value wrong\\
+ & 5 & \texttt{HEALTH} & w1c, 0 & SP 800-90B health test failed\\
+ & 6 & \texttt{NOKEY} & w1c, 0 & DERIVE or AUTH without a key\\
+ & 7 & \texttt{TAMPER} & w1c, 0 & TAMPER\_N went low; the key was erased\\
+ & 8 & \texttt{DENIED} & w1c, 0 & ENROLL after LOCKDOWN.ENROLL\\
+\midrule\texttt{0x05} & \multicolumn{4}{l}{\textbf{\texttt{IRQ}}\enspace Interrupt flags}\\*
+ & 0 & \texttt{DONE} & w1c, 0 & Command finished\\
+ & 1 & \texttt{ERR} & w1c, 0 & A bit of ERR was set\\
+ & 2 & \texttt{UNLOCK} & w1c, 0 & Lock lost\\
+\midrule\texttt{0x06} & \multicolumn{4}{l}{\textbf{\texttt{IRQ\_EN}}\enspace Interrupt enable}\\*
+ & 2:0 & \texttt{EN} & rw, 0 & One bit per flag of IRQ\\
+\midrule\texttt{0x08} & \multicolumn{4}{l}{\textbf{\texttt{OVEN\_SET}}\enspace Temperature of the cavity while a key is read}\\*
+ & 11:0 & \texttt{TEMP} & rwl, 0xAA0 & Film temperature, 1/16 K above $-40\,^\circ$C (2720: 130\,$^\circ$C)\\
+ & 31:16 & \texttt{WAIT} & rwl, 0x161 & Settling time, units of 64 clocks (353: 0.45 ms at 50 MHz, 1.5 times the simulated time to 0.5 \%)\\
+\midrule\texttt{0x09} & \multicolumn{4}{l}{\textbf{\texttt{RING\_SET}}\enspace Temperature of the reference ring}\\*
+ & 11:0 & \texttt{TEMP} & rwl, 0xAA0 & As OVEN\_SET.TEMP\\
+\midrule\texttt{0x0A} & \multicolumn{4}{l}{\textbf{\texttt{TEMP\_MON}}\enspace Measured temperatures}\\*
+ & 11:0 & \texttt{OVEN} & ro, 0 & Cavity\\
+ & 27:16 & \texttt{RING} & ro, 0 & Ring\\
+\midrule\texttt{0x0C} & \multicolumn{4}{l}{\textbf{\texttt{LOCK\_CFG}}\enspace Laser lock}\\*
+ & 3:0 & \texttt{SHIFT} & rwl, 4 & Loop gain 2\textsuperscript{$-$SHIFT}\\
+ & 15:8 & \texttt{WINDOW} & rwl, 0x1A & Locked if $|$error$|$ $<$ WINDOW/256 of the sum of both diodes\\
+ & 23:16 & \texttt{COUNT} & rwl, 0x40 & Good samples in a row before LOCKED\\
+\midrule\texttt{0x0D} & \multicolumn{4}{l}{\textbf{\texttt{LOCK\_TRIM}}\enspace Offset of the lock point and least light}\\*
+ & 12:0 & \texttt{TRIM} & rwl, 0 & Signed offset added to the error\\
+ & 28:16 & \texttt{PMIN} & rwl, 0x40 & Least sum of both diodes; below it the loop holds\\
+\midrule\texttt{0x0E} & \multicolumn{4}{l}{\textbf{\texttt{LOCK\_START}}\enspace Tuning at the start of a lock, and time limit}\\*
+ & 15:0 & \texttt{CODE} & rwl, 0x8000 & Laser tuning code\\
+ & 31:16 & \texttt{TMO} & rwl, 0x1000 & Loop steps before ERR.LOCK\_TMO\\
+\midrule\texttt{0x0F} & \multicolumn{4}{l}{\textbf{\texttt{LOCK\_MON}}\enspace Loop monitor}\\*
+ & 15:0 & \texttt{CODE} & ro, 0 & Present tuning code\\
+\midrule\texttt{0x10} & \multicolumn{4}{l}{\textbf{\texttt{PD\_MON}}\enspace Diodes of the ring}\\*
+ & 11:0 & \texttt{DROP} & ro, 0 & Drop port\\
+ & 27:16 & \texttt{THRU} & ro, 0 & Through port\\
+\midrule\texttt{0x11} & \multicolumn{4}{l}{\textbf{\texttt{SCAN}}\enspace Fine step of the laser}\\*
+ & 7:0 & \texttt{STEP} & rwl, 0x28 & Step in units of 0.1 GHz\\
+ & 12:8 & \texttt{HALF} & rwl, 0xA & Settings on each side\\
+ & 31:16 & \texttt{MAX} & rwl, 0x7AE & Largest accepted misfit, units of 2\textsuperscript{$-$16} of a grid step squared (1966: 0.03; another chip gives 0.06 or more)\\
+\midrule\texttt{0x12} & \multicolumn{4}{l}{\textbf{\texttt{SCAN\_MON}}\enspace Result of the last scan. Shows how well the chip fits, not the key}\\*
+ & 4:0 & \texttt{BEST} & ro, 0 & Setting chosen, HALF is the middle\\
+ & 31:16 & \texttt{MISFIT} & ro, 0 & Its misfit\\
+\midrule\texttt{0x13} & \multicolumn{4}{l}{\textbf{\texttt{FRAMES}}\enspace Averaging}\\*
+ & 9:0 & \texttt{N} & rwl, 0x64 & Readings per feed\\
+\midrule\texttt{0x14} & \multicolumn{4}{l}{\textbf{\texttt{LEN}}\enspace Bytes for RANDOM}\\*
+ & 8:0 & \texttt{N} & rw, 0x20 & 1 to 256\\
+\midrule\texttt{0x15} & \multicolumn{4}{l}{\textbf{\texttt{FIFO}}\enspace Data port, 4 bytes per access, first byte in bits 7:0. Never carries readings, grid numbers or the key}\\*
+ & 31:0 & \texttt{DATA} & fifo, 0 & Write: input of the next command. Read: result\\
+\midrule\texttt{0x16} & \multicolumn{4}{l}{\textbf{\texttt{FIFO\_STAT}}\enspace Bytes in the FIFO}\\*
+ & 9:0 & \texttt{IN} & ro, 0 & Waiting for the next command\\
+ & 25:16 & \texttt{OUT} & ro, 0 & Ready to be read\\
+\midrule\texttt{0x18} & \multicolumn{4}{l}{\textbf{\texttt{HEALTH\_CFG}}\enspace Limits of the SP 800-90B health tests, for all ten readings}\\*
+ & 9:0 & \texttt{REP} & rwl, 0xB & Repetition count\\
+ & 25:16 & \texttt{PROP} & rwl, 0xB1 & Adaptive proportion, window of 512\\
+\midrule\texttt{0x1C} & \multicolumn{4}{l}{\textbf{\texttt{LOCKDOWN}}\enspace One-way switches, cleared by a reset only}\\*
+ & 0 & \texttt{CFG} & w1s, 0 & Freezes all fields marked rwl\\
+ & 1 & \texttt{ENROLL} & w1s, 0 & Refuses ENROLL\\

@@ -2,7 +2,7 @@
 #
 #   cd julia/MetaFD && julia --project=. test/mutation.jl [name ...]
 #
-# For each mutation, copies julia/MetaFD (src, gui, scripts; no results) to a scratch directory, applies one small,
+# For each mutation, copies julia/MetaFD (src, gui, scripts; of the results only the simulated billiard chips) and billiard_pic/{asic,rtl} to a scratch directory, applies one small,
 # known-bad edit, and runs the named core test files of the fast tier there. A mutation is KILLED if the tests fail (good)
 # and SURVIVES if they pass (the suite missed a bug: add a test). Exit code 1 if any mutation survives.
 # Each mutation must match its file exactly once, so a refactor that removes the target line is reported, not ignored.
@@ -21,6 +21,9 @@ function copy_tree(dst)
         cp(joinpath(MF, d), joinpath(dst, d); force = true)
     end
     mkpath(joinpath(dst, "gui", "server")); cp(joinpath(MF, "gui", "server", "qc_qasm.jl"), joinpath(dst, "gui", "server", "qc_qasm.jl"); force = true)   # QASM reader, used by t_oneway.jl
+    o = joinpath("results", "billiard", "copies"); mkpath(joinpath(dst, o)); for f in readdir(joinpath(MF, o)); startswith(f, r"lock_|shape_") && cp(joinpath(MF, o, f), joinpath(dst, o, f); force = true); end       # simulated chips, used by t_billiard_lock.jl and t_billiard_asic.jl
+    root = normpath(joinpath(dst, "..", "..")); for d in ("asic", "rtl"); mkpath(joinpath(root, "billiard_pic")); cp(joinpath(MF, "..", "..", "billiard_pic", d), joinpath(root, "billiard_pic", d); force = true); end
+    mkpath(joinpath(root, "LaTeX")); cp(joinpath(MF, "..", "..", "LaTeX", "billiard_key_regs.tex"), joinpath(root, "LaTeX", "billiard_key_regs.tex"); force = true)
     for f in ("Project.toml", "Manifest.toml")
         isfile(joinpath(MF, f)) && cp(joinpath(MF, f), joinpath(dst, f))
     end
@@ -28,7 +31,7 @@ end
 
 function run_mutation(m)
     name, file, old, new, prefixes = m
-    dst = mktempdir()
+    top = mktempdir(); dst = mkpath(joinpath(top, "julia", "MetaFD"))              # as in the repository, so that ../../billiard_pic is found
     copy_tree(dst)
     p = joinpath(dst, file)
     src = read(p, String)
@@ -41,7 +44,7 @@ function run_mutation(m)
               dir = dst, ignorestatus = true)
     out = tempname()
     pr = run(pipeline(cmd; stdout = out, stderr = out))
-    rm(dst; recursive = true, force = true)
+    rm(top; recursive = true, force = true)
     (name, pr.exitcode == 0 ? "SURVIVED" : "killed")
 end
 

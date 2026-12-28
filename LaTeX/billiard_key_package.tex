@@ -1,0 +1,54 @@
+% Proposed package of the billiard device key, opened: standalone picture, also used by billiard_key_datasheet.tex.   pdflatex billiard_key_package.tex
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{calc,shadings,decorations.markings}
+\definecolor{mold}{HTML}{2B2F36}\definecolor{moldin}{HTML}{3B414B}\definecolor{lead}{HTML}{C9CED6}\definecolor{gold}{HTML}{D9B45B}\definecolor{ink}{HTML}{1F2937}\definecolor{optic}{HTML}{1F5FA8}\definecolor{heat}{HTML}{C4622D}\definecolor{pwr}{HTML}{A33B4A}\definecolor{dig}{HTML}{2E6F57}\definecolor{ana}{HTML}{6B5AA0}
+% \pin{side}{index 0..11}{number}{name}{colour}
+\newcommand{\pin}[5]{%
+ \ifcase#1\relax \begin{scope}[shift={(-7,{5.5-#2})}]\fill[lead] (-.55,-.23) rectangle (.45,.23); \fill[gold] (.62,-.17) rectangle (1.02,.17); \node[ink,font=\scriptsize] at (-.05,0) {#3}; \node[left,#5,font=\small\bfseries] at (-.62,0) {#4};\end{scope}
+ \or \begin{scope}[shift={({-5.5+#2},-7)}]\fill[lead] (-.23,-.55) rectangle (.23,.45); \fill[gold] (-.17,.62) rectangle (.17,1.02); \node[ink,font=\scriptsize] at (0,-.05) {#3}; \node[rotate=90,left,#5,font=\small\bfseries] at (0,-.62) {#4};\end{scope}
+ \or \begin{scope}[shift={(7,{-5.5+#2})}]\fill[lead] (-.45,-.23) rectangle (.55,.23); \fill[gold] (-1.02,-.17) rectangle (-.62,.17); \node[ink,font=\scriptsize] at (.05,0) {#3}; \node[right,#5,font=\small\bfseries] at (.62,0) {#4};\end{scope}
+ \or \begin{scope}[shift={({5.5-#2},7)}]\fill[lead] (-.23,-.45) rectangle (.23,.55); \fill[gold] (-.17,-1.02) rectangle (.17,-.62); \node[ink,font=\scriptsize] at (0,.05) {#3}; \node[rotate=90,right,#5,font=\small\bfseries] at (0,.62) {#4};\end{scope}\fi}
+\newcommand{\bw}[4]{\draw[gold!85!black,line width=.5pt] (#1,#2) .. controls ($(#1,#2)!.35!(#3,#4)+(0,.12)$) and ($(#1,#2)!.7!(#3,#4)+(0,.12)$) .. (#3,#4);}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[white] (-9.9,-10.9) rectangle (9.9,10.4);
+\shade[left color=mold!92!white,right color=mold,rounded corners=3pt] (-7.05,-7.05) rectangle (7.05,7.05);
+\fill[moldin,rounded corners=2pt] (-6.55,-6.55) rectangle (6.55,6.55);
+\fill[lead!75!moldin] (-5.45,-5.45) rectangle (5.45,5.45);
+\fill[white!70] (-6.25,6.25) circle (.13);
+% photonic die, 3.31 mm x 1.71 mm at 2 cm per mm, layout picture from the GDS
+\begin{scope}[shift={(.9,1.75)}]
+ \fill[black!35] (-3.42,-1.83) rectangle (3.44,1.79);
+ \fill[white] (-3.36,-1.76) rectangle (3.36,1.76);
+ \node[inner sep=0pt] at (0,0) {\includegraphics[width=6.62cm]{billiards_layout.png}};
+ \draw[optic,line width=.8pt] (-3.36,-1.76) rectangle (3.36,1.76);
+\end{scope}
+% laser gain die, edge coupled
+\fill[black!35] (-4.42,.78) rectangle (-2.5,1.36); \fill[heat!75!white] (-4.46,.83) rectangle (-2.52,1.41); \node[white,font=\scriptsize\bfseries,align=center] at (-3.49,1.12) {laser 940 nm};
+% control die
+\begin{scope}[shift={(.6,-2.6)}]
+ \fill[black!35] (-2.95,-1.55) rectangle (2.97,1.53); \fill[dig!30!white] (-2.9,-1.5) rectangle (2.9,1.5); \draw[dig,line width=.8pt] (-2.9,-1.5) rectangle (2.9,1.5);
+ \foreach \xa/\ya/\xb/\yb/\t in {-2.7/.2/-.95/1.3/{20 converters},-.8/.2/.95/1.3/{oven and\\laser drivers},1.1/.2/2.7/1.3/{lock,\\sequencer},-2.7/-1.3/-.95/0/{helper data,\\SHA-256},-.8/-1.3/.95/0/{key memory\\(volatile)},1.1/-1.3/2.7/0/{SPI,\\registers}} {\fill[dig!12!white] (\xa,\ya) rectangle (\xb,\yb); \draw[dig!60] (\xa,\ya) rectangle (\xb,\yb); \node[ink,font=\scriptsize,align=center] at ($(\xa,\ya)!.5!(\xb,\yb)$) {\t};}
+\end{scope}
+% wires between the dies: photodiodes and heaters
+\foreach \x in {-2.05,-1.57,-.78,-.62,-.46,-.31,-.15,.92,2.79,3.18} {\bw{.05+\x*.98}{.14}{\x*.85+.25}{-1.05}}
+% pins, counter-clockwise from the upper left corner; billiard_key_datasheet.tex has the same list
+\foreach \i/\n/\t/\c in {0/1/VSSL/ink,1/2/VLAS/pwr,2/3/VLAS/pwr,3/4/VSSL/ink,4/5/VDDIO/pwr,5/6/SCLK/dig,6/7/CS\_N/dig,7/8/MOSI/dig,8/9/MISO/dig,9/10/IRQ\_N/dig,10/11/VDDC/pwr,11/12/VSS/ink} {\pin{0}{\i}{\n}{\t}{\c}}
+\foreach \i/\n/\t/\c in {0/13/RST\_N/dig,1/14/READY/dig,2/15/CLKIN/dig,3/16/TAMPER\_N/dig,4/17/TCK/dig,5/18/TMS/dig,6/19/TDI/dig,7/20/TDO/dig,8/21/VDDC/pwr,9/22/VSS/ink,10/23/VREF/ana,11/24/RBIAS/ana} {\pin{1}{\i}{\n}{\t}{\c}}
+\foreach \i/\n/\t/\c in {0/25/VDDA/pwr,1/26/VSSA/ink,2/27/VPD/pwr,3/28/TSENSE/ana,4/29/ATEST/ana,5/30/VHTR/pwr,6/31/VSSH/ink,7/32/VHTR/pwr,8/33/VSSH/ink,9/34/DNC/gray,10/35/DNC/gray,11/36/DNC/gray} {\pin{2}{\i}{\n}{\t}{\c}}
+\foreach \i/\n/\t/\c in {0/37/DNC/gray,1/38/DNC/gray,2/39/DNC/gray,3/40/DNC/gray,4/41/DNC/gray,5/42/DNC/gray,6/43/VHTR/pwr,7/44/VSSH/ink,8/45/DNC/gray,9/46/DNC/gray,10/47/DNC/gray,11/48/DNC/gray} {\pin{3}{\i}{\n}{\t}{\c}}
+% bond wires from the pins to the dies
+\foreach \i/\x/\y in {0/-3.0/1.33,1/-3.5/1.33,2/-4.1/1.33,3/-4.35/1.0} {\bw{-6.0}{5.5-\i}{\x}{\y}}
+\foreach \i in {4,...,11} {\bw{-6.0}{5.5-\i}{-2.25}{-.1-.3*\i}}
+\foreach \i in {0,...,11} {\bw{-5.5+\i}{-6.0}{-2.15+.5*\i}{-4.05}}
+\foreach \i in {0,...,8} {\bw{6.0}{-5.5+\i}{3.45}{-3.9+.3*\i}}
+\bw{-.5}{6.0}{.92}{3.4} \bw{-1.5}{6.0}{.43}{3.4}
+% callouts
+\node[white,font=\small\bfseries,fill=optic,rounded corners=1pt,inner sep=3pt] at (2.2,4.12) {photonic chip 3.31\,mm $\times$ 1.71\,mm, our layout};
+\node[white,font=\small\bfseries,fill=dig,rounded corners=1pt,inner sep=3pt] at (.6,-4.65) {control chip, block plan (not laid out)};
+\node[ink,font=\bfseries\Large,anchor=south] at (0,9.35) {Billiard device key, QFN-48, 7\,mm $\times$ 7\,mm, lid removed};
+\node[pwr,font=\bfseries,anchor=south] at (0,8.85) {PROPOSED --- no such chip has been made};
+\node[font=\small,anchor=north,align=center] at (0,-9.75) {\textcolor{dig}{\textbf{digital}}\quad\textcolor{pwr}{\textbf{supply}}\quad\textcolor{ink}{\textbf{ground}}\quad\textcolor{ana}{\textbf{analog}}\quad\textcolor{gray}{\textbf{do not connect}}\quad pad 49 (underside): VSS and heat\\ {\footnotesize\color{gray}Wires for the 20 photodiode signals and the 6 phase heaters are left out. The control chip is not laid out.}};
+\end{tikzpicture}
+\end{document}
