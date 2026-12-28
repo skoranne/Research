@@ -1,0 +1,16 @@
+# TFLN rib TE00 (X-cut, E along c = n_e): LN 0.6 um, etch 0.3 um, rib 1.2 um, SiO2 below, air above
+## (1) solver checks
+   TE slab LN 0.6 um / SiO2 / air: analytic 1.95691431, FD h = 0.020: 1.95720946 (err 2.95e-04)
+   TE slab LN 0.6 um / SiO2 / air: analytic 1.95691431, FD h = 0.010: 1.95698819 (err 7.39e-05)
+   TE slab LN 0.6 um / SiO2 / air: analytic 1.95691431, FD h = 0.005: 1.95693279 (err 1.85e-05)
+   x-operator (E normal to Au, d = 0.3 um): transfer matrix 1.897609 + 1.649e-04 i (58.052 dB/cm); FD h = 0.0100: 1.897631 + 1.661e-04 i (58.483 dB/cm)
+   x-operator (E normal to Au, d = 0.3 um): transfer matrix 1.897609 + 1.649e-04 i (58.052 dB/cm); FD h = 0.0025: 1.897610 + 1.650e-04 i (58.083 dB/cm)
+   x-operator (E normal to Au, d = 0.6 um): transfer matrix 1.890718 + 8.509e-06 i (2.996 dB/cm); FD h = 0.0100: 1.890790 + 8.571e-06 i (3.018 dB/cm)
+   x-operator (E normal to Au, d = 0.6 um): transfer matrix 1.890718 + 8.509e-06 i (2.996 dB/cm); FD h = 0.0025: 1.890722 + 8.514e-06 i (2.998 dB/cm)
+## (2) rib TE00 vs grid h (cell-averaged ε). Interfaces fall at different sub-cell positions for each h and the rib corners
+   are field singularities of the semi-vectorial operator, so convergence is not monotone below ~1e-4: quote n(h = 0.01) ± spread.
+   λ = 1.550: neff(h = 0.04/0.03/0.02/0.015/0.01) = 1.887478 / 1.888317 / 1.888207 / 1.888234 / 1.888162 -> 1.88816 ± 7.2e-05
+   λ = 0.775: neff(h = 0.04/0.03/0.02/0.015/0.01) = 2.094706 / 2.095280 / 2.095267 / 2.095396 / 2.095376 -> 2.09538 ± 1.1e-04
+   effective-index method (1550): rib 1.956914 / slab 1.738212 -> 1.901217 (FD h = 0.01: 1.888162, diff 1.3e-02: EIM's usual O(1e-2) error)
+   group index at 1550 (h = 0.025, ±10 nm): ng = 2.2907
+   LN power fraction (|Ex|², 1550) 0.857

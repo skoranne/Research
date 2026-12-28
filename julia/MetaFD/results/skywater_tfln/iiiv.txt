@@ -1,0 +1,7 @@
+# III-V (In0.53Ga0.47As, α = 6.8e3 /cm, n 3.59: assumption) absorber, 0.2 um thick, 2 um wide, bonded over the SiN 1.5x0.4 waveguide
+  with a SiO2 spacer s. Modal absorption from the mode solver (Im n_eff), responsivity R = η_i (qλ/hc)(1 − e^{−αL}), η_i = 0.9.
+  III-V modulators (EAM / QCSE) need band-structure (field-dependent absorption) models: out of scope for these Maxwell solvers.
+   s = 0.05 um: n_eff = 1.6189 + 5.851e-03 i, α_mode = 474.4 /cm, L(90%) = 48.5 um, R(L = 20 um) = 0.689 A/W, R(L90) = 1.013 A/W
+   s = 0.10 um: n_eff = 1.6418 + 4.016e-03 i, α_mode = 325.6 /cm, L(90%) = 70.7 um, R(L = 20 um) = 0.538 A/W, R(L90) = 1.013 A/W
+   s = 0.20 um: n_eff = 1.6677 + 1.779e-03 i, α_mode = 144.2 /cm, L(90%) = 159.6 um, R(L = 20 um) = 0.282 A/W, R(L90) = 1.013 A/W
+   s = 0.30 um: n_eff = 1.6794 + 7.907e-04 i, α_mode = 64.1 /cm, L(90%) = 359.2 um, R(L = 20 um) = 0.135 A/W, R(L90) = 1.013 A/W

@@ -5,7 +5,12 @@ using MetaFD, Printf
 const NB = normpath(joinpath(@__DIR__, ".."))                   # .../Research/nesl
 const DATA = joinpath(NB, "data")
 const VCDIR = joinpath(NB, "vc")
-const MTP = joinpath(homedir(), "nesl-mtp")
+# The NESL/VCODE tree (vx-cpp, libvxfront.so, rt-julia, cmu-nesl): ENV NESL_HOME, else ~/GITHUB/nesl, else the old
+# ~/nesl-mtp worktree (gone on spark since Dec 2026).  Same rule as scripts/yee3d.jl.  Until the fdtd-opt fixes are
+# merged and ~/GITHUB/nesl is rebuilt, its 19 Dec vx-cpp leaks GPU memory and gives wrong fields at 64^3: use
+# NESL_HOME=/scratch1/skoranne/fdtdopt_builds/r2 for cpp_* runtimes (that build has no rt-julia, so not for jl_*).
+const MTP = get(ENV, "NESL_HOME", isdir(joinpath(homedir(), "GITHUB", "nesl")) ? joinpath(homedir(), "GITHUB", "nesl") :
+                                  joinpath(homedir(), "nesl-mtp"))
 const VXCPP = joinpath(MTP, "build", "aarch64", "vx-cpp")
 const LIBFRONT = joinpath(MTP, "build", "aarch64", "libvxfront.so")
 const GUARD = "/scratch1/skoranne/RESEARCH_MM/Research/julia/MetaFD/scripts/guard.sh"

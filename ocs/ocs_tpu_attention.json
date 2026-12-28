@@ -1,0 +1,86 @@
+{
+  "schema": "ocs.design.v1",
+  "name": "tpu_attention_ocs_bf16",
+  "description": "Optical circuit switch (OCS) fabric for a TPU-like attention/matrix block. BF16 operands are encoded onto WDM optical carriers, routed by a 2x2 MZI-barrier OCS, detected, error-corrected, and consumed by a systolic MAC array. A cloned variant replaces the electrical BF16 systolic multiplier with a photonic interference multiplier.",
+  "units": {"length": "um", "time": "fs", "power": "mW", "wavelength": "um", "temperature": "C"},
+  "laser": {
+    "type": "commercial_C_band_DFB",
+    "wavelength_um": 1.55,
+    "linewidth_khz": 100,
+    "power_mW": 10.0,
+    "amplitude_norm": 1.0,
+    "phase_rad": 0.0,
+    "polarization": "TE"
+  },
+  "encoding": {
+    "format": "BF16",
+    "bits": 16,
+    "layout": {"sign": 1, "exponent": 8, "mantissa": 7, "bias": 127},
+    "optical_mapping": {
+      "carriers": 16,
+      "wdm_spacing_nm": 0.8,
+      "modulation": "OOK_per_bit_lane",
+      "lane_rate_Gbaud": 25,
+      "bf16_value_example": {"hex": "0x3F80", "value": 1.0, "bits_msb_first": "0011111110000000"}
+    }
+  },
+  "ocs": {
+    "topology": "2x2_MZI_crossbar",
+    "ports_in": 2,
+    "ports_out": 2,
+    "address_bits": 1,
+    "address_map": {"0": "bar", "1": "cross"},
+    "switch_element": {
+      "type": "TFLN_MZI",
+      "material": "LiNbO3_Xcut",
+      "arm_length_um": 250.0,
+      "gap_um": 2.0,
+      "wg_width_um": 0.6,
+      "wg_height_um": 0.4,
+      "n_eff": 2.2,
+      "d33_pm_per_V": 25.2,
+      "v_pi_Vcm": 2.0
+    }
+  },
+  "materials": {
+    "waveguide": {"name": "SiN", "n": 2.0, "eps_r": 4.0},
+    "nonlinear": {"name": "LiNbO3", "axis": "e", "n_o": 2.211, "n_e": 2.138, "d33_pm_per_V": 25.2, "n2_m2_per_W": 1.8e-19, "chi2_pm_per_V": 50.4},
+    "cladding": {"name": "SiO2", "n": 1.444, "eps_r": 2.085}
+  },
+  "compute": {
+    "block": "TPU_attention_matrix",
+    "primitive": "systolic_MAC",
+    "dataflow": "output_stationary",
+    "matrix_shape": [4, 4],
+    "attention": {"qk_dim": 4, "value_dim": 4, "softmax": "fixed_point_lut"},
+    "throughput_requirement": {"bf16_macs_per_cycle": 16, "target_Gmac_per_s": 400, "note": "high-throughput path; BF16 lanes must be phase-aligned within 1 ps skew"}
+  },
+  "link_budget": {
+    "laser_to_modulator_dB": -1.0,
+    "modulator_il_dB": -3.0,
+    "ocs_il_dB": -1.5,
+    "detector_responsivity_A_per_W": 0.8,
+    "tia_noise_pA_rtHz": 10.0,
+    "ber_target": 1e-12
+  },
+  "ecc": {
+    "code": "Hamming_7_4_extended",
+    "per_bf16_word": {"data_bits": 16, "parity_bits": 6, "codeword_bits": 22}
+  },
+  "optimization": {
+    "solver": "MetaFD compact4 FDTD",
+    "objective": "max_throughput_min_ber",
+    "variables": ["mzi_gap_um", "arm_length_um", "wg_width_um", "temperature_C", "corner_radius_um", "ler_nm_rms"],
+    "corners": {"etch_nm": [-10, 0, 10], "wg_width_nm": [-20, 0, 20]},
+    "temperature_C": [20, 45, 80],
+    "ler_nm_rms": [0, 1, 2, 3]
+  },
+  "outputs": {
+    "json": "ocs/ocs_tpu_attention.json",
+    "gds": "results/ocs/ocs_tpu_attention.gds",
+    "oasis": "results/ocs/ocs_tpu_attention.oas",
+    "xls": "results/ocs/ocs_tpu_attention.xls",
+    "figures": ["results/ocs/amp_phase.png", "results/ocs/shg_ln.png", "results/ocs/trace_bf16_photon.png", "results/ocs/corner_temp_ler.png"],
+    "trace": "results/ocs/trace_bf16_photon.csv"
+  }
+}

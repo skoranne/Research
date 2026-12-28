@@ -1,0 +1,18 @@
+# Nonlinear limits. Waveguide coupled-mode theory (CMT) with mode-solver parameters, validated against the 1D compact-4
+  χ2/χ3 FDTD (MetaFD.NLMaxwell1D) of an effective-waveguide medium with the same n_eff(1550) and n_eff(775).
+## TFLN arm: n_eff(1550) = 1.88816, n_eff(775) = 2.09538, Δk = -1.68 /um (Lc = π/|Δk| = 1.870 um), 1/A_ovl = 1.2331 /um², A_eff(Kerr, LN) = 0.7733 um²
+   un-poled SHG (d33 = 25.2 pm/V, TE00 -> TE00): η0 = 1.298e+04 %/(W cm²) [phase-matched equivalent]; bounded by Δk: P2/P1 ≤ η0 P1 (2/Δk)²
+   cascaded χ2: γ_casc = η0/|Δk| × 1.0520 (non-SVEA) = 0.8127 /(W m) (self-defocusing), Kerr γ_LN = 0.9435 /(W m) (n2 = 1.8e-19 m²/W)
+## (1) FDTD vs CMT (effective-waveguide 1D medium; normalised χ2 = 0.05, |A| ≈ 1, so χ2 E ~ 1% of ε: a numerical check, not a device run)
+   compact4 cascaded-phase slope FDTD/CMT = 1.0004 (SVEA-only CMT: 1.0525); SH peak |a2| FDTD/CMT = 1.0227; Newton failures 0
+   yee2     cascaded-phase slope FDTD/CMT = 0.9878 (SVEA-only CMT: 1.0393); SH peak |a2| FDTD/CMT = 0.0014; Newton failures 0
+   Kerr (χ3 = 0.01, energy law): SPM slope FDTD 0.008040 rad/um vs CMT 3ωχ3|A|²/(8n) = 0.008050 (ratio 0.9988)
+## (2) device thresholds (CW). Tolerances: |φ_NL| = 0.1 rad, SHG −30 dB
+   TFLN arm SHG: P1 for P2/P1 = −30 dB (worst case over length) = 543.6 W; CMT check at that power: max P2/P1 over 200 um = 0.000998
+   TFLN arm L = 1 cm: P(|φ_casc + φ_Kerr| = 0.1 rad) = 76.4 W (cascade 0.813, Kerr 0.944 rad/(W m) of opposite sign); CMT ODE φ_casc at that P = -0.6212 rad vs η0PL/Δk·f = -0.6213
+   TFLN arm L = 2 cm: P(|φ_casc + φ_Kerr| = 0.1 rad) = 38.2 W (cascade 0.813, Kerr 0.944 rad/(W m) of opposite sign); CMT ODE φ_casc at that P = -0.6213 rad vs η0PL/Δk·f = -0.6213
+   SiN 1.5x0.4          A_eff = 0.944 um², γ = 1.03 /(W m): P(0.1 rad) = 9.71 W over 1 cm, 0.971 W over 10 cm
+   SiN 1.0x0.8 (thick)  A_eff = 0.823 um², γ = 1.18 /(W m): P(0.1 rad) = 8.46 W over 1 cm, 0.846 W over 10 cm
+   Si 500x220 nm (reference, NOT an SP90 layer): A_eff = 0.1513 um², γ = 161 /(W m), β_TPA = 0.8 cm/GW, σ_FCA = 1.45e-21 m², τ = 1 ns (assumptions)
+     L =  1.0 mm: P(φ = 0.1 rad, Kerr only) = 0.622 W, where TPA+FCA loss is 2.09 dB; P(nonlinear loss 0.1 dB) = 0.0965 W
+     L = 10.0 mm: P(φ = 0.1 rad, Kerr only) = 0.0622 W, where TPA+FCA loss is 0.44 dB; P(nonlinear loss 0.1 dB) = 0.0236 W

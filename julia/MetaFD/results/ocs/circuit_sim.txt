@@ -1,0 +1,8 @@
+schema: ocs.sim.v1
+netlist_gate_count: 75072
+extracted_gate_rects: 75072
+test1_max_abs_err: 7.0
+random_tests: 10
+random_max_abs_err: 8.765625
+pass: False
+note: Gate-level logic sim of extracted GDS/OASIS circuit (4x4 BF16 systolic MAC). Tolerance reflects BF16 rounding and simplified add normalization.

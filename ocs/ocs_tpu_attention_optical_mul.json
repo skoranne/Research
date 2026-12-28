@@ -1,0 +1,81 @@
+{
+  "schema": "ocs.design.v1",
+  "name": "tpu_attention_ocs_bf16_optical_multiplier",
+  "description": "Clone of tpu_attention_ocs_bf16 with the BF16 systolic electrical multiplier replaced by a photonic interference multiplier (MZI mesh / coherent intensity weighting). Multiplication is performed by phase+amplitude interference before detection.",
+  "parent": "ocs/ocs_tpu_attention.json",
+  "units": {"length": "um", "time": "fs", "power": "mW", "wavelength": "um", "temperature": "C"},
+  "laser": {
+    "type": "commercial_C_band_DFB",
+    "wavelength_um": 1.55,
+    "linewidth_khz": 100,
+    "power_mW": 10.0,
+    "amplitude_norm": 1.0,
+    "phase_rad": 0.0,
+    "polarization": "TE"
+  },
+  "encoding": {
+    "format": "BF16",
+    "bits": 16,
+    "layout": {"sign": 1, "exponent": 8, "mantissa": 7, "bias": 127},
+    "optical_mapping": {
+      "carriers": 16,
+      "wdm_spacing_nm": 0.8,
+      "modulation": "field_amplitude_phase",
+      "lane_rate_Gbaud": 25,
+      "note": "optical multiplier uses coherent field product; BF16 mantissa mapped to normalized field amplitude, sign/exponent to phase/range coding"
+    }
+  },
+  "ocs": {
+    "topology": "2x2_MZI_crossbar",
+    "ports_in": 2,
+    "ports_out": 2,
+    "address_bits": 1,
+    "address_map": {"0": "bar", "1": "cross"},
+    "switch_element": {
+      "type": "TFLN_MZI",
+      "material": "LiNbO3_Xcut",
+      "arm_length_um": 250.0,
+      "gap_um": 2.0,
+      "wg_width_um": 0.6,
+      "wg_height_um": 0.4,
+      "n_eff": 2.2,
+      "d33_pm_per_V": 25.2,
+      "v_pi_Vcm": 2.0
+    }
+  },
+  "compute": {
+    "block": "TPU_attention_matrix",
+    "primitive": "photonic_interference_MAC",
+    "multiplier": {
+      "type": "MZI_interference_multiplier",
+      "principle": "E_out = E_a * t(phi) where t(phi)=cos(phi/2) (amplitude) or I_out ~ I_a*I_b via coherent homodyne interference",
+      "phase_shifter": "TFLN_Pockels",
+      "energy_per_mac_fJ": 5.0,
+      "electrical_reference_energy_per_mac_fJ": 200.0
+    },
+    "dataflow": "output_stationary",
+    "matrix_shape": [4, 4],
+    "attention": {"qk_dim": 4, "value_dim": 4, "softmax": "fixed_point_lut"},
+    "throughput_requirement": {"bf16_macs_per_cycle": 16, "target_Gmac_per_s": 400}
+  },
+  "materials": {
+    "waveguide": {"name": "SiN", "n": 2.0, "eps_r": 4.0},
+    "nonlinear": {"name": "LiNbO3", "axis": "e", "n_o": 2.211, "n_e": 2.138, "d33_pm_per_V": 25.2, "n2_m2_per_W": 1.8e-19, "chi2_pm_per_V": 50.4},
+    "cladding": {"name": "SiO2", "n": 1.444, "eps_r": 2.085}
+  },
+  "optimization": {
+    "solver": "MetaFD compact4 FDTD",
+    "objective": "max_throughput_min_ber_min_energy",
+    "variables": ["mzi_gap_um", "arm_length_um", "wg_width_um", "temperature_C", "corner_radius_um", "ler_nm_rms", "bias_phase_rad"],
+    "corners": {"etch_nm": [-10, 0, 10], "wg_width_nm": [-20, 0, 20]},
+    "temperature_C": [20, 45, 80],
+    "ler_nm_rms": [0, 1, 2, 3]
+  },
+  "outputs": {
+    "json": "ocs/ocs_tpu_attention_optical_mul.json",
+    "gds": "results/ocs/ocs_tpu_attention_optical_mul.gds",
+    "oasis": "results/ocs/ocs_tpu_attention_optical_mul.oas",
+    "xls": "results/ocs/ocs_tpu_attention_optical_mul.xls",
+    "figures": ["results/ocs/amp_phase_optical_mul.png", "results/ocs/trace_optical_mul.csv"]
+  }
+}
