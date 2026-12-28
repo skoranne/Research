@@ -1,0 +1,127 @@
+{
+  "bf16_tpu_palomar": {
+    "n_gates": 112560,
+    "n_wires": 113074,
+    "id_max_err": 0.0,
+    "rand_max_err": 0.0,
+    "fp32_max_err": 0.03125,
+    "gate_sim_pass": true,
+    "ecc_clean_ok": 500,
+    "ecc_corr1_ok": 500,
+    "ecc_det2_ok": 500,
+    "ecc_n": 500,
+    "head_route_ok": true,
+    "ar_stages_ok": 4,
+    "words_routed": 256,
+    "ecc_live_repaired": 16,
+    "attn_bit_err": 0.0,
+    "attn_fp64_err": 0.01220703,
+    "lat_tfln_us": 160.255,
+    "lat_si_us": 258.75,
+    "lat_mems_us": 50160.0,
+    "tfln_vs_mems_x": 313.0012,
+    "si_vs_mems_x": 193.8551,
+    "tfln_vs_si_x": 1.614614,
+    "elec_fJ_mac": 200.0,
+    "opt_fJ_mac": 5.0
+  },
+  "cband_tfln_mzi_fdtd": {
+    "L50_um": 2.202497,
+    "grid": [153, 1305],
+    "h": 0.05,
+    "cross_il_dB": 0.005200741,
+    "cross_xt_dB": -62.39118,
+    "bar_il_dB": 0.01418615,
+    "bar_xt_dB": -57.4111,
+    "max_cos2_err": 0.001196798,
+    "multiplier_sweep": [
+      {
+        "phi_rad": 0.0,
+        "T_cross": 0.9988032,
+        "ideal_cos2": 1.0,
+        "T_bar": 5.759197e-7,
+        "ideal_sin2": 0.0,
+        "tot": 0.9988038,
+        "rl_dB": -43.90088
+      },
+      {
+        "phi_rad": 1.047198,
+        "T_cross": 0.7492063,
+        "ideal_cos2": 0.75,
+        "T_bar": 0.2494808,
+        "ideal_sin2": 0.25,
+        "tot": 0.9986871,
+        "rl_dB": -41.39814
+      },
+      {
+        "phi_rad": 1.570796,
+        "T_cross": 0.4992433,
+        "ideal_cos2": 0.5,
+        "T_bar": 0.4992147,
+        "ideal_sin2": 0.5,
+        "tot": 0.9984579,
+        "rl_dB": -41.23792
+      },
+      {
+        "phi_rad": 2.094395,
+        "T_cross": 0.2492844,
+        "ideal_cos2": 0.25,
+        "T_bar": 0.7487756,
+        "ideal_sin2": 0.75,
+        "tot": 0.9980601,
+        "rl_dB": -42.22859
+      },
+      {
+        "phi_rad": 3.141593,
+        "T_cross": 1.809135e-6,
+        "ideal_cos2": 3.749399e-33,
+        "T_bar": 0.9967388,
+        "ideal_sin2": 1.0,
+        "tot": 0.9967407,
+        "rl_dB": -43.81589
+      }
+    ],
+    "env_sweep": [
+      {
+        "label": "Nominal (0C, 0nm)",
+        "dT_C": 0.0,
+        "ler_nm": 0.0,
+        "T_cross": 0.9988032,
+        "il_dB": 0.005200741,
+        "xt_dB": -62.39118
+      },
+      {
+        "label": "dT=+25C",
+        "dT_C": 25.0,
+        "ler_nm": 0.0,
+        "T_cross": 0.9987191,
+        "il_dB": 0.005566609,
+        "xt_dB": -47.73697
+      },
+      {
+        "label": "dT=+55C",
+        "dT_C": 55.0,
+        "ler_nm": 0.0,
+        "T_cross": 0.9985962,
+        "il_dB": 0.006100738,
+        "xt_dB": -41.73798
+      },
+      {
+        "label": "LER=2nm RMS",
+        "dT_C": 0.0,
+        "ler_nm": 2.0,
+        "T_cross": 0.9971977,
+        "il_dB": 0.01218746,
+        "xt_dB": -28.75209
+      },
+      {
+        "label": "LER=4nm RMS",
+        "dT_C": 0.0,
+        "ler_nm": 4.0,
+        "T_cross": 0.9992974,
+        "il_dB": 0.003052495,
+        "xt_dB": -35.09123
+      }
+    ]
+  }
+}

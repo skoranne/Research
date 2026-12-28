@@ -1,0 +1,27 @@
+== 1. Fixed Research-Studio C-Band 1550 nm SiN/TFLN 2x2 MZI OCS & Optical Multiplier (Compact-4 FDTD) ==
+   1550 nm SiN 50:50 DC calibration: L_cands=[1.5, 4.0, 6.5, 9.0] -> k=[0.4369, 0.659, 0.849, 0.97] -> L50 = 2.202 um
+   C-Band 1550 nm TFLN/SiN 2x2 MZI (grid (153, 1305), h=0.050 um, 245.1s, res=3.59e-03):
+     phi=0.000 rad | FDTD T_cross=0.9988 (cos^2=1.0000, err=0.0012) | T_bar=0.0000 (sin^2=0.0000) | sum=0.9988 | RL=-43.9 dB
+     phi=1.047 rad | FDTD T_cross=0.7492 (cos^2=0.7500, err=0.0008) | T_bar=0.2495 (sin^2=0.2500) | sum=0.9987 | RL=-41.4 dB
+     phi=1.571 rad | FDTD T_cross=0.4992 (cos^2=0.5000, err=0.0008) | T_bar=0.4992 (sin^2=0.5000) | sum=0.9985 | RL=-41.2 dB
+     phi=2.094 rad | FDTD T_cross=0.2493 (cos^2=0.2500, err=0.0007) | T_bar=0.7488 (sin^2=0.7500) | sum=0.9981 | RL=-42.2 dB
+     phi=3.142 rad | FDTD T_cross=0.0000 (cos^2=0.0000, err=0.0000) | T_bar=0.9967 (sin^2=1.0000) | sum=0.9967 | RL=-43.8 dB
+   FIXED 1550 nm OCS vs Research-studio bug (was T=0.000): Cross IL=0.005 dB (XT=-62.4 dB) | Bar IL=0.014 dB (XT=-57.4 dB) | max |T - cos^2(phi/2)| = 0.0012
+   Temperature & Correlated Sidewall LER Sensitivity (Cross state, phi=0):
+     Nominal (0C, 0nm)  | T_cross=0.9988 (IL=0.005 dB) | XT=-62.4 dB | RL=-43.9 dB
+     dT=+25C            | T_cross=0.9987 (IL=0.006 dB) | XT=-47.7 dB | RL=-43.7 dB
+     dT=+55C            | T_cross=0.9986 (IL=0.006 dB) | XT=-41.7 dB | RL=-43.8 dB
+     LER=2nm RMS        | T_cross=0.9972 (IL=0.012 dB) | XT=-28.8 dB | RL=-43.9 dB
+     LER=4nm RMS        | T_cross=0.9993 (IL=0.003 dB) | XT=-35.1 dB | RL=-46.3 dB
+== 2. Pure-Julia Exact Gate-Level 4x4 BF16 TPU Attention Engines Over Palomar PG(2,5)x5 OCS ==
+   Gate-level 4x4 BF16 Systolic Array (pure Julia, built in 0.04s): 112560 2-input gates, 113074 wires
+     Identity test max err: 0.000000 | 20 Random tests max err: 0.000000 (Research-studio was 7.0 / 8.77 FAIL -> NOW PASS=true!)
+   SECDED(22,16) BF16 Optical WDM ECC (500 words): clean=500/500 | 1-bit corrected=500/500 | 2-bit detected=500/500
+   16-Engine Multi-Head BF16 Transformer Attention Over Palomar PG(2,5)x5 OCS:
+     Head All-to-All verified=true | 4-stage AllReduce verified=4/4 | Optical words=256 (live ECC repaired=16)
+     Bit-exact BF16 tree error = 0.000000 (FP64 quantization delta = 0.0122)
+   Switch Technology Comparison (16 MB Attention Layer Exchange, 5 Optical Reconfigs @ 2x400G):
+     SkyWater SP90 TFLN Pockels (<1 ns, 29 GHz, Vpi*L=2.24 V*cm): 160.25 us (313.0x vs MEMS, 1.61x vs thermal Si!)
+     GF Fotonix Thermal Si WINC-MZI (19.7 us):                    258.75 us (193.9x vs MEMS)
+     Commercial 3D MEMS OCS (10 ms):                              50160 us
+     Coherent TFLN Optical MAC vs Electrical BF16 MAC energy:     5.0 fJ/MAC vs 200.0 fJ/MAC (40x reduction)
