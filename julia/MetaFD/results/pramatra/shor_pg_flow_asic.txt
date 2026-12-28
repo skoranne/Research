@@ -1,0 +1,77 @@
+# PRAMATRA — Shor PG(2,q1)xPG(2,q2) Feasibility, FlowAlgebra (APL), 7-Stage Bitstream & Reprogrammable PIC ASIC
+
+== PART 1: Shor's Algorithm Feasibility Study into PG(2,q1) x PG(2,q2) (Bicycle QLDPC, p_th = 0.0062) ==
+Target       | Regime           | p_phys | LogQ | Toffolis    | CycDict(Saved) | d*  | PhysQ       | Chiplets  | Fabric                | IL(P/S dB) | Runtime     | Verdict
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Shor-15 (4b) | target_ft        | 0.0010 |    7 |    4.00e+00 | G_3( 0.0%)     |   5 |         263 |        17 | PG(2,2) × PG(2,2)     | 0.69/0.69  | 0.12 ms     | FEASIBLE
+Shor-15 (4b) | realistic_3sig   | 0.0025 |    7 |    4.00e+00 | G_3( 0.0%)     |  11 |         344 |        22 | PG(2,2) × PG(2,2)     | 0.78/0.78  | 0.12 ms     | FEASIBLE
+Shor-15 (4b) | pessimistic_trim | 0.0055 |    7 |    4.00e+00 | G_3( 0.0%)     |  89 |        5274 |       330 | PG(2,2) × PG(2,7)     | 0.97/1.32  | 0.80 ms     | MARGINAL (Near QEC Threshold — Heavy Inflation)
+Shor-15 (4b) | pessimistic_raw  | 0.0110 |    7 |    4.00e+00 | G_3( 0.0%)     |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+Shor-21 (5b) | target_ft        | 0.0010 |    6 |    6.00e+00 | G_3( 0.0%)     |   5 |         247 |        16 | PG(2,2) × PG(2,2)     | 0.69/0.69  | 0.16 ms     | FEASIBLE
+Shor-21 (5b) | realistic_3sig   | 0.0025 |    6 |    6.00e+00 | G_3( 0.0%)     |  11 |         316 |        20 | PG(2,2) × PG(2,2)     | 0.78/0.78  | 0.16 ms     | FEASIBLE
+Shor-21 (5b) | pessimistic_trim | 0.0055 |    6 |    6.00e+00 | G_3( 0.0%)     |  87 |        4621 |       289 | PG(2,2) × PG(2,7)     | 0.97/1.32  | 1.00 ms     | MARGINAL (Near QEC Threshold — Heavy Inflation)
+Shor-21 (5b) | pessimistic_raw  | 0.0110 |    6 |    6.00e+00 | G_3( 0.0%)     |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+RSA-16       | target_ft        | 0.0010 |   51 |    1.24e+03 | G_12(42.3%)    |   9 |        2008 |       126 | PG(2,2) × PG(2,4)     | 0.69/0.79  | 11.18 ms    | FEASIBLE
+RSA-16       | realistic_3sig   | 0.0025 |   51 |    1.24e+03 | G_12(42.3%)    |  19 |        3837 |       240 | PG(2,3) × PG(2,4)     | 0.80/0.92  | 17.58 ms    | FEASIBLE
+RSA-16       | pessimistic_trim | 0.0055 |   51 |    1.24e+03 | G_12(42.3%)    | 147 |      437375 |     27336 | PG(2,8) × PG(2,19)    | 1.53/2.10  | 231.68 ms   | INFEASIBLE IN PRACTICE (d*=147 -> Near-Threshold Blow-Up)
+RSA-16       | pessimistic_raw  | 0.0110 |   51 |    1.24e+03 | G_12(42.3%)    |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+RSA-64       | target_ft        | 0.0010 |  196 |    7.94e+04 | G_14(80.7%)    |  15 |        8279 |       518 | PG(2,2) × PG(2,9)     | 0.69/0.97  | 473.40 ms   | FEASIBLE
+RSA-64       | realistic_3sig   | 0.0025 |  196 |    7.94e+04 | G_14(80.7%)    |  29 |       62285 |      3893 | PG(2,3) × PG(2,17)    | 0.80/1.45  | 1.4 s       | FEASIBLE
+RSA-64       | pessimistic_trim | 0.0055 |  196 |    7.94e+04 | G_14(80.7%)    | 223 |     1039010 |     64939 | PG(2,9) × PG(2,27)    | 1.57/2.38  | 11.6 s      | INFEASIBLE IN PRACTICE (d*=223 -> Near-Threshold Blow-Up)
+RSA-64       | pessimistic_raw  | 0.0110 |  196 |    7.94e+04 | G_14(80.7%)    |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+RSA-128      | target_ft        | 0.0010 |  389 |    6.36e+05 | G_15(89.3%)    |  17 |       97094 |      6069 | PG(2,2) × PG(2,29)    | 0.69/1.53  | 1.5 s       | FEASIBLE
+RSA-128      | realistic_3sig   | 0.0025 |  389 |    6.36e+05 | G_15(89.3%)    |  35 |      274951 |     17185 | PG(2,7) × PG(2,17)    | 1.00/1.45  | 3.2 s       | FEASIBLE
+RSA-128      | pessimistic_trim | 0.0055 |  389 |    6.36e+05 | G_15(89.3%)    | 269 |     4372903 |    273307 | PG(2,19) × PG(2,27)   | 2.10/2.38  | 26.2 s      | INFEASIBLE IN PRACTICE (d*=269 -> Near-Threshold Blow-Up)
+RSA-128      | pessimistic_raw  | 0.0110 |  389 |    6.36e+05 | G_15(89.3%)    |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+RSA-256      | target_ft        | 0.0010 |  775 |    5.10e+06 | G_16(94.2%)    |  21 |      156368 |      9773 | PG(2,3) × PG(2,27)    | 0.71/1.48  | 14.7 s      | FEASIBLE
+RSA-256      | realistic_3sig   | 0.0025 |  775 |    5.10e+06 | G_16(94.2%)    |  41 |      407289 |     25456 | PG(2,5) × PG(2,29)    | 0.95/1.75  | 30.1 s      | FEASIBLE
+RSA-256      | pessimistic_trim | 0.0055 |  775 |    5.10e+06 | G_16(94.2%)    | 315 |     6622037 |    413878 | PG(2,23) × PG(2,27)   | 2.24/2.38  | 241.4 s     | INFEASIBLE IN PRACTICE (d*=315 -> Near-Threshold Blow-Up)
+RSA-256      | pessimistic_raw  | 0.0110 |  775 |    5.10e+06 | G_16(94.2%)    |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+RSA-512      | target_ft        | 0.0010 | 1548 |    4.09e+07 | G_17(96.9%)    |  23 |      606693 |     37919 | PG(2,8) × PG(2,23)    | 0.95/1.38  | 32.3 s      | FEASIBLE
+RSA-512      | realistic_3sig   | 0.0025 | 1548 |    4.09e+07 | G_17(96.9%)    |  47 |     1650875 |    103180 | PG(2,16) × PG(2,19)   | 1.42/1.50  | 69.1 s      | FEASIBLE
+RSA-512      | pessimistic_trim | 0.0055 | 1548 |    4.09e+07 | G_17(96.9%)    | 361 |    25925388 |   1620337 | PG(2,16) × PG(2,79)   | 1.99/4.56  | 551.4 s     | INFEASIBLE IN PRACTICE (d*=361 -> Near-Threshold Blow-Up)
+RSA-512      | pessimistic_raw  | 0.0110 | 1548 |    4.09e+07 | G_17(96.9%)    |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+RSA-1024     | target_ft        | 0.0010 | 3095 |    3.27e+08 | G_18(98.3%)    |  27 |      900662 |     56292 | PG(2,7) × PG(2,31)    | 0.87/1.58  | 307.2 s     | FEASIBLE
+RSA-1024     | realistic_3sig   | 0.0025 | 3095 |    3.27e+08 | G_18(98.3%)    |  53 |     2320765 |    145048 | PG(2,19) × PG(2,19)   | 1.50/1.50  | 626.7 s     | FEASIBLE
+RSA-1024     | pessimistic_trim | 0.0055 | 3095 |    3.27e+08 | G_18(98.3%)    | 407 |    37517299 |   2344832 | PG(2,16) × PG(2,97)   | 1.99/5.19  | 1.38 hr     | INFEASIBLE IN PRACTICE (d*=407 -> Near-Threshold Blow-Up)
+RSA-1024     | pessimistic_raw  | 0.0110 | 3095 |    3.27e+08 | G_18(98.3%)    |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+RSA-2048     | target_ft        | 0.0010 | 6192 |    2.62e+09 | G_19(99.1%)    |  29 |     1298789 |     81175 | PG(2,16) × PG(2,17)   | 1.20/1.23  | 2657.4 s    | FEASIBLE
+RSA-2048     | realistic_3sig   | 0.0025 | 6192 |    2.62e+09 | G_19(99.1%)    |  59 |     3550114 |    221883 | PG(2,17) × PG(2,27)   | 1.45/1.70  | 1.56 hr     | FEASIBLE
+RSA-2048     | pessimistic_trim | 0.0055 | 6192 |    2.62e+09 | G_19(99.1%)    | 453 |    59929954 |   3745623 | PG(2,16) × PG(2,121)  | 1.99/6.03  | 12.33 hr    | INFEASIBLE IN PRACTICE (d*=453 -> Near-Threshold Blow-Up)
+RSA-2048     | pessimistic_raw  | 0.0110 | 6192 |    2.62e+09 | G_19(99.1%)    |  -1 |           0 |         0 | NONE — Fix physical e | 0.00/0.00  | —           | INFEASIBLE (ABOVE THRESHOLD)
+
+== PART 1B: Surface-Code Fallback Check at Pessimistic + Trim (p_phys = 0.0055 < p_th_surface = 0.0088) ==
+  Surface RSA-16   | realistic_3sig   | p=0.0025 | d*=13 | PhysQ=     23664 | Chips=    1479 | Fabric=PG(2,4) × PG(2,8) | FEASIBLE
+  Surface RSA-16   | pessimistic_trim | p=0.0055 | d*=37 | PhysQ=    969084 | Chips=   60568 | Fabric=PG(2,8) × PG(2,29 | MARGINAL (Near QEC Threshold — Heavy Inflation)
+  Surface RSA-16   | pessimistic_raw  | p=0.0110 | d*=-1 | PhysQ=         0 | Chips=       0 | Fabric=NONE — Fix physic | INFEASIBLE (ABOVE THRESHOLD)
+  Surface RSA-128  | realistic_3sig   | p=0.0025 | d*=25 | PhysQ=   1955748 | Chips=  122235 | Fabric=PG(2,11) × PG(2,3 | FEASIBLE
+  Surface RSA-128  | pessimistic_trim | p=0.0055 | d*=69 | PhysQ=  16110627 | Chips= 1006915 | Fabric=PG(2,31) × PG(2,3 | MARGINAL (High Spine Radix q2=32 -> Add 3rd Heralded Tier)
+  Surface RSA-128  | pessimistic_raw  | p=0.0110 | d*=-1 | PhysQ=         0 | Chips=       0 | Fabric=NONE — Fix physic | INFEASIBLE (ABOVE THRESHOLD)
+  Surface RSA-2048 | realistic_3sig   | p=0.0025 | d*=43 | PhysQ=  44084079 | Chips= 2755255 | Fabric=PG(2,16) × PG(2,1 | MARGINAL (High Spine Radix q2=101 -> Add 3rd Heralded Tier)
+  Surface RSA-2048 | pessimistic_trim | p=0.0055 | d*=115 | PhysQ= 323185800 | Chips=20199113 | Fabric=PG(2,16) × PG(2,2 | INFEASIBLE IN PRACTICE (d*=115 -> Near-Threshold Blow-Up)
+  Surface RSA-2048 | pessimistic_raw  | p=0.0110 | d*=-1 | PhysQ=         0 | Chips=       0 | Fabric=NONE — Fix physic | INFEASIBLE (ABOVE THRESHOLD)
+
+== PART 2: Quantum FlowAlgebra (JuliaXLS APL Notation) Compilation -> PRAMATRA ==
+  shor15_aqft        | alg=SHOR_15        | logQ=   7 | CPhase=    3 | Toff=  0.00e+00 | T=  1.30e+01 | d*=11 | PhysQ=     344 | Fabric=PG(2,2) × PG(2,2) | APL=|> ⊗ lanes ⍣ ↑ ⍉ ⊥ amend
+  shor21_aqft        | alg=SHOR_21        | logQ=   6 | CPhase=    3 | Toff=  1.00e+00 | T=  1.70e+01 | d*=11 | PhysQ=     316 | Fabric=PG(2,2) × PG(2,2) | APL=|> ⊗ lanes ⍣ ↑ ⍉ ⊥ amend
+  aqft8_trunc3       | alg=AQFT_8_b4      | logQ=   8 | CPhase=   18 | Toff=  0.00e+00 | T=  1.83e+02 | d*=13 | PhysQ=     429 | Fabric=PG(2,2) × PG(2,2) | APL=|> ⊗ lanes ⍀ ↑ ⍉ ∘ₒ ⌷
+  qft8_exact         | alg=QFT_8_EXACT    | logQ=   8 | CPhase=   28 | Toff=  0.00e+00 | T=  4.23e+02 | d*=13 | PhysQ=     429 | Fabric=PG(2,2) × PG(2,2) | APL=|> ⊗ lanes ⍀ ⍉ ∘ₒ
+  grover4_search     | alg=GROVER_4       | logQ=   4 | CPhase=    0 | Toff=  1.60e+01 | T=  6.40e+01 | d*=11 | PhysQ=     261 | Fabric=PG(2,2) × PG(2,2) | APL=|> lanes ⌿ ⍣
+  shor_rsa128        | alg=SHOR_RSA128    | logQ= 389 | CPhase= 2750 | Toff=  6.36e+05 | T=  2.60e+06 | d*=35 | PhysQ=  274951 | Fabric=PG(2,7) × PG(2,17) | APL=|> ⊗ lanes ⍣ ↑ ⍉ ⊥ amend
+  shor_rsa2048       | alg=SHOR_RSA2048   | logQ=6192 | CPhase=73557 | Toff=  2.62e+09 | T=  1.05e+10 | d*=59 | PhysQ= 3550114 | Fabric=PG(2,17) × PG(2,27) | APL=|> ⊗ lanes ⍣ ↑ ⍉ ⌷ ⊥ amend
+
+== PART 3: Project JSON -> Backend Binary GDSII Build (SHOR-15 on PG(2,4)xPG(2,4)) -> Zero-Mask Reprogram to AQFT-8, QFT-8, GROVER-4 ==
+  Fabricated PIC ASIC : pramatra_reprog_pg2_q4_x_pg2_q4.gds (53918 bytes, header=0x000600020258, readback=true)
+  GDSII Mask SHA-256  : ccf5e6a71e8845af28a784ecb076fca9301491f77ca639539e95019a04e2b6de | polygons=832 | labels=8 | DRC=0 | LVS=0 | QRNG=false
+  Project JSON saved  : pramatra_shor15_aqft_hier_pg2.project.json (25772 bytes)
+  7-Stage QPU Bitstream Preface (SHOR-15):
+    [01_SELF_TEST] Optical & Electronic BIST Self-Test              |    25000 cyc (25.0 us)
+    [02_CALIBRATION] Closed-Loop MZI LER Nulling, Spiral PID & HOM Lock |   120000 cyc (120.0 us)
+    [03_ERROR_CONTROL_MITIGATION] Dynamical Pauli-Frame Twirling & PNR Error Flagging |    15000 cyc (15.0 us)
+    [04_CHECKPOINT] Stabilizer Frame & Reservoir State Checkpoint    |     4000 cyc (4.0 us)
+    [05_REUSABLE_COMPONENT_SPLICING] Heralded Splicing of Pre-Verified Reusable Macros |    24000 cyc (24.0 us)
+    [06_EXECUTION] Compiled PRAMATRA Control Sequence & Live QEC Execution |      616 cyc (0.6 us)
+    [07_READOUT_ERROR_CORRECTION] PNR Readout Error Mitigation (REM) & Classical Decode |    12000 cyc (12.0 us)
+  Reprogram SHOR -> AQFT-8   | mask_unchanged=true (0 layers changed!) | OCS MZI LUT=12/30 updated | Regs=3 | Bitstream=9aeaba2e35 -> b29765a4c0
+  Reprogram SHOR -> QFT-8    | mask_unchanged=true (0 layers changed!) | OCS MZI LUT=9/30 updated | Regs=3 | Bitstream=9aeaba2e35 -> 12091069f9
+  Reprogram SHOR -> GROVER-4 | mask_unchanged=true (0 layers changed!) | OCS MZI LUT=30/30 updated | Regs=2 | Bitstream=9aeaba2e35 -> c31d985bdf

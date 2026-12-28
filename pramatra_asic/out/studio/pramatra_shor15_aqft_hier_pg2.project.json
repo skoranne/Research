@@ -1,0 +1,840 @@
+{
+  "asic_hardware_spec": {
+    "die_height_mm": 10.0,
+    "die_width_mm": 10.0,
+    "fixed_mask_blocks": ["4x4 Photonic Chiplet Tiles", "Grice 8-Mode Fusion Tiles", "Bilayer SiN Overpass Crossings", "3-Prong Trident Edge Couplers", "PCM/BIST Loopback Racetrack"],
+    "platform": "GF Fotonix 45SPCLO + 3D-bonded FDX Fusion 7nm FD-SOI (Bilayer SiN1/SiN2 + TFLN EO)",
+    "qrng_included": false,
+    "reprogrammable_planes": ["Tori/PG(n,q) WINC-MZI OCS", "Photonic Register & Spiral Bank", "PRAMATRA Control Bitstream"],
+    "wavelength_nm": 1310
+  },
+  "created_utc": "2026-12-28T21:39:46Z",
+  "error_aware_scaleout": {
+    "alg_fail_est": 0.04513144,
+    "chiplets_4x4": 22,
+    "code_family": "bicycle_qldpc",
+    "d_required": 11,
+    "fabric_chiplets": 49,
+    "fabric_phys_capacity": 784,
+    "feasible": true,
+    "heater_kw_undercut": 0.014,
+    "il_pod_dB": 0.78,
+    "il_spine_dB": 0.78,
+    "inflation_factor": 49.1,
+    "margin_ratio": 2.48,
+    "n_logical": 7,
+    "n_pod": 7,
+    "n_spine": 7,
+    "n_t_gates": 13,
+    "p_L_per_round": 0.000128947,
+    "p_phys": 0.0025,
+    "p_t_out": 5.46875e-7,
+    "p_threshold": 0.0062,
+    "phys_data_qubits": 194,
+    "phys_tfact_qubits": 150,
+    "phys_total_qubits": 344,
+    "pods_data": 2,
+    "pods_spare": 3,
+    "pods_tfact": 2,
+    "q1": 2,
+    "q2": 2,
+    "recommended_fabric": "PG(2,2) × PG(2,2)",
+    "regime_id": "realistic_3sig",
+    "runtime_s": 5.5e-5,
+    "sites_per_logical": 24,
+    "t_factories": 1,
+    "t_factory_level": 1,
+    "verdict": "FEASIBLE"
+  },
+  "fabric_architecture": {
+    "chiplets": 441,
+    "cols": 7,
+    "dst": 13,
+    "field": "GF(4^3) × GF(4^3)",
+    "hops": 1,
+    "hub_radix": 5,
+    "il_dB": 0.92,
+    "il_pod_dB": 0.92,
+    "il_spine_dB": 0.92,
+    "label": "Hier PG(2,4) × PG(2,4)",
+    "loc_a": 0,
+    "loc_b": 13,
+    "logical_d12": 288,
+    "logical_d6": 588,
+    "mode": "hier_pg2",
+    "n_pod": 21,
+    "n_spine": 21,
+    "ok": true,
+    "optical_verdict": "PASS (Flat <= 2.4 dB/tier via Heralded Bell Repeater)",
+    "phys_sites": 7056,
+    "pod_a": 0,
+    "pod_a_hub": 7,
+    "pod_b": 0,
+    "pod_b_hub": 7,
+    "pod_dim": 2,
+    "pod_hub_radix": 5,
+    "pods": [
+      {
+        "c": 0,
+        "chiplets": 21,
+        "id": 0,
+        "is_pod_a": true,
+        "is_pod_b": true,
+        "on_spine_hub": true,
+        "phys_sites": 336,
+        "r": 0
+      },
+      {
+        "c": 1,
+        "chiplets": 21,
+        "id": 1,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 1
+      },
+      {
+        "c": 2,
+        "chiplets": 21,
+        "id": 2,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 2
+      },
+      {
+        "c": 3,
+        "chiplets": 21,
+        "id": 3,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 0
+      },
+      {
+        "c": 4,
+        "chiplets": 21,
+        "id": 4,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 1
+      },
+      {
+        "c": 5,
+        "chiplets": 21,
+        "id": 5,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 2
+      },
+      {
+        "c": 6,
+        "chiplets": 21,
+        "id": 6,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 0
+      },
+      {
+        "c": 0,
+        "chiplets": 21,
+        "id": 7,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 1
+      },
+      {
+        "c": 1,
+        "chiplets": 21,
+        "id": 8,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 2
+      },
+      {
+        "c": 2,
+        "chiplets": 21,
+        "id": 9,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 0
+      },
+      {
+        "c": 3,
+        "chiplets": 21,
+        "id": 10,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": true,
+        "phys_sites": 336,
+        "r": 1
+      },
+      {
+        "c": 4,
+        "chiplets": 21,
+        "id": 11,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 2
+      },
+      {
+        "c": 5,
+        "chiplets": 21,
+        "id": 12,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 0
+      },
+      {
+        "c": 6,
+        "chiplets": 21,
+        "id": 13,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": true,
+        "phys_sites": 336,
+        "r": 1
+      },
+      {
+        "c": 0,
+        "chiplets": 21,
+        "id": 14,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": true,
+        "phys_sites": 336,
+        "r": 2
+      },
+      {
+        "c": 1,
+        "chiplets": 21,
+        "id": 15,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 0
+      },
+      {
+        "c": 2,
+        "chiplets": 21,
+        "id": 16,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 1
+      },
+      {
+        "c": 3,
+        "chiplets": 21,
+        "id": 17,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 2
+      },
+      {
+        "c": 4,
+        "chiplets": 21,
+        "id": 18,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 0
+      },
+      {
+        "c": 5,
+        "chiplets": 21,
+        "id": 19,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": true,
+        "phys_sites": 336,
+        "r": 1
+      },
+      {
+        "c": 6,
+        "chiplets": 21,
+        "id": 20,
+        "is_pod_a": false,
+        "is_pod_b": false,
+        "on_spine_hub": false,
+        "phys_sites": 336,
+        "r": 2
+      }
+    ],
+    "q1": 4,
+    "q2": 4,
+    "redundancy_lambda": 1,
+    "regime": "realistic_3sig",
+    "regime_label": "Realistic Foundry 3-sigma (V=0.995, closed-loop trim)",
+    "rows": 3,
+    "singer_verified": true,
+    "spine_hub": 7,
+    "spine_hub_radix": 5,
+    "spine_line_pts": [0, 10, 13, 14, 19],
+    "src": 0,
+    "stages_pod": 12,
+    "stages_spine": 12,
+    "summary": "Hierarchical PG(2,4)×PG(2,4): 21 Pods × 21 Chiplets = 441 chiplets (7056 sites, 288 d=12 logical qubits)! C#0 (Pod 0:0) ↔ C#13 (Pod 0:13) via Spine Hub L7 with flat per-tier optical loss 0.92/0.92 dB!",
+    "torus_str": "Pod(Z3 × Z7) × Spine(Z3 × Z7)",
+    "xt_dB": -38.1
+  },
+  "flow_algebra": {
+    "algorithm": "SHOR_15",
+    "apl_ops_used": ["|>", "⊗", "lanes", "⍣", "↑", "⍉", "⊥", "amend"],
+    "aqft_k": 3,
+    "aqft_trunc_err": 0.0,
+    "cyclotomic_dict": {
+      "Phi_b_rad": 0.0,
+      "T_b_bound": 0.0,
+      "algebraic_stage": "Stage 0 — Exact QFT (b = n, zero truncation)",
+      "b": 3,
+      "b_opt_for_eps": 3,
+      "cphase_saved_pct": 0.0,
+      "dac_bits_exact": 3,
+      "delta_exact": true,
+      "delta_hi": 0.0,
+      "delta_lo": 0.0,
+      "delta_val": 0.0,
+      "dict_entries": 8,
+      "dict_entries_str": "8",
+      "dict_symbol": "G_3",
+      "exact_clifford_t": false,
+      "fits_16bit_dac": true,
+      "fits_dict256": true,
+      "k_dropped": 0,
+      "k_full": 3,
+      "k_kept": 3,
+      "k_span": 2,
+      "n": 3,
+      "number_field": "Q(ζ_{2^3})",
+      "synthesis_ring": "Z[1/2, ζ_8] (CyclotomicZ8 Exact)",
+      "t_gates_cyclotomic": 13,
+      "t_gates_naive_qft": 120,
+      "t_reduction_factor": 9.2,
+      "target_eps": 0.05,
+      "tvd_certified_upper": 0.0,
+      "unitary_order": "1 (identity error)"
+    },
+    "flow_laws": ["Power Folding Law: ⍣(mod_mul, 4; arch=:folded) collapses modular exponentiation into cyclic subgroup steps.", "AQFT Cyclotomic Dictionary Law: ⌷(G_3) lies strictly inside CyclotomicZ8 (8 entries, exact 16-bit DAC match, Δ=0.0).", "Transpose Fusion Law: ⍉() eliminates all QFT SWAP gates by remapping SNSPD readout indices."],
+    "n_cphase": 3,
+    "n_logical": 7,
+    "n_qasm_qubits": 7,
+    "n_t_gates": 13,
+    "n_toffoli": 0,
+    "name": "shor15_aqft",
+    "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\n// Compiled from FlowAlgebra: Shor-15 (N=15, a=7, period r=4) with AQFT ↑(3) + ⍉()\nqreg q[7];\ncreg c[3];\nh q[0]; h q[1]; h q[2];\nx q[6];\ncx q[2],q[4]; cx q[2],q[5];\ncx q[1],q[3]; cx q[1],q[5];\nh q[0];\ncu1(-pi/2) q[1],q[0];\ncu1(-pi/4) q[2],q[0];\nh q[1];\ncu1(-pi/2) q[2],q[1];\nh q[2];\nmeasure q[2] -> c[0];\nmeasure q[1] -> c[1];\nmeasure q[0] -> c[2];\n",
+    "runnable_qasm": true,
+    "source": "// JuliaXLS Quantum FlowAlgebra (APL Notation) — Shor-15 (N=15, a=7)\n@flow shor15_aqft (\n  (qreg(4) |> lanes(H, 4)) ⊗ (qreg(4) |> amend(4, X))\n  |> ⍣(mod_mul(a=7, N=15), 4; arch=:folded)\n  |> (aqft_inv(4; k=↑(3)) ⊗ id(4))\n  |> (⍉() ⊗ id(4))\n  |> measure()\n  |> ⊥(continued_frac; N=15, a=7)\n)",
+    "spliced_macros": [
+      {
+        "kind": "⍣(mod_mul(a=7, N=15), 4; arch=:folded)",
+        "macro": "SHOR_MOD_EXP",
+        "qubits": 7,
+        "reusable": true,
+        "t_gates": 0
+      },
+      {
+        "kind": "aqft_inv(3; b=3, dict=⌷(G_3))",
+        "macro": "AQFT_CYC_G3",
+        "qubits": 3,
+        "reusable": true,
+        "t_gates": 13
+      },
+      {
+        "kind": "⍉() -> 0 physical SWAPs",
+        "macro": "BITREV_WIRE_PERM",
+        "qubits": 3,
+        "reusable": true,
+        "t_gates": 0
+      }
+    ],
+    "stages": [
+      {
+        "desc": "Prepare counting superposition |+⟩⊗³ and work eigenstate |00..1⟩",
+        "op": "lanes(H, 3) ⊗ amend(work, X)",
+        "stage": 1
+      },
+      {
+        "desc": "Controlled modular multiplication U^(2^k) on PRAMATRA optical fusion links",
+        "op": "⍣(mod_mul(a=7, N=15), 3)",
+        "stage": 2
+      },
+      {
+        "desc": "Cyclotomic Inverse AQFT + 0-gate bit-reversal permutation",
+        "op": "aqft_inv(3; dict=⌷(G_3)) |> ⍉()",
+        "stage": 3
+      },
+      {
+        "desc": "Readout + continued-fraction denominator r -> gcd(a^(r/2)±1, 15)",
+        "op": "measure() |> ⊥(continued_frac)",
+        "stage": 4
+      }
+    ]
+  },
+  "pdk_process": "gf_fotonix_45spclo_fdsoi",
+  "project_id": "pramatra_shor15_aqft_hier_pg2",
+  "qpu_bitstream": {
+    "algorithm": "SHOR_15",
+    "asic_template_id": "",
+    "bitstream_id": "shor15_aqft_9aeaba2e",
+    "bitstream_sha256": "9aeaba2e356a4aec6d8712a44c1fe693376f657fd80e1f4a303487f099bb6b85",
+    "flow_name": "shor15_aqft",
+    "mask_changes_required": 0,
+    "n_ocs_mzi_words": 30,
+    "n_register_bindings": 3,
+    "p_phys": 0.0025,
+    "photonic_register_map": [
+      {
+        "chiplets": 7,
+        "pod_range": "Pod 0..0",
+        "qec_code": "Bicycle d=11",
+        "reg": "q_count[0:3]",
+        "role": "Phase-Estimation / AQFT Register",
+        "spiral_delay_ns": 40.0
+      },
+      {
+        "chiplets": 7,
+        "pod_range": "Pod 1..1",
+        "qec_code": "Bicycle d=11",
+        "reg": "q_work[0:2]",
+        "role": "Modular Exponentiation Target |a^x mod N⟩",
+        "spiral_delay_ns": 100.0
+      },
+      {
+        "chiplets": 8,
+        "pod_range": "Pod 2..3",
+        "qec_code": "15-to-1 L1",
+        "reg": "q_tfact[15:1]",
+        "role": "Distilled Magic-State T-Factory Reservoir",
+        "spiral_delay_ns": 100.0
+      }
+    ],
+    "reprogrammable_only": ["tori_ocs_mzi_phases", "photonic_register_map", "pramatra_control_sequence"],
+    "schema": "pramatra-bitstream/1",
+    "spliced_macros": [
+      {
+        "kind": "⍣(mod_mul(a=7, N=15), 4; arch=:folded)",
+        "macro": "SHOR_MOD_EXP",
+        "qubits": 7,
+        "reusable": true,
+        "t_gates": 0
+      },
+      {
+        "kind": "aqft_inv(3; b=3, dict=⌷(G_3))",
+        "macro": "AQFT_CYC_G3",
+        "qubits": 3,
+        "reusable": true,
+        "t_gates": 13
+      },
+      {
+        "kind": "⍉() -> 0 physical SWAPs",
+        "macro": "BITREV_WIRE_PERM",
+        "qubits": 3,
+        "reusable": true,
+        "t_gates": 0
+      }
+    ],
+    "stages": [
+      {
+        "actions": ["Inject CW probe into Zone-E PCM loopback racetrack; verify propagation loss <= 0.10 dB/cm and R <= -40 dB.", "Sweep all 30 Tori/PG-OCS WINC MZIs (Bar/Cross continuity); flag stuck heaters/EO pads before allocation.", "Measure PNR-SNSPD dark counts (< 100 Hz) and system QE (>= 98.0%) across active readout ports."],
+        "code": "01_SELF_TEST",
+        "cycles_1ghz": 25000,
+        "duration_us": 25.0,
+        "index": 1,
+        "pass_criteria": "100% continuity on active chiplets; dead hubs masked into PG(n,q) Lambda-redundancy sparing table.",
+        "subsystems": ["PCM Racetrack Loop", "Trident Edge Couplers", "Bilayer/MMI Crossings", "PNR-SNSPD Array"],
+        "title": "Optical & Electronic BIST Self-Test"
+      },
+      {
+        "actions": ["Run closed-loop optical-tap nulling on every MZI to cancel static sidewall-LER differential arm phase (~0.18 rad), restoring XT from -20.7 dB -> <= -45 dB!", "Load AQFT Cyclotomic Dictionary ROM G_3 (8 entries, exact 3-bit DAC grid -> 0 rounding error per koranne2026aqft Prop. 5)!", "Engage 100 Hz thermal-mass PI servo on co-wound 1.5 m SiN delay spirals (400.5x drift suppression -> 3.1 mrad RMS).", "Align Hong-Ou-Mandel arrival timing (< 0.4 ps skew) across inter-chiplet fiber trunks to lock V >= 0.995."],
+        "code": "02_CALIBRATION",
+        "cycles_1ghz": 120000,
+        "duration_us": 120.0,
+        "index": 2,
+        "pass_criteria": "All active MZI XT <= -40 dB; spiral phase RMS <= 5 mrad; seam HOM visibility V >= 0.995.",
+        "subsystems": ["Tori/PG-OCS MZI DACs", "1.5m SiN Spiral PID", "Aperiodic chi(2) / TLS Sources"],
+        "title": "Closed-Loop MZI LER Nulling, Spiral PID & HOM Lock"
+      },
+      {
+        "actions": ["Load randomized Pauli-frame twirling keys to convert residual coherent phase bias O(L^2) into stochastic Pauli noise O(L) (>30x suppression over L=100 links).", "Configure PNR-SNSPD pulse-height discrimination boundaries for exact 0/1/2/3/4-photon Grice 218-pattern classification (p_pair <= 0.002).", "Arm guarded-leaf Z-cut erasure flagging & zero-noise extrapolation (ZNE) scale tags for noisy NISQ/hybrid slices."],
+        "code": "03_ERROR_CONTROL_MITIGATION",
+        "cycles_1ghz": 15000,
+        "duration_us": 15.0,
+        "index": 3,
+        "pass_criteria": "Residual unheralded Grice CZ error <= 8.3e-4; Bell-reservoir fill >= 6 pairs/trunk.",
+        "subsystems": ["1 GHz FPGA Pauli-Frame Engine", "PNR Threshold Discriminators", "Async Bell Reservoir"],
+        "title": "Dynamical Pauli-Frame Twirling & PNR Error Flagging"
+      },
+      {
+        "actions": ["Snapshot logical code-block stabilizer parity, Pauli-frame bitvectors (x_q, phi_q), and active Tori OCS phase LUT checksum.", "Record async fiber-buffer Bell-pair watermarks across all 4 active Pod(s) so any single-pod burst error rolls back cleanly.", "Commit checkpoint epoch tag CP_0001 to host memory before splicing reusable algorithm macros."],
+        "code": "04_CHECKPOINT",
+        "cycles_1ghz": 4000,
+        "duration_us": 4.0,
+        "index": 4,
+        "pass_criteria": "Zero uncommitted syndrome backlog (rho_ASIC < 0.15); CRC-32 verified checkpoint frame.",
+        "subsystems": ["FD-SOI Syndrome SRAM", "Pauli-Frame Vector (x_q, phi_q)", "Host PCIe Snapshot DMA"],
+        "title": "Stabilizer Frame & Reservoir State Checkpoint"
+      },
+      {
+        "actions": ["Load 3 pre-verified reusable FlowAlgebra macro(s): SHOR_MOD_EXP, AQFT_CYC_G3, BITREV_WIRE_PERM.", "Program 30 Tori/PG-OCS MZI phase words to splice macro I/O boundaries across Pod/Spine Bell-pair seams (0 physical re-synthesis!).", "Verify seam teleportation parity across spliced boundaries via 1-round stabilizer boundary check."],
+        "code": "05_REUSABLE_COMPONENT_SPLICING",
+        "cycles_1ghz": 24000,
+        "duration_us": 24.0,
+        "index": 5,
+        "pass_criteria": "All macro boundary seams heralded (0.0% timeout); splice fidelity >= 0.999.",
+        "subsystems": ["Macro Bitstream Cache", "Tori/PG-OCS Inter-Pod Seams", "Heralded Bell Bridges"],
+        "title": "Heralded Splicing of Pre-Verified Reusable Macros"
+      },
+      {
+        "actions": ["Stream compiled SHOR_15 (shor15_aqft) 40-byte .qpue microcode across 22 chiplet(s) (7 logical qubits, 13 T-gates).", "Execute continuous 100 ns QEC syndrome extraction + Tier-1/Tier-2 BP+OSD-2 decoding (d=11) with periodic Stage-04 checkpoints.", "Apply zero-gate FlowAlgebra bit-reversal ⍉() and folded power ⍣() loop control entirely in host/FPGA sequencer."],
+        "code": "06_EXECUTION",
+        "cycles_1ghz": 616,
+        "duration_us": 0.616,
+        "index": 6,
+        "pass_criteria": "Algorithmic logical failure bound <= 5% (when p_phys < p_th); 0 Terhal decoder backlog.",
+        "subsystems": ["4x4 QPU Chiplet Array", "16-Bit EO Read DACs", "GF 7nm FD-SOI 2-Tier RT Decoder"],
+        "title": "Compiled PRAMATRA Control Sequence & Live QEC Execution"
+      },
+      {
+        "actions": ["Apply measured PNR detector confusion-matrix inverse M_det^(-1) (98% QE, 1% adjacent mis-ID) to raw click histograms.", "Execute final destructive X/Z data-qubit boundary readout + 2-tier BP+OSD-2 logical Pauli frame resolution.", "Run FlowAlgebra ⊥(continued_frac) rational approximation -> period r -> gcd(a^(r/2) ± 1, N) prime factor verification!"],
+        "code": "07_READOUT_ERROR_CORRECTION",
+        "cycles_1ghz": 12000,
+        "duration_us": 12.0,
+        "index": 7,
+        "pass_criteria": "Mitigated readout error <= 1e-3; verified classical output checksum.",
+        "subsystems": ["PNR Confusion-Matrix Inverter", "Final BP+OSD-2 Boundary Decoder", "Host Classical Post-Processor"],
+        "title": "PNR Readout Error Mitigation (REM) & Classical Decode"
+      }
+    ],
+    "tori_ocs_mzi_phases": [
+      {
+        "dac16_hex": "0x03BE",
+        "dac16_word": 958,
+        "hub_idx": 0,
+        "mzi_id": "OCS_MZI_001",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.0918,
+        "stage": 1,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x85DA",
+        "dac16_word": 34266,
+        "hub_idx": 1,
+        "mzi_id": "OCS_MZI_002",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1436,
+        "stage": 1,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x0242",
+        "dac16_word": 578,
+        "hub_idx": 2,
+        "mzi_id": "OCS_MZI_003",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.0554,
+        "stage": 1,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x845E",
+        "dac16_word": 33886,
+        "hub_idx": 3,
+        "mzi_id": "OCS_MZI_004",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1072,
+        "stage": 1,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x067A",
+        "dac16_word": 1658,
+        "hub_idx": 4,
+        "mzi_id": "OCS_MZI_005",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.159,
+        "stage": 1,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x82E2",
+        "dac16_word": 33506,
+        "hub_idx": 0,
+        "mzi_id": "OCS_MZI_006",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.0708,
+        "stage": 2,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x04FF",
+        "dac16_word": 1279,
+        "hub_idx": 1,
+        "mzi_id": "OCS_MZI_007",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.1226,
+        "stage": 2,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x871B",
+        "dac16_word": 34587,
+        "hub_idx": 2,
+        "mzi_id": "OCS_MZI_008",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1744,
+        "stage": 2,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x0383",
+        "dac16_word": 899,
+        "hub_idx": 3,
+        "mzi_id": "OCS_MZI_009",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.0862,
+        "stage": 2,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x859F",
+        "dac16_word": 34207,
+        "hub_idx": 4,
+        "mzi_id": "OCS_MZI_010",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.138,
+        "stage": 2,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x0207",
+        "dac16_word": 519,
+        "hub_idx": 0,
+        "mzi_id": "OCS_MZI_011",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.0498,
+        "stage": 3,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x8424",
+        "dac16_word": 33828,
+        "hub_idx": 1,
+        "mzi_id": "OCS_MZI_012",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1016,
+        "stage": 3,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x0640",
+        "dac16_word": 1600,
+        "hub_idx": 2,
+        "mzi_id": "OCS_MZI_013",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.1534,
+        "stage": 3,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x82A8",
+        "dac16_word": 33448,
+        "hub_idx": 3,
+        "mzi_id": "OCS_MZI_014",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.0652,
+        "stage": 3,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x04C4",
+        "dac16_word": 1220,
+        "hub_idx": 4,
+        "mzi_id": "OCS_MZI_015",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.117,
+        "stage": 3,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x86E1",
+        "dac16_word": 34529,
+        "hub_idx": 0,
+        "mzi_id": "OCS_MZI_016",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1688,
+        "stage": 4,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x0349",
+        "dac16_word": 841,
+        "hub_idx": 1,
+        "mzi_id": "OCS_MZI_017",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.0806,
+        "stage": 4,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x8565",
+        "dac16_word": 34149,
+        "hub_idx": 2,
+        "mzi_id": "OCS_MZI_018",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1324,
+        "stage": 4,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x01CD",
+        "dac16_word": 461,
+        "hub_idx": 3,
+        "mzi_id": "OCS_MZI_019",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.0442,
+        "stage": 4,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x83E9",
+        "dac16_word": 33769,
+        "hub_idx": 4,
+        "mzi_id": "OCS_MZI_020",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.096,
+        "stage": 4,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x0606",
+        "dac16_word": 1542,
+        "hub_idx": 0,
+        "mzi_id": "OCS_MZI_021",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.1478,
+        "stage": 1,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x826E",
+        "dac16_word": 33390,
+        "hub_idx": 1,
+        "mzi_id": "OCS_MZI_022",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.0596,
+        "stage": 1,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x048A",
+        "dac16_word": 1162,
+        "hub_idx": 2,
+        "mzi_id": "OCS_MZI_023",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.1114,
+        "stage": 1,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x86A6",
+        "dac16_word": 34470,
+        "hub_idx": 3,
+        "mzi_id": "OCS_MZI_024",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1632,
+        "stage": 1,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x030E",
+        "dac16_word": 782,
+        "hub_idx": 4,
+        "mzi_id": "OCS_MZI_025",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.075,
+        "stage": 1,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x852B",
+        "dac16_word": 34091,
+        "hub_idx": 0,
+        "mzi_id": "OCS_MZI_026",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.1268,
+        "stage": 2,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x0747",
+        "dac16_word": 1863,
+        "hub_idx": 1,
+        "mzi_id": "OCS_MZI_027",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.1786,
+        "stage": 2,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x83AF",
+        "dac16_word": 33711,
+        "hub_idx": 2,
+        "mzi_id": "OCS_MZI_028",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.0904,
+        "stage": 2,
+        "state": "BAR"
+      },
+      {
+        "dac16_hex": "0x05CB",
+        "dac16_word": 1483,
+        "hub_idx": 3,
+        "mzi_id": "OCS_MZI_029",
+        "phi_base_rad": 0.0,
+        "phi_ler_trim_rad": 0.1422,
+        "stage": 2,
+        "state": "CROSS"
+      },
+      {
+        "dac16_hex": "0x8233",
+        "dac16_word": 33331,
+        "hub_idx": 4,
+        "mzi_id": "OCS_MZI_030",
+        "phi_base_rad": 3.1416,
+        "phi_ler_trim_rad": 0.054,
+        "stage": 2,
+        "state": "BAR"
+      }
+    ],
+    "total_cycles_1ghz": 200616,
+    "total_duration_us": 200.62
+  },
+  "schema": "pramatra-project/1",
+  "zero_qrng_clean": true
+}

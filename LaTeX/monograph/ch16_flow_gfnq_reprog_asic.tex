@@ -1,0 +1,185 @@
+% Chapter 16: Higher-Dimensional PG(n,q) Scale-Out, Shor Feasibility, Quantum FlowAlgebra (APL),
+% Reprogrammable Scale-Out PIC ASIC CAD, and the 7-Stage Industrial QPU Bitstream
+\chapter[PG(n,q) Scale-Out, FlowAlgebra \& Reprogrammable PIC ASIC]{Higher-Dimensional $\PG(n,q)$ Scale-Out, Shor Feasibility, Quantum FlowAlgebra, and Reprogrammable PIC-ASIC Architecture}
+\label{ch:flow_reprog_asic}
+
+\begin{intuitionbox}{From Single-Purpose Photonic Circuits to Reprogrammable Quantum PIC ASICs}
+Fabricating an advanced photonic integrated circuit (PIC) ASIC in a $300$\,mm foundry (such as GlobalFoundries Fotonix 45SPCLO + 3D-bonded FDX Fusion $7$\,nm FD-SOI) carries multi-million-dollar mask and NRE cost. A viable photonic quantum computer cannot tape out a new reticle for every quantum algorithm. Instead, PRAMATRA separates the \textbf{fixed physical optical mask} (4$\times$4 photonic chiplet tiles, Grice 75\,\% fusion cores, bilayer $\SiN_1/\SiN_2$ overpass crossings, 3-prong trident edge couplers, co-wound register spirals, and tunable WINC-MZI optical circuit switch hubs) from the \textbf{host-loadable QPU bitstream}. Once a scale-out PIC ASIC is fabricated, switching from Shor's factoring algorithm to an Approximate Quantum Fourier Transform (AQFT), Exact QFT, or Grover search requires \textbf{zero mask changes} --- reprogramming only three planes: (1)~the Tori/$\PG(n,q)$ OCS MZI phase lookup tables, (2)~the photonic register and Pod bindings, and (3)~the PRAMATRA control sequence bitstream.
+\end{intuitionbox}
+
+This chapter establishes five end-to-end engineering results verified in pure Julia (\code{scripts/126\_fdtd\_pessimistic\_gfnq\_review.jl}, \code{scripts/127\_shor\_pg\_flow\_asic.jl}, \code{src/qpu\_flow\_algebra.jl}, \code{src/qpu\_reprog\_cad.jl}), serving both as the technical specification of PRAMATRA's scale-out CAD flow and as the architectural foundation for the forthcoming companion book \emph{Designing Quantum Processing Units Using Photonic Integrated Circuit ASICs}.
+
+% ==============================================================================
+\section{Fourth-Order Compact FDTD Accuracy Under Realistic vs.\ Pessimistic Corners}
+\label{sec:fdtd_pess_review}
+Before scaling to thousands of chiplets, we stressed PRAMATRA's C-band X-cut $\LN$ $2\times2$ MZI OCS switch and 50:50 directional coupler across seven stacked foundry/thermal corners using batched fourth-order Compact FDTD ($153\times1305\times7$, $h=0.050\um$, $542.8$\,s on 16 CPU threads, residual $3.12\times10^{-3}$; Table~\ref{tab:fdtd_pess_corners}).
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{4th-Order Compact FDTD Corner ($\Delta w$, LER, $\Delta T$, $\Delta T_{\text{arm}}$)} & $T_{\text{cross}}$ & $T_{\text{bar}}$ & $\sum T$ & $\mathrm{IL}$ (dB) & $\mathrm{XT}$ (dB) & $\mathrm{RL}$ (dB) \\ \midrule
+1. Nominal Ideal ($0, 0, 0^\circ\mathrm{C}, 0^\circ\mathrm{C}$, Cross) & $0.99882$ & $0.00000$ & $0.99882$ & $0.005$ & $-61.5$ & $-43.7$ \\
+2. Realistic Foundry ($-6$\,nm, $1$\,nm, $+10^\circ\mathrm{C}, 0.05^\circ\mathrm{C}$, Cross) & $0.99393$ & $0.00486$ & $0.99879$ & $0.026$ & $-23.1$ & $-40.9$ \\
+3. Realistic $3\sigma$ ($-12$\,nm, $2$\,nm, $+25^\circ\mathrm{C}, 0.15^\circ\mathrm{C}$, Cross) & $1.00085$ & $0.00101$ & $1.00186^\dagger$ & $-0.004^\dagger$ & $-30.0$ & $-52.3$ \\
+4. \textbf{Pessimistic Stacked} ($-20$\,nm, $4$\,nm, $+55^\circ\mathrm{C}, 0.50^\circ\mathrm{C}$, Cross) & $0.99186$ & $0.00695$ & $0.99881$ & $0.035$ & $-21.5$ & $-44.9$ \\
+5. \textbf{Pessimistic Stacked} ($-20$\,nm, $4$\,nm, $+55^\circ\mathrm{C}, 0.50^\circ\mathrm{C}$, Bar) & $0.00893$ & $0.98899$ & $0.99792$ & $0.048$ & $-20.4$ & $-39.3$ \\
+6. Pessimistic + Open-Loop Thermal Trim (Cross) & $0.99041$ & $0.00840$ & $0.99881$ & $0.042$ & $-20.7$ & $-44.9$ \\
+7. Pessimistic + Open-Loop Thermal Trim (Bar) & $0.01058$ & $0.98737$ & $0.99795$ & $0.055$ & $-19.7$ & $-39.3$ \\
+\bottomrule\end{tabular}}
+\caption{Live 7-corner batched 4th-order Compact FDTD stress test of the $2\times2$ TFLN MZI OCS switch (\code{scripts/126\_fdtd\_pessimistic\_gfnq\_review.jl}). $^\dagger$Corner~3's $+0.19\,\%$ shared-monitor modal overlap tolerance is conservatively floored at $\mathrm{IL}=0.025\dB$ in downstream fabric budgets.}\label{tab:fdtd_pess_corners}
+\end{table}
+
+\begin{auditbox}{Three Sharp Physical Verdicts from the Pessimistic FDTD Audit}
+\begin{enumerate}[nosep]
+\item \textbf{Bare 50:50 coupler \& Grice 8-mode gate is extraordinarily robust:} Separate 4-corner coupler FDTD ($94.0$\,s) shows $\kappa=0.4955$ ($\Delta\kappa=-0.0045$, total transmission $0.9980$) even at $\Delta w=-20$\,nm, $4$\,nm LER, $+55^\circ\mathrm{C}$ because gap widening and weakened confinement partially self-compensate. Feeding this into the exact 218-pattern Grice 8-mode PTM yields a twirled gate error of only \textbf{$1.484\times10^{-4}$} ($\sim 40\times$ below the QEC threshold).
+\item \textbf{Random LER arm phase dominates MZI crosstalk --- closed-loop tap nulling is mandatory:} Open-loop thermal cancellation ($-0.017$\,rad) in Corners~6--7 slightly \emph{worsens} crosstalk ($-21.5\to-20.7\dB$) because random sidewall LER over $60\um$ arms injects $\Delta\phi_{\text{LER}}\approx 0.184$\,rad ($\approx 10.5^\circ$), dwarfing both coupler imbalance ($4\Delta\kappa^2 = -40.9\dB$) and thermal gradients. Every MZI therefore requires \textbf{closed-loop optical-tap nulling} (Stage~\code{02\_CALIBRATION} of the QPU Bitstream).
+\item \textbf{Circuit-level BP+OSD-2 QEC threshold cliff:} With real min-cut $4\times4$ chiplet seams ($N=250$), Realistic Foundry ($V=0.995$, $p_{2q}=2.5\times10^{-3}$, seam $2.8\times10^{-3}$) passes cleanly below threshold (Surface~$d{=}5$: $0.0000$, Surface~$d{=}7$: $0.0040$, Bicycle~$[[72,12,6]]$: $0.0040$). Pessimistic + Trim ($p_{2q}=5.5\times10^{-3}$) hits Bicycle's cliff ($8.0\,\%$ fail, $p_{\text{th}}\approx 6.2\times10^{-3}$), and Pessimistic Untrimmed ($p_{2q}=1.1\times10^{-2}$) fails catastrophically above threshold (Surface~$d{=}7$ worsens to $10.4\,\%$ vs.\ $d{=}5$ at $5.6\,\%$; Bicycle collapses to $69.2\,\%$).
+\end{enumerate}
+\end{auditbox}
+
+% ==============================================================================
+\section{Higher-Dimensional Galois-Field $\PG(n,q)$ and Hierarchical $\PG(2,q_1)\times\PG(2,q_2)$ Scale-Out}
+\label{sec:pgnq_scaleout}
+Generalizing the Dhillon--Karmarkar projective plane $\PG(2,q)$ from $\mathrm{GF}(q^3)$ to arbitrary dimension $n\ge 2$ over the finite field extension $\mathrm{GF}(q^{n+1})$ yields the $n$-dimensional projective geometry $\PG(n,q) = (\mathrm{GF}(q)^{n+1}\setminus\{0\})/\mathrm{GF}(q)^\times$. Its Singer cyclic hyperplane difference set $H_0 = \{i \bmod N : \Tr_{\mathrm{GF}(q^{n+1})/\mathrm{GF}(q)}(\alpha^i)=0\}$ gives an exact symmetric $(N,K,\Lambda)$ optical switch design:
+\begin{equation}
+  N = \frac{q^{n+1}-1}{q-1}\text{ chiplets},\qquad
+  K = \frac{q^n-1}{q-1}\text{ hub radix},\qquad
+  \Lambda = \frac{q^{n-1}-1}{q-1}\text{ parallel hubs per pair.}
+\end{equation}
+Table~\ref{tab:pgnq_scale} summarizes exact Singer verifications across $n=2,3,4$ (up to $\PG(3,16)$ over $\mathrm{GF}(2^{16})$, all verified \code{EXACT} in \code{scripts/126}) calibrated with our live FDTD Realistic-$3\sigma$ ($0.025\dB$/MZI) and Pessimistic+Trim ($0.045\dB$/MZI) parameters plus $2\times$ Gate-1 trident facets ($0.51\dB$).
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrll}\toprule
+\textbf{Architecture} & \textbf{Field} & \textbf{Chips $N$} & \textbf{Phys Sites} & \textbf{$d\!=\!12$ LogQ} & \textbf{Radix $K$} & \textbf{Redund $\Lambda$} & \textbf{IL$_{\text{real}}$} & \textbf{IL$_{\text{pess}}$} & \textbf{CRT Torus} & \textbf{Check} \\ \midrule
+$\PG(2,4)$ Dhillon--Karmarkar & $\mathrm{GF}(4^3)$ & 21 & 336 & 12 & 5 & 1 & $0.92\dB$ & $1.31\dB$ & $\mathbb{Z}_3\times\mathbb{Z}_7$ & EXACT \\
+$\PG(2,9)$ Dhillon--Karmarkar & $\mathrm{GF}(9^3)$ & 91 & 1{,}456 & 60 & 10 & 1 & $1.15\dB$ & $1.76\dB$ & $\mathbb{Z}_7\times\mathbb{Z}_{13}$ & EXACT \\
+$\PG(2,16)$ Hyper-Plane & $\mathrm{GF}(16^3)$ & 273 & 4{,}368 & 180 & 17 & 1 & $1.42\dB$ & $2.32\dB$ & $\mathbb{Z}_3\times\mathbb{Z}_7\times\mathbb{Z}_{13}$ & EXACT \\ \midrule
+\textbf{$\PG(3,2)$ 3D Hyperplane} & $\mathrm{GF}(2^4)$ & 15 & 240 & 0 & 7 & \textbf{3} & $0.92\dB$ & $1.31\dB$ & $\mathbb{Z}_3\times\mathbb{Z}_5$ & EXACT \\
+\textbf{$\PG(3,3)$ 3D Hyperplane} & $\mathrm{GF}(3^4)$ & 40 & 640 & 24 & 13 & \textbf{4} & $1.10\dB$ & $1.68\dB$ & $\mathbb{Z}_5\times\mathbb{Z}_8$ & EXACT \\
+\textbf{$\PG(3,4)$ 3D Hyperplane} & $\mathrm{GF}(4^4)$ & 85 & 1{,}360 & 48 & 21 & \textbf{5} & $1.30\dB$ & $2.09\dB$ & $\mathbb{Z}_5\times\mathbb{Z}_{17}$ & EXACT \\
+\textbf{$\PG(3,5)$ 3D Hyperplane} & $\mathrm{GF}(5^4)$ & 156 & 2{,}496 & 96 & 31 & \textbf{6} & $1.41\dB$ & $2.37\dB$ & $\mathbb{Z}_3\times\mathbb{Z}_4\times\mathbb{Z}_{13}$ & EXACT \\
+$\PG(3,8)$ 3D Hyperplane & $\mathrm{GF}(8^4)$ & 585 & 9{,}360 & 384 & 73 & 9 & $2.06\dB$ & \textbf{$3.83\dB$} & $\mathbb{Z}_5\times\mathbb{Z}_9\times\mathbb{Z}_{13}$ & EXACT \\
+$\PG(3,16)$ 3D Hyperplane & $\mathrm{GF}(16^4)$ & 4{,}369 & 69{,}904 & 2{,}904 & \textbf{273} & 17 & $4.09\dB$ & \textbf{$8.87\dB$} & $\mathbb{Z}_{17}\times\mathbb{Z}_{257}$ & EXACT \\
+$\PG(4,3)$ 4D Hyperplane & $\mathrm{GF}(3^5)$ & 121 & 1{,}936 & 72 & 40 & 13 & $1.53\dB$ & $2.63\dB$ & Ring $\mathbb{Z}_{121}$ & EXACT \\ \midrule
+\textbf{$\PG(3,8)$ 1-Flat Line-Hub} & $\mathrm{GF}(8^4)$ & 585 & 9{,}360 & 384 & \textbf{9} & 1 & $1.59\dB$ & $2.60\dB$ & $\mathbb{Z}_5\times\mathbb{Z}_9\times\mathbb{Z}_{13}$ & 1-flat \\
+\textbf{Hier $\PG(2,4)\times\PG(2,4)$} & $\PG_2(4)^2$ & 441 & 7{,}056 & \textbf{288} & \textbf{5} & 2-tier & \textbf{$0.92\dB$} & \textbf{$1.31\dB$} & Pod+Spine & 2-tier \\
+\textbf{Hier $\PG(2,9)\times\PG(2,9)$} & $\PG_2(9)^2$ & 8{,}281 & 132{,}496 & \textbf{5{,}520} & \textbf{10} & 2-tier & \textbf{$1.15\dB$} & \textbf{$1.76\dB$} & Pod+Spine & 2-tier \\
+\bottomrule\end{tabular}}
+\caption{FDTD-calibrated higher-dimensional $\PG(n,q)$ Hyperplane, 1-Flat Line-Hub, and Hierarchical $\PG(2,q_1)\times\PG(2,q_2)$ optical fabrics (\code{scripts/126\_fdtd\_pessimistic\_gfnq\_review.jl}).}\label{tab:pgnq_scale}
+\end{table}
+
+\paragraph{Architectural design rules proved by Table~\ref{tab:pgnq_scale}:}
+(1)~$\PG(3,q)$ Hyperplane hubs ($q\in\{2,3,4,5\}$, $15\text{--}156$ chiplets) add $\Lambda=q+1\in\{3\dots 6\}$ parallel disjoint optical hubs between \emph{every} pair of chiplets (surviving $\Lambda-1$ hub failures and multiplying transversal CNOT trunk capacity), always factor into a multi-dimensional CRT physical torus since $(q^4-1)/(q-1)=(q+1)(q^2+1)$, and for $\PG(3,2)$ directly yield the exact self-dual Reed--Muller CSS code $[[16,6,4]]$ ($\mathrm{rank}(H)=5$, exact $d=4$).
+(2)~Monolithic hyperplane hubs hit an optical radix wall at $K\sim N^{(n-1)/n}$ for $q\ge 8$ or $n\ge 4$ ($\PG(3,16)$ reaches $K=273$, $8.87\dB$ pessimistic loss).
+(3)~Beyond $\sim 200$ chiplets, \textbf{1-Flat Line-Hub $\PG(3,q)$} (tiny $q{+}1$ hubs, 1 hop) or \textbf{2-Tier Hierarchical $\PG(2,q_1)\times\PG(2,q_2)$} with heralded/distilled Pod-to-Spine Bell repeaters keeps per-tier insertion loss flat at $0.92\text{--}1.76\dB$ all the way to $132{,}496+$ physical sites!
+
+% ==============================================================================
+\section{Feasibility Study: Shor's Algorithm in $\PG(2,q_1)\times\PG(2,q_2)$ Decomposition}
+\label{sec:shor_pg_feas}
+Using Gidney--Eker\aa{} windowed modular exponentiation ($n_{\text{log}}\approx 3n + 0.002n\log_2 n + 3$, $N_{\text{Toff}}\approx 0.3 n^3 + 0.0005 n^3\log_2 n$), Approximate QFT truncation $\uparrow(\lceil\log_2 n\rceil + 4)$ (which prunes up to \textbf{$99.3\,\%$} of controlled-phase rotations at RSA-2048), 15-to-1 Level-1/Level-2 magic-state $T$-factories, and our uncapped circuit-level BP+OSD-2 distance inflation formula
+\begin{equation}
+  d^* = 2\left\lceil \frac{\ln(c_0 V_{\text{ST}}/\epsilon_{\text{alg}})}{\ln(p_{\text{th}}/p_{\text{phys}})} \right\rceil - 1, \qquad
+  p_{\text{th}}^{\text{Bicycle}} = 0.0062,\quad p_{\text{th}}^{\text{Surface}} = 0.0088,
+\end{equation}
+Table~\ref{tab:shor_pg_feas} reports the exact feasibility of factoring from Shor-15 up to RSA-2048 across our four FDTD error regimes (\code{scripts/127\_shor\_pg\_flow\_asic.jl}).
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrrrl}\toprule
+\textbf{Shor Target} & \textbf{FDTD Regime} & $p_{\text{phys}}$ & \textbf{LogQ} & \textbf{Toffolis} & \textbf{AQFT Saved} & $d^*$ & \textbf{Inflated PhysQ} & \textbf{4$\times$4 Chips} & \textbf{$\PG(2,q_1)\times\PG(2,q_2)$} & \textbf{IL (P/S)} & \textbf{Runtime / Verdict} \\ \midrule
+Shor-15 (4b) & Target FT & $0.0010$ & 7 & $4$ & $\mathcal{G}_3$ ($0.0\,\%$) & 5 & 263 & 17 & $\PG(2,2)\times\PG(2,2)$ & $0.69/0.69$ & $0.12$\,ms $\cdot$ \textbf{FEASIBLE} \\
+Shor-15 (4b) & Realistic $3\sigma$ & $0.0025$ & 7 & $4$ & $\mathcal{G}_3$ ($0.0\,\%$) & 11 & 344 & 22 & $\PG(2,2)\times\PG(2,2)$ & $0.78/0.78$ & $0.12$\,ms $\cdot$ \textbf{FEASIBLE} \\
+Shor-21 (5b) & Realistic $3\sigma$ & $0.0025$ & 6 & $6$ & $\mathcal{G}_3$ ($0.0\,\%$) & 11 & 316 & 20 & $\PG(2,2)\times\PG(2,2)$ & $0.78/0.78$ & $0.16$\,ms $\cdot$ \textbf{FEASIBLE} \\ \midrule
+RSA-16 & Realistic $3\sigma$ & $0.0025$ & 51 & $1.24\times10^3$ & $\mathcal{G}_{12}$ ($42.3\,\%$) & 19 & 3{,}837 & 240 & $\PG(2,3)\times\PG(2,4)$ & $0.80/0.92$ & $17.6$\,ms $\cdot$ \textbf{FEASIBLE} \\
+RSA-64 & Realistic $3\sigma$ & $0.0025$ & 196 & $7.94\times10^4$ & $\mathcal{G}_{14}$ ($80.7\,\%$) & 29 & 62{,}285 & 3{,}893 & $\PG(2,3)\times\PG(2,17)$ & $0.80/1.45$ & $1.4$\,s $\cdot$ \textbf{FEASIBLE} \\
+RSA-128 & Target FT & $0.0010$ & 389 & $6.36\times10^5$ & $\mathcal{G}_{15}$ ($89.3\,\%$) & 17 & 97{,}094 & 6{,}069 & $\PG(2,2)\times\PG(2,29)$ & $0.69/1.53$ & $1.5$\,s $\cdot$ \textbf{FEASIBLE} \\
+RSA-128 & Realistic $3\sigma$ & $0.0025$ & 389 & $6.36\times10^5$ & $\mathcal{G}_{15}$ ($89.3\,\%$) & 35 & 274{,}951 & 17{,}185 & $\PG(2,7)\times\PG(2,17)$ & $1.00/1.45$ & $3.2$\,s $\cdot$ \textbf{FEASIBLE} \\ \midrule
+\textbf{RSA-2048} & \textbf{Target FT} & $0.0010$ & 6{,}192 & $2.62\times10^9$ & \textbf{$\mathcal{G}_{19}$ ($99.1\,\%$)} & \textbf{29} & \textbf{1{,}298{,}789} & 81{,}175 & $\PG(2,16)\times\PG(2,17)$ & \textbf{$1.20/1.23$} & $44.3$\,min $\cdot$ \textbf{FEASIBLE} \\
+\textbf{RSA-2048} & \textbf{Realistic $3\sigma$} & $0.0025$ & 6{,}192 & $2.62\times10^9$ & \textbf{$\mathcal{G}_{19}$ ($99.1\,\%$)} & \textbf{59} & \textbf{3{,}550{,}114} & 221{,}883 & $\PG(2,17)\times\PG(2,27)$ & \textbf{$1.45/1.70$} & $1.56$\,hr $\cdot$ \textbf{FEASIBLE} \\
+RSA-2048 & Pessimistic + Trim & $0.0055$ & 6{,}192 & $2.62\times10^9$ & $\mathcal{G}_{19}$ ($99.1\,\%$) & 453 & $5.99\times10^7$ & $3.75\times10^6$ & Near-Threshold Blow-Up & $1.99/6.03$ & \textbf{INFEASIBLE IN PRACTICE} \\
+RSA-2048 & Pessimistic Raw & $0.0110$ & 6{,}192 & $2.62\times10^9$ & $\mathcal{G}_{19}$ ($99.1\,\%$) & --- & $\infty$ & --- & Above $p_{\text{th}}$ & --- & \textbf{INFEASIBLE ($p > p_{\text{th}}$)} \\
+\bottomrule\end{tabular}}
+\caption{Feasibility of Shor's factoring algorithm decomposed into Hierarchical $\PG(2,q_1)\times\PG(2,q_2)$ Pods (DATA\_MODEXP + AQFT + 15-to-1 $T$-Factory Pods) using Bicycle QLDPC at $100$\,ns QEC cycle (\code{scripts/127\_shor\_pg\_flow\_asic.jl}). Under Realistic $3\sigma$ ($p=0.0025$), Bicycle QLDPC needs $3.55\times10^6$ physical qubits for RSA-2048 versus $4.41\times10^7$ for Surface Code ($12.4\times$ denser).}\label{tab:shor_pg_feas}
+\end{table}
+
+% ==============================================================================
+\section{Exact AQFT Cyclotomic Dictionary ($\mathcal{G}_b$) and PRAMATRA DAC Quantization Equivalence}
+\label{sec:aqft_cyclotomic_dict}
+Our companion spectral perturbation and formal-verification study~\cite{koranne2026aqft} (\code{minspm\_qae/docs/aqft\_paper\_v5\_source}, machine-checked in Lean~4 + Mathlib) establishes an exact algebraic link between Coppersmith's Approximate Quantum Fourier Transform $\mathrm{AQFT}_{n,b}$ (retaining controlled rotations $\mathrm{CP}(2\pi/2^d)$ with $2\le d\le b$, total kept rotations $K(b)=(b-1)(2n-b)/2$), finite cyclotomic dictionaries, and PRAMATRA's hardware phase-shifter DAC grid:
+
+\begin{enumerate}[nosep]
+\item \textbf{Cyclotomic Dictionary Form (\cite{koranne2026aqft}, Prop.~4):} Every entry of $\mathrm{AQFT}_{n,b}$ takes the exact form $\bra{y}\mathrm{AQFT}_{n,b}\ket{x} = 2^{-n/2}\zeta_{2^b}^{p_b(x,y)}$ with $p_b(x,y)\in\mathbb{Z}/2^b\mathbb{Z}$. Hence the entire $2^n\times 2^n$ unitary is complex symmetric ($\mathrm{AQFT}_{n,b}^T=\mathrm{AQFT}_{n,b}$) with \textbf{exactly $2^b$ distinct amplitudes} drawn from the cyclotomic dictionary $\mathcal{G}_b = \{2\pi k/2^b : k\in\mathbb{Z}/2^b\}$. For $b\le 8$, the full transform fits inside a $256$-entry exact cyclotomic codebook (\code{dict256} in MINSPM QCS), and at $b=2$ ($\mathcal{G}_2 = \{0,\pi/2,\pi,3\pi/2\}$), $\mathrm{CP}(\pi/2)=(T\otimes T)\,\CNOT\,(I\otimes T^\dag)\,\CNOT$ makes $\mathrm{AQFT}_{n,2}$ an ancilla-free exact Clifford+$T$ circuit ($3$ $T$-gates/rotation, $13\times$ fewer than generic synthesis), while $b\ge 4$ uses Clifford-cyclotomic synthesis over $\mathbb{Z}[\tfrac{1}{2},\zeta_{2^b}]$.
+\item \textbf{Truncation Equals Angle Rounding on PRAMATRA's 16-Bit DAC (\cite{koranne2026aqft}, Prop.~5):} Rounding every controlled-phase angle of $\mathrm{QFT}_n$ to the nearest level-$m$ cyclotomic dictionary entry in $\mathcal{G}_m$ (with midpoint ties rounded down) yields $\mathrm{AQFT}_{n,m}$ \emph{identically}. Because PRAMATRA's electro-optic and thermal phase shifters operate on a $16$-bit DAC phase grid $M = 2^{16} = 65{,}536$, \textbf{PRAMATRA's native hardware DAC IS literally the cyclotomic dictionary $\mathcal{G}_{16}$}, executing $\mathrm{AQFT}_{n,b}$ with \textbf{zero additional phase-quantization error} for every $b\le 16$ (and extending cleanly to a $19$-bit ROM table $\mathcal{G}_{19}$ for RSA-2048's $n=4{,}096$-qubit counting register).
+\item \textbf{Exact Three-Stage Spectral Phase Transition \& Certified TVD Selection Rule:} Let $\Phi_b = 2\pi[(n-b-1)2^{-b}+2^{-n}] = 2\pi m_{n,b}/2^n$ ($m_{n,b}$ odd). The spectral error $\Delta(n,b) = \|\mathrm{QFT}_n - \mathrm{AQFT}_{n,b}\|_2 = \|\mathrm{QFT}_n^{-1}-\mathrm{AQFT}_{n,b}^{-1}\|_2$ undergoes a sharp arithmetic phase transition in the sub-threshold excess $c = n - 2b$:
+  \begin{itemize}[nosep]
+  \item \emph{Stage 1 --- Abelian Cyclotomic ($2b\ge n$):} Exact closed form $\Delta(n,b)=2\sin(\Phi_b/2)\in\mathbb{Q}(\zeta_{2^{n+1}})^+$ with unitary error order $\operatorname{ord}(U_{n,b}) = 2^n$ (e.g., $\Delta(4,2) = 2\sin(5\pi/16) = 1.66294$; $\mathrm{AQFT}_{8,4}$ keeps $K(4)=18$ of $28$ rotations with $16$-entry dictionary $\mathcal{G}_4$).
+  \item \emph{Stage 2 --- Solvable Non-Normal ($n=2b+1$, $c=1$):} Exact closed form $\Delta(2b+1,b) = 2\sin\bigl(\tfrac{1}{2}(\Phi_I+\beta)\bigr)$ with $\cos\beta = \cos^2(\pi/2^{b+1})$ and non-cyclotomic $2$-group Galois group $C_2^{2^{b-1}}\rtimes C_{2^{2b-1}}$.
+  \item \emph{Stage 3 --- Sub-Threshold ($c\ge 2$, including non-solvable $S_8$ at $(7,2)$):} Certified two-sided bound $2\sin(\Phi_b/4) \le \Delta(n,b) \le \min(2, T_b, \Phi_b)$ for $\Phi_b\le\pi$, certifying $\mathrm{TVD}\le\Delta(n,b)\le\varepsilon$ whenever $b^*(n,\varepsilon) = \min\{n,\lceil\log_2(2\pi n/\varepsilon)\rceil\}$ (\code{QPUFlowAlgebra.aqft\_cyclotomic\_dict}).
+  \end{itemize}
+\end{enumerate}
+For RSA-2048 ($n=4{,}096$ counting qubits, $\varepsilon=0.05$), the certified rule selects \textbf{$b^* = 19$ ($\mathcal{G}_{19}$)}, keeping only $K(19) = 73{,}557$ of $8{,}386{,}560$ rotations (\textbf{$99.12\,\%$ pruned}), certifying $\mathrm{TVD}\le 0.0489$ while indexing the cyclotomic table directly in FlowAlgebra via APL index lookup \code{idx(G\_19)} and loading it during Bitstream Stage~\code{02\_CALIBRATION}.
+
+% ==============================================================================
+\section{Quantum FlowAlgebra: JuliaXLS APL Dataflow Notation for PRAMATRA}
+\label{sec:quantum_flow_algebra}
+Borrowed directly from \code{JuliaXLS.FlowAlgebra} (\code{src/flow\_algebra/}), \textbf{Quantum FlowAlgebra} (\code{src/qpu\_flow\_algebra.jl}) expresses quantum algorithms as algebraic dataflow terms over qubit registers rather than brittle low-level gate loops. Table~\ref{tab:qflow_apl} summarizes the mapping of APL dataflow operators to PRAMATRA hardware semantics.
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llp{7.8cm}}\toprule
+\textbf{FlowAlgebra Operator} & \textbf{APL Counterpart} & \textbf{PRAMATRA Photonic QPU Semantics \& Rewrite Law} \\ \midrule
+\code{f |> g} & Compose ($g \circ f$) & Sequential quantum stage composition onto MBQC $J(\alpha)$ and $\CZ$ schedules. \\
+\code{f} $\otimes$ \code{g} & Monoidal tensor & Parallel disjoint qubit registers mapped to independent $\PG(2,q_1)$ Pods. \\
+\code{lanes(U, n)} & Each ($U\ddot{\ }$) & Broadcast single-qubit optical gate $U$ across all $n$ lanes in 1 clock tick. \\
+Red \code{reduce(op)} & Reduce ($\mathrm{op}\!\not\!-$, first axis) & Linear cluster fold across register lanes (e.g., $\CZ$ chain or diffusion). \\
+Scan \code{scan(op; arch)} & Prefix scan ($\mathrm{op}\!\setminus$) & Sklansky/tree-depth Fourier or carry-lookahead entangling cascade. \\
+Power \code{pow(f, k; arch)} & Power ($f\text{\^{}}k$) & \code{arch=:folded} reuses one modular-adder or Grover Pod $k\times$ in time! \\
+Take \code{take(k)} & Take ($k\uparrow$) & \textbf{AQFT phase-stencil truncation}: drops CPhase gates of distance $>k$. \\
+Transpose \code{bitrev()} & Transpose ($\oslash$) & \textbf{Zero-gate bit-reversal}: absorbed into classical readout/OCS indexing. \\
+Outer \code{outer(CPhase)} & Outer ($\circ.\mathrm{CPhase}$) & Full $O(n^2)$ controlled-phase matrix routed in 1 hop over $\PG(n,q)$ OCS. \\
+Decode \code{decode(cf)} & Base decode ($\bot$) & Classical continued-fraction post-processing recovering period $r$ and $\gcd$. \\
+\bottomrule\end{tabular}
+\caption{JuliaXLS APL FlowAlgebra operators lifted to Quantum Photonic Dataflow in \code{src/qpu\_flow\_algebra.jl}.}\label{tab:qflow_apl}
+\end{table}
+
+\begin{lstlisting}[caption={Shor-15, AQFT-8, Exact QFT-8, and Grover-4 in Quantum FlowAlgebra (ASCII/APL canonical forms parsed by \code{QPUFlowAlgebra.compile\_flow\_program}).}]
+// 1. Shor-15 Factoring (N=15, a=7) with folded modular multiplication and AQFT take-truncation
+@flow shor15_aqft (
+  (qreg(4) |> lanes(H, 4)) (x) (qreg(4) |> amend(4, X))
+  |> pow(mod_mul(a=7, N=15), 4; arch=:folded)
+  |> (aqft_inv(4; k=take(3)) (x) id(4))
+  |> (bitrev() (x) id(4))
+  |> measure()
+  |> decode(continued_frac; N=15, a=7)
+)
+
+// 2. AQFT-8 (prunes 28 -> 18 CPhase gates via take(3)) vs Exact QFT-8 (all 28 CPhase gates)
+@flow aqft8_trunc3 ( qreg(8) |> lanes(H,4) (x) lanes(X,4) |> scan(H |> take(3) outer CPhase; arch=:sklansky) |> bitrev() |> measure() )
+@flow qft8_exact   ( qreg(8) |> lanes(H,4) (x) lanes(X,4) |> scan(H |> outer(CPhase); arch=:tree)             |> bitrev() |> measure() )
+
+// 3. Grover-4 Amplitude Amplification via folded power operator
+@flow grover4_search ( qreg(4) |> lanes(H, 4) |> pow(oracle(mask=15) |> lanes(H, 4) |> reduce(CZ) |> lanes(H, 4), 3; arch=:folded) |> measure() )
+\end{lstlisting}
+
+% ==============================================================================
+\section{Reprogrammable PIC-ASIC CAD Flow and the 7-Stage Industrial QPU Bitstream}
+\label{sec:reprog_asic_bitstream}
+The PRAMATRA Web Studio and \code{src/qpu\_reprog\_cad.jl} execute a closed-loop software-to-silicon flow:
+\begin{enumerate}[nosep]
+\item \textbf{FlowAlgebra $\to$ Error-Aware Inflation $\to$ Project JSON (\code{pramatra-project/1}):} Compiles the APL dataflow term, inflates code distance $d^*$ and $T$-factories for the live FDTD error rate $p_{\text{phys}}$, maps functional Pods onto $\PG(n,q)$ or $\PG(2,q_1)\times\PG(2,q_2)$, and serializes the entire design to a reproducible JSON project file.
+\item \textbf{Backend CAD Tool $\to$ Foundry-Layered Binary GDSII v6.0 (\code{pramatra\_asic/gdsii.jl}):} Reads the Project JSON and synthesizes a fixed, \textbf{zero-QRNG}, DRC/LVS-clean reprogrammable scale-out reticle (\code{pramatra\_reprog\_pg2\_q4\_x\_pg2\_q4.gds}: $53{,}918$\,bytes, header \code{0x000600020258}, $832$ polygons, $8$ pin labels, readback-verified) comprising Zone~A ($4\times4$ photonic QPU tiles with bilayer $\SiN_1/\SiN_2$ overpasses and TFLN EO shifters), Zone~B (reprogrammable Tori/$\PG(n,q)$ WINC-MZI OCS hubs with deep air trenches), Zone~C (co-wound photonic register spirals + async Bell-reservoir ports), Zone~D ($64\times$ 3-prong trident edge couplers), and Zone~E (integrated BIST/calibration loopback racetrack).
+\item \textbf{Zero-Mask Reprogramming Verification:} Loading three completely different FlowAlgebra programs (\code{AQFT-8}, \code{QFT-8}, \code{GROVER-4}) onto the already-fabricated Shor PIC ASIC leaves the binary GDSII mask SHA-256 (\code{ccf5e6a71e8845af...}) \textbf{byte-for-byte identical ($0$ mask layers changed)} while updating only the Tori/$\PG$-OCS MZI DAC16 LUTs ($9\text{--}30/30$ switches), photonic register Pod bindings ($2\text{--}3$ regions), spliced reusable macros, and the host-loadable QPU Bitstream.
+\end{enumerate}
+
+\begin{engineeringbox}{Mandatory 7-Stage Industrial QPU Bitstream Preface (\code{pramatra-bitstream/1})}
+Every compiled QPU Bitstream loaded by the host computer onto a fabricated PRAMATRA PIC ASIC executes seven deterministic phases (total preface overhead $\sim 200\,\mu\mathrm{s}$ at $1$\,GHz):
+\begin{enumerate}[nosep]
+\item \textbf{\code{01\_SELF\_TEST} ($25{,}000$ cyc / $25\,\mu\mathrm{s}$):} Zone-E optical loopback continuity ($\le 0.10\dB/\mathrm{cm}$, $R\le -40\dB$), WINC-MZI Bar/Cross BIST sweep, SNSPD dark-count ($<100$\,Hz) and QE ($\ge 98\,\%$) audit; dead hubs masked via $\Lambda$-redundancy sparing.
+\item \textbf{\code{02\_CALIBRATION} ($120{,}000$ cyc / $120\,\mu\mathrm{s}$):} Closed-loop per-MZI optical-tap nulling cancelling static sidewall-LER differential arm phase ($\sim 0.18$\,rad, restoring XT from $-20.7\dB\to\le -45\dB$), $100$\,Hz spiral PI lock ($3.1$\,mrad RMS), and $<0.4$\,ps inter-chiplet HOM timing alignment ($V\ge 0.995$).
+\item \textbf{\code{03\_ERROR\_CONTROL\_MITIGATION} ($15{,}000$ cyc / $15\,\mu\mathrm{s}$):} Randomized Pauli-frame dynamical phase-twirling schedule (crushing $O(L^2)$ coherent drift by $>30\times$), PNR pulse-height thresholds ($p_{\text{pair}}\le 0.002$), and guarded-leaf erasure/ZNE flagging.
+\item \textbf{\code{04\_CHECKPOINT} ($4{,}000$ cyc / $4\,\mu\mathrm{s}$):} CRC-32 snapshot of logical stabilizer parity, Pauli-frame vectors $(x_q,\phi_q)$, Tori OCS LUT checksum, and async fiber Bell-reservoir watermarks for single-Pod burst rollback.
+\item \textbf{\code{05\_REUSABLE\_COMPONENT\_SPLICING} ($8\,\mu\mathrm{s}$/macro):} Loads pre-verified reusable FlowAlgebra macros (\code{AQFT\_TRUNC}, \code{MOD\_MUL\_GIDNEY}, \code{TFACT\_15\_1}, \code{GROVER\_ORACLE}) and splices boundaries across heralded Pod/Spine OCS seams with zero re-synthesis.
+\item \textbf{\code{06\_EXECUTION} (algorithm-dependent):} Streams 40-byte \code{.qpue} control microcode across active chiplets with continuous $100$\,ns QEC rounds and GF $7$\,nm FD-SOI 2-tier real-time BP+OSD-2 decoding ($\rho_{\text{ASIC}}<0.15$).
+\item \textbf{\code{07\_READOUT\_ERROR\_CORRECTION} ($12{,}000$ cyc / $12\,\mu\mathrm{s}$):} Applies measured PNR confusion-matrix inverse $M_{\text{det}}^{-1}$, resolves final destructive logical boundary syndromes, applies zero-gate $\oslash$ bit-reversal, and runs classical FlowAlgebra post-processing (e.g., $\bot(\text{continued\_frac})$ factor recovery for Shor).
+\end{enumerate}
+\end{engineeringbox}

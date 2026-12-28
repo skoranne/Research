@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="pw-token" content="__PW_TOKEN__">
+  <title>PRAMATRA 4×4 Photonic QPU — Architecture, QASM IDE &amp; Live PIC Animator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="#hero">PRAMATRA <span class="sub">प्रमात्रा · 4×4 → 64Q → PG(2,q) Photonic QPU</span></a>
+      <a class="nav-link" href="#architecture">1. PIC ASIC</a>
+      <a class="nav-link" href="#entanglement">2. Entanglement &amp; TLS</a>
+      <a class="nav-link" href="#gates">3. Gates</a>
+      <a class="nav-link" href="#audit" style="color:#fda4af">4. Critical Audit</a>
+      <a class="nav-link cta" href="#studio">▶ 4×4 &amp; 64Q IDE + Animation</a>
+      <a class="nav-link" href="#large-scale" style="color:#c4b5fd">5. PG(n,q) &amp; Torus</a>
+      <a class="nav-link" href="#flow-asic" style="color:#5eead4">6. FlowAlgebra &amp; Reprog ASIC</a>
+      <button class="theme-btn" id="themeBtn" type="button">Light / Dark</button>
+    </div>
+  </nav>
+
+  <!-- ==================== HERO ==================== -->
+  <header class="hero" id="hero">
+    <div class="wrap">
+      <h1>PRAMATRA <span class="hl">4×4 Photonic QPU</span></h1>
+      <p class="lead">
+        A full 16-site (4×4) Silicon-Nitride / Thin-Film LiNbO₃ Photonic Integrated Circuit (PIC-ASIC) Quantum Processor
+        verified from 4th-order Compact FDTD Maxwell equations up to OpenQASM 2.0, Palomar-class PG(2,q) Optical Circuit Switching,
+        and real-time QEC. Explore the static architecture &amp; TLS/photonic physics below, or jump straight into the live
+        Julia-backed QASM IDE to watch every compilation stage and operational-semantics animation on the 4×4 chip.
+      </p>
+      <div class="badge-row">
+        <span class="badge ok">100% Pure Julia HTTP.jl Backend (JuliaXLS Style)</span>
+        <span class="badge blue">4×4 PIC Grid (16 Sites · 24 Link Tiles) + Palomar PG-OCS</span>
+        <span class="badge ok">Grice 75% Boosted Fusion + ¹⁶⁷Er³⁺:LiNbO₃ TLS Track</span>
+        <span class="badge vio">16-Bit DAC Clocked Control + Event Replay Proof</span>
+        <span class="badge hot">Live Steane [[7,1,3]] 13-Lane QEC Fault Recovery</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn primary" href="#studio">▶ Launch 4×4 &amp; 64-Qubit QASM IDE + Animator</a>
+        <button class="btn" id="hero64Btn" type="button" style="border-color:#2dd4bf;color:#5eead4">⬡ Demo 4 × (4×4) = 64-Qubit Scale-Out Cluster</button>
+        <button class="btn qec-btn" id="heroQecBtn" type="button">⚡ Live Steane / Surface d=5 QEC Recovery</button>
+        <a class="btn" href="#audit" style="border-color:#fb7185;color:#fda4af">⚠ Critical Error/Loss &amp; Physical-vs-Logical Audit</a>
+        <a class="btn" href="#large-scale" style="border-color:#a78bfa;color:#ddd6fe">◎ Torus vs Dhillon–Karmarkar PG(2,q) OCS</a>
+      </div>
+      <div class="kpis" id="heroKpis">
+        <div class="kpi"><div class="v">4×4 (16)</div><div class="l">Dual-rail photonic qubit sites · 24 NN link edges</div></div>
+        <div class="kpi teal"><div class="v">75.0%</div><div class="l">Grice boosted Type-II CZ fusion (vs 50% unboosted)</div></div>
+        <div class="kpi"><div class="v">0.014 dB</div><div class="l">4th-order FDTD TFLN MZI OCS IL (XT = −57.2 dB)</div></div>
+        <div class="kpi amb"><div class="v">13 / 16</div><div class="l">Steane [[7,1,3]] full CSS QEC fits on ONE 4×4 chip</div></div>
+        <div class="kpi hot"><div class="v">&lt; 150 ns</div><div class="l">GF 7nm FD-SOI Tier-1 QEC decoder latency</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PART I: STATIC ARCHITECTURE & PHYSICS ==================== -->
+  <section class="band" id="architecture">
+    <div class="wrap">
+      <h2>1. How the PRAMATRA 4×4 PIC-ASIC QPU Works</h2>
+      <p class="sec-sub">
+        Unlike superconducting transmons that trap stationary microwave excitations at 15 mK, PRAMATRA encodes each logical qubit as a
+        <strong>single photon across two spatial waveguides</strong> (dual-rail encoding: top rail = |0⟩, bottom rail = |1⟩) on a
+        5.0 × 5.0 mm Silicon-Nitride (Si₃N₄) / Thin-Film LiNbO₃ (TFLN) photonic integrated circuit. Computation proceeds by
+        <strong>Measurement-Based Quantum Computing (MBQC / Fusion-Based QC)</strong> clocked at 1 GHz.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>5×5 mm 4×4 Photonic ASIC Physical Architecture</h3>
+          <div class="svg-box">
+            <svg viewBox="0 0 640 370" role="img" aria-label="PRAMATRA 4x4 PIC-ASIC floorplan diagram">
+              <defs>
+                <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                </marker>
+                <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+                </marker>
+              </defs>
+              <!-- Die Outline -->
+              <rect x="12" y="12" width="616" height="346" rx="12" fill="#0b1322" stroke="#334155" stroke-width="2"/>
+              <text x="26" y="34" fill="#94a3b8" font-size="11.5" font-family="monospace">PRAMATRA 5.0 × 5.0 mm PIC ASIC DIE (0 KLayout DRC · 0 Optical/Electrical LVS)</text>
+              <!-- Resource State Factory / PG-OCS Top Bus -->
+              <rect x="28" y="46" width="584" height="38" rx="7" fill="#13223b" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="320" y="69" fill="#38bdf8" font-size="12.5" font-weight="700" text-anchor="middle">GHZ-3 / TLS ¹⁶⁷Er³⁺ Resource-State Factory  &amp;  4-Stage WINC Palomar PG-OCS</text>
+              <!-- 4x4 Grid Area -->
+              <rect x="28" y="98" width="410" height="196" rx="9" fill="#0a101c" stroke="#263656"/>
+              <!-- 4x4 Grid edges + nodes -->
+              <g stroke="#2dd4bf" stroke-width="2" opacity="0.55">
+                <line x1="88" y1="128" x2="388" y2="128" class="flow-line"/>
+                <line x1="88" y1="174" x2="388" y2="174" class="flow-line"/>
+                <line x1="88" y1="220" x2="388" y2="220" class="flow-line"/>
+                <line x1="88" y1="266" x2="388" y2="266" class="flow-line"/>
+                <line x1="88" y1="128" x2="88" y2="266" class="flow-line"/>
+                <line x1="188" y1="128" x2="188" y2="266" class="flow-line"/>
+                <line x1="288" y1="128" x2="288" y2="266" class="flow-line"/>
+                <line x1="388" y1="128" x2="388" y2="266" class="flow-line"/>
+              </g>
+              <!-- 16 Sites -->
+              <g font-family="monospace" font-size="10.5" text-anchor="middle">
+                <!-- Row 0 -->
+                <rect x="64" y="114" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="88" y="132" fill="#e2e8f0">s0</text>
+                <rect x="164" y="114" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="188" y="132" fill="#e2e8f0">s1</text>
+                <rect x="264" y="114" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="288" y="132" fill="#e2e8f0">s2</text>
+                <rect x="364" y="114" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="388" y="132" fill="#e2e8f0">s3</text>
+                <!-- Row 1 (s5,s6 inner crossing sites in amber) -->
+                <rect x="64" y="160" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="88" y="178" fill="#e2e8f0">s4</text>
+                <rect x="164" y="160" width="48" height="28" rx="5" fill="#2c2212" stroke="#fbbf24" stroke-width="1.6"/><text x="188" y="178" fill="#fde68a">s5*</text>
+                <rect x="264" y="160" width="48" height="28" rx="5" fill="#2c2212" stroke="#fbbf24" stroke-width="1.6"/><text x="288" y="178" fill="#fde68a">s6*</text>
+                <rect x="364" y="160" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="388" y="178" fill="#e2e8f0">s7</text>
+                <!-- Row 2 (s9,s10 inner crossing sites) -->
+                <rect x="64" y="206" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="88" y="224" fill="#e2e8f0">s8</text>
+                <rect x="164" y="206" width="48" height="28" rx="5" fill="#2c2212" stroke="#fbbf24" stroke-width="1.6"/><text x="188" y="224" fill="#fde68a">s9*</text>
+                <rect x="264" y="206" width="48" height="28" rx="5" fill="#2c2212" stroke="#fbbf24" stroke-width="1.6"/><text x="288" y="224" fill="#fde68a">s10*</text>
+                <rect x="364" y="206" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="388" y="224" fill="#e2e8f0">s11</text>
+                <!-- Row 3 -->
+                <rect x="64" y="252" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="88" y="270" fill="#e2e8f0">s12</text>
+                <rect x="164" y="252" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="188" y="270" fill="#e2e8f0">s13</text>
+                <rect x="264" y="252" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="288" y="270" fill="#e2e8f0">s14</text>
+                <rect x="364" y="252" width="48" height="28" rx="5" fill="#13293d" stroke="#38bdf8"/><text x="388" y="270" fill="#e2e8f0">s15</text>
+              </g>
+              <!-- Edge Read Tiles + SNSPDs -->
+              <rect x="452" y="98" width="160" height="196" rx="9" fill="#17122b" stroke="#a78bfa" stroke-width="1.5"/>
+              <text x="532" y="120" fill="#c4b5fd" font-size="12" font-weight="700" text-anchor="middle">16× Read Tiles + SNSPD</text>
+              <text x="532" y="140" fill="#94a3b8" font-size="10.5" text-anchor="middle">Fast EO Phase Shifters</text>
+              <text x="532" y="156" fill="#94a3b8" font-size="10.5" text-anchor="middle">16-bit DAC (2π / 65536)</text>
+              <rect x="468" y="172" width="128" height="44" rx="6" fill="#231942" stroke="#a78bfa"/>
+              <text x="532" y="191" fill="#e9d5ff" font-size="11" font-family="monospace" text-anchor="middle">PNR / TES / SNSPD</text>
+              <text x="532" y="207" fill="#2dd4bf" font-size="10.5" font-family="monospace" text-anchor="middle">98% QE · 0/1/2+ ph</text>
+              <rect x="468" y="228" width="128" height="52" rx="6" fill="#0d2224" stroke="#2dd4bf"/>
+              <text x="532" y="248" fill="#5eead4" font-size="11" font-family="monospace" text-anchor="middle">Optical Delay Loops</text>
+              <text x="532" y="264" fill="#cbd5e1" font-size="10" text-anchor="middle">10 ns Si₃N₄ Spiral (0.075 dB)</text>
+              <text x="532" y="276" fill="#cbd5e1" font-size="10" text-anchor="middle">or 40 ns Fiber Buffer</text>
+              <!-- Bottom FPGA + FD-SOI Decoder Bus -->
+              <rect x="28" y="306" width="584" height="38" rx="7" fill="#1b1525" stroke="#fbbf24" stroke-width="1.5"/>
+              <text x="44" y="329" fill="#fde68a" font-size="12" font-weight="700">1 GHz FPGA Clocked Pauli-Frame Controller + GF 7nm FD-SOI 2-Tier Real-Time QEC Decoder (&lt;150 ns)</text>
+            </svg>
+          </div>
+          <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--mute)">
+            <li><strong>16 Qubit Sites (<code>s0..s15</code>):</strong> Each site holds one live photonic lane in an optical delay loop, fed by heralded GHZ-3 / TLS nodes and routed to <strong>24 nearest-neighbor link tiles</strong> (or all-to-all via PG-OCS).</li>
+            <li><strong>Inner Crossing Sites (<code>s5*, s6*, s9*, s10*</code>):</strong> Photons exiting the 4 center sites traverse low-loss multimode waveguide crossings (<code>1.6 mdB</code>) to reach perimeter detectors — modeled explicitly in our router &amp; loss budget.</li>
+            <li><strong>16-Bit DAC Phase Shifters &amp; Delay Loops:</strong> Fast LiNbO₃/BTO electro-optic modulators (<code>2π / 65536</code> DAC resolution) and low-loss Si₃N₄ spiral / fiber delay loops synchronize heralded clicks with feed-forward measurement angles at 1 GHz.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Single-Photon Loss Budget Across PRAMATRA Hardware Tiers</h3>
+          <p style="font-size:13.5px;color:var(--mute);margin:0 0 10px">
+            Computed live by Julia <code>loss_budget_arch</code> in <code>src/qpu44.jl</code> (link photons bypass fast EO shifters; only read photons traverse the EO modulator):
+          </p>
+          <div class="scroll-x" id="archLossTable"><p class="mute">Loading live Julia physics table…</p></div>
+          <div style="margin-top:14px;padding:12px;border-radius:8px;background:var(--bg2);border:1px solid var(--line)">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">Sub-$20,000 USD Room-Temperature 810 nm Benchtop Path</div>
+            <div id="bomSummary" style="font-size:13px;color:var(--mute)">Loading live BOM from <code>bom_20k()</code>…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-grid">
+        <figure class="fig-card">
+          <img src="/assets/pramatra_fdtd.png" alt="Compact-4 2D FDTD fields of PRAMATRA optical tiles">
+          <figcaption><strong>Compact-4 2D FDTD Tile Fields (1.31 µm):</strong> Full-wave steady-state |Hz| verification of the directional couplers, path-matched link tile, and tunable phase-trimmed interferometers powering PRAMATRA.</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="/assets/pramatra_asic_layout.png" alt="5x5 mm PRAMATRA 4x4 Photonic QPU ASIC GDSII layout">
+          <figcaption><strong>5.0 × 5.0 mm PRAMATRA 4×4 PIC-ASIC Binary GDSII Tape-Out:</strong> Pure-Julia hierarchical layout passing 0 KLayout DRC across 27 rules and 0 optical/electrical LVS violations.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: ENTANGLEMENT & TLS ==================== -->
+  <section class="band alt" id="entanglement">
+    <div class="wrap">
+      <h2>2. How Entanglement Works: Guarded-Leaf Grice 75% Fusion &amp; TLS (¹⁶⁷Er³⁺:LiNbO₃) Emitters</h2>
+      <p class="sec-sub">
+        PRAMATRA supports two complementary, physically verified entanglement substrates in the same projective-plane photonic switching fabric:
+        (A) <strong>All-Photonic Guarded-Leaf MBQC with Grice 75% Boosted Type-II Fusion</strong> (<code>src/oneway.jl</code>, <code>src/qpuleaf.jl</code>), and
+        (B) <strong>Two-Level System (TLS) ¹⁶⁷Er³⁺ Spin-Photon Cavities in Thin-Film LiNbO₃</strong> (<code>src/tlsqpu.jl</code>) for deterministic zero-merge resource states and long-lived nuclear-spin memory.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Track A: Guarded-Leaf Cluster Nodes &amp; Grice 75% Boosted CZ Fusion</h3>
+          <div class="svg-box">
+            <svg viewBox="0 0 600 225" role="img" aria-label="Grice 75% boosted Type-II fusion with guarded leaves">
+              <rect x="6" y="6" width="588" height="213" rx="9" fill="#09101d" stroke="#24324d"/>
+              <!-- Parent Node A & Guarded Leaf -->
+              <circle cx="72" cy="68" r="24" fill="#12304a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="72" y="65" fill="#e0f2fe" font-size="11" font-weight="700" text-anchor="middle">Node A</text>
+              <text x="72" y="79" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">1 core ph</text>
+              <line x1="96" y1="68" x2="148" y2="68" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="170" cy="68" r="20" fill="#2c2212" stroke="#fbbf24" stroke-width="1.8"/>
+              <text x="170" y="65" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">Leaf a</text>
+              <text x="170" y="77" fill="#fcd34d" font-size="9" font-family="monospace" text-anchor="middle">GHZ-3</text>
+              <!-- Parent Node B & Guarded Leaf -->
+              <circle cx="72" cy="156" r="24" fill="#12304a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="72" y="153" fill="#e0f2fe" font-size="11" font-weight="700" text-anchor="middle">Node B</text>
+              <text x="72" y="167" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">1 core ph</text>
+              <line x1="96" y1="156" x2="148" y2="156" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="170" cy="156" r="20" fill="#2c2212" stroke="#fbbf24" stroke-width="1.8"/>
+              <text x="170" y="153" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">Leaf b</text>
+              <text x="170" y="165" fill="#fcd34d" font-size="9" font-family="monospace" text-anchor="middle">GHZ-3</text>
+              <!-- Ancilla Bell Pair -->
+              <rect x="218" y="16" width="142" height="28" rx="6" fill="#24153d" stroke="#a78bfa"/>
+              <text x="289" y="34" fill="#ddd6fe" font-size="10.5" font-weight="700" text-anchor="middle">+ Ancilla Bell Pair |Φ+⟩</text>
+              <line x1="289" y1="44" x2="289" y2="62" stroke="#a78bfa" stroke-width="2" class="flow-line"/>
+              <!-- Grice 8-mode interferometer -->
+              <rect x="220" y="64" width="138" height="96" rx="8" fill="#0d2a2d" stroke="#2dd4bf" stroke-width="2"/>
+              <text x="289" y="96" fill="#5eead4" font-size="12" font-weight="800" text-anchor="middle">Grice 8-Mode</text>
+              <text x="289" y="114" fill="#99f6e4" font-size="11" text-anchor="middle">Type-II CZ Tile</text>
+              <text x="289" y="133" fill="#34d399" font-size="11.5" font-family="monospace" font-weight="700" text-anchor="middle">p_succ = 75.0%</text>
+              <text x="289" y="149" fill="#94a3b8" font-size="9.5" text-anchor="middle">196 exact 4-ph patterns</text>
+              <line x1="190" y1="74" x2="220" y2="90" stroke="#38bdf8" stroke-width="2.2" class="flow-line"/>
+              <line x1="190" y1="150" x2="220" y2="134" stroke="#38bdf8" stroke-width="2.2" class="flow-line"/>
+              <!-- PNR Detectors -->
+              <line x1="358" y1="88" x2="412" y2="88" stroke="#2dd4bf" stroke-width="2" class="flow-line"/>
+              <line x1="358" y1="112" x2="412" y2="112" stroke="#2dd4bf" stroke-width="2" class="flow-line"/>
+              <line x1="358" y1="136" x2="412" y2="136" stroke="#2dd4bf" stroke-width="2" class="flow-line"/>
+              <rect x="412" y="64" width="166" height="96" rx="8" fill="#17162e" stroke="#a78bfa" stroke-width="1.6"/>
+              <text x="495" y="88" fill="#e9d5ff" font-size="11.5" font-weight="700" text-anchor="middle">PNR / TES SNSPDs</text>
+              <text x="495" y="106" fill="#34d399" font-size="10.5" text-anchor="middle">✓ Heralded CZ → Read</text>
+              <text x="495" y="120" fill="#cbd5e1" font-size="10" text-anchor="middle">leaf bridge on equator</text>
+              <text x="495" y="139" fill="#fbbf24" font-size="10.5" text-anchor="middle">✗ Fail/Loss → Z-Cut Leaf</text>
+              <text x="495" y="153" fill="#94a3b8" font-size="9.5" text-anchor="middle">Parent A,B stay intact!</text>
+              <text x="300" y="202" fill="#94a3b8" font-size="10.5" text-anchor="middle">k = 5 parallel leaf attempts → 1 − (0.25)⁵ = 99.90% heralded CZ per link cycle</text>
+            </svg>
+          </div>
+          <p style="font-size:13.5px;color:var(--mute);margin:6px 0 0">
+            <strong>Why Guarded Leaves Matter:</strong> If a photon is lost during a link attempt, reading the remaining photon of that
+            <em>leaf</em> in the computational Z basis severs the failed leaf cleanly (Varnava–Browne–Rudolph tree-code mechanism) without
+            erasing the parent qubit node. Adding Grice's ancilla Bell pair boosts per-try fusion from 50% to 75%, slashing node photon count 2.4×!
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Track B: Two-Level System (TLS) ¹⁶⁷Er³⁺:LiNbO₃ Spin-Photon Cavities</h3>
+          <div class="svg-box">
+            <svg viewBox="0 0 600 225" role="img" aria-label="TLS Erbium ion in LiNbO3 nanobeam cavity entanglement protocol">
+              <rect x="6" y="6" width="588" height="213" rx="9" fill="#09101d" stroke="#24324d"/>
+              <!-- Cavity 1 -->
+              <rect x="20" y="34" width="144" height="66" rx="8" fill="#1e1530" stroke="#fb7185" stroke-width="1.8"/>
+              <text x="92" y="54" fill="#fda4af" font-size="11" font-weight="700" text-anchor="middle">LiNbO₃ Cavity A</text>
+              <circle cx="52" cy="77" r="10" fill="#fb7185" class="glow-pulse"/>
+              <text x="52" y="81" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">e⁻</text>
+              <line x1="62" y1="77" x2="96" y2="77" stroke="#fbbf24" stroke-width="1.8"/>
+              <circle cx="110" cy="77" r="12" fill="#0f766e" stroke="#5eead4"/>
+              <text x="110" y="81" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">¹⁶⁷Er</text>
+              <text x="144" y="81" fill="#94a3b8" font-size="8.5" text-anchor="middle">mem</text>
+              <!-- Cavity 2 -->
+              <rect x="20" y="124" width="144" height="66" rx="8" fill="#1e1530" stroke="#fb7185" stroke-width="1.8"/>
+              <text x="92" y="144" fill="#fda4af" font-size="11" font-weight="700" text-anchor="middle">LiNbO₃ Cavity B</text>
+              <circle cx="52" cy="167" r="10" fill="#fb7185" class="glow-pulse"/>
+              <text x="52" y="171" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">e⁻</text>
+              <line x1="62" y1="167" x2="96" y2="167" stroke="#fbbf24" stroke-width="1.8"/>
+              <circle cx="110" cy="167" r="12" fill="#0f766e" stroke="#5eead4"/>
+              <text x="110" y="171" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">¹⁶⁷Er</text>
+              <text x="144" y="171" fill="#94a3b8" font-size="8.5" text-anchor="middle">mem</text>
+              <!-- 1532 nm photons to PG-OCS -->
+              <path d="M 164 67 C 210 67, 210 92, 248 96" fill="none" stroke="#38bdf8" stroke-width="2.3" class="flow-line"/>
+              <path d="M 164 157 C 210 157, 210 132, 248 128" fill="none" stroke="#38bdf8" stroke-width="2.3" class="flow-line"/>
+              <text x="202" y="57" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">1532 nm</text>
+              <text x="202" y="175" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">1532 nm</text>
+              <!-- PG-OCS + 50:50 BS -->
+              <rect x="248" y="68" width="132" height="88" rx="8" fill="#10253f" stroke="#38bdf8" stroke-width="2"/>
+              <text x="314" y="93" fill="#38bdf8" font-size="11.5" font-weight="800" text-anchor="middle">PG(2,q) OCS</text>
+              <text x="314" y="110" fill="#e2e8f0" font-size="10.5" text-anchor="middle">+ 50:50 Beam Splitter</text>
+              <text x="314" y="129" fill="#2dd4bf" font-size="10" font-family="monospace" text-anchor="middle">2-Round Barrett-Kok</text>
+              <text x="314" y="144" fill="#94a3b8" font-size="9.5" text-anchor="middle">π spin-flip between rounds</text>
+              <!-- Detectors & Bell Herald -->
+              <line x1="380" y1="96" x2="424" y2="96" stroke="#2dd4bf" stroke-width="2" class="flow-line"/>
+              <line x1="380" y1="128" x2="424" y2="128" stroke="#2dd4bf" stroke-width="2" class="flow-line"/>
+              <rect x="424" y="64" width="154" height="96" rx="8" fill="#0d2224" stroke="#2dd4bf" stroke-width="1.6"/>
+              <text x="501" y="88" fill="#5eead4" font-size="11.5" font-weight="700" text-anchor="middle">2 Heralded Clicks</text>
+              <text x="501" y="106" fill="#e2e8f0" font-size="10.5" text-anchor="middle">e⁻ Bell Pair |Ψ±⟩</text>
+              <text x="501" y="124" fill="#fde68a" font-size="10" text-anchor="middle">Local e⁻↔Nuc CNOT</text>
+              <text x="501" y="140" fill="#cbd5e1" font-size="10" text-anchor="middle">+ Cycling Readout</text>
+              <text x="501" y="154" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">⇒ Remote Memory CNOT!</text>
+              <text x="300" y="205" fill="#94a3b8" font-size="10.5" text-anchor="middle">Optical loss lowers rate, NOT Bell fidelity — deterministic spin-photon emitter (merges = 1)</text>
+            </svg>
+          </div>
+          <div id="tlsSpecGrid" class="scroll-x" style="margin-top:8px"><p class="mute">Loading live TLS physics from <code>src/tlsqpu.jl</code>…</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: HOW QUANTUM GATES WORK ==================== -->
+  <section class="band" id="gates">
+    <div class="wrap">
+      <h2>3. How Quantum Gates &amp; Clocked Control Logic Work on PRAMATRA</h2>
+      <p class="sec-sub">
+        Every OpenQASM 2.0 gate compiles down to just <strong>two optical primitives</strong> — heralded <code>CZ</code> links and
+        phase-programmable <code>H·Z(α)</code> read teleportations — coordinated by a 1 GHz FPGA controller that tracks Pauli byproducts in classical software at zero optical cost.
+      </p>
+      <div class="grid-4">
+        <div class="card tight">
+          <span class="badge blue">Init · Resource Node</span>
+          <h3 style="margin-top:8px">Prepare |+⟩ Lane</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0">
+            An optical switch injects a heralded cluster node <code>|0⟩+|1⟩</code> (with guarded GHZ-3 leaves or TLS spin-photon state) into the site's delay loop. Event: <code>NODE</code> / <code>BOND</code>.
+          </p>
+        </div>
+        <div class="card tight">
+          <span class="badge ok">2-Qubit · Entangle</span>
+          <h3 style="margin-top:8px">Native CZ Link</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0">
+            Two sites launch photons into their shared edge Link Tile. A heralded click pattern applies <code>CZ = diag(1,1,1,−1)</code> up to known phases <code>(pₐ, p_b)</code>. <code>CX</code> = <code>(I⊗H)·CZ·(I⊗H)</code>. Events: <code>LINK → HERALD</code>.
+          </p>
+        </div>
+        <div class="card tight">
+          <span class="badge vio">1-Qubit · Teleport</span>
+          <h3 style="margin-top:8px">Native H·Z(α) Step</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0">
+            Any single-qubit unitary <code>U</code> decomposes via Euler angles into ≤2 <code>H·Z(α)</code> steps. The FPGA drives the Read Tile DAC to <code>dac16(θ − π/2)</code> where <code>θ = (−1)^x α − φ</code>, waits 3 settle cycles, and teleports the state to a fresh node! Events: <code>PHASE → READ → CLICK</code>.
+          </p>
+        </div>
+        <div class="card tight">
+          <span class="badge amb">Feed-Forward · Readout</span>
+          <h3 style="margin-top:8px">Zero-Cost Pauli Frame</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0">
+            Random detector outcomes <code>s ∈ {0,1}</code> never require physical X/Z correction gates: the controller updates classical registers <code>x ← s ⊕ parity</code> and <code>φ ← πx + p_b</code>, adjusting future DAC angles and final Z-readout bits <code>bit = click ⊕ x</code>! Events: <code>READZ → CLICKZ → BIT</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: OCS SCALE-OUT & QEC ==================== -->
+  <section class="band alt" id="scaleout">
+    <div class="wrap">
+      <h2>4. Scaling Out Beyond 4×4: Palomar-Class PG(2,q) OCS &amp; Real-Time QLDPC QEC</h2>
+      <p class="sec-sub">
+        A single 4×4 PRAMATRA die already hosts a complete <strong>Steane [[7,1,3]] distance-3 CSS code</strong> (13 of 16 sites!).
+        To scale to <strong>256+ fault-tolerant logical qubits</strong>, multiple 4×4 chiplets interconnect over low-loss fibers via a
+        <strong>Palomar-class Projective-Plane PG(2,q) Optical Circuit Switch</strong> backed by asynchronous fiber seam buffers and a
+        <strong>GF FDX Fusion 7 nm FD-SOI 2-tier real-time decoder</strong>.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Palomar PG(2,q) Optical Interconnect Architecture</h3>
+          <div id="ocsSpecsBox" style="font-size:13.5px;color:var(--mute)">Loading live Palomar OCS specs…</div>
+          <div class="svg-box" style="margin-top:12px">
+            <svg viewBox="0 0 600 175" role="img" aria-label="Multi-chip 4x4 PRAMATRA scale-out via Palomar PG-OCS">
+              <rect x="6" y="6" width="588" height="163" rx="9" fill="#09101d" stroke="#24324d"/>
+              <!-- 4 chiplets -->
+              <rect x="20" y="22" width="110" height="48" rx="6" fill="#13293d" stroke="#38bdf8"/><text x="75" y="43" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">4×4 Chiplet #0</text><text x="75" y="59" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">16 lanes · SiN</text>
+              <rect x="20" y="102" width="110" height="48" rx="6" fill="#13293d" stroke="#38bdf8"/><text x="75" y="123" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">4×4 Chiplet #1</text><text x="75" y="139" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">16 lanes · SiN</text>
+              <!-- Async fiber buffers -->
+              <rect x="155" y="40" width="90" height="92" rx="7" fill="#0d2224" stroke="#2dd4bf"/>
+              <text x="200" y="72" fill="#5eead4" font-size="10.5" font-weight="700" text-anchor="middle">Async Fiber</text>
+              <text x="200" y="88" fill="#5eead4" font-size="10.5" font-weight="700" text-anchor="middle">Seam Buffers</text>
+              <text x="200" y="108" fill="#cbd5e1" font-size="9" font-family="monospace" text-anchor="middle">Timeout &lt;0.8%</text>
+              <!-- Palomar OCS -->
+              <rect x="272" y="28" width="144" height="116" rx="9" fill="#231336" stroke="#a78bfa" stroke-width="2"/>
+              <text x="344" y="56" fill="#ddd6fe" font-size="12" font-weight="800" text-anchor="middle">Palomar PG(2,q)</text>
+              <text x="344" y="74" fill="#c4b5fd" font-size="10.5" text-anchor="middle">Non-Blocking OCS</text>
+              <text x="344" y="94" fill="#34d399" font-size="10" font-family="monospace" text-anchor="middle">IL = 0.014 dB / MZI</text>
+              <text x="344" y="110" fill="#34d399" font-size="10" font-family="monospace" text-anchor="middle">XT = −57.2 dB</text>
+              <text x="344" y="128" fill="#fbbf24" font-size="9.5" text-anchor="middle">1+1 ProtectedFabric</text>
+              <!-- Remote Chiplets + Decoder -->
+              <rect x="444" y="22" width="136" height="54" rx="6" fill="#13293d" stroke="#38bdf8"/><text x="512" y="44" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">Chiplets #2 .. #511</text><text x="512" y="61" fill="#7dd3fc" font-size="9.5" font-family="monospace" text-anchor="middle">256+ Logical Qubits</text>
+              <rect x="444" y="96" width="136" height="54" rx="6" fill="#2b1220" stroke="#fb7185"/><text x="512" y="118" fill="#fda4af" font-size="11" font-weight="700" text-anchor="middle">7nm FD-SOI Decoder</text><text x="512" y="135" fill="#fecdd3" font-size="9.5" font-family="monospace" text-anchor="middle">UF/LUT + BP+OSD-2</text>
+              <!-- Links -->
+              <line x1="130" y1="46" x2="155" y2="66" stroke="#2dd4bf" stroke-width="2" class="flow-line"/>
+              <line x1="130" y1="126" x2="155" y2="106" stroke="#2dd4bf" stroke-width="2" class="flow-line"/>
+              <line x1="245" y1="86" x2="272" y2="86" stroke="#a78bfa" stroke-width="2.5" class="flow-line"/>
+              <line x1="416" y1="62" x2="444" y2="49" stroke="#38bdf8" stroke-width="2.2" class="flow-line"/>
+              <line x1="416" y1="114" x2="444" y2="122" stroke="#fb7185" stroke-width="2" class="flow-line"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Foliated QEC Code Progression (Live from <code>src/qpuqec.jl</code>)</h3>
+          <div class="scroll-x" id="qecCodeTable"><p class="mute">Loading live QEC code family table…</p></div>
+          <p style="font-size:13px;color:var(--mute);margin-top:10px">
+            <strong>Why PG-OCS unlocks QLDPC:</strong> Bivariate Bicycle codes (<code>[[72,12,6]]</code>, <code>[[144,12,12]]</code>) require non-planar long-range stabilizer checks that incur severe SWAP overhead on 2D grids. Routing inter-chiplet seams through Palomar PG-OCS delivers constant-depth all-to-all connectivity with zero SWAPs!
+          </p>
+        </div>
+      </div>
+
+      <div class="fig-grid">
+        <figure class="fig-card">
+          <img src="/assets/pramatra_qec_scaleout.png" alt="PRAMATRA multi-chip QEC scale-out thresholds">
+          <figcaption><strong>Multi-Chip Foliated QEC Scale-Out:</strong> Logical failure scaling across Surface d=3,5,7, Steane, Bivariate Bicycle QLDPC, and Lifted Fano codes under photon loss and sign errors.</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="/assets/pramatra_palomar_llm_fdtd.png" alt="Palomar OCS 4th-order FDTD verification dashboard">
+          <figcaption><strong>Palomar-Class OCS 4th-Order Compact FDTD Verification:</strong> Verified switching crosstalk (&lt; −57 dB), return loss (−43.6 dB), and multi-engine non-blocking optical routing.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4B: CRITICAL TECHNICAL AUDIT ==================== -->
+  <section class="band" id="audit">
+    <div class="wrap">
+      <h2>⚠ Critical Engineering Review: Error, Loss, Operational Efficiency &amp; Physical vs Logical Qubits</h2>
+      <p class="sec-sub">
+        An unflinching, quantitative audit computed directly from MetaFD's <code>src/qpuqec.jl</code>, <code>src/qpu44.jl</code>, and
+        <code>results/pramatra/scaleout.txt</code>. No marketing confusion between physical sites and fault-tolerant logical qubits — every hardware gap is exposed explicitly below.
+      </p>
+
+      <div class="grid-3" id="hardTruthsGrid" style="margin-bottom:20px">
+        <div class="truth-card"><p class="mute">Loading live audit findings…</p></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <h3>A. The Optical Loss Wall (Live <code>guarded_link</code> &amp; <code>erased_node</code> Audit)</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+            Exact per-photon loss sweep showing why today's <code>6.55%–11.82%</code> single-photon loss is still <strong>6.5×–12× above</strong> the <code>≤1.0%</code> end-to-end photonic QEC threshold:
+          </p>
+          <div class="scroll-x" id="auditLossSweep"><p class="mute">Loading…</p></div>
+        </div>
+
+        <div class="card">
+          <h3>B. Sign-Error Wall, Distillation Trap &amp; Optical Seams</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+            Verified BP+OSD-2 Surface code (<code>d=3,5,7</code>) logical failure rates from <code>scripts/108_scaleout.jl</code>:
+          </p>
+          <div class="scroll-x" id="auditSignSeam"><p class="mute">Loading…</p></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>C. Operational Efficiency (Raw Photons &amp; Cycles per Logical Operation)</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+            Heralded linear-optical links burn ~40 raw photons per CZ. High-rate QLDPC (Bivariate Bicycle) slashes photon burn per logical qubit by 4× over Surface codes:
+          </p>
+          <div class="scroll-x" id="auditEfficiency"><p class="mute">Loading…</p></div>
+        </div>
+
+        <div class="card">
+          <h3>D. Honest Physical vs Fault-Tolerant Logical Qubit Accounting</h3>
+          <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+            Exact physical-to-logical ratios from <code>16</code> sites (1 chiplet) → <code>64</code> sites (4 chiplets) → <code>8,736</code> sites (256+ logical + T-factories):
+          </p>
+          <div class="scroll-x" id="auditPhysLog"><p class="mute">Loading…</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PART II: LIVE 4x4 & 64-QUBIT QASM IDE & ANIMATOR ==================== -->
+  <section class="band alt" id="studio">
+    <div class="wrap">
+      <h2>▶ Interactive PRAMATRA QPU Studio — Native 4×4 (16Q) &amp; Scale-Out 4×(4×4) (64Q) IDE + Animation</h2>
+      <p class="sec-sub">
+        Switch seamlessly between <strong>Mode A (Native 4×4 Die — 16 Physical Sites)</strong> and
+        <strong>Mode B (Quad-Chiplet Scale-Out — 4 × 4×4 = 64 Physical Sites)</strong> interconnected over either a
+        <strong>2×2 Torus (8×8 Optical Seam Mesh)</strong> or a <strong>Dhillon–Karmarkar Projective-Plane OCS (0 SWAPs)</strong>!
+      </p>
+
+      <div class="ide-grid">
+        <!-- LEFT: QASM IDE & Hardware Configuration -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">OpenQASM 2.0 IDE</h3>
+            <span class="badge blue" id="serverBadge">Connecting to Julia…</span>
+          </div>
+
+          <!-- Mode A (Native 4x4) vs Mode B (64-Qubit 4x4x4 Scale-Out) Switcher -->
+          <div class="mode-switch" id="modeSwitch">
+            <button class="mode-btn active" data-mode="native_4x4" type="button">
+              <div class="mt">Mode A · Native 4×4 QPU</div>
+              <div class="ms">1 Chiplet · 16 Physical Sites · 1 Logical (d=3)</div>
+            </button>
+            <button class="mode-btn" data-mode="cluster_64" type="button">
+              <div class="mt">Mode B · 4×(4×4) Scale-Out</div>
+              <div class="ms">4 Chiplets · 64 Physical Sites · 4(d=3) / 1(d=5) / 2(d=6)</div>
+            </button>
+          </div>
+
+          <div class="preset-bar" id="presetBar"></div>
+          <div id="presetDesc" style="font-size:12.5px;color:var(--mute);margin-bottom:8px"></div>
+          <textarea class="qasm-editor" id="qasmInput" spellcheck="false" aria-label="OpenQASM 2.0 source code"></textarea>
+
+          <div class="ctrl-grid">
+            <div class="field">
+              <label for="selTopo">Interconnect Topology</label>
+              <select id="selTopo">
+                <option value="grid4x4">4×4 Grid (24 NN Edges + SABRE SWAPs)</option>
+                <option value="pgocs">4×4 + Palomar PG-OCS (All-to-All, 0 SWAPs)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selFusion">Fusion &amp; Resource Mode</label>
+              <select id="selFusion">
+                <option value="direct50">Direct 50% (Clean Step-by-Step Trace)</option>
+                <option value="boosted75">Grice 75% Boosted Guarded Leaves</option>
+                <option value="guarded50">Guarded Leaves 50% (VBR Tree)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selGrid">DAC Phase Grid M</label>
+              <select id="selGrid">
+                <option value="65536">65536 (16-bit DAC 2π/65536)</option>
+                <option value="0">0 (Exact Continuous Phase)</option>
+                <option value="16">16 (π/8 Coarse Grid)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="numShots">Clocked Shots (Parallel)</label>
+              <input id="numShots" type="number" min="16" max="2000" step="32" value="256">
+            </div>
+            <div class="field">
+              <label for="numLoss">Optical Loss Injection (%)</label>
+              <input id="numLoss" type="number" min="0" max="5" step="0.2" value="0.0">
+            </div>
+            <div class="field">
+              <label for="numSeed">PRNG Seed</label>
+              <input id="numSeed" type="number" min="1" max="99999" value="1">
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="chkOpt" checked>
+            <span>Enable PRAMATRA Transpiler (<code>src/qpuopt.jl</code>: Margolus Toffoli, Reachable-State, CX-Synth)</span>
+          </label>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn primary" id="runBtn" type="button" style="flex:1;justify-content:center;padding:10px 14px">
+              ▶ Compile, Verify &amp; Animate on 4×4 QPU
+            </button>
+          </div>
+          <div id="runMeta" style="margin-top:10px;font-size:12.5px;color:var(--mute);font-family:var(--mono)"></div>
+        </div>
+
+        <!-- RIGHT: Live 4x4 PRAMATRA PIC-ASIC Operational-Semantics Animator -->
+        <div class="card" id="animator">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0">Live 4×4 PRAMATRA PIC-ASIC Operational Semantics</h3>
+              <div style="font-size:12.5px;color:var(--mute)" id="animSubtitle">
+                Watch photons move across the 16-site chip: Register Init → Optical Fusion &amp; DAC Teleportation → SNSPD Readout → QEC Recovery
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap" id="animBadges"></div>
+          </div>
+
+          <!-- 4 Operational Semantic Phases -->
+          <div class="phase-stepper" id="phaseStepper">
+            <div class="phase-pill active" data-phase="INIT">
+              <div class="pt">1. INIT · Register</div>
+              <div class="pd">GHZ-3 / TLS nodes switched into delay loops</div>
+            </div>
+            <div class="phase-pill" data-phase="PROCESS">
+              <div class="pt">2. PROCESS · Gates</div>
+              <div class="pd">CZ link tiles, DAC phase settle &amp; teleport</div>
+            </div>
+            <div class="phase-pill" data-phase="READOUT">
+              <div class="pt">3. READOUT · SNSPD</div>
+              <div class="pd">Z-basis clicks, Pauli-X XOR &amp; classical if</div>
+            </div>
+            <div class="phase-pill" data-phase="QEC">
+              <div class="pt">4. QEC · Recover</div>
+              <div class="pd">Syndrome decode &amp; 0-cost Pauli-frame fix</div>
+            </div>
+          </div>
+
+          <!-- Playback controls -->
+          <div class="anim-toolbar">
+            <button class="btn sm" id="btnReset" type="button" title="Jump to cycle 0">⏮</button>
+            <button class="btn sm" id="btnPrev" type="button" title="Previous control event">◀ Step</button>
+            <button class="btn sm primary" id="btnPlay" type="button">▶ Play</button>
+            <button class="btn sm" id="btnNext" type="button" title="Next control event">Step ▶</button>
+            <input class="scrubber" id="cycScrub" type="range" min="0" max="100" value="0" aria-label="Cycle timeline scrubber">
+            <label style="font-size:12px;color:var(--mute);display:flex;align-items:center;gap:4px">
+              Speed
+              <select id="selSpeed" style="padding:3px 6px;border-radius:5px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:12px">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Main 4x4 Chip Animation + Synced Logic Analyzer -->
+          <div class="canvas-frame">
+            <canvas id="chipCanvas"></canvas>
+            <canvas id="waveCanvas"></canvas>
+          </div>
+
+          <div class="narration-bar">
+            <span class="cyc" id="narrCyc">Cycle 0 · 0.0 ns</span>
+            <span id="narrText" style="flex:1">Compiling initial example…</span>
+            <span class="badge blue" id="narrPhase">INIT</span>
+          </div>
+
+          <!-- Live Interactive QEC Fault Injection & Recovery Bar -->
+          <div class="qec-bar" id="qec">
+            <span style="font-weight:800;font-size:13px;color:var(--hot)">⚡ LIVE QEC SIMULATOR:</span>
+            <label>Code
+              <select id="qecCode">
+                <option value="steane713">Steane [[7,1,3]] (13/16 on 1 Chiplet)</option>
+                <option value="code422">[[4,2,2]] Detection (6/16 on 1 Chiplet)</option>
+                <option value="surface_d5_64">Surface d=5 [[25,1,5]] (49/64 on 4 Chiplets!)</option>
+                <option value="pg24_64">PG(2,4) [[22,2,6]] (64/64 on 4 Chiplets!)</option>
+              </select>
+            </label>
+            <label>Inject Fault
+              <select id="qecFault">
+                <option value="X">Bit-Flip X</option>
+                <option value="Z">Phase-Flip Z</option>
+                <option value="Y">Combined Y</option>
+                <option value="ERASURE">Heralded Photon Erasure</option>
+                <option value="NONE">No Fault (Clean Round)</option>
+              </select>
+            </label>
+            <label>Data Qubit
+              <select id="qecTarget">
+                <option value="1">d[0] (s0)</option>
+                <option value="2">d[1] (s1)</option>
+                <option value="3" selected>d[2] (s2)</option>
+                <option value="4">d[3] (s4)</option>
+                <option value="5">d[4] (s5)</option>
+                <option value="6">d[5] (s6)</option>
+                <option value="7">d[6] (s9)</option>
+              </select>
+            </label>
+            <button class="btn sm qec-btn" id="runQecBtn" type="button">▶ Animate Live QEC Fault &amp; Recovery</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 7-STAGE COMPILATION INSPECTOR ==================== -->
+      <div id="pipeline" style="margin-top:26px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <h2 style="margin:0">Stage-by-Stage QASM → PRAMATRA 4×4 PIC Compilation Pipeline</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm" id="dlQpueBtn" type="button">⬇ Download .qpue Binary</button>
+            <button class="btn sm" id="dlTsvBtn" type="button">⬇ Download .tsv Microcode</button>
+          </div>
+        </div>
+
+        <div class="stage-tabs" id="stageTabs">
+          <button class="stage-tab active" data-stage="1" type="button"><div class="sn">Stage 1</div><div class="st">QASM Parse</div><div class="sm" id="stMeta1">—</div></button>
+          <button class="stage-tab" data-stage="2" type="button"><div class="sn">Stage 2</div><div class="st">Transpiler</div><div class="sm" id="stMeta2">—</div></button>
+          <button class="stage-tab" data-stage="3" type="button"><div class="sn">Stage 3</div><div class="st">4×4 Route</div><div class="sm" id="stMeta3">—</div></button>
+          <button class="stage-tab" data-stage="4" type="button"><div class="sn">Stage 4</div><div class="st">MBQC Gates</div><div class="sm" id="stMeta4">—</div></button>
+          <button class="stage-tab" data-stage="5" type="button"><div class="sn">Stage 5</div><div class="st">PIC Control</div><div class="sm" id="stMeta5">—</div></button>
+          <button class="stage-tab" data-stage="6" type="button"><div class="sn">Stage 6</div><div class="st">Run &amp; Loss</div><div class="sm" id="stMeta6">—</div></button>
+          <button class="stage-tab" data-stage="7" type="button"><div class="sn">Stage 7</div><div class="st">QEC Decode</div><div class="sm" id="stMeta7">—</div></button>
+        </div>
+
+        <div class="stage-panel" id="stagePanel">
+          <p class="mute">Run a circuit in the IDE above to inspect every stage of compilation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PART III: LARGE-SCALE TORUS & DHILLON-KARMARKAR PG(2,q) OCS ==================== -->
+  <section class="band" id="large-scale">
+    <div class="wrap">
+      <h2>5. Scaling Beyond 64 Qubits: Multi-Dimensional Torus vs Dhillon–Karmarkar PG(2,q) OCS</h2>
+      <p class="sec-sub">
+        Powered live by our existing <code>src/pgocs.jl</code> &amp; <code>src/ocs_router.jl</code> modules: explore how PRAMATRA scales from
+        <strong>4 chiplets (64 sites)</strong> to <strong>21 → 91 → 273 → 546 chiplets (8,736 physical sites, 256+ fault-tolerant distance-12 logical qubits)</strong>.
+        Click any two chiplets on the live canvas below to compare <strong>1-hop strict-sense non-blocking Dhillon–Karmarkar PG(2,q) projective-line routing</strong>
+        (laid out on its Chinese Remainder Theorem folded torus <code>Z_a × Z_b</code> with Baer subplane cosets!) against <strong>multi-hop 2D/3D/4D Torus wormhole routing</strong>.
+      </p>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="anim-toolbar" style="justify-content:space-between">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <label style="font-size:12.5px;font-weight:700">Fabric Topology
+              <select id="scaleFabricSel" style="margin-left:6px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                <option value="dk_pg4">Dhillon–Karmarkar PG(2,4) · Folded Torus Z₃×Z₇ (21 Chiplets = 336 Sites)</option>
+                <option value="dk_pg9">Dhillon–Karmarkar PG(2,9) · Folded Torus Z₇×Z₁₃ (91 Chiplets = 1,456 Sites)</option>
+                <option value="dk_pg5">Palomar-Class PG(2,5) Cyclic Plane Z₃₁ (31×5 = 155→136 Ports)</option>
+                <option value="torus_2d_8x8">2D Torus 8×8 (64 Chiplets = 1,024 Sites)</option>
+                <option value="torus_3d_4x4x4">3D Torus 4×4×4 (64 Chiplets = 1,024 Sites · 4 Stacked Layers)</option>
+              </select>
+            </label>
+            <label style="font-size:12.5px;font-weight:700">Src Chiplet
+              <input id="scaleSrc" type="number" min="0" max="90" value="0" style="width:64px;margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+            </label>
+            <label style="font-size:12.5px;font-weight:700">Dst Chiplet
+              <input id="scaleDst" type="number" min="0" max="90" value="11" style="width:64px;margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+            </label>
+            <button class="btn sm primary" id="scaleRouteBtn" type="button">▶ Compute &amp; Animate Route</button>
+            <button class="btn sm" id="scaleCycleBtn" type="button">⟳ Auto-Sweep Traffic</button>
+          </div>
+          <div id="scaleBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="scaleCanvas"></canvas>
+        </div>
+        <div class="narration-bar" style="margin-top:10px">
+          <span class="cyc" id="scaleStats">1-Hop DK-OCS vs Multi-Hop Torus</span>
+          <span id="scaleSummary" style="flex:1">Loading Dhillon–Karmarkar PG(2,4) folded torus from Julia <code>PGOCS</code>…</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;border-color:#a78bfa">
+        <h3 style="margin-top:0">5B. User-Configurable Higher-Dimensional Galois-Field <code>PG(n, q)</code> &amp; Hierarchical <code>PG(2, q₁) × PG(2, q₂)</code> Explorer</h3>
+        <p style="font-size:13px;color:var(--mute);margin:0 0 12px">
+          Configure dimension <strong>n ∈ {2, 3, 4}</strong> over <code>GF(qⁿ⁺¹)</code>, switch between <strong>Hyperplane Hubs</strong> ($\Lambda = (q^{n-1}-1)/(q-1)$ parallel redundant hubs!),
+          <strong>1-Flat Line-Hubs</strong> (tiny $q+1$ hubs), and <strong>2-Tier Hierarchical <code>PG(2, q₁) × PG(2, q₂)</code></strong> (heralded Bell-regenerated Pod + Spine up to 132,496+ sites), calibrated against our live 4th-order FDTD Realistic &amp; Pessimistic corners!
+        </p>
+        <div class="anim-toolbar" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <label style="font-size:12px;font-weight:700">Architecture
+              <select id="pgnqMode" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                <option value="pg_hyp" selected>PG(n,q) Hyperplane-Hub (Λ-Redundant)</option>
+                <option value="pg_line">PG(3,q) 1-Flat Line-Hub (Tiny q+1 Hubs)</option>
+                <option value="hier_pg2">Hierarchical PG(2,q₁) × PG(2,q₂) (Pod+Spine)</option>
+                <option value="hier_pg3_pg2">Hybrid Redundant PG(3,q₁) × PG(2,q₂)</option>
+              </select>
+            </label>
+            <span id="pgnqFlatCtrls" style="display:flex;gap:8px;align-items:center">
+              <label style="font-size:12px;font-weight:700">Dim n
+                <select id="pgnqDim" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">n = 2 · PG(2,q)</option>
+                  <option value="3" selected>n = 3 · PG(3,q)</option>
+                  <option value="4">n = 4 · PG(4,q)</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:700">Prime Power q
+                <select id="pgnqQ" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">q = 2</option>
+                  <option value="3">q = 3</option>
+                  <option value="4" selected>q = 4</option>
+                  <option value="5">q = 5</option>
+                  <option value="7">q = 7</option>
+                  <option value="8">q = 8</option>
+                  <option value="9">q = 9</option>
+                  <option value="16">q = 16</option>
+                </select>
+              </label>
+            </span>
+            <span id="pgnqHierCtrls" style="display:none;gap:8px;align-items:center">
+              <label style="font-size:12px;font-weight:700">Pod q₁
+                <select id="pgnqQ1" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="7">7</option><option value="9">9</option><option value="16">16</option>
+                </select>
+              </label>
+              <label style="font-size:12px;font-weight:700">Spine q₂
+                <select id="pgnqQ2" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                  <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="7">7</option><option value="9">9</option><option value="16">16</option>
+                </select>
+              </label>
+            </span>
+            <label style="font-size:12px;font-weight:700">FDTD Corner
+              <select id="pgnqRegime" style="margin-left:4px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)">
+                <option value="target_ft">Target FT (0.014 dB/MZI)</option>
+                <option value="realistic_3sig" selected>Realistic 3σ (0.025 dB/MZI)</option>
+                <option value="pessimistic_trim">Pessimistic + Trim (0.045 dB/MZI)</option>
+                <option value="pessimistic_raw">Pessimistic Untrimmed (0.055 dB/MZI)</option>
+              </select>
+            </label>
+            <label style="font-size:12px;font-weight:700">Src <input id="pgnqSrc" type="number" min="0" value="0" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)"></label>
+            <label style="font-size:12px;font-weight:700">Dst <input id="pgnqDst" type="number" min="0" value="17" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)"></label>
+            <button class="btn sm primary" id="pgnqRunBtn" type="button">▶ Synthesize PG(n,q)</button>
+          </div>
+          <div id="pgnqBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+        <div class="canvas-frame"><canvas id="pgnqCanvas"></canvas></div>
+        <div class="narration-bar" style="margin-top:10px">
+          <span class="cyc" id="pgnqStats">PG(3,4)</span>
+          <span id="pgnqSummary" style="flex:1">Synthesizing exact Singer PG(n,q) hyperplane design…</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Full Multi-Dimensional Scale-Out Comparison: 2D / 3D / 4D Torus vs Dhillon–Karmarkar PG(2,q) OCS</h3>
+        <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+          Every row computed live by <code>PGOCS.Plane</code>, <code>PGOCS.torus_dims</code>, <code>PGOCS.torus_layout</code>, <code>PGOCS.il_matrix_layout</code>, and <code>PGOCS.torus_network_metrics</code> in <code>src/pgocs.jl</code>:
+        </p>
+        <div class="scroll-x" id="scaleCatalogTable"><p class="mute">Loading live scale-out catalog…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PART IV: QUANTUM FLOWALGEBRA (JULIAXLS APL) + SHOR FEASIBILITY + REPROGRAMMABLE PIC ASIC ==================== -->
+  <section class="band alt" id="flow-asic">
+    <div class="wrap">
+      <h2>6. Quantum FlowAlgebra (JuliaXLS APL) → Error-Aware Scale-Out → 7-Stage Bitstream → Reprogrammable PIC ASIC</h2>
+      <p class="sec-sub">
+        Describe high-level quantum algorithms (<strong>SHOR, AQFT, Exact QFT, GROVER</strong>) using authentic <strong>JuliaXLS FlowAlgebra APL notation</strong>
+        (<code>|&gt;</code>, <code>⊗</code>, <code>lanes</code>, <code>⌿</code>, <code>⍀</code>, <code>⍣</code>, <code>↑(k)</code>, <code>⍉()</code>, <code>∘ₒ</code>, <code>⊥</code>).
+        Adjust the predicted physical error rate to watch physical qubits inflate automatically into a <strong><code>PG(2, q₁) × PG(2, q₂)</code></strong> Pod-and-Spine decomposition,
+        inspect the <strong>7-stage host-loadable QPU Bitstream</strong>, export <strong>Project JSON</strong>, build the real <strong>binary GDSII v6.0 PIC ASIC</strong>,
+        and <strong>reprogram that exact same fabricated ASIC</strong> with a completely different FlowAlgebra algorithm at <strong>0 mask changes</strong>!
+      </p>
+
+      <div class="ide-grid">
+        <!-- LEFT: FlowAlgebra APL Editor + Error-Rate Inflation Controls -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">JuliaXLS Quantum FlowAlgebra (APL) Editor</h3>
+            <span class="badge ok">APL → QASM → Bitstream → GDSII</span>
+          </div>
+          <div class="preset-bar" id="flowPresetBar"></div>
+          <div id="flowPresetDesc" style="font-size:12.5px;color:var(--mute);margin-bottom:8px"></div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-size:11px;color:var(--mute);align-self:center;margin-right:4px">APL Glyphs:</span>
+            <button class="btn sm apl-chip" data-glyph=" |> " type="button">|&gt;</button>
+            <button class="btn sm apl-chip" data-glyph=" ⊗ " type="button">⊗</button>
+            <button class="btn sm apl-chip" data-glyph="lanes(H, 4)" type="button">lanes(H)</button>
+            <button class="btn sm apl-chip" data-glyph="⌿(CZ)" type="button">⌿(CZ)</button>
+            <button class="btn sm apl-chip" data-glyph="⍀(H |> ↑(3) ∘ₒ CPhase)" type="button">⍀ AQFT</button>
+            <button class="btn sm apl-chip" data-glyph="⍣(f, 4; arch=:folded)" type="button">⍣ power</button>
+            <button class="btn sm apl-chip" data-glyph="↑(3)" type="button">↑(k)</button>
+            <button class="btn sm apl-chip" data-glyph="⍉()" type="button">⍉() rev</button>
+            <button class="btn sm apl-chip" data-glyph="⊥(continued_frac)" type="button">⊥ decode</button>
+          </div>
+          <textarea class="qasm-editor" id="flowEditor" spellcheck="false" style="min-height:170px" aria-label="FlowAlgebra APL source"></textarea>
+
+          <div class="ctrl-grid" style="margin-top:10px">
+            <div class="field" style="grid-column:span 2">
+              <label for="flowErrSlider">Predicted Physical Error Rate <code>p_phys</code>: <strong id="flowErrVal" style="color:var(--teal)">0.25% (0.0025)</strong></label>
+              <input id="flowErrSlider" type="range" min="0.0005" max="0.0120" step="0.0005" value="0.0025" style="width:100%">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);font-family:var(--mono)">
+                <span>0.10% Target FT</span><span>0.25% Real 3σ</span><span>0.55% Pess+Trim</span><span>1.10% Untrimmed</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="flowCodeFam">QEC Code Family</label>
+              <select id="flowCodeFam">
+                <option value="bicycle_qldpc" selected>Bicycle QLDPC (p_th = 0.62%, 12× denser)</option>
+                <option value="surface">Rotated Surface Code (p_th = 0.88%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="flowFabMode">Scale-Out Decomposition</label>
+              <select id="flowFabMode">
+                <option value="auto" selected>Auto-Size PG(2,q₁) × PG(2,q₂) for Error Rate</option>
+                <option value="hier_pg2">Fixed PG(2,4) × PG(2,4) (441 Chips)</option>
+                <option value="pg_hyp">3D PG(3,4) Hyperplane (Λ=5 Redundant)</option>
+                <option value="pg_line">3D PG(3,8) 1-Flat Line-Hub (585 Chips)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn primary" id="flowCompileBtn" type="button" style="flex:1;justify-content:center">▶ Compile FlowAlgebra &amp; Inflate Scale-Out</button>
+            <button class="btn" id="btnSendFlowToIde" type="button" style="border-color:#38bdf8;color:#7dd3fc">↗ Run QASM in 4×4/64Q Animator</button>
+            <button class="btn" id="btnDlProjJson" type="button">⬇ Project JSON</button>
+          </div>
+
+          <div id="flowLawsBox" style="margin-top:12px;padding:10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line)"></div>
+        </div>
+
+        <!-- RIGHT: Error-Aware Physical Qubit Inflation + Animated PG(2,q1)xPG(2,q2) Decomposition -->
+        <div class="card">
+          <h3 style="margin-top:0">Error-Aware Physical Qubit Inflation &amp; Animated <code>PG(2, q₁) × PG(2, q₂)</code> Decomposition</h3>
+          <div class="kpis" id="flowInflateKpis" style="margin:8px 0 10px"></div>
+          <div id="flowVerdictBanner" style="margin-bottom:10px"></div>
+          <div class="canvas-frame">
+            <canvas id="flowFabricCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7-Stage Industrial QPU Bitstream Inspector -->
+      <div class="card" style="margin-top:20px">
+        <h3 style="margin-top:0">Host-Loadable Reprogrammable QPU Bitstream (7-Stage Industrial Preface + Execution)</h3>
+        <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+          Every PRAMATRA QPU Bitstream loaded by the host computer onto a fabricated scale-out PIC ASIC executes all seven mandatory lifecycle stages:
+          <code>01_SELF_TEST</code> → <code>02_CALIBRATION</code> → <code>03_ERROR_CONTROL_MITIGATION</code> → <code>04_CHECKPOINT</code> →
+          <code>05_REUSABLE_COMPONENT_SPLICING</code> → <code>06_EXECUTION</code> → <code>07_READOUT_ERROR_CORRECTION</code>.
+        </p>
+        <div class="scroll-x" id="bitstreamStagesBox"><p class="mute">Compiling FlowAlgebra bitstream…</p></div>
+      </div>
+
+      <!-- Backend CAD PIC ASIC Build + Zero-Mask Reprogramming Studio -->
+      <div class="card" style="margin-top:20px;border-color:#2dd4bf">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0">Backend PIC ASIC CAD Builder (Project JSON → Binary GDSII v6.0) &amp; Zero-Mask Reprogramming</h3>
+            <div style="font-size:12.5px;color:var(--mute)">Build the fixed PIC ASIC mask once; then reprogram the exact same fabricated chip with another FlowAlgebra algorithm (only Tori OCS phases, Registers, and Control Sequence change!).</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn primary" id="asicBuildBtn" type="button">⚙ Save Project JSON &amp; Build PIC ASIC (.gds)</button>
+            <select id="reprogTargetSel" style="padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:12.5px"></select>
+            <button class="btn" id="reprogBtn" type="button" style="border-color:#2dd4bf;color:#5eead4">⚡ Reprogram Same Fabricated ASIC</button>
+          </div>
+        </div>
+        <div id="asicCadOutput" style="margin-bottom:14px"><p class="mute" style="font-size:13px">Click <strong>⚙ Save Project JSON &amp; Build PIC ASIC (.gds)</strong> to synthesize the real foundry-layered binary GDSII v6.0 tape-out and SVG floorplan for this scale-out architecture.</p></div>
+        <div id="reprogOutput"></div>
+      </div>
+
+      <!-- Shor Feasibility Study into PG(2,q1) x PG(2,q2) -->
+      <div class="card" style="margin-top:20px">
+        <h3 style="margin-top:0">Feasibility Study: Shor's Algorithm Decomposed into <code>PG(2, q₁) × PG(2, q₂)</code> (Shor-15 → RSA-2048)</h3>
+        <p style="font-size:13px;color:var(--mute);margin:0 0 10px">
+          Uncapped circuit-level BP+OSD-2 distance $d^*$ inflation (Bicycle QLDPC $p_{\text{th}}=0.62\,\%$), Gidney–Ekerå windowed modular exponentiation, AQFT truncation $\uparrow(\lceil\log_2 n\rceil + 4)$ saving up to <strong>99.3%</strong> of CPhase rotations, and FDTD-calibrated per-tier Pod/Spine optical insertion loss:
+        </p>
+        <div class="scroll-x" id="shorStudyTable"><p class="mute">Loading live Shor PG(2,q₁)×PG(2,q₂) feasibility study…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="padding:24px 20px;text-align:center;font-size:13px;color:var(--mute);border-top:1px solid var(--line)">
+    PRAMATRA 4×4 → 64Q → PG(n,q) → FlowAlgebra &amp; Reprogrammable PIC-ASIC Studio · Powered by Julia <code>HTTP.jl</code> &amp; <code>MetaFD</code> (<code>qpu_flow_algebra.jl</code>, <code>qpu_reprog_cad.jl</code>, <code>qpu44.jl</code>, <code>qpuopt.jl</code>, <code>qpuclock.jl</code>, <code>qpuqec.jl</code>, <code>pgocs.jl</code>)
+  </footer>
+
+  <div id="toast"></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
