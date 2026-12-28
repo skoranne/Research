@@ -1,0 +1,21 @@
+======================================================================
+SECTION: cavity   (CPU, 16 threads)
+======================================================================
+2A. Exact 3D dispersion / phase-velocity error & numerical anisotropy (axial vs diagonal vs oblique):
+    (a) Vacuum at N=16 (k = 2pi*m, 4.6-8 ppw), exact omega_0 = |k|:
+      yee2      | axial 2.40e-02 | face 2.25e-02 | diag 2.10e-02 | oblique 1.68e-02 | aniso 3.02e-03
+      exp4      | axial 1.14e-04 | face 1.50e-03 | diag 3.14e-03 | oblique 1.23e-03 | aniso 3.02e-03
+      compact4  | axial 4.84e-04 | face 2.11e-03 | diag 3.74e-03 | oblique 1.65e-03 | aniso 3.26e-03
+      compact6  | axial 1.57e-03 | face 3.20e-03 | diag 4.84e-03 | oblique 2.40e-03 | aniso 3.27e-03
+
+    (b) Dispersive 2-pole lossless Lorentz cavity (eps_inf=2, de1=1.5 w1=8, de2=0.5 w2=20):
+        Exact eigenfrequency from k^2 = w^2 eps(w) vs 3D FDTD FFT peak (N=12,16,24):
+        Exact analytical cavity frequency omega_exact = 4.15377612 (eps = 4.5762)
+        yee2      N=12 | omega_FDTD = 4.11430687 | rel err = 9.502e-03
+        yee2      N=16 | omega_FDTD = 4.13156527 | rel err = 5.347e-03
+        yee2      N=24 | omega_FDTD = 4.14389606 | rel err = 2.379e-03
+        compact4  N=12 | omega_FDTD = 4.15403528 | rel err = 6.239e-05
+        compact4  N=16 | omega_FDTD = 4.15410726 | rel err = 7.972e-05
+        compact4  N=24 | omega_FDTD = 4.15397656 | rel err = 4.826e-05
+[cavity completed in 0.92 s]
+

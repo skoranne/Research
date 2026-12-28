@@ -1,0 +1,584 @@
+Kronos
+Engineering report · December 2026
+The race to the fastest FDTD solver on the planet
+Jinge Wang, Member of Technical Staff · December 15, 2026
+
+Solve rate
+G cell-steps/s, 850 million cells
+
+Kronos, measured
+Ansys Lumerical FDTD on GPUs as published, open codes run by Kronos
+100
+200
+300
+400
+13.1
+FDTDX
+18.2
+BeamZ
+27.6
+Lumerical
+(GPU)
+29.4
+Kronos
+1 H100
+52.1
+Lumerical
+(GPU)
+56.9
+Kronos
+2 H100
+15.1
+Lumerical
+(GPU)
+17.5
+Kronos
+1 A100
+30.0
+Lumerical
+(GPU)
+33.2
+Kronos
+2 A100
+18.2
+FDTDX
+27.9
+BeamZ
+61.6
+Kronos
+1 B200
+289.4
+Kronos
+8 H200
+428.2
+Kronos
+8 B200
+Simulation speed measured on the metalens (right): a 60 µm lens of 13,965 pillars, 2,916 × 2,916 × 100 cells (850 million) and 8,350 time steps.
+Simulation speed measured on the metalens (right): a 60 µm lens of 13,965 pillars, 2,916 × 2,916 × 100 cells (850 million) and 8,350 time steps.
+Table of contents
+
+01Technical hurdles for FDTD on GPUs
+02The landscape and the feature-versus-speed tradeoff
+03The Kronos engine
+04Scaling and forward benchmarks
+05Design by gradients at device scale
+06Beyond optics and outlook
+References
+The finite-difference time-domain method (FDTD), which steps Maxwell's equations through time on a grid, is the reference tool for designing photonic integrated circuits across optical interconnects for AI data centers and next-generation processors, compact optical sensors for personal computing, and non-invasive medical sensing devices. Over the past two years, accelerating FDTD on GPUs has turned into a visible race among commercial vendors, new startups and open-source projects. Calling this report "The race to the fastest FDTD solver on the planet" is a reflection on working in this space and watching that field move. Even where our numbers sit ahead on the scenes we measure, we are not here to claim a trophy. Speed is not the destination.
+
+Our destination at Kronos is to shorten and close the hardware engineering design loop across physical domains. Last year our main work was training foundation models for wave dynamics across electromagnetic and acoustic fields. That work left us with two practical conclusions that now guide how we develop both our foundation models and our multiphysics solvers, which we build to be GPU-accelerated, automatically differentiable and agent-native. First, a learned model explores a design space quickly, but no hardware team signs off on a physical part from a model's prediction alone, so a verified first-principles solver must stay in the workflow to finish each design and recalibrate the model along the way. Second, the verified data that trains such a model must come from a solver, in volumes that existing tools were too slow and too expensive to generate. Speed is not the destination; it is a necessity and a means.
+
+That computational ceiling has shaped photonics for decades, not only for us. Slow simulation limits more than the size of the grid an engineer or scientist can run; it narrows what they set out to design. Because a simulation could hold only a small region, photonic chip design settled into drawing discrete subcomponents by hand and wiring them together, although a chip is etched as monolithic layers across a wafer and nothing on it is assembled. Inverse design, where an algorithm shapes a layout directly from a performance target, has been bound by the same limit: the first demonstrated on-chip wavelength demultiplexer measured 2.8 × 2.8 µm (Piggott et al. 2015); ten years later, the largest on-chip component we found designed by gradients with a full-wave three-dimensional solver is 24 × 24 µm (Pita Ruiz, Dalvand & Ménard 2025); and a recent review from the Stanford group that pioneered these devices still classifies any design region over 20 × 20 µm as large-scale (Schul et al. 2026; Figure 0.1).
+
+2.8 × 2.8 µm
+a published design, 2015
+24 × 24 µm
+the largest we found, 2025
+96 × 96 µm
+the design region of section 05
+the three squares are drawn to one scale
+Figure 0.1Design regions at one scale: a published inverse design of 2015, the largest on-chip design by gradients with a three-dimensional solver that we found, and the design region of the device run of section 05.
+Breaking that ceiling requires three properties together in one time-domain electromagnetic engine:
+
+Speed near the limit of the hardware, on one GPU and across many.
+Gradients of a design objective with respect to every design variable, for about the cost of one more simulation.
+Every capability a production design needs, from absorbing boundaries to mode sources and monitors, on the same fast path.
+We built the entire solver stack from the ground up to address exactly those three points. This report lays out the technical hurdles of GPU FDTD, examines the commercial and open-source landscape, explains how the Kronos engine addresses those hurdles, presents our forward and gradient benchmarks on named scenes and named cards, and outlines what we are building next.
+
+01
+
+Technical hurdles for FDTD on GPUs
+One broadband FDTD run returns a device's optical response across every wavelength of interest for arbitrary geometries and materials, but its computational cost grows steeply with domain size: a chip component of 100 µm on a side at a 25 nm grid holds more than a billion cells and requires tens of thousands of time steps. At each time step, FDTD updates every cell on the grid using the same simple stencil of local additions and multiplications: a cell's new electric field depends only on its previous value and the surrounding magnetic field values, and the magnetic field follows in turn. Because millions or billions of cells execute this identical, independent arithmetic in parallel, FDTD is an ideal workload for GPUs and achieves substantial speedups over traditional CPU-based implementations.
+
+Yet moving FDTD to GPUs immediately runs into a hardware bottleneck: memory bandwidth. Each cell update performs very little arithmetic relative to the volume of field and material data it must read from and write back to GPU memory. Lu et al. (2026) calculate that a standard FDTD field update performs roughly 0.25 floating-point operations per byte transferred. By contrast, an NVIDIA H100 NVL provides roughly 15 floating-point operations of compute capacity for every byte of memory bandwidth (60 trillion single-precision operations per second against 4 trillion bytes per second). Because the hardware offers sixty times more compute per byte than the algorithm can use, the GPU spends most of its time waiting on memory transfers rather than computing. Solver vendors report the same behavior: Ansys notes on its FDTD GPU benchmark page (July 2026) that one H100 performs like two A100, which it calls expected given the two cards' memory bandwidths. Figure 1.1 shows this scaling on our engine across three card classes, where the solve rate tracks each card's memory bandwidth.
+
+Memory bandwidth of the card
+TB/s, the vendor's figures
+
+2
+4
+6
+2.0
+A100
+3.35
+H100
+7.7
+B200
+A100 80 GB and H100: the vendor's figures for one card. B200: 7.7 TB/s, NVIDIA's per-card figure for the HGX B200 (its DGX B200 page gives 64 TB/s for eight cards).
+Rate of our general kernel
+G cell-steps/s on one card
+
+20
+40
+60
+18.9
+Kronos
+A100
+31.6
+Kronos
+H100
+67.7
+Kronos
+B200
+One scene on all three cards: a cube of 748 cells a side (418.5 million cells, 2,560 steps) with a mode source, absorbing layers and one mode monitor.
+Figure 1.1Memory bandwidth of three GPU classes beside the rate of our general kernel on each.
+Pushing past the memory bandwidth of a single GPU requires solving a second hurdle: scaling cleanly across multiple cards. Splitting a large grid across GPUs multiplies aggregate memory bandwidth and capacity, but each card must exchange boundary field values with its neighbors at every time step. If that boundary exchange is not minimized and overlapped with computation, inter-GPU communication quickly erodes scaling efficiency.
+
+Even a fast forward solver, however, solves only half the problem for hardware engineering. Closing the design loop requires complete optimization iterations, not isolated forward checks. To optimize a layout with thousands or millions of design variables, the solver must support automatic differentiation through the adjoint method, which computes the exact gradient of a design objective with respect to every variable from one forward run and one reverse run. For inverse design to be practical at device scale, that reverse pass cannot be an afterthought: it must run at roughly the speed of the forward pass, keep memory bounded across tens of thousands of time steps, and scale across the same multi-GPU nodes without slowing the forward simulation.
+
+02
+
+The landscape and the feature-versus-speed tradeoff
+GPU-accelerated FDTD has developed into a crowded field spanning established commercial tools and a rapidly moving open-source ecosystem. For decades, Meep served as the long-standing open-source reference, running on CPUs with MPI. On the commercial side, two photonics solvers publish GPU rates on named cards: Ansys Lumerical FDTD and Flexcompute Tidy3D.
+
+Over the past few years, an active open-source GPU wave emerged alongside them. That wave was sparked in part by fdtd-z, an open-source CUDA systolic kernel wrapped in JAX built by the founder of SPINS Photonics, who went on to build the company's commercial HyperWave cloud solver. fdtd-z demonstrated how fast specialized GPU kernels could run and inspired a new generation of general-purpose GPU codes, including FDTDX (built on JAX), BeamZ (built on JAX with custom CUDA kernels), and TorchFDTD (built on PyTorch with CUDA kernels). Figure 2.1 lists the dated public milestones this report refers to.
+
+Sep 2024
+Flexcompute reports Tidy3D at up to 20 and 33 G cell-steps/s on one A100 and one H100,
+for a homogeneous domain with no absorbing boundary.
+Dec 2024
+The paper of FDTDX, an open differentiable code built on JAX, appears.
+Feb 2025
+Lu and co-authors report 150 G cell-steps/s on one H100 with a time-skewed kernel,
+for a domain with no sources and no outputs.
+Feb 2026
+A review from the Stanford group that published the first of these designs calls
+a design region over 20 × 20 µm large-scale.
+Jul 2026
+Ansys updates its GPU benchmarks of Lumerical FDTD on H100 and A100 cards.
+Sep 2026
+TorchFDTD, an open code with CUDA kernels, appears with a paper on large meta-optics.
+Oct 2026
+BeamZ releases runs on several GPUs and an experimental time-tiled schedule.
+Nov 2026
+BeamZ merges a native time-tiled backend, still opt-in. The authors of FDTDX
+announce a rewrite toward time tiling.
+Figure 2.1Dated public milestones of GPU FDTD codes and of inverse design that this report refers to.
+Open-source solvers matter in this landscape for two reasons. Academic groups rely on them heavily and continuously contribute improvements and new numerical methods back to the community, making open-source projects active testing grounds for GPU algorithms. At the same time, AI coding agents have lowered the steep scripting learning curve that historically kept free tools out of production workflows.
+
+Before comparing speed across any of these solvers, however, a solver must carry a complete production feature set. Without one, a fast kernel is a toy or academic prototype rather than an engineering offering. In FDTD, feature completeness sits in direct tension with raw speed. Real photonic devices require absorbing boundaries (PMLs) that carry extra auxiliary state in every boundary cell, dispersive or full-tensor materials that add memory traffic and per-cell computation, waveguide mode and plane-wave sources that inject fields at every step, and frequency-domain monitors that accumulate transforms during the run. Every one of these capabilities adds memory traffic and branching complexity that makes aggressive GPU optimization harder. A throughput number measured on an empty, lossless cube therefore says very little about how fast a solver runs on an actual chip component. Table 2.1 summarizes the production physics coverage supported on the Kronos FDTD engine, qualifying it as a full engineering solver for the benchmarks that follow.
+
+Table 2.1: Kronos FDTD production feature coverage
+
+Category	Supported capabilities
+Materials	Isotropic, diagonal anisotropic, conductive, dispersive (Lorentz, Drude, Debye and pole models), and full-tensor permittivity
+Boundary conditions	Absorbing layers (PML), periodic and Bloch boundaries, electric and magnetic walls, and symmetry planes
+Sources	One-way plane wave, Gaussian-windowed plane wave, dipole, and waveguide mode
+Monitors	Frequency-domain field and Poynting flux, mode overlap, point probes, near-to-far field projection, diffraction orders, and stored energy
+Grids	Uniform and graded grids with sub-cell averaging
+Beyond single-GPU physics coverage, a modern photonic design solver also needs system-level capabilities that determine whether large devices can actually be optimized: multi-GPU scaling, time tiling to push past memory bandwidth (which we examine in detail in section 03 when introducing our engine), and automatic differentiation. Table 2.2 compares Kronos against the open-source codes on those three axes, based on their public repositories. While several open projects check one or two boxes, most carry important gaps: Meep runs on CPUs rather than GPUs; fdtd-z is restricted to a single GPU with no documented gradient support; FDTDX has announced time tiling but not yet released it; BeamZ restricts time tiling to one GPU and uniform lossless grids; and TorchFDTD's multi-GPU and time-tiling paths remain experimental.
+
+Table 2.2: System-level capability comparison across open-source FDTD codes and Kronos
+
+Code	Multi-GPU	Time tiling	Auto-differentiation
+Meep	✗	✗	✓
+fdtd-z	✗	✓	✗
+FDTDX	✓	✗ (announced)	✓
+BeamZ	✓	✓ (partial)	✓
+TorchFDTD	✗ (experimental)	✗ (experimental)	✓
+Kronos	✓	✓	✓
+03
+
+The Kronos engine
+To resolve the tension between production features and GPU speed, the Kronos engine pairs two execution backends behind one unified interface, tuned per GPU generation (Diagram 3.1). A user or optimizer defines the geometry, materials, sources, monitors and design objective once, regardless of which kernel runs underneath.
+
+One interface
+A scene, its sources, monitors and objective are stated once, whichever kernel runs
+General kernel
+One time step per pass over memory · full solver capabilities
+Time-tiled kernel
+Several time steps per pass over memory
+Our general kernel advances every cell by one time step per pass over GPU memory and carries the complete production capability set listed in Table 2.1. At the measured rates of Figure 1.1, its memory traffic sits at 70 to 80 percent of each card's stated memory bandwidth, placing it close to the hardware ceiling for a single-step solver. On a single B200, it advances 70.6 G cell-steps/s on a silicon photonic chip plate, 71.5 on a waveguide scaling scene, and 61.6 on an 850-million-cell metalens.
+
+Once a one-step kernel approaches the memory-bandwidth ceiling, the only promising algorithmic path to go faster on a given GPU is time tiling, also called temporal blocking. Instead of loading the grid from main memory to advance a single step, time tiling loads a region once, advances it several time steps while it sits in the card's fast on-chip memory, and only then writes it back. Because each cell's next value depends on its neighbors, the updated region shifts or shrinks from step to step, giving the method its slanted shapes in space and time (Figure 3.1). The technique is well established on CPUs and reached GPUs over the last decade: EBISU (Zhang et al. 2023) reports gains of up to 2.5 times over earlier GPU stencil codes, and for FDTD itself, Lu et al. (2026) report 150 G cell-steps/s on a single H100 for a bare domain with no sources and no outputs.
+
+One time step per pass
+pass 1
+pass 2
+pass 3
+pass 4
+space
+time steps
+Four passes over memory: each advances every cell one step.
+Several time steps per pass
+space
+One pass: each block is loaded once and advanced four steps.
+Figure 3.1One time step per pass over memory against several, in space and time (the general idea).
+Time tiling is now the active frontier across the GPU FDTD community. Building on earlier GPU demonstrations such as fdtd-z's time-skewed systolic kernel (last updated in 2023 and detailed in Lu et al. 2026), newer general-purpose open codes are moving in the same direction: BeamZ released an experimental time-tiled schedule in October 2026 and merged an opt-in native backend in November, and the authors of FDTDX have announced a rewrite toward temporal blocking. Bringing time tiling into a production solver, however, is far harder than running it on a bare cube, because absorbing boundaries, sources, monitors and multi-GPU domain splits mean regions can no longer advance in isolation. Published GPU implementations therefore restrict time tiling to simpler cases: Lu et al. (2026) omit sources and outputs, fdtd-z excludes dispersive materials and multi-GPU runs, and BeamZ limits its time tiling to one GPU and uniform lossless grids.
+
+Kronos's time-tiled kernel runs with absorbing boundaries on all six faces, with sources and monitors, and across one to eight GPUs. On a single B200 filled by a 3.9-billion-cell cube with absorbing boundaries and a plane source, it reaches 87 G cell-steps/s against 72 for the general kernel; on eight B200, a 10.3-billion-cell volume reaches 700 against 561. On BeamZ's scaling scene, with a mode source, two mode monitors and absorbing layers, it reaches 88.3 G cell-steps/s on one B200 and 707.9 on eight, against 71.5 and 567.3 for the general kernel.
+
+Making full use of modern hardware also requires scaling cleanly across both card counts and GPU generations. Across multiple cards, our engine uses multi-axis domain decomposition that adapts to the shape of the device to minimize inter-GPU communication. All multi-GPU measurements in this report run within a single eight-GPU node over high-bandwidth intra-node NVLink; we did not run multi-node tests across separate servers, where slower inter-node network links reduce scaling efficiency, though the architecture supports multi-node execution when needed. Across GPU generations, performance bottlenecks shift as hardware advances from A100 to H100 to B200, meaning a kernel tuned for an earlier card leaves newer silicon underutilized. Because our engine is tuned for each supported GPU generation, its throughput scales cleanly with hardware advances as well as with GPU count (Figure 1.1).
+
+04
+
+Scaling and forward benchmarks
+Every benchmark in this section states the scene, its size in grid cells and the card it was measured on. Commercial solver figures are the vendors' own published results as of the dates cited and were not run by Kronos; hardware configurations, card variants and measurement boundaries (such as meshing or setup time) differ as noted. Open-source codes were run by Kronos on the same cards and scenes at the versions listed, using the route each code's own planner or scripts choose. Times for our engine are solver run times unless a comparison names another basis.
+
+Primary benchmark: 850-million-cell metalens
+We center our primary cross-solver comparison on a 60 µm metalens. Metalenses are flat, subwavelength optical elements increasingly used in compact imaging, sensing and display optics. Computationally, they are a demanding and realistic production workload: resolving more than ten thousand subwavelength pillars across a wide aperture requires hundreds of millions of grid cells, absorbing boundaries on all six faces, a frequency-domain monitor plane, and thousands of time steps to capture the near field before projecting to the focus.
+
+Ansys publishes GPU benchmarks for Lumerical FDTD on a metalens (July 2026): 27.6 G cell-steps/s on one H100 and 52.1 on two, and 15.1 and 30.0 on one and two A100. We constructed an independent physical metalens study at the same 850-million-cell scale: 2,916 × 2,916 × 100 cells at a 24.2 nm even grid (13.4 cells per wavelength in the pillars at 660 nm), 13,965 pillars of index 2.04 on glass forming a 60 µm lens with a 100 µm focal length, an aperture around the lens, a 660 nm plane wave, one field monitor, absorbing boundaries on six faces, and 8,350 time steps (Figure 4.1). Checked against first principles (Figures 4.2 and 4.3), our simulated lens focuses at 98.8 µm with a spot of 1.20 by 1.17 µm, matching an ideal lens of the same aperture (99.2 to 99.3 µm focus, 1.18 by 1.17 µm spot).
+
+(a)
+field monitor at 660 nm, just above the pillars
+pillars of index 2.04, 1.3 µm tall,
+radius 50 to 143 nm, 450 nm apart
+aperture: a thin conducting sheet
+plane wave at 660 nm, launched upward
+glass substrate
+absorbing boundary on all six faces
+air
+a lens 60 µm across · 13,965 pillars · 2,916 × 2,916 × 100 cells at 24.2 nm
+(b)
+The setup of the metalens study. (a) Side view, not to scale. (b) The model in a perspective view: a region of 70 × 70 µm inside the absorbing layers with a glass substrate, the aperture (gray) with a circular hole of the lens's 30 µm radius, and 13,965 pillars on a 0.45 µm lattice inside the hole. Each dot is one pillar, colored by its radius, 50 to 143 nm; the rings are the zones of the lens phase.
+Figure 4.1The setup of the metalens study. (a) Side view, not to scale. (b) The model in a perspective view: a region of 70 × 70 µm inside the absorbing layers with a glass substrate, the aperture (gray) with a circular hole of the lens's 30 µm radius, and 13,965 pillars on a 0.45 µm lattice inside the hole. Each dot is one pillar, colored by its radius, 50 to 143 nm; the rings are the zones of the lens phase.
+The field on the monitor plane, just above the pillars, at 660 nm: the amplitude (left) and the phase (right) of the electric field along x, from the solver's frequency monitor. The aperture is in the simulation, so the field outside the lens circle is what the run gives, and nothing is masked. The phase is drawn inside the lens circle only. The dotted line is the cut of Figure 4.3b.
+Figure 4.2The field on the monitor plane, just above the pillars, at 660 nm: the amplitude (left) and the phase (right) of the electric field along x, from the solver's frequency monitor. The aperture is in the simulation, so the field outside the lens circle is what the run gives, and nothing is masked. The phase is drawn inside the lens circle only. The dotted line is the cut of Figure 4.3b.
+(a)
+The field of the same run. (a) The far field of the lens, projected from the solver's monitor plane: intensity along the axis, across the focal plane, on the plane through the axis, and on the focal plane. (b) The phase along the lens through its center on the monitor plane, simulated against the target. Only the monitor plane is simulated, and everything above it is computed from it. The aperture is in the run, and nothing is masked afterward.
+(b)
+The field of the same run. (a) The far field of the lens, projected from the solver's monitor plane: intensity along the axis, across the focal plane, on the plane through the axis, and on the focal plane. (b) The phase along the lens through its center on the monitor plane, simulated against the target. Only the monitor plane is simulated, and everything above it is computed from it. The aperture is in the run, and nothing is masked afterward.
+Figure 4.3The field of the same run. (a) The far field of the lens, projected from the solver's monitor plane: intensity along the axis, across the focal plane, on the plane through the axis, and on the focal plane. (b) The phase along the lens through its center on the monitor plane, simulated against the target. Only the monitor plane is simulated, and everything above it is computed from it. The aperture is in the run, and nothing is masked afterward.
+Because Ansys's figures come from Ansys's own setup and were not run by us, the comparison with Ansys Lumerical FDTD is not strictly like-for-like. Card variants also differ: Ansys's published H100 row uses the H100 NVL (94 GB, 3.9 TB/s memory bandwidth) where ours uses the H100 SXM (80 GB, 3.35 TB/s), and its A100 row uses the 80 GB PCIe version (1.935 TB/s) where ours uses the 80 GB SXM version (2.0 TB/s). By contrast, we ran the open-source codes BeamZ (version 0.6.2, 24 November 2026) and FDTDX (8 December 2026) on the exact same cards and physical metalens setup as Kronos.
+
+On one H100, our general kernel advances 29.4 G cell-steps/s against Ansys's published 27.6, BeamZ's 18.2 and FDTDX's 13.1; on two H100, Kronos reaches 56.9 against Ansys's published 52.1. On A100, Kronos reaches 17.5 on one card and 33.2 on two against Ansys's published 15.1 and 30.0 (Figure 4.4a). Including setup, our whole run takes 294 s on one H100 and 178 s on two against Ansys's published 343 s and 222 s, and 447 s on one A100 and 262 s on two against 592 s and 354 s (Figure 4.4b). On one B200, Kronos advances 61.6 G cell-steps/s against BeamZ's 27.9 and FDTDX's 18.2. Scaling to larger nodes, where commercial vendors' B200 benchmarks are not publicly disclosed, the same 850-million-cell metalens reaches 289 G cell-steps/s on eight H200 and 428 on eight B200, where stepping takes 16.6 s (Figure 4.4a).
+
+Solve rate
+G cell-steps/s, 850 million cells
+
+Kronos, measured
+Ansys Lumerical FDTD on GPUs as published, open codes run by Kronos
+100
+200
+300
+400
+13.1
+FDTDX
+18.2
+BeamZ
+27.6
+Lumerical
+(GPU)
+29.4
+Kronos
+1 H100
+52.1
+Lumerical
+(GPU)
+56.9
+Kronos
+2 H100
+15.1
+Lumerical
+(GPU)
+17.5
+Kronos
+1 A100
+30.0
+Lumerical
+(GPU)
+33.2
+Kronos
+2 A100
+18.2
+FDTDX
+27.9
+BeamZ
+61.6
+Kronos
+1 B200
+289.4
+Kronos
+8 H200
+428.2
+Kronos
+8 B200
+Ansys Lumerical FDTD's GPU solver as published by Ansys (July 2026) on H100 NVL and A100 80 GB PCIe cards, not run by Kronos. BeamZ and FDTDX run by Kronos on the same metalens study, as in Figure 4.8. Kronos measured with the general kernel on H100 80 GB SXM, A100 80 GB SXM, B200 and H200 cards, on our 850-million-cell physical metalens study (8,350 time steps). Commercial vendors' benchmarks on B200 hardware are not publicly disclosed.
+Wall time of the whole run
+seconds, lower is better, 850 million cells
+
+Kronos, measured
+Ansys Lumerical FDTD on GPUs as published, open codes run by Kronos
+200
+400
+600
+660
+FDTDX
+481
+BeamZ
+343
+Lumerical
+(GPU)
+294
+Kronos
+1 H100
+222
+Lumerical
+(GPU)
+178
+Kronos
+2 H100
+592
+Lumerical
+(GPU)
+447
+Kronos
+1 A100
+354
+Lumerical
+(GPU)
+262
+Kronos
+2 A100
+475
+FDTDX
+310
+BeamZ
+140
+Kronos
+1 B200
+30
+Kronos
+8 H200
+20
+Kronos
+8 B200
+The whole run on the same cards and metalens study as (a), with setup included. Ansys Lumerical FDTD's GPU solver as published by Ansys (July 2026), not run by Kronos.
+Figure 4.4The metalens study: (a) the solve rate and (b) the wall time of the whole run, for Ansys Lumerical FDTD's GPU solver as published (not run by Kronos), for the open codes BeamZ and FDTDX run by Kronos, and for our engine on the same card classes and on larger nodes. Wall times exclude cloud queue wait time.
+Additional benchmark scenes
+To evaluate performance across a broader set of geometries, boundary conditions and scaling regimes, Table 4.1 lists the additional scenes tested alongside commercial published data and open-source solvers.
+
+Table 4.1: Additional benchmark scenes
+
+Scene	Grid cells	Grid	What it holds
+Homogeneous test	2.1 billion on A100 and H100, 3.9 billion on B200	35 nm; no source	a uniform medium with reflecting walls, sized to fill the card
+Scaling scene (BeamZ protocol)	1.6 billion a card	80 nm, 5.6 cells per wavelength in silicon at 1,550 nm	a waveguide with a mode source, two mode monitors of 101 frequencies and absorbing layers
+Chip plate	1.6 billion	25 nm, 14.8 cells per wavelength in silicon at 1,296 nm	a 70.5 µm plate with 2 µm oxide below and 2.2 µm above silicon, a mode source, mode read-outs, a field monitor and absorbing layers
+Uniform cube	1.9 billion	80 nm, 13.5 cells per wavelength in oxide at 1,550 nm	reflecting walls, a point source and no monitor
+Waveguide bend (section 05)	55 million	10 nm, 50 cells per wavelength in the core at 1,000 nm	a bend with its design region for gradient timing
+Comparison with Tidy3D's published results
+
+Flexcompute reported up to 20 and 33 G cell-steps/s for Tidy3D on single A100 and H100 cards for a homogeneous nondispersive domain with no absorbing boundary (Minkov et al. 2024). On an independent test of the same kind, a homogeneous cube with reflecting walls sized to fill the card, our general kernel reaches 20.1 on one A100, 34.4 on one H100 and 74.2 on one B200, and our time-tiled kernel reaches 28.1, 44.1 and 114.6 (Figure 4.5).
+
+A homogeneous domain, no absorbing boundary
+G cell-steps/s on one card
+
+Kronos, measured: general and time-tiled kernels
+Tidy3D, as published
+25
+50
+75
+100
+up to 20
+Tidy3D
+20.1
+general
+28.1
+time-tiled
+1 A100
+2.1 billion cells
+up to 33
+Tidy3D
+34.4
+general
+44.1
+time-tiled
+1 H100
+2.1 billion cells
+74.2
+general
+114.6
+time-tiled
+1 B200
+3.9 billion cells
+Tidy3D as published by Flexcompute (September 2024) on A100 SXM and H100 SXM cards, for a homogeneous nondispersive medium with no absorbing layer. Kronos measured on A100 80 GB SXM, H100 80 GB SXM and B200 cards, on a homogeneous cube with reflecting walls that fills the card: 2.1 billion cells on the A100 and the H100, and 3.9 billion on the B200. The same 2024 article projects more than 100 for Tidy3D on a B200; that is a projection and is not drawn.
+Figure 4.5Homogeneous domain with no absorbing boundary: Tidy3D as published (Minkov et al. 2024, not run by Kronos) beside Kronos's two kernels on A100 SXM, H100 SXM and B200.
+Multi-GPU scaling against open-source solvers
+
+We tested multi-GPU weak scaling on BeamZ's published waveguide scaling scene, a straight waveguide with a mode source and two mode monitors (Figure 4.6). As a physical check on a 1,024 × 256 × 256 grid over 12,000 steps on one B200, our engine's second monitor reads 1.001 of the first at the center frequency and 0.9999 as the mean over the band. Following BeamZ's scaling protocol, our general kernel reaches 71.5, 144.4, 284.6 and 567.3 G cell-steps/s on 1, 2, 4 and 8 B200, or 7.9 times one card on eight. Our time-tiled kernel reaches 88.3, 174.2, 349.8 and 707.9 on the same grids, or 8.0 times one card on eight. BeamZ at version 0.6.2 reaches 35.3, 34.6, 69.1 and 138.4 (Figure 4.7). On eight H100, BeamZ's October 2026 scaling report gives 151.6 and 157.7 for two sizes of that scene; on the same two grids and card class, our engine measured 242.7 and 257.3.
+
+mode source
+two mode monitors
+silicon waveguide in silica
+absorbing layers
+on six faces
+cut across the waveguide into one part for each card (four cards shown) · 1.6 billion cells a card at an 80 nm grid
+the waveguide is lengthened with the number of cards, as the scene's own scaling script does
+Figure 4.6The setup of the scaling scene, the scene BeamZ publishes its own scaling on.
+Rate on 1, 2, 4 and 8 cards
+G cell-steps/s on B200, one node, 1.6 billion cells a card
+
+Kronos, measured: the general and the time-tiled kernel
+BeamZ, run by Kronos
+200
+400
+600
+ideal
+BeamZ 138.4
+general 567.3
+time-tiled 707.9
+1
+2
+4
+8
+BeamZ's own scaling scene, a waveguide with a mode source, two mode monitors and absorbing layers, lengthened with the number of cards as BeamZ's scaling script lengthens it: 1.6 billion cells a card and 1,500 time steps. Kronos with the general kernel and with the time-tiled kernel. BeamZ at version 0.6.2, its main of 24 November 2026. The dashed line is the general kernel's one-card rate times the number of cards. FDTDX was measured on one card, at 23.5.
+Figure 4.7The rate on 1, 2, 4 and 8 B200 cards on BeamZ's scaling scene: our two kernels, the general kernel with its ideal line, and BeamZ.
+BeamZ's B200 numbers illustrate why per-generation hardware tuning matters: on one card its rate rises from 26.8 on an H100 to 35.3 on a B200 (1.3 times where memory bandwidth rises 2.3 times), and on several B200 it holds about 17 G cell-steps/s per card. Its planner profiles five classes of card, and the B200 is not among them.
+
+Additional single-card comparisons against open-source solvers
+
+Beyond the metalens, we ran BeamZ (version 0.6.2, 24 November 2026) and FDTDX (8 December 2026) on identical setups across three card-filling scenes on one B200, sized to the code requiring the most memory per cell (Figure 4.8). On the 1.6-billion-cell chip plate, FDTDX runs at 19.2 G cell-steps/s, BeamZ at 32.2 and Kronos at 70.6. On the 1.6-billion-cell scaling scene, FDTDX runs at 23.5, BeamZ at 35.3, Kronos general at 71.5 and Kronos time-tiled at 88.3. On the 1.9-billion-cell uniform cube with a point source, FDTDX runs at 51.8, BeamZ at 44.8, Kronos general at 74.6 and Kronos time-tiled at 116.2. As a physical conservation check in that lossless closed cube (512 cells a side, 4,000 steps), our engine holds total field energy constant to 9 parts in a million on both kernels.
+
+The open codes and our engine on one card
+G cell-steps/s
+
+Kronos, measured
+Open codes run by Kronos, Ansys Lumerical FDTD on GPUs as published
+25
+50
+75
+100
+13.1
+FDTDX
+18.2
+BeamZ
+27.6
+Lumerical
+(GPU)
+29.4
+Kronos
+Metalens, 1 H100
+850 million cells
+18.2
+FDTDX
+27.9
+BeamZ
+61.6
+Kronos
+Metalens, 1 B200
+850 million cells
+19.2
+FDTDX
+32.2
+BeamZ
+70.6
+Kronos
+Chip plate, 1 B200
+1.6 billion cells
+23.5
+FDTDX
+35.3
+BeamZ
+71.5
+general
+88.3
+time-tiled
+Scaling scene, 1 B200
+1.6 billion cells
+51.8
+FDTDX
+44.8
+BeamZ
+74.6
+general
+116.2
+time-tiled
+Uniform cube, 1 B200
+1.9 billion cells
+Metalens: our 850-million-cell physical metalens study, 8,350 time steps; Ansys Lumerical FDTD's GPU solver as published by Ansys (July 2026) on an H100 NVL card, not run by Kronos; on it each open code's rate is from its second timed call, except BeamZ's on one H100, from its first. Chip plate: 70.5 µm on a side at a 25 nm grid with 2 µm of oxide below and 2.2 µm above the silicon, 1.6 billion cells and 2,400 time steps, a fixed number of steps with the source and the read-outs in place; the rows compare speed. On it FDTDX's rate is from its first timed call, because its second call ran out of memory, and BeamZ's is from its second call. Scaling scene: the scene BeamZ publishes its scaling on, a waveguide with a mode source, two mode monitors of 101 frequencies and absorbing layers, 1.6 billion cells and 1,500 time steps. Uniform cube: reflecting walls, a point source and no monitor, 1.9 billion cells and 1,000 time steps. BeamZ and FDTDX run by Kronos, BeamZ at version 0.6.2, its main of 24 November 2026, and FDTDX at its main of 8 December 2026. A newer release of FDTDX is planned and not yet released. Kronos with the general kernel, and on the scaling scene and the cube also with the time-tiled kernel.
+Figure 4.8Open-source codes (BeamZ, FDTDX) and Kronos measured on identical setups on one H100 and one B200, with Ansys Lumerical FDTD's published H100 metalens rate shown as a reference.
+Two patterns stand out across these benchmarks. First, open-source solvers now reach roughly two thirds of a commercial solver's published single-H100 throughput on a real device, while AI coding agents have lowered the learning curve that once kept free codes out of production workflows. Second, our lead over open codes widens on structured device scenes and on newer B200 hardware, reaching over 2 times on structured scenes on a single B200 and over 4 times on eight B200.
+
+05
+
+Design by gradients at device scale
+As noted in section 01, fast forward simulation is only half of a design workflow; closing the loop requires equally fast, memory-bounded gradients. Our engine obtains the gradient of a design objective with respect to every layout pixel from one forward simulation and one reverse simulation, whatever the number of design variables. With a gradient the computer proposes the next design; without one it can only evaluate designs proposed by hand or by search.
+
+Before running full inverse-design workflows, we verify gradient accuracy directly. On the 55-million-cell waveguide bend described below, the adjoint gradient passes a Taylor test (checking that the gradient accurately predicts the change in the objective under small layout perturbations) on one, two and eight B200 GPUs, achieving a relative error of 1.07 × 10⁻⁴ against a bound of 2 × 10⁻³.
+
+We tested adjoint performance at the scale of a whole device on eight B200 in one node: a 100 µm silicon photonic plate with a 96 × 96 µm design region in a 220 nm silicon layer, 2 µm oxide cladding above and below, 3.07 billion grid cells at 25 nm, and 14.7 million design variables (Figure 5.1). The forward run advances at 469 G cell-steps/s and the reverse run at 463. At those rates, one design iteration simulating 3 picoseconds takes about 950 s (roughly 16 minutes) of run time, or about 16 dollars of GPU time at December 2026 cloud list prices. Without adjoint gradients, obtaining the same sensitivity by finite differences would require 14.7 million forward runs.
+
+(a)
+design region
+96 × 96 µm, 14.7 million variables
+input
+waveguide
+four outputs,
+one per
+wavelength
+plate, 100 µm on a side
+(b)
+Cross-section
+absorbing layer, 0.3 µm
+oxide, 2 µm
+silicon, 0.22 µm: the design layer
+oxide, 2 µm
+absorbing layer, 0.3 µm
+not to scale; absorbing layers on every face
+Figure 5.1Setup of the 100 µm device-scale inverse design run.
+Device-scale gradients open up applications that previously required two-dimensional approximations or hand-tuned subcomponents. Conventional arrayed waveguide gratings for many-channel data-center demultiplexers span about 100 × 100 µm, whereas 3D inverse designs have stopped at 2 to 4 channels in 12 to 24 µm (Mason et al. 2025; Pita Ruiz et al. 2025). A 10 × 10 optical matrix multiplier requires 35.4 × 29.4 µm, which forced earlier work into 2D approximations because a single 3D solve took 5 hours 45 minutes and 186 GB on a workstation (Nikkhah et al. 2024). Large free-space meta-optics of 100 to 200 µm have similarly been decomposed into overlapping tiles (Park & Park 2026). On eight B200, our engine also runs a full 200 µm lens domain (12.56 billion cells, 1,200 steps, no symmetry) in 29.4 s forward at 512 G cell-steps/s (Figure 5.2).
+
+The 200 µm lens size of Park and Park simulated as one domain: 12.56 billion cells, 1,200 steps, eight B200 cards. With the stand-in pattern shown, the stepping takes 30.8 s; the 29.4 s of the text is the same domain with a uniform layer. Left: the two-level silicon nitride pattern, a stand-in made from the lens's target phase, not an optimized design. Middle: intensity on the vertical plane through the axis, from the monitor plane up to 413 µm (square-root color scale). Right: the focal plane, 8 × 8 µm. Only the slab is simulated, and the field above it is projected from the monitor plane.
+Figure 5.2The 200 µm lens size of Park and Park simulated as one domain: 12.56 billion cells, 1,200 steps, eight B200 cards. With the stand-in pattern shown, the stepping takes 30.8 s; the 29.4 s of the text is the same domain with a uniform layer. Left: the two-level silicon nitride pattern, a stand-in made from the lens's target phase, not an optimized design. Middle: intensity on the vertical plane through the axis, from the monitor plane up to 413 µm (square-root color scale). Right: the focal plane, 8 × 8 µm. Only the slab is simulated, and the field above it is projected from the monitor plane.
+To benchmark gradient speed directly against open codes on an identical setup, we timed one value and its gradient on BeamZ's published 3D waveguide bend (55 million cells, 12,982 steps; Figure 5.3) on one B200. FDTDX takes 96.5 s by its adjoint route and BeamZ takes 190.3 s by its two-run method; Kronos takes 34.1 to 34.9 s per iteration (Figure 5.4). Run to completion on one B200, the bend took 53 iterations (26 minutes total), lifting output-mode power from 0.7 percent to 81 percent with 89 percent of design cells binarized to their final material levels (Figures 5.5 and 5.6).
+
+design region
+3 × 3 µm
+90,000 design cells
+mode source
+input guide,
+0.5 µm wide
+mode read-out
+absorbing layers,
+0.3 µm thick,
+on six faces
+output guide
+5 × 5 × 2.2 µm · 500 × 500 × 220 cells at a 10 nm grid
+Figure 5.3The setup of the waveguide bend in plan. Light enters along the input guide, and the design region is shaped to turn it into the output guide.
+One value and its gradient
+seconds on one B200, lower is better
+
+Kronos, measured
+Open codes run by Kronos
+50
+100
+150
+190.3
+BeamZ
+96.5
+FDTDX
+34.9
+Kronos
+Waveguide bend, 55 million cells
+A waveguide bend at a 10 nm grid, 500 × 500 × 220 cells, 12,982 time steps. Each time is that code's timed call for one value and its gradient, after compilation. FDTDX by its adjoint route (its forward run alone takes 37.8 s) and BeamZ by two runs (its forward run alone takes 46.6 s), BeamZ at version 0.6.2 and FDTDX at its main of 8 December 2026. Kronos: 34.1 to 34.9 s over iterations 2 to 6 of a design run; the bar shows the longest.
+Figure 5.4Time for one value and its gradient on a 55-million-cell 3D waveguide bend on one B200: BeamZ 190.3 s, FDTDX 96.5 s, Kronos 34.9 s.
+(a)
+The designed bend. (a) The two-level pattern of the 3 × 3 µm design region after 53 design iterations, with the source and read-out planes in red. (b) Intensity of the light at 1,000 nm on the mid-plane of the core in the finished design, from a final forward run. The light follows the bend into the output guide.
+(b)
+The designed bend. (a) The two-level pattern of the 3 × 3 µm design region after 53 design iterations, with the source and read-out planes in red. (b) Intensity of the light at 1,000 nm on the mid-plane of the core in the finished design, from a final forward run. The light follows the bend into the output guide.
+Figure 5.5Finished 3 × 3 µm bend layout and simulated intensity at 1,000 nm after 53 iterations.
+The share of the launched power in the output mode against the design iteration. The shaded bands are the stages of the projection, whose sharpness doubles from one stage to the next.
+Figure 5.6Output power share versus design iteration across binarization stages.
+06
+
+Beyond optics and outlook
+The longstanding stronghold of established commercial solvers is weakening as open-source projects and new GPU engines mature. Open codes already reach roughly two thirds of a commercial solver's published single-card throughput on standard hardware, and coding agents have lowered the learning curve that once kept free tools out of production workflows. On our side, we continue extending time tiling across more device shapes and solver capabilities.
+
+Anyone claiming the title of fastest FDTD solver should be cautious. Measured throughput varies substantially with the details of a simulation setup: the aspect ratio of the domain, the size and number of monitors, the source type, the thickness of the absorbing boundaries, and advanced material properties such as full-tensor or dispersive media. Even on our own engine on a single B200, the flat metalens, the waveguide scaling scene and the uniform cube of section 04 step at 61.6, 71.5 and 74.6 G cell-steps/s simply because their geometry and boundary overhead differ. We do not claim to be the fastest. Our benchmarking uses real device workloads rather than setups chosen to favor our own architecture. For us, speed is never the goal in itself; it is the means to accelerate hardware engineering through fast, closed-loop iteration. That being said, we are proud of our numerical engineering and pleased that our solver matches or outperforms both commercial and open-source solvers across a wide range of application scenes.
+
+Our next focus follows directly from that goal along three fronts. First, we are wiring this solver to our wave foundation models in a two-way loop: the solver serves as a high-throughput data factory to train the models on verified physics, while recalibrating and verifying the models during optimization so every design stays physically grounded. Second, we are adding manufacturing-aware controls, including foundry design-rule checks and process-variation sensitivity, so gradient optimization produces layouts ready for fabrication. Third, our strength is not a single isolated solver: every GPU-native, automatically differentiable solver on our platform shares a common architecture, a unified material library and a standardized cross-solver communication protocol. That shared foundation lets us couple optical optimization directly with thermal and mechanical reliability across our finite-element solvers for true multiphysics hardware design, while extending optical inverse design from single-layer plates to multi-layer photonic structures with vertical coupling.
+
+References
+Ansys, Inc. 2026 FDTD-GPU Performance Benchmarks (updated July 31, 2026; accessed December 2026).
+Lu, J., Qu, D., Qu, J., Fong, R., Ahn, G. H. & Vučković, J. 2026 Overcoming memory bandwidth limitations in GPU-accelerated finite-difference time-domain simulations: a systolic update scheme. IEEE Antennas Propag. Mag. doi:10.1109/MAP.2026.3668263.
+Mason, S., Ahn, G., Grzesik, J., Eun, S. & Vučković, J. 2025 High-performance wavelength division multiplexers enabled by co-optimized inverse design. arXiv:2509.07233.
+Minkov, M., Sun, P., Lee, B., Yu, Z. & Fan, S. 2024 GPU-accelerated photonic simulations. Opt. Photonics News 35 (9).
+Nikkhah, V., Pirmoradi, A., Ashtiani, F., Edwards, B., Aflatouni, F. & Engheta, N. 2024 Inverse-designed low-index-contrast structures on a silicon photonics platform for vector–matrix multiplication. Nat. Photonics 18, 501–508.
+Park, H. & Park, Y. 2026 Inverse design of large-scale freeform meta-optics by breaking the memory wall of full-wave simulation. arXiv:2609.30039.
+Piggott, A. Y., Lu, J., Lagoudakis, K. G., Petykiewicz, J., Babinec, T. M. & Vučković, J. 2015 Inverse design and demonstration of a compact and broadband on-chip wavelength demultiplexer. Nat. Photonics 9, 374–377.
+Pita Ruiz, J. L., Dalvand, N. & Ménard, M. 2025 Integrated silicon nitride devices via inverse design. Nat. Commun. 16, 9307.
+Schul, L., Mason, S., Eun, S., Ahn, G. & Vučković, J. 2026 Inverse design for scalable photonic systems. Nat. Rev. Mater. doi:10.1038/s41578-026-00915-5.
+Zhang, L., Wahib, M., Chen, P., Meng, J., Wang, X., Endo, T. & Matsuoka, S. 2023 Revisiting temporal blocking stencil optimizations. Proc. 37th Int. Conf. on Supercomputing (ICS '23), ACM, pp. 1–13.
+Kronos · Engineering report · December 2026
+

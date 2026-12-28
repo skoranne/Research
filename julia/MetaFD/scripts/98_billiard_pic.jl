@@ -20,7 +20,7 @@ spec() = section("spec") do say, K
     port(P, nm) = (k = floor(Int, P.s); s = P.s - k; (a, b) = (V[k+1], V[mod(k + 1, 6)+1]); x = a .+ s .* (b .- a); m = (a .+ b) ./ 2; "{\"name\":\"$nm\",\"x\":$(x[1]),\"y\":$(x[2]),\"normal\":$(round(atand(m[2], m[1]); digits = 6))}")
     nm = [["F$k" for k in 0:5]; ["R$(k)b" for k in 0:5]; ["R$(k)a" for k in (0, 1, 3, 4)]]; lst(v) = "[" * join(v, ",") * "]"; box(k) = (e = bp_ends(k); "\"$k\":{\"W\":$(BP[k].W),\"L\":$(BP[k].L),\"ins\":$(lst(e[1])),\"outs\":$(lst(e[2]))}")
     write(joinpath(PIC, "spec.json"), """{"format":"billiard-pic-spec/1","source":"julia/MetaFD/scripts/98_billiard_pic.jl spec",
-"guide":{"width":$(BP.wg),"access_width":$(BP.wa),"taper":$(BP.Lt),"bend_radius":$(BP.R)},
+"guide":{"width":$(BP.wg),"access_width":$(BP.wa),"taper":$(BP.Lt),"bend_radius":$(BP.R),"tap_offset_um":$(round(BP.lam / (4 * 1.714); digits = 4))},
 "cavity":{"side":$SIDE,"disc":$(0.76SIDE),"wall":$(BP.wall),"port":$(BP.port),"taper":$(BP.taper),"vertices":$(lst(["[$(v[1]),$(v[2])]" for v in V])),
 "ports":[$(join(port.([FEEDS; READS], nm), ",\n"))]},
 "parts":{$(join(box.((:split6, :split10, :split2, :coupler, :hybrid)), ",\n")),

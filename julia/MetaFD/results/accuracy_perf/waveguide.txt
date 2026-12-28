@@ -1,0 +1,13 @@
+======================================================================
+SECTION: waveguide   (CPU, 16 threads)
+======================================================================
+6. High-Contrast SOI Slab Waveguide (Si n=3.50 in SiO2 n=1.45, non-aligned w=0.233 um, λ=1.55 um):
+    Exact transcendental n_eff: TE0 (pol :E) = 2.913282 | TM0 (pol :H, 5.8x eps jump!) = 2.185014
+    h=0.040 | TM0 rel err: stair  7.48% | vol  2.72% | Kottke 1.701%  ||  TE0: stair  2.43% | sub 0.820%
+    h=0.028 | TM0 rel err: stair  5.41% | vol  3.06% | Kottke 1.279%  ||  TE0: stair  2.53% | sub 0.477%
+    h=0.020 | TM0 rel err: stair  2.77% | vol  0.67% | Kottke 0.148%  ||  TE0: stair  1.06% | sub 0.123%
+    h=0.014 | TM0 rel err: stair  0.81% | vol  1.07% | Kottke 0.047%  ||  TE0: stair  0.68% | sub 0.081%
+    TM0 convergence slopes: stair=2.11, volume=1.22, Kottke=3.70 (Kottke gain over vol at h=0.014: 23.0x!)
+    Saved waveguide_contrast.png
+[waveguide completed in 60.62 s]
+

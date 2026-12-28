@@ -1,0 +1,31 @@
+# Mutations of the upgraded FDTD, multilayer wall, LER, temperature, and SP 800-90B / extended PRNG code,
+# killed by test/t_billiard_verify.jl.
+for (n, f, a, b) in (
+    ("metal temperature coeff inverted", "src/billiard.jl", "1 + get(BL_METAL_ALPHA, m, 0.0039) * (T - 25.0)", "1 - get(BL_METAL_ALPHA, m, 0.0039) * (T - 25.0)"),
+    ("TMM layer phase zeroed", "src/billiard.jl", "ph = k0 * q * d", "ph = 0.0 * k0 * q * d"),
+    ("TMM H-pol admittance inverted", "src/billiard.jl", "pol == :E ? q : q / n^2", "pol == :E ? q : q * n^2"),
+    ("TMM mean angle measure uniform", "src/billiard.jl", "bl_tmm_reflect(n1, layers, nsub, asin((i - 0.5) / m), pol; lam)", "bl_tmm_reflect(n1, layers, nsub, (i - 0.5) / m * π / 2, pol; lam)"),
+    ("LER rough_loss ignored on outer walls", "src/billiard_wave.jl", "S += rloss(e.wall, s)", "S += 0.0 * rloss(e.wall, s)"),
+    ("LER rough_loss ignored on disc", "src/billiard_wave.jl", "S += rloss(0, s0)", "S += 0.0 * rloss(0, s0)"),
+    ("Si thermo-optic sign inverted", "src/billiard_pic.jl", "+ 1.80e-4 * (T - 25.0)", "- 1.80e-4 * (T - 25.0)"),
+    ("Payne-Lacey single wall instead of two", "src/billiard_pic.jl", "α_um = 2 * (k0^2 * (n1^2 - n2^2))^2", "α_um = 1 * (k0^2 * (n1^2 - n2^2))^2"),
+    ("Payne-Lacey linear roughness instead of squared", "src/billiard_pic.jl", "W = 2lc * rms^2 /", "W = 2lc * rms /"),
+    ("anisotropic capacity drops correlated noise", "src/billiard_pic.jl", "(err_corr * norm(H0)^2) * (u * u')", "0.0 * (err_corr * norm(H0)^2) * (u * u')"),
+    ("TE forward diff wrong symmetry at z=0", "src/billiard_pic3d.jl", "even && j == 0 && (D[i, 2] += v)", "even && j == 0 && (D[i, 2] -= v)"),
+    ("TE backward diff wrong symmetry at z=0", "src/billiard_pic3d.jl", "odd && (D[i, 1-j] -= v)", "odd && (D[i, 1-j] += v)"),
+    ("TE H ghost cells wrong sign at z=0", "src/billiard_pic3d.jl", "view(A, :, :, 2) .= .-view(A, :, :, 3)", "view(A, :, :, 2) .= view(A, :, :, 3)"),
+    ("TE E ghost cells wrong sign at z=0", "src/billiard_pic3d.jl", "view(A, :, :, 2) .= view(A, :, :, 4); view(A, :, :, 1) .= view(A, :, :, 5)", "view(A, :, :, 2) .= .-view(A, :, :, 4); view(A, :, :, 1) .= .-view(A, :, :, 5)"),
+    ("multilayer wall skips intermediate layers", "src/billiard_pic3d.jl", "for (ez, d) in reverse(layers)", "for (ez, d) in ()"),
+    ("multilayer wall R-matrix phase zeroed", "src/billiard_pic3d.jl", "P = Diagonal(exp.(im .* βp .* d))", "P = Diagonal(ones(ComplexF64, length(βp)))"),
+    ("LER waveguide drops sidewall perturbation", "src/billiard_pic3d.jl", "dl = s * dL(y); dr = s * dR(y)", "dl = 0.0; dr = 0.0"),
+    ("SP90B compression drops confidence bound", "src/billiard_nist.jl", "σ = 0.5907 * sqrt(", "σ = 0.0 * sqrt("),
+    ("SP90B MultiMCW drops scoreboard update", "src/billiard_nist.jl", "pred[j] == sym && (sb[j] += 1)", "pred[j] == sym && (sb[j] += 0)"),
+    ("SP90B Lag drops lag match", "src/billiard_nist.jl", "sv[i - d] == sym && (sb[d] += 1)", "sv[i - d] == sym && (sb[d] += 0)"),
+    ("SP90B MultiMMC drops scoreboard update", "src/billiard_nist.jl", "pred[d] == sym && (sb[d] += 1)", "pred[d] == sym && (sb[d] += 0)"),
+    ("SP90B LZ78Y never selects prediction", "src/billiard_nist.jl", "if bc > best_c; best_c = bc; pred = bs; end", "if bc < 0; best_c = bc; pred = bs; end"),
+    ("birthday spacings wrong Poisson exponent", "src/billiard_nist.jl", "Float64(m)^3 / (4.0 * exp2(b))", "Float64(m)^2 / (4.0 * exp2(b))"),
+    ("rank64 skips low bit columns", "src/billiard_nist.jl", "for col in (M - 1):-1:0", "for col in (M - 1):-1:2"),
+    ("autocorr drops negative sign", "src/billiard_nist.jl", "(e[i] == e[i + lag]) ? 1 : -1", "(e[i] == e[i + lag]) ? 1 : 0"),
+)
+    push!(MUTATIONS, ("billiard verify: " * n, f, a, b, ["billiard_verify"]))
+end

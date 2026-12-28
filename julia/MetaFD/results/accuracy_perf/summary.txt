@@ -1,0 +1,180 @@
+======================================================================
+SECTION: energy   (CPU, 16 threads)
+======================================================================
+1A. Exact discrete Hamiltonian conservation |W^n - W^0|/W^0 across operators & geometries
+    (periodic 3D box, 120 steps, random+smooth fields):
+    N=16 yee2      | hom |dW|/W0 = 3.59e-15 | curved 3D Kottke sphere |dW|/W0 = 4.55e-15
+    N=16 exp4      | hom |dW|/W0 = 3.36e-15 | curved 3D Kottke sphere |dW|/W0 = 3.93e-15
+    N=16 compact4  | hom |dW|/W0 = 3.82e-15 | curved 3D Kottke sphere |dW|/W0 = 3.52e-15
+    N=16 c4-green  | hom |dW|/W0 = 3.24e-15 | curved 3D Kottke sphere |dW|/W0 = 3.72e-15
+    N=16 compact6  | hom |dW|/W0 = 4.05e-15 | curved 3D Kottke sphere |dW|/W0 = 4.35e-15
+    N=24 yee2      | hom |dW|/W0 = 7.24e-15 | curved 3D Kottke sphere |dW|/W0 = 6.46e-15
+    N=24 exp4      | hom |dW|/W0 = 7.48e-15 | curved 3D Kottke sphere |dW|/W0 = 8.34e-15
+    N=24 compact4  | hom |dW|/W0 = 7.71e-15 | curved 3D Kottke sphere |dW|/W0 = 8.55e-15
+    N=24 c4-green  | hom |dW|/W0 = 7.25e-15 | curved 3D Kottke sphere |dW|/W0 = 7.50e-15
+    N=24 compact6  | hom |dW|/W0 = 6.78e-15 | curved 3D Kottke sphere |dW|/W0 = 8.55e-15
+
+1B. Nonlinear energy conservation vs Courant S (2-pole lossless Lorentz + Kerr / chi2, N=10, T=0.6):
+    S=0.360 (dt=0.0360) | Kerr(:energy) 2.47e-15 | Kerr(:pointwise) 1.20e-03 | chi2 2.15e-05
+    S=0.180 (dt=0.0180) | Kerr(:energy) 3.46e-15 | Kerr(:pointwise) 3.08e-04 | chi2 5.78e-06
+    S=0.090 (dt=0.0090) | Kerr(:energy) 3.62e-15 | Kerr(:pointwise) 7.72e-05 | chi2 1.50e-06
+    S=0.045 (dt=0.0045) | Kerr(:energy) 7.90e-15 | Kerr(:pointwise) 1.92e-05 | chi2 3.77e-07
+    Observed slopes vs dt: Kerr(:pointwise) = 1.99, chi2 = 1.94 (Kerr(:energy) = machine precision!)
+
+1C. Physical-vs-discrete energy gap |E_phys - W|/W vs dt AND Energy-norm solution error vs h:
+    Leapfrog |E_phys - W|/W vs S=[0.36, 0.18, 0.09, 0.045]: 2.50e-03, 6.24e-04, 1.56e-04, 3.90e-05 (slope = 2.000)
+    3D oblique plane wave energy-norm error ||(dE,dH)||_E / ||(E,H)||_E:
+      N=12 (h=0.0833) | yee2-LF 2.295e-01 | c4-LF 1.441e-02 | c4-Y4 2.423e-02 | c6-Y6 1.203e-03
+      N=16 (h=0.0625) | yee2-LF 1.296e-01 | c4-LF 1.269e-02 | c4-Y4 7.674e-03 | c6-Y6 2.088e-04
+      N=24 (h=0.0417) | yee2-LF 5.773e-02 | c4-LF 7.089e-03 | c4-Y4 1.515e-03 | c6-Y6 1.798e-05
+      N=32 (h=0.0312) | yee2-LF 3.249e-02 | c4-LF 4.272e-03 | c4-Y4 4.790e-04 | c6-Y6 3.179e-06
+    Observed energy-norm orders: yee2-LF=1.99, c4-LF=1.27 (time-limited!), c4-Y4=4.00, c6-Y6=6.05
+
+1D. Exact discrete CN-ADE dissipation balance |W^{n+1} - W^n + dt*D^{n+1/2}|/W^0:
+    Lorentz     | final W/W0 = 0.5202 | cum diss/W0 = 0.4798 | max step balance err = 2.10e-15
+    Drude       | final W/W0 = 0.6990 | cum diss/W0 = 0.3010 | max step balance err = 1.64e-15
+    Debye       | final W/W0 = 0.2049 | cum diss/W0 = 0.7951 | max step balance err = 5.34e-16
+    Mixed+Kerr  | final W/W0 = 0.1489 | cum diss/W0 = 0.8511 | max step balance err = 5.49e-16
+    Saved energy_convergence.png
+[energy completed in 12.07 s]
+
+
+======================================================================
+SECTION: cavity   (CPU, 16 threads)
+======================================================================
+2A. Exact 3D dispersion / phase-velocity error & numerical anisotropy (axial vs diagonal vs oblique):
+    (a) Vacuum at N=16 (k = 2pi*m, 4.6-8 ppw), exact omega_0 = |k|:
+      yee2      | axial 2.40e-02 | face 2.25e-02 | diag 2.10e-02 | oblique 1.68e-02 | aniso 3.02e-03
+      exp4      | axial 1.14e-04 | face 1.50e-03 | diag 3.14e-03 | oblique 1.23e-03 | aniso 3.02e-03
+      compact4  | axial 4.84e-04 | face 2.11e-03 | diag 3.74e-03 | oblique 1.65e-03 | aniso 3.26e-03
+      compact6  | axial 1.57e-03 | face 3.20e-03 | diag 4.84e-03 | oblique 2.40e-03 | aniso 3.27e-03
+
+    (b) Dispersive 2-pole lossless Lorentz cavity (eps_inf=2, de1=1.5 w1=8, de2=0.5 w2=20):
+        Exact eigenfrequency from k^2 = w^2 eps(w) vs 3D FDTD FFT peak (N=12,16,24):
+        Exact analytical cavity frequency omega_exact = 4.15377612 (eps = 4.5762)
+        yee2      N=12 | omega_FDTD = 4.11430687 | rel err = 9.502e-03
+        yee2      N=16 | omega_FDTD = 4.13156527 | rel err = 5.347e-03
+        yee2      N=24 | omega_FDTD = 4.14389606 | rel err = 2.379e-03
+        compact4  N=12 | omega_FDTD = 4.15403528 | rel err = 6.239e-05
+        compact4  N=16 | omega_FDTD = 4.15410726 | rel err = 7.972e-05
+        compact4  N=24 | omega_FDTD = 4.15397656 | rel err = 4.826e-05
+[cavity completed in 0.92 s]
+
+
+======================================================================
+SECTION: slab   (CPU, 16 threads)
+======================================================================
+3A. Non-grid-aligned Si dielectric slab (n=3.5, d=0.273 um) — interface snapping vs subcell averaging:
+    h=0.0250 | snap: yee2 4.528e-02 c4 2.858e-02 | subcell: yee2 4.386e-02 c4 2.360e-02 | |1-R-T| 6.21e-07
+    h=0.0170 | snap: yee2 5.542e-03 c4 1.393e-02 | subcell: yee2 1.853e-02 c4 9.379e-03 | |1-R-T| 5.14e-07
+    h=0.0120 | snap: yee2 4.153e-02 c4 3.772e-02 | subcell: yee2 7.826e-03 c4 3.291e-03 | |1-R-T| 6.75e-07
+    h=0.0085 | snap: yee2 1.019e-02 c4 1.212e-02 | subcell: yee2 3.450e-03 c4 1.165e-03 | |1-R-T| 3.89e-07
+    h=0.0060 | snap: yee2 3.801e-02 c4 3.706e-02 | subcell: yee2 1.895e-03 c4 7.563e-04 | |1-R-T| 3.89e-07
+    Slopes: snap yee2=-0.05 c4=-0.10 | subcell yee2=2.25 c4=2.53 (subcell gain at h=0.006: 49.0x!)
+
+3B. Dispersive LiNbO3 (3-pole Sellmeier Lorentz, linear, d=0.85 um) — CN-ADE dispersion & dt mitigation:
+    LiNbO3 h=0.0250 | S=0.50 max|dR|=1.531e-02 | S=0.25 max|dR|=1.449e-02 | |1-R-T|=9.59e-06
+    LiNbO3 h=0.0160 | S=0.50 max|dR|=1.181e-03 | S=0.25 max|dR|=9.540e-04 | |1-R-T|=9.14e-06
+    LiNbO3 h=0.0100 | S=0.50 max|dR|=2.530e-03 | S=0.25 max|dR|=2.397e-03 | |1-R-T|=9.76e-06
+
+3C. Drude Metal Film (Au Drude+2CP, d=0.043 um) — skin-depth & subcell accuracy:
+    Au film h=0.0080 | snap max|dR|=3.579e-02 max|dT|=3.242e-02 | subcell max|dR|=1.676e-03 max|dT|=8.249e-04 max|dA|=2.501e-03
+    Au film h=0.0040 | snap max|dR|=7.779e-03 max|dT|=7.026e-03 | subcell max|dR|=4.436e-04 max|dT|=3.363e-04 max|dA|=7.755e-04
+    Au film h=0.0020 | snap max|dR|=7.770e-03 max|dT|=7.211e-03 | subcell max|dR|=1.019e-04 max|dT|=2.200e-05 max|dA|=1.239e-04
+
+3D. Lossy Debye Slab (eps_inf=2.0, de=4.0, tau=0.12, d=0.373 um):
+    Debye   h=0.02500 | snap max|dR|=5.181e-03 | subcell max|dR|=8.613e-03 max|dT|=1.341e-03 max|dA|=8.343e-03
+    Debye   h=0.01250 | snap max|dR|=3.578e-03 | subcell max|dR|=2.220e-03 max|dT|=3.309e-04 max|dA|=2.136e-03
+    Debye   h=0.00625 | snap max|dR|=3.348e-03 | subcell max|dR|=5.648e-04 max|dT|=6.336e-05 max|dA|=5.471e-04
+    Saved slab_materials.png
+[slab completed in 26.39 s]
+
+
+======================================================================
+SECTION: cyl   (CPU, 16 threads)
+======================================================================
+4A. 2D Infinite Dielectric Cylinder (TEz, n=2.5, a=0.20 um) — Staircase vs Volume vs Kottke:
+    h=0.0280 (a/h= 7.1) | L2 rel err: stair  5.98% | vol  6.18% | Kottke  5.55% | max|Qa|/Qs: stair 0.69% Kottke 0.70%
+    h=0.0200 (a/h=10.0) | L2 rel err: stair  8.09% | vol  4.23% | Kottke  4.17% | max|Qa|/Qs: stair 0.33% Kottke 0.33%
+    h=0.0140 (a/h=14.3) | L2 rel err: stair  0.94% | vol  3.34% | Kottke  2.65% | max|Qa|/Qs: stair 0.18% Kottke 0.18%
+    h=0.0100 (a/h=20.0) | L2 rel err: stair  2.78% | vol  2.16% | Kottke  1.95% | max|Qa|/Qs: stair 0.09% Kottke 0.09%
+    Dielectric cyl slopes: stair=1.31, volume=0.98, Kottke=1.04
+
+4B. 2D Plasmonic Au Nanorod in water (TEz, Drude+2CP, a=25 nm, nh=1.33) — Catastrophe & Mitigation:
+    Exact Mie LSP peak: λ_peak = 498.77 nm, Q_ext,peak = 1.7215
+    h=0.0040 (a/h= 6.2) | L2 err: stair   2.1% (λp=499.3nm) | vol  25.7% (λp=502.3nm!) | Kottke 2.53% (λp=500.5nm)
+    h=0.0025 (a/h=10.0) | L2 err: stair  11.8% (λp=503.2nm) | vol  13.9% (λp=503.8nm!) | Kottke 5.50% (λp=498.9nm)
+    h=0.0016 (a/h=15.6) | L2 err: stair   2.9% (λp=500.0nm) | vol  14.0% (λp=503.2nm!) | Kottke 1.53% (λp=499.2nm)
+    Saved cylinder_mie.png
+[cyl completed in 47.55 s]
+
+
+======================================================================
+SECTION: sphere3d   (CPU, 16 threads)
+======================================================================
+5. Full-Vector 3D Dielectric Sphere (a=0.25 um, n=2.0) — FDTD3D vs Exact Bohren-Huffman 3D Mie:
+    --- h = 0.050 um (N = 36^3, a/h = 5.00) ---
+      staircase_node  | L2 rel err = 10.32% | max|Qabs|/Qsca =  2.98% | ringdown res = 5.87e-03
+      staircase       | L2 rel err = 13.09% | max|Qabs|/Qsca =  3.22% | ringdown res = 8.63e-03
+      volume          | L2 rel err =  7.48% | max|Qabs|/Qsca =  3.16% | ringdown res = 8.59e-03
+      kottke          | L2 rel err =  5.21% | max|Qabs|/Qsca =  2.93% | ringdown res = 7.83e-03
+    --- h = 0.038 um (N = 42^3, a/h = 6.58) ---
+      staircase_node  | L2 rel err =  2.61% | max|Qabs|/Qsca =  1.60% | ringdown res = 3.31e-03
+      staircase       | L2 rel err =  2.21% | max|Qabs|/Qsca =  2.00% | ringdown res = 9.34e-03
+      volume          | L2 rel err =  4.40% | max|Qabs|/Qsca =  1.73% | ringdown res = 2.91e-03
+      kottke          | L2 rel err =  2.26% | max|Qabs|/Qsca =  1.94% | ringdown res = 9.14e-03
+    --- h = 0.028 um (N = 51^3, a/h = 8.93) ---
+      staircase_node  | L2 rel err =  2.03% | max|Qabs|/Qsca =  1.33% | ringdown res = 5.36e-03
+      staircase       | L2 rel err =  1.33% | max|Qabs|/Qsca =  1.42% | ringdown res = 8.94e-03
+      volume          | L2 rel err =  2.91% | max|Qabs|/Qsca =  1.22% | ringdown res = 7.94e-03
+      kottke          | L2 rel err =  1.21% | max|Qabs|/Qsca =  1.36% | ringdown res = 7.34e-03
+    3D Mie sphere convergence slopes:
+      staircase_node  slope = 2.77 (err at h=0.028: 2.03%)
+      staircase       slope = 3.90 (err at h=0.028: 1.33%)
+      volume          slope = 1.62 (err at h=0.028: 2.91%)
+      kottke          slope = 2.51 (err at h=0.028: 1.21%)
+    Saved sphere3d_mie.png
+[sphere3d completed in 15.90 s]
+
+
+======================================================================
+SECTION: waveguide   (CPU, 16 threads)
+======================================================================
+6. High-Contrast SOI Slab Waveguide (Si n=3.50 in SiO2 n=1.45, non-aligned w=0.233 um, λ=1.55 um):
+    Exact transcendental n_eff: TE0 (pol :E) = 2.913282 | TM0 (pol :H, 5.8x eps jump!) = 2.185014
+    h=0.040 | TM0 rel err: stair  7.48% | vol  2.72% | Kottke 1.701%  ||  TE0: stair  2.43% | sub 0.820%
+    h=0.028 | TM0 rel err: stair  5.41% | vol  3.06% | Kottke 1.279%  ||  TE0: stair  2.53% | sub 0.477%
+    h=0.020 | TM0 rel err: stair  2.77% | vol  0.67% | Kottke 0.148%  ||  TE0: stair  1.06% | sub 0.123%
+    h=0.014 | TM0 rel err: stair  0.81% | vol  1.07% | Kottke 0.047%  ||  TE0: stair  0.68% | sub 0.081%
+    TM0 convergence slopes: stair=2.11, volume=1.22, Kottke=3.70 (Kottke gain over vol at h=0.014: 23.0x!)
+    Saved waveguide_contrast.png
+[waveguide completed in 60.62 s]
+
+
+======================================================================
+SECTION: perf   (CPU, 16 threads)
+======================================================================
+7. FDTD Kernel Throughput Speedup (Baseline vs Portable Fused KA Kernels, Intel i9-9880H, Float64):
+    2D yee2 per     | baseline 107.62 | optimized 528.24 Mcell/s | speedup 4.91x
+    2D exp4 per     | baseline  92.41 | optimized 373.27 Mcell/s | speedup 4.04x
+    2D c4 per       | baseline  69.61 | optimized 166.60 Mcell/s | speedup 2.39x
+    2D c6 per       | baseline  67.47 | optimized 128.10 Mcell/s | speedup 1.90x
+    3D yee2 vac     | baseline  50.88 | optimized 242.72 Mcell/s | speedup 4.77x
+    3D yee2 cpml    | baseline  44.99 | optimized 123.19 Mcell/s | speedup 2.74x
+    3D yee2 LN      | baseline  30.82 | optimized  52.68 Mcell/s | speedup 1.71x
+    3D yee2 +kerr   | baseline   8.37 | optimized  11.20 Mcell/s | speedup 1.34x
+    3D exp4 vac     | baseline  45.89 | optimized 136.48 Mcell/s | speedup 2.97x
+    3D exp4 cpml    | baseline  44.66 | optimized  93.74 Mcell/s | speedup 2.10x
+    3D exp4 LN      | baseline  27.52 | optimized  56.76 Mcell/s | speedup 2.06x
+    3D c4 vac       | baseline  35.93 | optimized  74.01 Mcell/s | speedup 2.06x
+    3D c4 cpml      | baseline  33.98 | optimized  58.18 Mcell/s | speedup 1.71x
+    3D c4 LN        | baseline  23.01 | optimized  32.41 Mcell/s | speedup 1.41x
+    3D c4 +kerr     | baseline   7.49 | optimized   9.97 Mcell/s | speedup 1.33x
+    3D c6 vac       | baseline  30.91 | optimized  52.40 Mcell/s | speedup 1.70x
+    3D c6 cpml      | baseline  32.80 | optimized  48.40 Mcell/s | speedup 1.48x
+    3D c6 LN        | baseline  21.49 | optimized  28.31 Mcell/s | speedup 1.32x
+    Geometric mean speedup across all 18 Float64 kernels: 2.12x (peak 4.91x on 2D yee2, 4.77x on 3D yee2)
+    Saved perf_speedup.png
+[perf completed in 2.97 s]
+
+

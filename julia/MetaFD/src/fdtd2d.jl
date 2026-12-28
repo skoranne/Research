@@ -11,6 +11,7 @@ todev(backend, ::Type{T}, v::AbstractArray) where {T} = (d = KernelAbstractions.
 "Per-axis operator data (1/h folded in) for one staggered direction."
 struct AxisOp{V}
     a::V; b::V                     # per-row coefficients (b already divided by 3)
+    hasb::Bool                     # wide 4-point stencil (exp4, compact6)
     tri::Bool                      # needs tridiagonal solve
     lower::V; cprime::V; invden::V # Thomas data
     cyc::Bool; z::V; vn::Float64; den::Float64   # Float64 so Float64 runs stay exact
@@ -23,7 +24,7 @@ function AxisOp(backend, T, n::Int, s::StaggeredScheme, h, periodic::Bool, fwd::
         for r in expl; a[r] = 1 / h; b[r] = 0; end
     end
     F = TriFactor(n, s.α; periodic = periodic, explicit_rows = expl)
-    AxisOp(todev(backend, T, a), todev(backend, T, b), s.α != 0,
+    AxisOp(todev(backend, T, a), todev(backend, T, b), s.b != 0, s.α != 0,
            todev(backend, T, F.lower), todev(backend, T, F.cprime), todev(backend, T, F.invden),
            F.periodic, todev(backend, T, F.z), Float64(F.vn), Float64(F.den))
 end
@@ -95,42 +96,88 @@ function FDTD2D(backend, ::Type{T}, eps::AbstractArray{<:Real, 3}, h; scheme = :
 end
 
 # ------------------------------------------------------------------ kernels
+@inline wrap_i(i, n) = n == 1 ? 1 : (i < 1 ? i + n : (i > n ? i - n : i))
 @inline function gx(f, i, j, k, n, per)
     if per
-        return @inbounds f[mod1(i, n), j, k]
+        return @inbounds f[wrap_i(i, n), j, k]
     else
         return (1 <= i <= n) ? (@inbounds f[i, j, k]) : zero(eltype(f))
     end
 end
 @inline function gy(f, i, j, k, n, per)
     if per
-        return @inbounds f[i, mod1(j, n), k]
+        return @inbounds f[i, wrap_i(j, n), k]
     else
         return (1 <= j <= n) ? (@inbounds f[i, j, k]) : zero(eltype(f))
     end
 end
+@inline function _sm_y_s(d, n, vn, den, i, k)
+    @inbounds s = (d[i, 1, k] + vn * d[i, n, k]) / den
+    s
+end
+@inline function _upd_hx_cell!(Hx, dy, ψx, byH, ayH, dt, pmly, i, j, k)
+    @inbounds begin
+        if pmly && (ayH[j] != zero(dy) || byH[j] != zero(dy))
+            p = byH[j] * ψx[i, j, k] + ayH[j] * dy; ψx[i, j, k] = p; dy += p
+        end
+        Hx[i, j, k] -= dt * dy
+    end
+end
+@inline function _upd_hy_cell!(Hy, dx, ψy, bxH, axH, dt, pmlx, i, j, k)
+    @inbounds begin
+        if pmlx && (axH[i] != zero(dx) || bxH[i] != zero(dx))
+            p = bxH[i] * ψy[i, j, k] + axH[i] * dx; ψy[i, j, k] = p; dx += p
+        end
+        Hy[i, j, k] += dt * dx
+    end
+end
+@inline function _upd_h_cell!(Hx, Hy, dy, dx, ψx, ψy, byH, ayH, bxH, axH, dt, pmly, pmlx, i, j, k)
+    _upd_hx_cell!(Hx, dy, ψx, byH, ayH, dt, pmly, i, j, k)
+    _upd_hy_cell!(Hy, dx, ψy, bxH, axH, dt, pmlx, i, j, k)
+end
+@inline function _upd_e_cell!(Ez, invε, dx, dy, ψx, ψy, bxE, axE, byE, ayE, dt, pmlx, pmly, i, j, k)
+    @inbounds begin
+        if pmlx && (axE[i] != zero(dx) || bxE[i] != zero(dx))
+            p = bxE[i] * ψx[i, j, k] + axE[i] * dx; ψx[i, j, k] = p; dx += p
+        end
+        if pmly && (ayE[j] != zero(dy) || byE[j] != zero(dy))
+            p = byE[j] * ψy[i, j, k] + ayE[j] * dy; ψy[i, j, k] = p; dy += p
+        end
+        Ez[i, j, k] += dt * invε[i, j, k] * (dx - dy)
+    end
+end
 
 # out = a*(f[i+o1]-f[i+o0]) + b*(f[i+o2]-f[i+om]); fwd: (1,0,2,-1), bwd: (0,-1,1,-2)
-@kernel function deriv_x!(out, @Const(f), @Const(a), @Const(b), n, per, o1, o0, o2, om)
+@kernel function deriv_x!(out, @Const(f), @Const(a), @Const(b), hasb, n, per, o1, o0, o2, om)
     i, j, k = @index(Global, NTuple)
-    @inbounds out[i, j, k] = a[i] * (gx(f, i + o1, j, k, n, per) - gx(f, i + o0, j, k, n, per)) +
-                             b[i] * (gx(f, i + o2, j, k, n, per) - gx(f, i + om, j, k, n, per))
+    @inbounds begin
+        v = a[i] * (gx(f, i + o1, j, k, n, per) - gx(f, i + o0, j, k, n, per))
+        if hasb
+            v += b[i] * (gx(f, i + o2, j, k, n, per) - gx(f, i + om, j, k, n, per))
+        end
+        out[i, j, k] = v
+    end
 end
-@kernel function deriv_y!(out, @Const(f), @Const(a), @Const(b), n, per, o1, o0, o2, om)
+@kernel function deriv_y!(out, @Const(f), @Const(a), @Const(b), hasb, n, per, o1, o0, o2, om)
     i, j, k = @index(Global, NTuple)
-    @inbounds out[i, j, k] = a[j] * (gy(f, i, j + o1, k, n, per) - gy(f, i, j + o0, k, n, per)) +
-                             b[j] * (gy(f, i, j + o2, k, n, per) - gy(f, i, j + om, k, n, per))
+    @inbounds begin
+        v = a[j] * (gy(f, i, j + o1, k, n, per) - gy(f, i, j + o0, k, n, per))
+        if hasb
+            v += b[j] * (gy(f, i, j + o2, k, n, per) - gy(f, i, j + om, k, n, per))
+        end
+        out[i, j, k] = v
+    end
 end
 # Thomas sweeps along x (one work-item per (j,k) line) and along y (per (i,k) line)
 @kernel function tri_x!(d, @Const(lo), @Const(cp), @Const(inv), @Const(z), n, cyc, vn, den)
     j, k = @index(Global, NTuple)
     @inbounds begin
-        d[1, j, k] *= inv[1]
+        prev = d[1, j, k] * inv[1]; d[1, j, k] = prev
         for i in 2:n
-            d[i, j, k] = (d[i, j, k] - lo[i] * d[i-1, j, k]) * inv[i]
+            prev = (d[i, j, k] - lo[i] * prev) * inv[i]; d[i, j, k] = prev
         end
         for i in n-1:-1:1
-            d[i, j, k] -= cp[i] * d[i+1, j, k]
+            prev = d[i, j, k] - cp[i] * prev; d[i, j, k] = prev
         end
         if cyc
             s = (d[1, j, k] + vn * d[n, j, k]) / den
@@ -143,15 +190,64 @@ end
 @kernel function tri_y!(d, @Const(lo), @Const(cp), @Const(inv), @Const(z), n, cyc, vn, den)
     i, k = @index(Global, NTuple)
     @inbounds begin
-        d[i, 1, k] *= inv[1]
+        prev = d[i, 1, k] * inv[1]; d[i, 1, k] = prev
         for j in 2:n
-            d[i, j, k] = (d[i, j, k] - lo[j] * d[i, j-1, k]) * inv[j]
+            prev = (d[i, j, k] - lo[j] * prev) * inv[j]; d[i, j, k] = prev
         end
         for j in n-1:-1:1
-            d[i, j, k] -= cp[j] * d[i, j+1, k]
+            prev = d[i, j, k] - cp[j] * prev; d[i, j, k] = prev
         end
         if cyc
-            s = (d[i, 1, k] + vn * d[i, n, k]) / den
+            s = _sm_y_s(d, n, vn, den, i, k)
+            for j in 1:n
+                d[i, j, k] -= s * z[j]
+            end
+        end
+    end
+end
+# Fused deriv + Thomas + Sherman-Morrison per line (halves memory traffic for compact4/compact6)
+@kernel function dx_line!(d, @Const(f), @Const(a), @Const(b), hasb, @Const(lo), @Const(cp), @Const(inv), @Const(z),
+                          n, per, cyc, vn, den, o1, o0, o2, om)
+    j, k = @index(Global, NTuple)
+    @inbounds begin
+        prev = zero(eltype(d))
+        for i in 1:n
+            r = a[i] * (gx(f, i + o1, j, k, n, per) - gx(f, i + o0, j, k, n, per))
+            if hasb
+                r += b[i] * (gx(f, i + o2, j, k, n, per) - gx(f, i + om, j, k, n, per))
+            end
+            prev = i == 1 ? r * inv[1] : (r - lo[i] * prev) * inv[i]
+            d[i, j, k] = prev
+        end
+        for i in n-1:-1:1
+            prev = d[i, j, k] - cp[i] * prev; d[i, j, k] = prev
+        end
+        if cyc
+            s = (d[1, j, k] + vn * d[n, j, k]) / den
+            for i in 1:n
+                d[i, j, k] -= s * z[i]
+            end
+        end
+    end
+end
+@kernel function dy_line!(d, @Const(f), @Const(a), @Const(b), hasb, @Const(lo), @Const(cp), @Const(inv), @Const(z),
+                          n, per, cyc, vn, den, o1, o0, o2, om)
+    i, k = @index(Global, NTuple)
+    @inbounds begin
+        prev = zero(eltype(d))
+        for j in 1:n
+            r = a[j] * (gy(f, i, j + o1, k, n, per) - gy(f, i, j + o0, k, n, per))
+            if hasb
+                r += b[j] * (gy(f, i, j + o2, k, n, per) - gy(f, i, j + om, k, n, per))
+            end
+            prev = j == 1 ? r * inv[1] : (r - lo[j] * prev) * inv[j]
+            d[i, j, k] = prev
+        end
+        for j in n-1:-1:1
+            prev = d[i, j, k] - cp[j] * prev; d[i, j, k] = prev
+        end
+        if cyc
+            s = _sm_y_s(d, n, vn, den, i, k)
             for j in 1:n
                 d[i, j, k] -= s * z[j]
             end
@@ -161,32 +257,39 @@ end
 @kernel function upd_H!(Hx, Hy, @Const(dEy), @Const(dEx), ψx, ψy, @Const(byH), @Const(ayH), @Const(bxH), @Const(axH),
                         dt, pmly, pmlx)
     i, j, k = @index(Global, NTuple)
-    @inbounds begin
-        dy = dEy[i, j, k]
-        if pmly
-            p = byH[j] * ψx[i, j, k] + ayH[j] * dy; ψx[i, j, k] = p; dy += p
-        end
-        Hx[i, j, k] -= dt * dy
-        dx = dEx[i, j, k]
-        if pmlx
-            p = bxH[i] * ψy[i, j, k] + axH[i] * dx; ψy[i, j, k] = p; dx += p
-        end
-        Hy[i, j, k] += dt * dx
-    end
+    @inbounds _upd_h_cell!(Hx, Hy, dEy[i, j, k], dEx[i, j, k], ψx, ψy, byH, ayH, bxH, axH, dt, pmly, pmlx, i, j, k)
 end
 @kernel function upd_E!(Ez, @Const(invε), @Const(dHyx), @Const(dHxy), ψx, ψy, @Const(bxE), @Const(axE), @Const(byE), @Const(ayE),
                         dt, pmlx, pmly)
     i, j, k = @index(Global, NTuple)
+    @inbounds _upd_e_cell!(Ez, invε, dHyx[i, j, k], dHxy[i, j, k], ψx, ψy, bxE, axE, byE, ayE, dt, pmlx, pmly, i, j, k)
+end
+# Fused single-kernel curl+update for explicit schemes (yee2 / exp4): eliminates wA, wB traffic
+@kernel function upd_H_expl!(Hx, Hy, @Const(Ez), ψx, ψy, @Const(byH), @Const(ayH), @Const(bxH), @Const(axH),
+                             @Const(ax), @Const(bx), @Const(ay), @Const(by), hasb, nx, ny, px, py, dt, pmly, pmlx)
+    i, j, k = @index(Global, NTuple)
     @inbounds begin
-        dx = dHyx[i, j, k]
-        if pmlx
-            p = bxE[i] * ψx[i, j, k] + axE[i] * dx; ψx[i, j, k] = p; dx += p
+        ez = Ez[i, j, k]
+        dy = ay[j] * (gy(Ez, i, j + 1, k, ny, py) - ez)
+        dx = ax[i] * (gx(Ez, i + 1, j, k, nx, px) - ez)
+        if hasb
+            dy += by[j] * (gy(Ez, i, j + 2, k, ny, py) - gy(Ez, i, j - 1, k, ny, py))
+            dx += bx[i] * (gx(Ez, i + 2, j, k, nx, px) - gx(Ez, i - 1, j, k, nx, px))
         end
-        dy = dHxy[i, j, k]
-        if pmly
-            p = byE[j] * ψy[i, j, k] + ayE[j] * dy; ψy[i, j, k] = p; dy += p
+        _upd_h_cell!(Hx, Hy, dy, dx, ψx, ψy, byH, ayH, bxH, axH, dt, pmly, pmlx, i, j, k)
+    end
+end
+@kernel function upd_E_expl!(Ez, @Const(invε), @Const(Hy), @Const(Hx), ψx, ψy, @Const(bxE), @Const(axE), @Const(byE), @Const(ayE),
+                             @Const(ax), @Const(bx), @Const(ay), @Const(by), hasb, nx, ny, px, py, dt, pmlx, pmly)
+    i, j, k = @index(Global, NTuple)
+    @inbounds begin
+        dx = ax[i] * (Hy[i, j, k] - gx(Hy, i - 1, j, k, nx, px))
+        dy = ay[j] * (Hx[i, j, k] - gy(Hx, i, j - 1, k, ny, py))
+        if hasb
+            dx += bx[i] * (gx(Hy, i + 1, j, k, nx, px) - gx(Hy, i - 2, j, k, nx, px))
+            dy += by[j] * (gy(Hx, i, j + 1, k, ny, py) - gy(Hx, i, j - 2, k, ny, py))
         end
-        Ez[i, j, k] += dt * invε[i, j, k] * (dx - dy)
+        _upd_e_cell!(Ez, invε, dx, dy, ψx, ψy, bxE, axE, byE, ayE, dt, pmlx, pmly, i, j, k)
     end
 end
 @kernel function add_line!(Ez, @Const(prof), @Const(invε), j0, amp)
@@ -210,42 +313,61 @@ end
 end
 
 # ------------------------------------------------------------------ operator application
-function dx!(st::FDTD2D, out, f, op::AxisOp, fwd::Bool)
+function dx!(st::FDTD2D{T}, out, f, op::AxisOp, fwd::Bool) where {T}
     o = fwd ? (1, 0, 2, -1) : (0, -1, 1, -2)
-    deriv_x!(st.backend)(out, f, op.a, op.b, st.nx, st.periodic_x, o...; ndrange = size(f))
     if op.tri
-        tri_x!(st.backend)(out, op.lower, op.cprime, op.invden, op.z, st.nx, op.cyc, eltype(out)(op.vn),
-                           eltype(out)(op.den); ndrange = (st.ny, st.nb))
+        dx_line!(st.backend)(out, f, op.a, op.b, op.hasb, op.lower, op.cprime, op.invden, op.z,
+                             st.nx, st.periodic_x, op.cyc, T(op.vn), T(op.den), o...; ndrange = (st.ny, st.nb))
+    else
+        deriv_x!(st.backend)(out, f, op.a, op.b, op.hasb, st.nx, st.periodic_x, o...; ndrange = size(f))
     end
     out
 end
-function dy!(st::FDTD2D, out, f, op::AxisOp, fwd::Bool)
+function dy!(st::FDTD2D{T}, out, f, op::AxisOp, fwd::Bool) where {T}
     o = fwd ? (1, 0, 2, -1) : (0, -1, 1, -2)
-    deriv_y!(st.backend)(out, f, op.a, op.b, st.ny, st.periodic_y, o...; ndrange = size(f))
-    op.tri && tri_y!(st.backend)(out, op.lower, op.cprime, op.invden, op.z, st.ny, op.cyc, eltype(out)(op.vn),
-                                 eltype(out)(op.den); ndrange = (st.nx, st.nb))
+    if op.tri
+        dy_line!(st.backend)(out, f, op.a, op.b, op.hasb, op.lower, op.cprime, op.invden, op.z,
+                             st.ny, st.periodic_y, op.cyc, T(op.vn), T(op.den), o...; ndrange = (st.nx, st.nb))
+    else
+        deriv_y!(st.backend)(out, f, op.a, op.b, op.hasb, st.ny, st.periodic_y, o...; ndrange = size(f))
+    end
     out
 end
 
 function update_H!(st::FDTD2D{T}, dt = st.dt) where {T}
-    dy!(st, st.wA, st.Ez, st.yf, true)
-    dx!(st, st.wB, st.Ez, st.xf, true)
+    d = T(dt)
+    if !st.xf.tri && !st.yf.tri
+        upd_H_expl!(st.backend)(st.Hx, st.Hy, st.Ez, st.ψHx, st.ψHy, st.byH, st.ayH, st.bxH, st.axH,
+                                st.xf.a, st.xf.b, st.yf.a, st.yf.b, st.xf.hasb, st.nx, st.ny, st.periodic_x, st.periodic_y,
+                                d, st.pmly, st.pmlx; ndrange = size(st.Ez))
+        return st
+    end
+    dy!(st, st.wA, st.Ez, st.yf, true); dx!(st, st.wB, st.Ez, st.xf, true)
     upd_H!(st.backend)(st.Hx, st.Hy, st.wA, st.wB, st.ψHx, st.ψHy, st.byH, st.ayH, st.bxH, st.axH,
-                       T(dt), st.pmly, st.pmlx; ndrange = size(st.Ez))
+                       d, st.pmly, st.pmlx; ndrange = size(st.Ez))
+    st
 end
 function update_E!(st::FDTD2D{T}, dt = st.dt) where {T}
-    dx!(st, st.wA, st.Hy, st.xb, false)
-    dy!(st, st.wB, st.Hx, st.yb, false)
+    d = T(dt)
+    if !st.xb.tri && !st.yb.tri
+        upd_E_expl!(st.backend)(st.Ez, st.invε, st.Hy, st.Hx, st.ψEx, st.ψEy, st.bxE, st.axE, st.byE, st.ayE,
+                                st.xb.a, st.xb.b, st.yb.a, st.yb.b, st.xb.hasb, st.nx, st.ny, st.periodic_x, st.periodic_y,
+                                d, st.pmlx, st.pmly; ndrange = size(st.Ez))
+        return st
+    end
+    dx!(st, st.wA, st.Hy, st.xb, false); dy!(st, st.wB, st.Hx, st.yb, false)
     upd_E!(st.backend)(st.Ez, st.invε, st.wA, st.wB, st.ψEx, st.ψEy, st.bxE, st.axE, st.byE, st.ayE,
-                       T(dt), st.pmlx, st.pmly; ndrange = size(st.Ez))
+                       d, st.pmlx, st.pmly; ndrange = size(st.Ez))
+    st
 end
 "One standard leapfrog step (H at half steps)."
 function step!(st::FDTD2D)
     update_H!(st); update_E!(st); st.t += st.dt; st
 end
 "Soft line source Ez[:, j0, :] += dt*amp*prof[i]/eps  (prof on device, length nx)."
-add_line_source!(st::FDTD2D{T}, prof, j0, amp) where {T} =
+function add_line_source!(st::FDTD2D{T}, prof, j0, amp) where {T}
     add_line!(st.backend)(st.Ez, prof, st.invε, j0, T(st.dt * amp); ndrange = (st.nx, st.nb))
+end
 
 # Yoshida composition coefficients (symmetric KDK leapfrog -> order 4 / 6), used for the
 # convergence study so that the time error does not mask the spatial order.
@@ -265,7 +387,11 @@ end
 
 synchronize(st::FDTD2D) = KernelAbstractions.synchronize(st.backend)
 "Accumulate the running DFT of field F at angular frequency ω (call once per step, time t)."
-dft_accumulate!(st::FDTD2D{T}, Re, Im, F, ω, t) where {T} =
-    dft_acc!(st.backend)(Re, Im, F, T(cos(ω * t) * st.dt), T(sin(ω * t) * st.dt); ndrange = length(F))
+function dft_accumulate!(st::FDTD2D{T}, Re, Im, F, ω, t) where {T}
+    c = T(cos(ω * t) * st.dt); s = T(sin(ω * t) * st.dt)
+    dft_acc!(st.backend)(Re, Im, F, c, s; ndrange = length(F))
+end
 "Record the x-average of Ez on row j0 for every batch member into series[n, :]."
-record_line_avg!(st::FDTD2D, series, j0, n) = line_avg!(st.backend)(series, st.Ez, j0, n, st.nx; ndrange = st.nb)
+function record_line_avg!(st::FDTD2D, series, j0, n)
+    line_avg!(st.backend)(series, st.Ez, j0, n, st.nx; ndrange = st.nb)
+end

@@ -1,0 +1,62 @@
+# Independent cross-solver reference values for the billiard PIC upgrades.
+# Provenance:
+#   - MEEP 1.36 (spark-bc08.local, single CPU core): julia/MetaFD/meep/billiard3d_meep.py
+#   - AWS Palace v0.14.0-272-g76aa1a55 (x86 node 10.0.0.102, order=2, np=4, SLEPc/MUMPS): julia/MetaFD/palace/billiard3d_palace.py
+# Captured 2026-12-27.
+
+[meep_guide_940]
+# 0.38 x 0.50 um SiN in SiO2, res = 50 pts/um, T = [-40, 25, 125] C
+temps_C = [-40.0, 25.0, 125.0]
+tm_neff = [1.709988, 1.711511, 1.713855]
+te_neff = [1.686250, 1.687724, 1.689994]
+
+[meep_guide_1550]
+# 0.65 x 0.80 um SiN in SiO2, res = 50 pts/um, T = [-40, 25, 125] C
+temps_C = [-40.0, 25.0, 125.0]
+tm_neff = [1.692372, 1.693888, 1.696223]
+te_neff = [1.674846, 1.676326, 1.678604]
+
+[meep_wall_temp]
+# Normal-incidence 2D slab-mode reflectance at res = 80 pts/um (TM)
+temps_C = [-40.0, 25.0, 125.0]
+cu_940_R = [0.922999, 0.919546, 0.914250]
+al_1550_R = [0.943563, 0.940629, 0.936128]
+
+[meep_ler_guide]
+# 3D FDTD sinusoidal rough sidewalls on 0.38 x 0.50 um SiN @ 940 nm, amp=0.030 um, period=0.700 um, L=6.0 um, res=25
+smooth_tm_T = 0.999847
+smooth_tm_loss_dB = 0.0007
+sin_tm_T = 0.939129
+sin_tm_R = 0.000342
+sin_tm_loss_dB = 0.2727
+sin_te_T = 0.934463
+sin_te_R = 0.000866
+sin_te_loss_dB = 0.2944
+
+[palace_guide_940]
+# 3D Nedelec FEM (order 2, SLEPc WavePort Mode 1=TM0, Mode 2=TE0)
+temps_C = [-40.0, 25.0, 125.0]
+tm_neff_s21 = [1.711634, 1.713152, 1.715490]
+tm_neff_wp  = [1.712985, 1.714481, 1.715977]
+te_neff_s21 = [1.688929, 1.690397, 1.692658]
+te_neff_wp  = [1.689048, 1.690544, 1.693536]
+
+[palace_guide_1550]
+temps_C = [-40.0, 25.0, 125.0]
+tm_neff_s21 = [1.690620, 1.692159, 1.694528]
+tm_neff_wp  = [1.693528, 1.695008, 1.697475]
+te_neff_s21 = [1.672406, 1.673908, 1.676222]
+te_neff_wp  = [1.676013, 1.677493, 1.679960]
+
+[palace_wall_temp]
+# 3D FEM TEM parallel-plate stack with surface impedance BC (Rs = eta0/n, Ls = eta0/(omega*k)), order=2
+temps_C = [-40.0, 25.0, 125.0]
+cu_940_bare_R = [0.956096, 0.952555, 0.947127]
+cu_940_al2o3_5nm_T25_R = 0.953054
+cu_940_tan_10nm_T25_R = 0.723702
+al_1550_bare_R = [0.953514, 0.950457, 0.945771]
+
+[palace_cavity_eigen]
+# 3D Nedelec FEM Eigenmode (order=2) of thin PEC hexagonal Sinai billiard slab (side a=1, dz=0.05)
+r40_k2 = [38.537348, 40.982137, 40.982162, 48.136448, 48.136501, 56.674669, 65.201843, 78.142059, 78.142126, 98.256945, 98.257084, 118.225516]
+r76_k2 = [300.353678, 300.355322, 300.356250, 300.358047, 300.371778, 300.392129, 480.192740, 480.210140, 480.215512, 480.249368, 480.259560, 480.277127]

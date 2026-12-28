@@ -213,9 +213,37 @@ bl_sts(e; fft, m = 10) = (s = bl_serial(e, m); (bl_frequency(e), bl_block(e, 128
 # ------------------------------------------------------------------ light: metal walls and the scales of a cavity
 # Lorentz-Drude model of Rakic et al., Appl. Opt. 37, 5271 (1998): plasma energy, then (strength, width, resonance), all in eV.
 const BL_METALS = Dict(:Al => (14.98, ((0.523, 0.047, 0.0), (0.227, 0.333, 0.162), (0.050, 0.312, 1.544), (0.166, 1.351, 1.808), (0.030, 3.382, 3.473))),
-                       :Cu => (10.83, ((0.575, 0.030, 0.0), (0.061, 0.378, 0.291), (0.104, 1.056, 2.957), (0.723, 3.213, 5.300), (0.638, 4.305, 11.18))))
+                       :Cu => (10.83, ((0.575, 0.030, 0.0), (0.061, 0.378, 0.291), (0.104, 1.056, 2.957), (0.723, 3.213, 5.300), (0.638, 4.305, 11.18))),
+                       :Ag => (9.01,  ((0.845, 0.048, 0.0), (0.065, 3.886, 0.816), (0.124, 0.452, 4.481), (0.011, 0.065, 8.185), (0.840, 0.916, 9.083), (5.646, 2.419, 20.29))),
+                       :Au => (9.03,  ((0.760, 0.053, 0.0), (0.024, 0.241, 0.415), (0.010, 0.345, 0.830), (0.071, 0.870, 2.969), (0.601, 2.494, 4.304), (4.384, 2.214, 13.32))),
+                       :Ti => (7.29,  ((0.148, 0.082, 0.0), (0.899, 2.276, 0.777), (0.393, 2.518, 1.545), (0.187, 1.663, 2.509), (0.001, 1.762, 19.43))))
+# Linear temperature coefficients of electrical resistivity alpha_R (1/K near 25 C) for scaling the Drude damping rate.
+const BL_METAL_ALPHA = Dict(:Cu => 0.0039, :Al => 0.0043, :Ag => 0.0038, :Au => 0.0034, :Ti => 0.0038)
+# Representative CMOS barrier/liner optical constants (940-1550 nm); TaN/TiN vary with stoichiometry, Al2O3 is lossless.
+const BL_BARRIERS = Dict(:TaN => 2.9 + 2.8im, :TiN => 1.8 + 3.3im, :Al2O3 => 1.75 + 0.0im)
 "Complex index n + ik of the metal at wavelength `lam` (um)."
 function bl_metal_n(m::Symbol, lam); wp, L = BL_METALS[m]; E = 1.239841984 / lam; sqrt(1 + sum(f * wp^2 / (w0^2 - E^2 - im * E * g) for (f, g, w0) in L)); end
+"Complex index n + ik of metal `m` at wavelength `lam` (um) and temperature `T` (C), scaling the Drude damping by 1 + alpha_R (T - 25)."
+function bl_metal_n(m::Symbol, lam, T::Real)
+    haskey(BL_BARRIERS, m) && return BL_BARRIERS[m]
+    wp, L = BL_METALS[m]; E = 1.239841984 / lam; x = max(0.1, 1 + get(BL_METAL_ALPHA, m, 0.0039) * (T - 25.0))
+    sqrt(1 + sum(f * wp^2 / (w0^2 - E^2 - im * E * g * (k == 1 ? x : 1.0)) for (k, (f, g, w0)) in enumerate(L)))
+end
+"Planar transfer-matrix reflectance of a multilayer stack `layers = [(n_j, d_j_um), ...]` on substrate `nsub` from incident index `n1` at angle `θ` (rad); pol = :E (s-pol at wall / slab TM) or :H (p-pol / slab TE)."
+function bl_tmm_reflect(n1, layers, nsub, θ, pol::Symbol; lam = 0.94)
+    k0 = 2π / lam; kx = n1 * sin(θ)
+    kz(n) = (q = sqrt(complex(n^2 - kx^2)); imag(q) < 0 ? -q : q)
+    eta(n, q) = pol == :E ? q : q / n^2
+    M = ComplexF64[1 0; 0 1]
+    for (n, d) in layers
+        q = kz(n); e = eta(n, q); ph = k0 * q * d; c = cos(ph); s = sin(ph)
+        M = M * ComplexF64[c (-im * s / e); (-im * e * s) c]
+    end
+    e1 = eta(n1, kz(n1)); es = eta(nsub, kz(nsub))
+    abs2((e1 * (M[1, 1] + M[1, 2] * es) - (M[2, 1] + M[2, 2] * es)) / (e1 * (M[1, 1] + M[1, 2] * es) + (M[2, 1] + M[2, 2] * es)))
+end
+"Multilayer reflectance averaged over the ergodic invariant measure cos θ dθ."
+bl_tmm_mean(n1, layers, nsub, pol::Symbol; lam = 0.94, m = 1000) = sum(bl_tmm_reflect(n1, layers, nsub, asin((i - 0.5) / m), pol; lam) for i in 1:m) / m
 "Power reflectance of a wall between index `n1` and (complex) `n2` at angle θ. pol = :E: E out of the chip plane, :H: H out of the plane."
 function bl_fresnel(n1, n2, θ, pol::Symbol)
     c1 = cos(θ); c2 = sqrt(complex(1 - (n1 / n2 * sin(θ))^2)); imag(n2 * c2) < 0 && (c2 = -c2)

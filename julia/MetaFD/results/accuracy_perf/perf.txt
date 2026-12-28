@@ -1,0 +1,26 @@
+======================================================================
+SECTION: perf   (CPU, 16 threads)
+======================================================================
+7. FDTD Kernel Throughput Speedup (Baseline vs Portable Fused KA Kernels, Intel i9-9880H, Float64):
+    2D yee2 per     | baseline 107.62 | optimized 528.24 Mcell/s | speedup 4.91x
+    2D exp4 per     | baseline  92.41 | optimized 373.27 Mcell/s | speedup 4.04x
+    2D c4 per       | baseline  69.61 | optimized 166.60 Mcell/s | speedup 2.39x
+    2D c6 per       | baseline  67.47 | optimized 128.10 Mcell/s | speedup 1.90x
+    3D yee2 vac     | baseline  50.88 | optimized 242.72 Mcell/s | speedup 4.77x
+    3D yee2 cpml    | baseline  44.99 | optimized 123.19 Mcell/s | speedup 2.74x
+    3D yee2 LN      | baseline  30.82 | optimized  52.68 Mcell/s | speedup 1.71x
+    3D yee2 +kerr   | baseline   8.37 | optimized  11.20 Mcell/s | speedup 1.34x
+    3D exp4 vac     | baseline  45.89 | optimized 136.48 Mcell/s | speedup 2.97x
+    3D exp4 cpml    | baseline  44.66 | optimized  93.74 Mcell/s | speedup 2.10x
+    3D exp4 LN      | baseline  27.52 | optimized  56.76 Mcell/s | speedup 2.06x
+    3D c4 vac       | baseline  35.93 | optimized  74.01 Mcell/s | speedup 2.06x
+    3D c4 cpml      | baseline  33.98 | optimized  58.18 Mcell/s | speedup 1.71x
+    3D c4 LN        | baseline  23.01 | optimized  32.41 Mcell/s | speedup 1.41x
+    3D c4 +kerr     | baseline   7.49 | optimized   9.97 Mcell/s | speedup 1.33x
+    3D c6 vac       | baseline  30.91 | optimized  52.40 Mcell/s | speedup 1.70x
+    3D c6 cpml      | baseline  32.80 | optimized  48.40 Mcell/s | speedup 1.48x
+    3D c6 LN        | baseline  21.49 | optimized  28.31 Mcell/s | speedup 1.32x
+    Geometric mean speedup across all 18 Float64 kernels: 2.12x (peak 4.91x on 2D yee2, 4.77x on 3D yee2)
+    Saved perf_speedup.png
+[perf completed in 2.97 s]
+

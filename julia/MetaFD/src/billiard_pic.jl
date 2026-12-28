@@ -273,3 +273,68 @@ function bp_health(H; W = 512, a = 20)
     p = 2.0^-H; q = 1 - 2.0^-a; l = W * log1p(-p); c = exp(l); k = 0; while c < q; k += 1; l += log((W - k + 1) / k) + log(p) - log1p(-p); c += exp(l); end
     (repeat = 1 + ceil(Int, a / H), proportion = 1 + k)
 end
+
+# ------------------------------------------------------------------ multi-material, dual-polarization, temperature, LER & foundry platforms
+"Sellmeier refractive index of silicon (Li / Salzberg) at wavelength `lam` (um) and temperature `T` (C)."
+bp_si_n(lam, T = 25.0) = sqrt(11.6858 + 0.939816 / lam^2 + 0.00810461 * 1.1071^2 / (lam^2 - 1.1071^2)) + 1.80e-4 * (T - 25.0)
+"Refractive index of dielectric `mat` (:SiN, :Si, :SiO2, :Al2O3, :Air) at wavelength `lam` (um) and temperature `T` (C)."
+function bp_mat_n(mat::Symbol, lam, T = 25.0)
+    mat == :SiN   && return bp_sin(lam) + BP.dn_sin * (T - 25.0)
+    mat == :Si    && return bp_si_n(lam, T)
+    mat == :SiO2  && return (lam < 1.1 ? 1.452 : 1.444) + BP.dn_ox * (T - 25.0)
+    mat == :Al2O3 && return 1.75 + 1.3e-5 * (T - 25.0)
+    mat == :Air   && return 1.0
+    throw(ArgumentError("unknown dielectric material: $mat"))
+end
+"Effective index of mode `m` of a slab of thickness `t` (um) of `mat` in `clad`, polarization `:TM` (E normal to chip) or `:TE` (E in plane), at wavelength `lam` and temperature `T`."
+function bp_slab_neff(lam = BP.lam, T = 25.0; t = BP.t, pol::Symbol = :TM, mat::Symbol = :SiN, clad::Symbol = :SiO2, m::Int = 0)
+    pol in (:TM, :TE) || throw(ArgumentError("pol must be :TM or :TE"))
+    pic_slab_mode(bp_mat_n(mat, lam, T), bp_mat_n(clad, lam, T), t, lam; pol = pol == :TM ? :H : :E, m).neff
+end
+"Effective-index approximation of a strip waveguide (`w` x `t` um) of `mat` in `clad` for `:TM` or `:TE`."
+function bp_guide_neff(w, t, lam, T = 25.0; pol::Symbol = :TM, mat::Symbol = :SiN, clad::Symbol = :SiO2)
+    ns = bp_slab_neff(lam, T; t, pol, mat, clad); isnan(ns) && return NaN
+    pic_slab_mode(ns, bp_mat_n(clad, lam, T), w, lam; pol = pol == :TM ? :E : :H).neff
+end
+"Deterministic band-limited exponential-correlation LER profile d(y) on [0, L] (um): rms (um), correlation length lc (um)."
+function bp_ler_profile(L, rms, lc; rng = Xoshiro(1), nmodes = 64)
+    q = (2π / L) .* collect(1:nmodes)
+    a = rms .* sqrt.(8.0 * lc ./ (1.0 .+ (q .* lc) .^ 2) ./ L) .* randn(rng, nmodes)
+    ph = 2π .* rand(rng, nmodes)
+    y -> (s = 0.0; @inbounds for i in eachindex(q); s += a[i] * cos(q[i] * y + ph[i]); end; s)
+end
+"""
+Marcuse / Payne-Lacey 2D sidewall LER radiation loss (dB/cm) for a planar waveguide of width `w`, core/cladding indices `n1`, `n2`,
+wavelength `lam` (um), rms roughness `rms` (um), and exponential correlation length `lc` (um), summed over two uncorrelated sidewalls.
+"""
+function bp_payne_lacey(w, n1, n2, lam, rms, lc; pol::Symbol = :TM)
+    k0 = 2π / lam; ne = pic_slab_mode(n1, n2, w, lam; pol = pol == :TM ? :E : :H).neff
+    isnan(ne) && return NaN
+    d = w / 2; u = d * k0 * sqrt(n1^2 - ne^2); wv = d * k0 * sqrt(ne^2 - n2^2); β = k0 * ne
+    e2_wall = (u^2 / (u^2 + wv^2)) / (d * (1 + 1 / wv))
+    m = 400; dk = 2 * k0 * n2 / m
+    S = sum(1:m) do j
+        kr = -k0 * n2 + (j - 0.5) * dk; W = 2lc * rms^2 / (1 + ((β - kr) * lc)^2)
+        W / sqrt(max(1e-12, (k0 * n2)^2 - kr^2))
+    end * dk
+    α_um = 2 * (k0^2 * (n1^2 - n2^2))^2 / (4π * β) * e2_wall * S
+    4.342944819e4 * α_um
+end
+"Channel capacity (secret bits) with anisotropic noise: isotropic relative error `err_iso` plus 1D correlated error `err_corr` along real projected vector `u_corr`."
+function bp_channel_bits_aniso(J, H0, err_iso, u_corr, err_corr)
+    n, m = size(H0); dof = 2n * m - (n + m)
+    rv(x) = [real(vec(x)); imag(vec(x))]
+    mk(k, l) = [(k == 0 || i == k) && (l == 0 || j == l) ? 1.0 : 0.0 for i in 1:n, j in 1:m]
+    B = svd(hcat([rv(im .* mk(k, 0) .* H0) for k in 1:n]..., [rv(im .* mk(0, l) .* H0) for l in 1:m]..., rv(H0))).U[:, 1:n+m]
+    Q = svd(Matrix{Float64}(I, 2n * m, 2n * m) - B * B').U[:, 1:dof]
+    A = Q' * [real(J); imag(J)]; C = A * A'; u = Q' * u_corr; u = norm(u) > 0 ? u / norm(u) : u
+    Sn = (err_iso * norm(H0)^2 / dof) * I(dof) + (err_corr * norm(H0)^2) * (u * u')
+    L = cholesky(Symmetric(Sn)).L; M = L \ (C / L')
+    0.5 * sum(x -> log2(1 + max(0.0, x)), eigvals(Symmetric(M)))
+end
+"Foundry-oriented cavity platforms: baseline 940 nm (Si PD, 5nm Al2O3/Cu), recommended 1550 nm (Ge-on-Si PD, CMOS-native Al), and 1310 nm O-band (epic_ocs compatible)."
+const BP_PLATFORMS = (
+    sin940_al2o3 = (lam = 0.94, t = 0.50, wg = 0.38, a = 60.0, port = 0.45, metal = :Cu, barrier = (:Al2O3, 0.005), pd = :Si,  mat = :SiN),
+    sin1550_al   = (lam = 1.55, t = 0.80, wg = 0.65, a = 60.0, port = 0.50, metal = :Al, barrier = nothing,        pd = :Ge,  mat = :SiN),
+    sin1310_al   = (lam = 1.31, t = 0.70, wg = 0.55, a = 60.0, port = 0.50, metal = :Al, barrier = nothing,        pd = :Ge,  mat = :SiN),
+)

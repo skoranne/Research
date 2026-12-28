@@ -79,10 +79,10 @@ function FDTD2DTE(backend, ::Type{T}, h, einfx, einfy, wx, wy, metal::Material, 
     Z() = KernelAbstractions.zeros(backend, T, nx, ny, nb)
     np = max(length(metal.poles), 1)
     Z4() = KernelAbstractions.zeros(backend, T, nx, ny, nb, np)
-    cnh = zeros(6, np)
+    cnh = zeros(5, np)
     for (p, pl) in enumerate(metal.poles)
         q = 1 + dt * pl.b1 / 2 + dt^2 * pl.b0 / 4
-        cnh[:, p] = [q, 2 - q, dt * pl.b0, dt * pl.a0 / 2 - pl.a1, dt * pl.a0 / 2 + pl.a1, dt / 2]
+        cnh[:, p] = [(2 - q) / q, dt * pl.b0 / q, (dt * pl.a0 / 2 - pl.a1) / q, (dt * pl.a0 / 2 + pl.a1) / q, dt / 2]
     end
     npl = length(metal.poles)
     dv(v) = todev(backend, T, v)
@@ -109,19 +109,33 @@ function FDTD2DTE(backend, ::Type{T}, h, einfx, einfy, wx, wy, metal::Material, 
 end
 
 # ------------------------------------------------------------------ kernels
-@kernel function te_upd_H!(Hz, @Const(dEyx), @Const(dExy), ψx, ψy, @Const(bxH), @Const(axH), @Const(byH), @Const(ayH),
-                           dt, pmlx, pmly)
-    i, j, k = @index(Global, NTuple)
+@inline function _te_h_cell!(Hz, dx, dy, ψx, ψy, bxH, axH, byH, ayH, dt, pmlx, pmly, i, j, k)
     @inbounds begin
-        dx = dEyx[i, j, k]
-        if pmlx
+        if pmlx && (axH[i] != zero(dx) || bxH[i] != zero(dx))
             p = bxH[i] * ψx[i, j, k] + axH[i] * dx; ψx[i, j, k] = p; dx += p
         end
-        dy = dExy[i, j, k]
-        if pmly
+        if pmly && (ayH[j] != zero(dy) || byH[j] != zero(dy))
             p = byH[j] * ψy[i, j, k] + ayH[j] * dy; ψy[i, j, k] = p; dy += p
         end
         Hz[i, j, k] += dt * (dy - dx)
+    end
+end
+@kernel function te_upd_H!(Hz, @Const(dEyx), @Const(dExy), ψx, ψy, @Const(bxH), @Const(axH), @Const(byH), @Const(ayH),
+                           dt, pmlx, pmly)
+    i, j, k = @index(Global, NTuple)
+    @inbounds _te_h_cell!(Hz, dEyx[i, j, k], dExy[i, j, k], ψx, ψy, bxH, axH, byH, ayH, dt, pmlx, pmly, i, j, k)
+end
+@kernel function te_upd_H_expl!(Hz, @Const(Ey), @Const(Ex), ψx, ψy, @Const(bxH), @Const(axH), @Const(byH), @Const(ayH),
+                                @Const(ax), @Const(bx), @Const(ay), @Const(by), hasb, nx, ny, px, dt, pmlx, pmly)
+    i, j, k = @index(Global, NTuple)
+    @inbounds begin
+        dx = ax[i] * (MetaFD.gx(Ey, i + 1, j, k, nx, px) - Ey[i, j, k])
+        dy = ay[j] * (MetaFD.gy(Ex, i, j + 1, k, ny, false) - Ex[i, j, k])
+        if hasb
+            dx += bx[i] * (MetaFD.gx(Ey, i + 2, j, k, nx, px) - MetaFD.gx(Ey, i - 1, j, k, nx, px))
+            dy += by[j] * (MetaFD.gy(Ex, i, j + 2, k, ny, false) - MetaFD.gy(Ex, i, j - 1, k, ny, false))
+        end
+        _te_h_cell!(Hz, dx, dy, ψx, ψy, bxH, axH, byH, ayH, dt, pmlx, pmly, i, j, k)
     end
 end
 
@@ -130,58 +144,49 @@ end
     T = eltype(P)
     csum = zero(T); ksum = zero(T)
     @inbounds for p in 1:np
-        q = cn[1, p]; q2 = cn[2, p]; dtb0 = cn[3, p]; cE0 = cn[4, p]; cE1 = cn[5, p]; hh = cn[6, p]
+        q2 = cn[1, p]; dtb0 = cn[2, p]; cE0 = cn[3, p]; cE1 = cn[4, p]; hh = cn[5, p]
         jn = J[i, j, k, p]; pn = P[i, j, k, p]
-        jc = (jn * q2 - dtb0 * pn + wk * cE0 * eo) / q
-        csum += pn + hh * (jn + jc); ksum += hh * wk * cE1 / q
+        jc = jn * q2 - dtb0 * pn + wk * cE0 * eo
+        csum += pn + hh * (jn + jc); ksum += hh * wk * cE1
     end
     en = (Dt - csum) / (einf + ksum)
     @inbounds for p in 1:np
-        q = cn[1, p]; q2 = cn[2, p]; dtb0 = cn[3, p]; cE0 = cn[4, p]; cE1 = cn[5, p]; hh = cn[6, p]
+        q2 = cn[1, p]; dtb0 = cn[2, p]; cE0 = cn[3, p]; cE1 = cn[4, p]; hh = cn[5, p]
         jn = J[i, j, k, p]; pn = P[i, j, k, p]
-        jnew = (jn * q2 - dtb0 * pn + wk * (cE0 * eo + cE1 * en)) / q
+        jnew = jn * q2 - dtb0 * pn + wk * (cE0 * eo + cE1 * en)
         P[i, j, k, p] = pn + hh * (jn + jnew); J[i, j, k, p] = jnew
     end
     en
 end
 
-# E-component update. ax: derivative axis (1 = x for Ey, 2 = y for Ex); sgn: +1 (Ex) / -1 (Ey).
-# pol: true if the incident E has this component. (offx, offy): node offset in cells.
-@kernel function te_upd_E!(E, D, P, J, Q, K, Ep, Em, @Const(dH), ψ, @Const(bP), @Const(aP), pml, ax, sgn,
-                           @Const(einf), @Const(w), @Const(nn), @Const(ebg), @Const(nh), @Const(cn), np, einfm, dt,
-                           tn, pol, incdir, x0, h, offx, offy, t0, tw, f0, amp)
-    i, j, k = @index(Global, NTuple)
+@inline function _te_e_cell!(E, D, P, J, Q, K, Ep, Em, d, ψ, bP, aP, pml, ax, sgn,
+                             einf, w, nn, eb, cn, np, einfmT, dt, einc, i, j, k)
     T = eltype(E)
     @inbounds begin
-        d = dH[i, j, k]
         if pml
             l = ax == 1 ? i : j
-            p = bP[l] * ψ[i, j, k] + aP[l] * d; ψ[i, j, k] = p; d += p
+            if aP[l] != zero(d) || bP[l] != zero(d)
+                p = bP[l] * ψ[i, j, k] + aP[l] * d; ψ[i, j, k] = p; d += p
+            end
         end
         Ds = D[i, j, k] + sgn * dt * d
         D[i, j, k] = Ds
-        wk = w[i, j, k]; ei = einf[i, j, k]; eb = ebg[k]
+        wk = w[i, j, k]; ei = einf[i, j, k]
         if wk == zero(T) && ei == eb
             E[i, j, k] = Ds / eb
         else
-            einc = 0.0                                  # incident field at t_{n+1} (Float64)
-            if pol
-                c = incdir == 1 ? (i - 1 + offx) * h : (j - 1 + offy) * h
-                τ = tn + dt - nh[k] * (c - x0) - t0
-                einc = amp * exp(-(τ / tw)^2) * sinpi(2 * f0 * τ)
-            end
             Dt = Ds + T(eb * einc)
             if wk == zero(T)
                 En = Dt / ei
             else
                 nk = nn[i, j, k]; En = zero(T)
                 if nk < one(T)
-                    ep = cn_branch!(P, J, i, j, k, cn, np, wk, Ep[i, j, k], Dt, T(wk * einfm + (1 - wk) * eb))
-                    Ep[i, j, k] = ep; En += (1 - nk) * ep
+                    ep = cn_branch!(P, J, i, j, k, cn, np, wk, Ep[i, j, k], Dt, wk * einfmT + (one(T) - wk) * eb)
+                    Ep[i, j, k] = ep; En += (one(T) - nk) * ep
                 end
                 if nk > zero(T)
-                    em = cn_branch!(Q, K, i, j, k, cn, np, one(T), Em[i, j, k], Dt, T(einfm))
-                    Em[i, j, k] = em; En += nk * (wk * em + (1 - wk) * Dt / eb)
+                    em = cn_branch!(Q, K, i, j, k, cn, np, one(T), Em[i, j, k], Dt, einfmT)
+                    Em[i, j, k] = em; En += nk * (wk * em + (one(T) - wk) * Dt / eb)
                 end
             end
             E[i, j, k] = En - T(einc)
@@ -189,38 +194,125 @@ end
     end
 end
 
+@inline function _te_einc_val(pol, w, einf, eb, incdir, i, j, k, offx, offy, h, tn, dt, nh, x0, t0, tw, f0, amp)
+    T = eltype(w)
+    @inbounds if pol && (w[i, j, k] != zero(T) || einf[i, j, k] != eb)
+        c = incdir == 1 ? (i - 1 + offx) * h : (j - 1 + offy) * h
+        τ = tn + dt - nh[k] * (c - x0) - t0
+        return amp * exp(-(τ / tw)^2) * sinpi(2 * f0 * τ)
+    end
+    0.0
+end
+
+# E-component update. ax: derivative axis (1 = x for Ey, 2 = y for Ex); sgn: +1 (Ex) / -1 (Ey).
+@kernel function te_upd_E!(E, D, P, J, Q, K, Ep, Em, @Const(dH), ψ, @Const(bP), @Const(aP), pml, ax, sgn,
+                           @Const(einf), @Const(w), @Const(nn), @Const(ebg), @Const(nh), @Const(cn), np, einfm, dt,
+                           tn, pol, incdir, x0, h, offx, offy, t0, tw, f0, amp)
+    i, j, k = @index(Global, NTuple)
+    T = eltype(E)
+    @inbounds begin
+        eb = ebg[k]
+        einc = _te_einc_val(pol, w, einf, eb, incdir, i, j, k, offx, offy, h, tn, dt, nh, x0, t0, tw, f0, amp)
+        _te_e_cell!(E, D, P, J, Q, K, Ep, Em, dH[i, j, k], ψ, bP, aP, pml, ax, sgn,
+                    einf, w, nn, eb, cn, np, T(einfm), dt, einc, i, j, k)
+    end
+end
+
+# Fused explicit E-component kernels (yee2 / exp4: eliminates wA, wB traffic!)
+@kernel function te_upd_Ex_expl!(Ex, Dx, Px, Jx, Qx, Kx, Epx, Emx, @Const(Hz), ψ, @Const(bP), @Const(aP), pml,
+                                 @Const(ay), @Const(by), hasb, ny,
+                                 @Const(einf), @Const(w), @Const(nn), @Const(ebg), @Const(nh), @Const(cn), np, einfm, dt,
+                                 tn, pol, incdir, x0, h, t0, tw, f0, amp)
+    i, j, k = @index(Global, NTuple)
+    T = eltype(Ex)
+    @inbounds begin
+        d = ay[j] * (Hz[i, j, k] - MetaFD.gy(Hz, i, j - 1, k, ny, false))
+        if hasb
+            d += by[j] * (MetaFD.gy(Hz, i, j + 1, k, ny, false) - MetaFD.gy(Hz, i, j - 2, k, ny, false))
+        end
+        eb = ebg[k]
+        einc = _te_einc_val(pol, w, einf, eb, incdir, i, j, k, 0.5, 0.0, h, tn, dt, nh, x0, t0, tw, f0, amp)
+        _te_e_cell!(Ex, Dx, Px, Jx, Qx, Kx, Epx, Emx, d, ψ, bP, aP, pml, 2, one(T),
+                    einf, w, nn, eb, cn, np, T(einfm), dt, einc, i, j, k)
+    end
+end
+@kernel function te_upd_Ey_expl!(Ey, Dy, Py, Jy, Qy, Ky, Epy, Emy, @Const(Hz), ψ, @Const(bP), @Const(aP), pml,
+                                 @Const(ax), @Const(bx), hasb, nx, px,
+                                 @Const(einf), @Const(w), @Const(nn), @Const(ebg), @Const(nh), @Const(cn), np, einfm, dt,
+                                 tn, pol, incdir, x0, h, t0, tw, f0, amp)
+    i, j, k = @index(Global, NTuple)
+    T = eltype(Ey)
+    @inbounds begin
+        d = ax[i] * (Hz[i, j, k] - MetaFD.gx(Hz, i - 1, j, k, nx, px))
+        if hasb
+            d += bx[i] * (MetaFD.gx(Hz, i + 1, j, k, nx, px) - MetaFD.gx(Hz, i - 2, j, k, nx, px))
+        end
+        eb = ebg[k]
+        einc = _te_einc_val(pol, w, einf, eb, incdir, i, j, k, 0.0, 0.5, h, tn, dt, nh, x0, t0, tw, f0, amp)
+        _te_e_cell!(Ey, Dy, Py, Jy, Qy, Ky, Epy, Emy, d, ψ, bP, aP, pml, 1, -one(T),
+                    einf, w, nn, eb, cn, np, T(einfm), dt, einc, i, j, k)
+    end
+end
+
 function te_dx!(st::FDTD2DTE{T}, out, f, op, fwd::Bool) where {T}
     o = fwd ? (1, 0, 2, -1) : (0, -1, 1, -2)
-    MetaFD.deriv_x!(st.backend)(out, f, op.a, op.b, st.nx, st.periodic_x, o...; ndrange = size(f))
-    op.tri && MetaFD.tri_x!(st.backend)(out, op.lower, op.cprime, op.invden, op.z, st.nx, op.cyc, T(op.vn), T(op.den);
-                                        ndrange = (st.ny, st.nb))
+    if op.tri
+        MetaFD.dx_line!(st.backend)(out, f, op.a, op.b, op.hasb, op.lower, op.cprime, op.invden, op.z,
+                                    st.nx, st.periodic_x, op.cyc, T(op.vn), T(op.den), o...; ndrange = (st.ny, st.nb))
+    else
+        MetaFD.deriv_x!(st.backend)(out, f, op.a, op.b, op.hasb, st.nx, st.periodic_x, o...; ndrange = size(f))
+    end
     out
 end
 function te_dy!(st::FDTD2DTE{T}, out, f, op, fwd::Bool) where {T}
     o = fwd ? (1, 0, 2, -1) : (0, -1, 1, -2)
-    MetaFD.deriv_y!(st.backend)(out, f, op.a, op.b, st.ny, false, o...; ndrange = size(f))
-    op.tri && MetaFD.tri_y!(st.backend)(out, op.lower, op.cprime, op.invden, op.z, st.ny, op.cyc, T(op.vn), T(op.den);
-                                        ndrange = (st.nx, st.nb))
+    if op.tri
+        MetaFD.dy_line!(st.backend)(out, f, op.a, op.b, op.hasb, op.lower, op.cprime, op.invden, op.z,
+                                    st.ny, false, op.cyc, T(op.vn), T(op.den), o...; ndrange = (st.nx, st.nb))
+    else
+        MetaFD.deriv_y!(st.backend)(out, f, op.a, op.b, op.hasb, st.ny, false, o...; ndrange = size(f))
+    end
     out
 end
 
 function te_update_H!(st::FDTD2DTE{T}) where {T}
-    te_dx!(st, st.wA, st.Ey, st.xf, true)      # dEy/dx at Hz
-    te_dy!(st, st.wB, st.Ex, st.yf, true)      # dEx/dy at Hz
-    te_upd_H!(st.backend)(st.Hz, st.wA, st.wB, st.ψHzx, st.ψHzy, st.bxH, st.axH, st.byH, st.ayH, T(st.dt),
-                          st.pmlx, st.pmly; ndrange = size(st.Hz))
+    if !st.xf.tri && !st.yf.tri
+        te_upd_H_expl!(st.backend)(st.Hz, st.Ey, st.Ex, st.ψHzx, st.ψHzy, st.bxH, st.axH, st.byH, st.ayH,
+                                   st.xf.a, st.xf.b, st.yf.a, st.yf.b, st.xf.hasb, st.nx, st.ny, st.periodic_x,
+                                   T(st.dt), st.pmlx, st.pmly; ndrange = size(st.Hz))
+        return st
+    end
+    te_dx!(st, st.wA, st.Ey, st.xf, true); te_dy!(st, st.wB, st.Ex, st.yf, true)
+    te_upd_H!(st.backend)(st.Hz, st.wA, st.wB, st.ψHzx, st.ψHzy, st.bxH, st.axH, st.byH, st.ayH,
+                          T(st.dt), st.pmlx, st.pmly; ndrange = size(st.Hz))
+    st
 end
 function te_update_E!(st::FDTD2DTE{T}) where {T}
-    te_dy!(st, st.wA, st.Hz, st.yb, false)     # dHz/dy at Ex
-    te_upd_E!(st.backend)(st.Ex, st.Dx, st.Px, st.Jx, st.Qx, st.Kx, st.Epx, st.Emx, st.wA, st.ψEx, st.byE, st.ayE,
-                          st.pmly, 2, T(1), st.einfx, st.wx, st.nnx, st.ebg, st.nh, st.cn, st.np, st.einfm, T(st.dt),
+    if !st.yb.tri && !st.xb.tri
+        te_upd_Ex_expl!(st.backend)(st.Ex, st.Dx, st.Px, st.Jx, st.Qx, st.Kx, st.Epx, st.Emx, st.Hz,
+                                    st.ψEx, st.byE, st.ayE, st.pmly, st.yb.a, st.yb.b, st.yb.hasb, st.ny,
+                                    st.einfx, st.wx, st.nnx, st.ebg, st.nh, st.cn, st.np, st.einfm, T(st.dt),
+                                    st.t, st.incdir == 2, st.incdir, st.x0, Float64(st.h), st.t0, st.tw, st.f0, st.amp;
+                                    ndrange = size(st.Ex))
+        te_upd_Ey_expl!(st.backend)(st.Ey, st.Dy, st.Py, st.Jy, st.Qy, st.Ky, st.Epy, st.Emy, st.Hz,
+                                    st.ψEy, st.bxE, st.axE, st.pmlx, st.xb.a, st.xb.b, st.xb.hasb, st.nx, st.periodic_x,
+                                    st.einfy, st.wy, st.nny, st.ebg, st.nh, st.cn, st.np, st.einfm, T(st.dt),
+                                    st.t, st.incdir == 1, st.incdir, st.x0, Float64(st.h), st.t0, st.tw, st.f0, st.amp;
+                                    ndrange = size(st.Ey))
+        return st
+    end
+    te_dy!(st, st.wA, st.Hz, st.yb, false); te_dx!(st, st.wB, st.Hz, st.xb, false)
+    te_upd_E!(st.backend)(st.Ex, st.Dx, st.Px, st.Jx, st.Qx, st.Kx, st.Epx, st.Emx, st.wA,
+                          st.ψEx, st.byE, st.ayE, st.pmly, 2, one(T),
+                          st.einfx, st.wx, st.nnx, st.ebg, st.nh, st.cn, st.np, st.einfm, T(st.dt),
                           st.t, st.incdir == 2, st.incdir, st.x0, Float64(st.h), 0.5, 0.0, st.t0, st.tw, st.f0, st.amp;
                           ndrange = size(st.Ex))
-    te_dx!(st, st.wB, st.Hz, st.xb, false)     # dHz/dx at Ey
-    te_upd_E!(st.backend)(st.Ey, st.Dy, st.Py, st.Jy, st.Qy, st.Ky, st.Epy, st.Emy, st.wB, st.ψEy, st.bxE, st.axE,
-                          st.pmlx, 1, T(-1), st.einfy, st.wy, st.nny, st.ebg, st.nh, st.cn, st.np, st.einfm, T(st.dt),
+    te_upd_E!(st.backend)(st.Ey, st.Dy, st.Py, st.Jy, st.Qy, st.Ky, st.Epy, st.Emy, st.wB,
+                          st.ψEy, st.bxE, st.axE, st.pmlx, 1, -one(T),
+                          st.einfy, st.wy, st.nny, st.ebg, st.nh, st.cn, st.np, st.einfm, T(st.dt),
                           st.t, st.incdir == 1, st.incdir, st.x0, Float64(st.h), 0.0, 0.5, st.t0, st.tw, st.f0, st.amp;
                           ndrange = size(st.Ey))
+    st
 end
 "One leapfrog step: H^{n+1/2}, then D^{n+1} and the constitutive (ADE) solve for E^{n+1}."
 function te_step!(st::FDTD2DTE)
@@ -321,12 +413,56 @@ function FluxBox(st::FDTD2DTE{T}, iL, iR, jB, jT, ω::AbstractVector; stride = 1
             Z(), Z(), Z(), Z(), todev(be, Float64, collect(Float64, ω)), collect(Float64, ω), stride)
 end
 function dft_H!(fb::FluxBox, st::FDTD2DTE, t)
+    wgt = fb.stride * Float64(st.dt)
+    if st.backend isa CPU
+        Hz = st.Hz; gH = fb.gH; ReH = fb.ReH; ImH = fb.ImH
+        iL, iR, jB, jT = fb.iL, fb.iR, fb.jB, fb.jT
+        My = jT - jB; Mx = iR - iL; M = fb.M; ω = fb.ωh; nf = length(ω)
+        @inbounds for k in 1:st.nb
+            for m in 1:My; j = jB + m - 1; gH[m, k] = (Hz[iR - 1, j, k] + Hz[iR, j, k]) / 2; end
+            for m in 1:My; j = jB + m - 1; gH[My + m, k] = (Hz[iL - 1, j, k] + Hz[iL, j, k]) / 2; end
+            for m in 1:Mx; i = iL + m - 1; gH[2My + m, k] = (Hz[i, jT - 1, k] + Hz[i, jT, k]) / 2; end
+            for m in 1:Mx; i = iL + m - 1; gH[2My + Mx + m, k] = (Hz[i, jB - 1, k] + Hz[i, jB, k]) / 2; end
+        end
+        @inbounds for f in 1:nf
+            ph = ω[f] * t; c = cos(ph) * wgt; s = sin(ph) * wgt
+            for k in 1:st.nb
+                @simd for m in 1:M
+                    v = Float64(gH[m, k])
+                    ReH[m, f, k] += v * c; ImH[m, f, k] += v * s
+                end
+            end
+        end
+        return nothing
+    end
     te_gather_H!(st.backend)(fb.gH, st.Hz, fb.iL, fb.iR, fb.jB, fb.jT; ndrange = (fb.M, st.nb))
-    te_dft!(st.backend)(fb.ReH, fb.ImH, fb.gH, fb.ω, t, fb.stride * Float64(st.dt); ndrange = size(fb.ReH))
+    te_dft!(st.backend)(fb.ReH, fb.ImH, fb.gH, fb.ω, t, wgt; ndrange = size(fb.ReH))
 end
 function dft_E!(fb::FluxBox, st::FDTD2DTE, t)
+    wgt = fb.stride * Float64(st.dt)
+    if st.backend isa CPU
+        Ex = st.Ex; Ey = st.Ey; gE = fb.gE; ReE = fb.ReE; ImE = fb.ImE
+        iL, iR, jB, jT = fb.iL, fb.iR, fb.jB, fb.jT
+        My = jT - jB; Mx = iR - iL; M = fb.M; ω = fb.ωh; nf = length(ω)
+        @inbounds for k in 1:st.nb
+            for m in 1:My; gE[m, k] = Ey[iR, jB + m - 1, k]; end
+            for m in 1:My; gE[My + m, k] = Ey[iL, jB + m - 1, k]; end
+            for m in 1:Mx; gE[2My + m, k] = Ex[iL + m - 1, jT, k]; end
+            for m in 1:Mx; gE[2My + Mx + m, k] = Ex[iL + m - 1, jB, k]; end
+        end
+        @inbounds for f in 1:nf
+            ph = ω[f] * t; c = cos(ph) * wgt; s = sin(ph) * wgt
+            for k in 1:st.nb
+                @simd for m in 1:M
+                    v = Float64(gE[m, k])
+                    ReE[m, f, k] += v * c; ImE[m, f, k] += v * s
+                end
+            end
+        end
+        return nothing
+    end
     te_gather_E!(st.backend)(fb.gE, st.Ex, st.Ey, fb.iL, fb.iR, fb.jB, fb.jT; ndrange = (fb.M, st.nb))
-    te_dft!(st.backend)(fb.ReE, fb.ImE, fb.gE, fb.ω, t, fb.stride * Float64(st.dt); ndrange = size(fb.ReE))
+    te_dft!(st.backend)(fb.ReE, fb.ImE, fb.gE, fb.ω, t, wgt; ndrange = size(fb.ReE))
 end
 
 "Continuous FT  G(w) = int g(t) e^{i w t} dt of the incident waveform (fine trapezoid, exact to round-off)."

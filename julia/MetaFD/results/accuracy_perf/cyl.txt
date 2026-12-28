@@ -1,0 +1,18 @@
+======================================================================
+SECTION: cyl   (CPU, 16 threads)
+======================================================================
+4A. 2D Infinite Dielectric Cylinder (TEz, n=2.5, a=0.20 um) — Staircase vs Volume vs Kottke:
+    h=0.0280 (a/h= 7.1) | L2 rel err: stair  5.98% | vol  6.18% | Kottke  5.55% | max|Qa|/Qs: stair 0.69% Kottke 0.70%
+    h=0.0200 (a/h=10.0) | L2 rel err: stair  8.09% | vol  4.23% | Kottke  4.17% | max|Qa|/Qs: stair 0.33% Kottke 0.33%
+    h=0.0140 (a/h=14.3) | L2 rel err: stair  0.94% | vol  3.34% | Kottke  2.65% | max|Qa|/Qs: stair 0.18% Kottke 0.18%
+    h=0.0100 (a/h=20.0) | L2 rel err: stair  2.78% | vol  2.16% | Kottke  1.95% | max|Qa|/Qs: stair 0.09% Kottke 0.09%
+    Dielectric cyl slopes: stair=1.31, volume=0.98, Kottke=1.04
+
+4B. 2D Plasmonic Au Nanorod in water (TEz, Drude+2CP, a=25 nm, nh=1.33) — Catastrophe & Mitigation:
+    Exact Mie LSP peak: λ_peak = 498.77 nm, Q_ext,peak = 1.7215
+    h=0.0040 (a/h= 6.2) | L2 err: stair   2.1% (λp=499.3nm) | vol  25.7% (λp=502.3nm!) | Kottke 2.53% (λp=500.5nm)
+    h=0.0025 (a/h=10.0) | L2 err: stair  11.8% (λp=503.2nm) | vol  13.9% (λp=503.8nm!) | Kottke 5.50% (λp=498.9nm)
+    h=0.0016 (a/h=15.6) | L2 err: stair   2.9% (λp=500.0nm) | vol  14.0% (λp=503.2nm!) | Kottke 1.53% (λp=499.2nm)
+    Saved cylinder_mie.png
+[cyl completed in 47.55 s]
+

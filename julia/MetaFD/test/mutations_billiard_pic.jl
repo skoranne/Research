@@ -35,7 +35,7 @@ for (n, a, b) in (("phases of the readings count as secret", "[r(im .* o(k, 0) .
                   ("silicon edge moves the wrong way", "0.27e-3 * (T - 25) - 940", "-0.27e-3 * (T - 25) - 940"),
                   ("confinement without the field in the well", "u[i]^2 / n3^2 * N * tw", "u[i]^2 / n3 * N * tw"),
                   ("transfer matrix without the input spectrum", "H[:, f] ./= X", "H[:, f] ./= abs(X)"),
-                  ("further loss of the cavity on the field instead of the power", "exp(-loss * τ / 2)", "exp(-loss * τ)"),
+                  ("further loss of the cavity on the field instead of the power", "w * exp(-loss * τ / 2) .* o[nf+1:end]", "w * exp(-loss * τ) .* o[nf+1:end]"),
                   ("copies keep the disc", "r + s * randn(rng)))", "r))"))
     push!(MUTATIONS, ("billiard chip: " * n, "src/billiard_pic.jl", a, b, ["billiard_pic.jl"]))
 end

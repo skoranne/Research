@@ -25,3 +25,9 @@ julia/MetaFD/results/billiard/cache_*.jld2
 
 # layout of the billiard chip (0.4 MB); regenerate with billiard_pic/gen_billiard.py
 billiard_pic/out/
+
+# Local third-party EM solver binaries, conda/venv environments, and cloned upstream repos (reproducible via em_solvers/README.md)
+em_solvers/.venv/
+em_solvers/envs/
+em_solvers/repos/
+em_solvers/bin/

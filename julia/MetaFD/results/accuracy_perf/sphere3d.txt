@@ -1,0 +1,27 @@
+======================================================================
+SECTION: sphere3d   (CPU, 16 threads)
+======================================================================
+5. Full-Vector 3D Dielectric Sphere (a=0.25 um, n=2.0) — FDTD3D vs Exact Bohren-Huffman 3D Mie:
+    --- h = 0.050 um (N = 36^3, a/h = 5.00) ---
+      staircase_node  | L2 rel err = 10.32% | max|Qabs|/Qsca =  2.98% | ringdown res = 5.87e-03
+      staircase       | L2 rel err = 13.09% | max|Qabs|/Qsca =  3.22% | ringdown res = 8.63e-03
+      volume          | L2 rel err =  7.48% | max|Qabs|/Qsca =  3.16% | ringdown res = 8.59e-03
+      kottke          | L2 rel err =  5.21% | max|Qabs|/Qsca =  2.93% | ringdown res = 7.83e-03
+    --- h = 0.038 um (N = 42^3, a/h = 6.58) ---
+      staircase_node  | L2 rel err =  2.61% | max|Qabs|/Qsca =  1.60% | ringdown res = 3.31e-03
+      staircase       | L2 rel err =  2.21% | max|Qabs|/Qsca =  2.00% | ringdown res = 9.34e-03
+      volume          | L2 rel err =  4.40% | max|Qabs|/Qsca =  1.73% | ringdown res = 2.91e-03
+      kottke          | L2 rel err =  2.26% | max|Qabs|/Qsca =  1.94% | ringdown res = 9.14e-03
+    --- h = 0.028 um (N = 51^3, a/h = 8.93) ---
+      staircase_node  | L2 rel err =  2.03% | max|Qabs|/Qsca =  1.33% | ringdown res = 5.36e-03
+      staircase       | L2 rel err =  1.33% | max|Qabs|/Qsca =  1.42% | ringdown res = 8.94e-03
+      volume          | L2 rel err =  2.91% | max|Qabs|/Qsca =  1.22% | ringdown res = 7.94e-03
+      kottke          | L2 rel err =  1.21% | max|Qabs|/Qsca =  1.36% | ringdown res = 7.34e-03
+    3D Mie sphere convergence slopes:
+      staircase_node  slope = 2.77 (err at h=0.028: 2.03%)
+      staircase       slope = 3.90 (err at h=0.028: 1.33%)
+      volume          slope = 1.62 (err at h=0.028: 2.91%)
+      kottke          slope = 2.51 (err at h=0.028: 1.21%)
+    Saved sphere3d_mie.png
+[sphere3d completed in 15.90 s]
+

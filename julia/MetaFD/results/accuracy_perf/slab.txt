@@ -1,0 +1,28 @@
+======================================================================
+SECTION: slab   (CPU, 16 threads)
+======================================================================
+3A. Non-grid-aligned Si dielectric slab (n=3.5, d=0.273 um) — interface snapping vs subcell averaging:
+    h=0.0250 | snap: yee2 4.528e-02 c4 2.858e-02 | subcell: yee2 4.386e-02 c4 2.360e-02 | |1-R-T| 6.21e-07
+    h=0.0170 | snap: yee2 5.542e-03 c4 1.393e-02 | subcell: yee2 1.853e-02 c4 9.379e-03 | |1-R-T| 5.14e-07
+    h=0.0120 | snap: yee2 4.153e-02 c4 3.772e-02 | subcell: yee2 7.826e-03 c4 3.291e-03 | |1-R-T| 6.75e-07
+    h=0.0085 | snap: yee2 1.019e-02 c4 1.212e-02 | subcell: yee2 3.450e-03 c4 1.165e-03 | |1-R-T| 3.89e-07
+    h=0.0060 | snap: yee2 3.801e-02 c4 3.706e-02 | subcell: yee2 1.895e-03 c4 7.563e-04 | |1-R-T| 3.89e-07
+    Slopes: snap yee2=-0.05 c4=-0.10 | subcell yee2=2.25 c4=2.53 (subcell gain at h=0.006: 49.0x!)
+
+3B. Dispersive LiNbO3 (3-pole Sellmeier Lorentz, linear, d=0.85 um) — CN-ADE dispersion & dt mitigation:
+    LiNbO3 h=0.0250 | S=0.50 max|dR|=1.531e-02 | S=0.25 max|dR|=1.449e-02 | |1-R-T|=9.59e-06
+    LiNbO3 h=0.0160 | S=0.50 max|dR|=1.181e-03 | S=0.25 max|dR|=9.540e-04 | |1-R-T|=9.14e-06
+    LiNbO3 h=0.0100 | S=0.50 max|dR|=2.530e-03 | S=0.25 max|dR|=2.397e-03 | |1-R-T|=9.76e-06
+
+3C. Drude Metal Film (Au Drude+2CP, d=0.043 um) — skin-depth & subcell accuracy:
+    Au film h=0.0080 | snap max|dR|=3.579e-02 max|dT|=3.242e-02 | subcell max|dR|=1.676e-03 max|dT|=8.249e-04 max|dA|=2.501e-03
+    Au film h=0.0040 | snap max|dR|=7.779e-03 max|dT|=7.026e-03 | subcell max|dR|=4.436e-04 max|dT|=3.363e-04 max|dA|=7.755e-04
+    Au film h=0.0020 | snap max|dR|=7.770e-03 max|dT|=7.211e-03 | subcell max|dR|=1.019e-04 max|dT|=2.200e-05 max|dA|=1.239e-04
+
+3D. Lossy Debye Slab (eps_inf=2.0, de=4.0, tau=0.12, d=0.373 um):
+    Debye   h=0.02500 | snap max|dR|=5.181e-03 | subcell max|dR|=8.613e-03 max|dT|=1.341e-03 max|dA|=8.343e-03
+    Debye   h=0.01250 | snap max|dR|=3.578e-03 | subcell max|dR|=2.220e-03 max|dT|=3.309e-04 max|dA|=2.136e-03
+    Debye   h=0.00625 | snap max|dR|=3.348e-03 | subcell max|dR|=5.648e-04 max|dT|=6.336e-05 max|dA|=5.471e-04
+    Saved slab_materials.png
+[slab completed in 26.39 s]
+
