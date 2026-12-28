@@ -21,7 +21,8 @@ spark and the x86 node are shared with other people and jobs. Log in with an ssh
 | Julia (juliaup) | 1.13.5 | 1.13.4, and 1.10.14 for Khronos.jl | everything |
 | Python 3 with gdstk 1.0, numpy, matplotlib | 3.9 | not usable: no gdstk, and matplotlib fails with the installed NumPy 2.4 | `billiard_pic/`, `epic_ocs/` |
 | KLayout | 0.28.5 | 0.28.16 | design rules, `epic_ocs/` |
-| Icarus Verilog, Yosys | 11.0, 0.35 | not needed | `98_billiard_pic.jl rtl` |
+| Icarus Verilog, Yosys | 11.0, 0.35 | not needed | `98_billiard_pic.jl rtl`, `test/t_billiard_asic.jl` (skipped without them) |
+| C compiler (`cc`) | Apple clang | gcc | driver in `billiard_pic/asic`, `test/t_billiard_asic.jl` |
 | TeX Live | 2022 | not needed | papers |
 | gnuplot | 5.4 | installed | old figures in `Simulation/` |
 | GitHub CLI `gh` | 2.105 | not needed | pull requests |
@@ -84,6 +85,9 @@ julia -t auto --project=. scripts/98_billiard_pic.jl budget corners
 # device key: 80 cavities, 2 to 5 min each with 2 threads (results are in git); run several ranges side by side
 julia -t 2 --project=. scripts/98_billiard_pic.jl copies s0 1 1          # also s5, s10, s20 1 16; shape 1 13; rough2 1 12; rough4 1 6
 julia -t auto --project=. scripts/98_billiard_pic.jl sense key
+julia -t 3 --project=. scripts/98_billiard_pic.jl lockruns 1             # also 0 to 8, about 20 min each, results in git
+julia -t auto --project=. scripts/98_billiard_pic.jl lock
+julia ../../billiard_pic/asic/gen_regs.jl                                # after a change of asic/regs.toml
 for s in 96_billiard 97_billiard_wave 98_billiard_pic; do julia --project=. scripts/$s.jl tex; done
 ```
 
