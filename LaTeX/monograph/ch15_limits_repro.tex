@@ -12,6 +12,44 @@ Rigorous verification requires stating clearly what has been proved and what rem
 \item \textbf{Phase-1A (2-photon) vs.\ Phase-1B (4-photon) vs.\ Split-T fault tolerance:} The \$19,350 Phase-1A room-temperature $810$\,nm Si-SPAD system ($65.5\,\%$ link loss, CW VHG pump) is a 2-photon single-pair demonstrator; independent-source 4-photon interference requires the +\$95k Phase-1B sub-ps mode-locked pump upgrade. Fault-tolerant QEC requires moving to $1310$\,nm with remote $2$\,K PNR-SNSPDs and closing the gap between demonstrated $23.45\,\%$ end-to-end loss and aspirational $<10.4\,\%$ (Shor-$(2,2)$ FBQC) / $<2.5\,\%$ (guarded-leaf) budgets.
 \end{enumerate}
 
+\section{Qubit Counts and Error Targets for a Factoring Demonstrator}\label{sec:factoring-targets}
+All counts below are simulated; nothing has been fabricated. A \emph{site} is one photonic lane of a chiplet.
+
+\begin{table}[h]\centering\small
+\caption{Physical and logical qubits of PRAMATRA configurations. At today's simulated errors (visibility $V=0.995$, loss 6.5--12\,\% per photon) every configuration holds \textbf{zero} logical qubits: the unseen sign error is about $25\times$ above threshold.}\label{tab:qubit-counts}
+\begin{tabular}{@{}lll@{}}\toprule
+Configuration & Physical qubits & Logical qubits (at target errors)\\\midrule
+One $4\times4$ chip & 16 sites, 24 links & 1 (Steane, $d=3$), in principle\\
+Studio demo, $4\times(4\times4)$ & 64 sites & 0 (demonstration only)\\
+256-qubit verification & 241--288 sites, 16--18 chips & 1 (surface $d=11$) or 12 (BB $[[144,12,12]]$)\\
+PG(2,9) scale-out & 1456 sites, 91 chiplets & 60 at $d=12$\\
+PG(3,16) scale-out & 69\,904 sites, 4369 chiplets & 2904 at $d=12$\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{No NISQ factoring advantage.} Without error correction a circuit succeeds only if (gate error)$\times$(gate count)$\lesssim1$. Shor's algorithm on an $n$-bit modulus needs $\approx2n$--$3n$ logical qubits and $\sim n^3$ gates. The approximate QFT lowers the QFT cost from $n^2$ to $\sim n\log n$ gates, but modular exponentiation ($\sim n^3$) dominates, so AQFT does not change the scaling. RSA-16 needs 51 logical qubits and $\approx1.2\times10^3$ operations (\texttt{results/pramatra/shor\_pg\_flow\_asic.txt}), i.e.\ a gate error $\approx10^{-4}$ without error correction, yet it is trivial classically. The classical factoring record is RSA-250 (829 bits)~\cite{boudot2020}, so an advantage starts near $n\ge1024$: $10^9$--$10^{10}$ Toffoli gates and a logical error per operation near $10^{-12}$. Only fault-tolerant operation reaches that.
+
+\begin{table}[h]\centering\small
+\caption{Fault-tolerant Shor on PRAMATRA from the project's feasibility study (bicycle QLDPC, assumed threshold $p_{\rm th}=0.0062$; \texttt{results/pramatra/shor\_pg\_flow\_asic.txt}). For comparison, RSA-2048 is estimated at under $10^6$ noisy qubits with $p=10^{-3}$ and about a week of run time~\cite{gidney2025}.}\label{tab:shor-ft}
+\begin{tabular}{@{}lllll@{}}\toprule
+Target & Logical qubits & Physical error & Sites & Verdict\\\midrule
+RSA-256 & 775 & $2.5\times10^{-3}$ & $\approx4.1\times10^5$ & feasible on paper\\
+RSA-512 (classically broken 1999) & 1548 & $10^{-3}$ & $\approx6.1\times10^5$ & feasible on paper, no advantage\\
+any size & -- & $5.5\times10^{-3}$ (pessimistic) & -- & impractical ($d>140$)\\
+any size & -- & $1.1\times10^{-2}$ (raw today) & -- & infeasible (above threshold)\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Error targets for a fault-tolerant factoring machine, against today's simulated values.}\label{tab:error-targets}
+\begin{tabular}{@{}lll@{}}\toprule
+Quantity & Today (simulated) & Needed\\\midrule
+Unseen sign error per merge & $2.5\times10^{-3}$--$7.8\times10^{-3}$ & $\lesssim2\times10^{-4}$ ($V\ge0.9996$, or flagging)\\
+Photon loss per link photon & 6.5--12\,\% & $\lesssim1$\,\%\\
+Effective two-qubit error & $\approx10^{-2}$ & $\le10^{-3}$, ideally $5\times10^{-4}$ ($d\approx25$)\\
+Seams between chips & direct fibre: 99.6\,\% QLDPC failure & heralded or distilled\\
+Decoder speed & CPU $\approx1600\times$ too slow & real time (7\,nm ASIC is only a model)\\\bottomrule
+\end{tabular}\end{table}
+The first honest milestone is one logical qubit below threshold: logical failure that falls as $d=3\to5\to7$ at the error rates actually measured, which the simulations show only at the target numbers, not at today's.
+
 \section{Complete End-to-End Pure-Julia Reproduction Guide}
 Every figure, table, binary GDSII tape-out, statistical $p$-value, website build, and unit/mutation check in this monograph reproduces deterministically in \textbf{100\,\% pure Julia} (plus KLayout batch DRC) from the repository root:
 
