@@ -217,8 +217,8 @@ function Machine(n, nc, t, rng, c, M, trace, z = Noise())
         zeros(Int, n), zeros(Int, n), zeros(Int, n), zeros(Int, c.links), zeros(Int, c.reads), zeros(Int, nc), zeros(Int, nc), 0, 0, 0, 0, 0, 1.0, 0.0, 0, Dict{Int,Int}(), zeros(Int, n), zeros(Int, n), 0, 0, z, 0, zeros(Int, n))
     for q in 1:n; restart!(m, q, 0); end; m
 end
-emit!(m, cyc, type; lane = 0, lane2 = 0, node = 0, node2 = 0, tile = 0, try_ = 0, phase = 0.0, result = 0) =
-    m.trace && (push!(m.ev, Event(cyc, phase, node, node2, m.steps, lane == 0 ? NONE : lane - 1, lane2 == 0 ? NONE : lane2 - 1, tile == 0 ? NONE : tile - 1, try_, dac16(drive(type, phase)), type, result)); nothing)
+emit!(m, cyc, type; lane = 0, lane2 = 0, node = 0, node2 = 0, tile = 0, try_ = 0, phase = 0.0, result = 0, dac = -1) =
+    m.trace && (push!(m.ev, Event(cyc, phase, node, node2, m.steps, lane == 0 ? NONE : lane - 1, lane2 == 0 ? NONE : lane2 - 1, tile == 0 ? NONE : tile - 1, try_, dac < 0 ? dac16(drive(type, phase)) : UInt16(dac), type, result)); nothing)
 
 const HAD = ComplexF64[1 1; 1 -1] / sqrt(2)
 "A lane that holds the known bit b and no photon: a new node is |0> + |1>, so an H is waiting."
@@ -269,7 +269,7 @@ function link!(m, q, r, na, nb, start, W)
         P(e) = sum(abs2(e[a, b]) * W[a, b] for a in 1:2, b in 1:2); n = length(m.t.links); C = split_ ? [side(i <= n ? m.t.links[i].X : m.t.links[i-n].Y) for i in 1:2n] : [side(l.E) for l in m.t.links]
         cum = cumsum(P.(C)); c = min(searchsortedfirst(cum, rand(m.rng) * cum[end]), length(cum)); i = mod1(c, n); l = m.t.links[i]; e = C[c] / sqrt(P(C[c]) / sum(W)); m.weight *= cum[end] / sum(W); W = W .* abs2.(e)
         emit!(m, t, LINK; lane = q, lane2 = r, node = na, node2 = nb, tile = j, try_ = k, phase = π / 2); t += m.c.detect
-        emit!(m, t, HERALD; lane = q, lane2 = r, node = na, node2 = nb, tile = j, try_ = k, result = (i - 1) + 128 * l.link)
+        emit!(m, t, HERALD; lane = q, lane2 = r, node = na, node2 = nb, tile = j, try_ = k, result = min(i - 1, 126) + 128 * l.link, dac = length(m.t.links) > 127 ? i : -1)
         E = E .* e; pa += l.pa; pb += l.pb; if l.link; k > m.c.spare && (m.short += 1); m.z.merge > 0 && (E = E .* signs(m)); return E, pa, pb, t, k; end
         t += m.c.route
     end
@@ -284,7 +284,7 @@ function leaves!(m, q, r, na, nb, start, W)
     turn = 0
     for (k, x) in enumerate(g.pairs)
         t, j = ts[k]; a, b = leaf(q, na, max(t - c.route, 0)), leaf(r, nb, max(t - c.route, 0)); two_ = (; lane = q, lane2 = r, node = a, node2 = b, tile = j, try_ = k)
-        emit!(m, t, LINK; two_..., phase = π / 2); emit!(m, t + c.detect, HERALD; two_..., result = x.kind === :lost ? 127 : (x.id - 1) + 128 * m.t.links[x.id].link)
+        emit!(m, t, LINK; two_..., phase = π / 2); emit!(m, t + c.detect, HERALD; two_..., result = x.kind === :lost ? 127 : min(x.id - 1, 126) + 128 * m.t.links[x.id].link, dac = (x.kind === :lost || length(m.t.links) <= 127) ? -1 : x.id)
         turned = x.kind in (:used, :broken); t0 = td + turn * c.detect; turned && (turn += 1)
         for (l, n, v, ph) in ((q, a, 1, x.id > 0 ? m.t.links[x.id].pa : 0.0), (r, b, 2, x.id > 0 ? m.t.links[x.id].pb : 0.0))
             if turned
@@ -399,14 +399,14 @@ function replay(ev::Vector{Event}, t::Tiles = ideal_tiles())
         a, b = Int(e.node), Int(e.node2)
         if e.type == BOND; up[a] = b
         elseif e.type == HERALD && haskey(up, a)
-            mate[a] = b; mate[b] = a; e.result == 127 ? (act[min(a, b)] = nothing) : (l = t.links[(e.result&0x7f)+1]; l.link == (e.result >= 128) || error("replay: wrong success flag"); act[min(a, b)] = a < b ? l.E / sqrt(l.p) : permutedims(l.E) / sqrt(l.p)); e.lane == e.lane2 && (ph[-up[a]] = up[b])
+            mate[a] = b; mate[b] = a; e.result == 127 ? (act[min(a, b)] = nothing) : (lid = e.dac > 0 ? Int(e.dac) : Int(e.result & 0x7f) + 1; l = t.links[lid]; l.link == (e.result >= 128) || error("replay: wrong success flag"); act[min(a, b)] = a < b ? l.E / sqrt(l.p) : permutedims(l.E) / sqrt(l.p)); e.lane == e.lane2 && (ph[-up[a]] = up[b])
         elseif e.type == CLICK && haskey(up, a); fin[a] = (phase = ph[a], par = Int(par[a]), click = Int(e.result)); leaf_done(a)
         elseif e.type == CLICKZ && haskey(up, a); par[a] == e.result || error("replay: photons of leaf $a disagree"); fin[a] = (phase = nothing, par = 0, click = Int(e.result)); leaf_done(a)
         elseif e.type == SPARE && haskey(up, a); par[a] = e.result
         elseif e.type == GONE
         elseif e.type == NODE; born[a] = e.cycle; frame[a] = get(frame, a, 0)
         elseif e.type == HERALD
-            wake(a); wake(b); l = t.links[(e.result&0x7f)+1]; l.link == (e.result >= 128) || error("replay: wrong success flag"); two!(s, at[a], at[b], l.E / sqrt(l.p)); e.lane == e.lane2 && (ph[-a] = b)
+            wake(a); wake(b); lid = e.dac > 0 ? Int(e.dac) : Int(e.result & 0x7f) + 1; l = t.links[lid]; l.link == (e.result >= 128) || error("replay: wrong success flag"); two!(s, at[a], at[b], l.E / sqrt(l.p)); e.lane == e.lane2 && (ph[-a] = b)
         elseif e.type == PHASE; ph[a] = e.phase
         elseif e.type == SPARE; par[a] = e.result; haskey(at, a) && haskey(ph, a) && e.result == 1 && two!(s, at[a], at[a], ComplexF64[1 1; 1 -1])
         elseif e.type == CLICK

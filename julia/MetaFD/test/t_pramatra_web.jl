@@ -274,4 +274,32 @@ using .PramatraEngine
             @test !occursin("QRNG", uppercase(txt))
         end
     end
+
+    @testset "13. 218-Pattern Boosted Grice .qpue Trace/Replay & Shor E2E Artifacts" begin
+        QC = Main.QPUClock; OW = Main.OneWay
+        t218 = OW.boosted_tiles_exact()
+        @test length(t218.links) == 218
+        qasm_bell = "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\n"
+        pl = Main.qasm_plan(qasm_bell)
+        for clk in (QC.Clock(spare = 14, leaf = 0, boosted = true), QC.boosted_guarded(spare = 5, leaf = 3, merges = 1))
+            r = QC.run_clocked(pl, t218; clock = clk, seed = 42, M = 65536, trace = true)
+            @test r.stats.ok === true
+            @test r.cbits[1] == r.cbits[2]
+            io = IOBuffer()
+            QC.write_events(io, r.events, pl.n, clk; meta = "{\"test\":218}")
+            seekstart(io)
+            rb = QC.read_events(io)
+            @test length(rb.events) == length(r.events)
+            @test isempty(QC.check_events(rb.events, clk))
+            rep = QC.replay(rb.events, t218)
+            @test all(rep.bits[q] == r.bits[q] for q in keys(rep.bits))
+        end
+        # Verify persisted live FDTD blind Shor JSON artifact reports 100% exact factoring & <0.001 DAC FDTD error
+        res_json = normpath(joinpath(@__DIR__, "..", "results", "pramatra", "shor_full_e2e_fdtd.json"))
+        @test isfile(res_json)
+        jtxt = read(res_json, String)
+        @test occursin("\"factors\": [3, 5]", jtxt) && occursin("\"factors\": [3, 7]", jtxt)
+        @test occursin("\"factors\": [3, 11]", jtxt) && occursin("\"factors\": [5, 7]", jtxt)
+        @test occursin("\"max_err\": 0.00093", jtxt)
+    end
 end

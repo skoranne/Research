@@ -183,3 +183,35 @@ Every compiled QPU Bitstream loaded by the host computer onto a fabricated PRAMA
 \item \textbf{\code{07\_READOUT\_ERROR\_CORRECTION} ($12{,}000$ cyc / $12\,\mu\mathrm{s}$):} Applies measured PNR confusion-matrix inverse $M_{\text{det}}^{-1}$, resolves final destructive logical boundary syndromes, applies zero-gate $\oslash$ bit-reversal, and runs classical FlowAlgebra post-processing (e.g., $\bot(\text{continued\_frac})$ factor recovery for Shor).
 \end{enumerate}
 \end{engineeringbox}
+
+% ==============================================================================
+\section{Unbroken End-to-End Blind Shor Factoring Verification (FlowAlgebra $\to$ GDSII $\to$ Live 4th-Order FDTD $\to$ \code{.qpue} $\to$ Prime Factors)}
+\label{sec:shor_blind_e2e}
+To verify the entire software-to-photons stack without any Smolin--Smith--Vargo prior-factor shortcut, \code{scripts/128\_shor\_full\_e2e\_flow\_asic\_fdtd.jl} executes a single unbroken pure-Julia pipeline from high-level Quantum FlowAlgebra through real binary GDSII readback, live 4th-order Compact FDTD Maxwell solves, cycle-accurate 40-byte \code{.qpue} 16-bit DAC microcode, optical PNR readout mitigation ($M_{\text{det}}^{-1}$), and continued-fraction prime factoring across four blind composites ($N = 15, 21, 33, 35$):
+
+\begin{enumerate}[nosep]
+\item \textbf{Blind Uncompiled Beauregard (2003) + Kitaev IPE + Cyclotomic $\mathcal{G}_t$:} Takes \emph{only} raw integers $(N,a)$ with $\gcd(a,N)=1$ and zero knowledge of the factors or order $r$. Using Draper-QFT modular adders with hoisted-$\CNOT$ doubly-controlled Fourier addition ($3L+2$ two-qubit gates) and semi-classical inverse AQFT feedback drawn directly from the cyclotomic dictionary $\mathcal{G}_t$, the entire circuit needs only $2m+3$ qubits ($m=\lceil\log_2 N\rceil$): $11$\,Q for $N=15$, $13$\,Q for $N=21$, and $15$\,Q for $N=33$ and $35$ --- every one fitting natively on a single $4\times 4$ PRAMATRA chiplet ($16$ sites). Crucially, $N=21$ ($a=2, r=6$), $N=33$ ($a=5, r=10$), and $N=35$ ($a=2, r=12$) all have \emph{non-power-of-$2$} orders so $a^{2^k}\bmod N$ never reaches $1$, precluding classical shortcutting.
+\item \textbf{Binary GDSII Readback \& Live 4th-Order Compact FDTD Maxwell Solves:} The backend CAD builder writes \code{pramatra\_reprog\_pg2\_q4\_x\_pg2\_q4.gds} ($53{,}918$\,B, $832$ polygons), independently read back via \code{GDSII.read\_gds} ($304$ waveguide polygons, $44$ coupler zones, $64$ bilayer crossings, $20$ heaters). Two live 4th-order Compact FDTD (\code{scheme=:compact4}, $h=50$\,nm) solves then drive the execution directly:
+  \begin{itemize}[nosep]
+  \item \emph{Coupler FDTD ($63.8$\,s, residual $4.34\times 10^{-5}$):} Stage-\code{02} Calibrated nominal coupler yields $\kappa = 0.49957$ ($218$-pattern Grice PTM error $1.335\times 10^{-6}$); Untrimmed Realistic $3\sigma$ ($\Delta w=-12$\,nm, $\text{LER}=2$\,nm, $+25^\circ\mathrm{C}$) yields $\kappa = 0.49376$ (Grice PTM error $2.856\times 10^{-4}$). Both feed exact $8\times 8$ $218$-pattern Grice bosonic fusion tiles (\code{boosted\_tiles\_exact}) with zero coherent averaging across distinct Fock click patterns.
+  \item \emph{Live 16-Bit DAC MZI/Read-Tile FDTD ($295.1$\,s):} Injecting four exact 16-bit DAC control words emitted by Shor's \code{.qpue} stream (\code{0x0000} $=0$, \code{0x2000} $=\pi/4$, \code{0x4000} $=\pi/2$, \code{0x8000} $=\pi$) directly into the MZI permittivity profile yields $T_{\text{cross}} = 0.99945, 0.85288, 0.49907, 0.00000$ ($T_{\text{bar}} = 0.00000, 0.14630, 0.49956, 0.99703$; $R\le 1.9\times 10^{-4}$, $-37$ to $-42$\,dB), matching exact Born probabilities $\cos^2(\phi/2)$ with $\max|T_{\text{FDTD}} - \cos^2(\phi/2)| = 0.00093$.
+  \end{itemize}
+\item \textbf{40-Byte \code{.qpue} Microcode Audit, Independent Replay \& Exact Factoring:} For all four blind composites, Shot~1 serializes every hardware event to disk (\code{write\_events}), reads it back (\code{read\_events}), checks every causality, settle-time, tile-conflict, and photon-conservation invariant (\code{check\_events} $= 0$ violations across $1{,}062{,}784$ total events; 218-pattern herald IDs stored backwards-compatibly in the unused \code{HERALD.dac} \code{UInt16} field), and executes independent event-only quantum \code{replay} with $100\,\%$ bit-exact match. Applying Stage~\code{07\_READOUT\_ERROR\_CORRECTION} ($0.8\,\%$ per-bit readout noise + $M_{\text{det}}^{-1}$ inversion) and $\bot(\text{continued\_frac})$ recovers all exact prime factors (Table~\ref{tab:shor_blind_e2e}).
+\end{enumerate}
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lccccrrrrcc}\toprule
+\textbf{Workload (Live FDTD Corner)} & $N$ ($a$) & \textbf{Qubits} & \textbf{Dict} & \textbf{Links} & \textbf{\code{.qpue} Events} & \textbf{Viol.} & \textbf{Replay} & \textbf{Kept} & \textbf{Period $r$} & \textbf{Factored} \\ \midrule
+Blind Beauregard (FDTD Cal. $\kappa=0.49957$) & $15$ ($7$) & 11 & $\mathcal{G}_3$ & 10{,}205 & 63{,}194 & 0 & Exact & 32/32 & $4$ ($78.1\,\%$) & $\mathbf{3\times 5}$ \\
+Blind Beauregard (FDTD Cal. $\kappa=0.49957$) & $21$ ($2$) & 13 & $\mathcal{G}_4$ & 32{,}244 & 199{,}930 & 0 & Exact & 32/32 & $6$ ($59.4\,\%$) & $\mathbf{3\times 7}$ \\
+Blind Beauregard (FDTD Cal. $\kappa=0.49957$) & $33$ ($5$) & 15 & $\mathcal{G}_5$ & 64{,}881 & 403{,}144 & 0 & Exact & 16/16 & $10$ ($68.8\,\%$) & $\mathbf{3\times 11}$ \\
+Blind Beauregard (FDTD Cal. $\kappa=0.49957$) & $35$ ($2$) & 15 & $\mathcal{G}_5$ & 63{,}877 & 396{,}516 & 0 & Exact & 16/16 & $12$ ($68.8\,\%$) & $\mathbf{5\times 7}$ \\
+\midrule
+Blind Beauregard (Untrimmed $3\sigma$, $\kappa=0.49376$) & $15$ ($7$) & 11 & $\mathcal{G}_3$ & 10{,}205 & --- & 0 & --- & 16/16 & $4$ & $\mathbf{3\times 5}$ \\
+Blind Beauregard (Untrimmed $3\sigma$, $\kappa=0.49376$) & $21$ ($2$) & 13 & $\mathcal{G}_4$ & 32{,}244 & --- & 0 & --- & 16/16 & $6$ & $\mathbf{3\times 7}$ \\
+\midrule
+FlowAlgebra Shor-15 ($3\sigma$ + $1\,\%$ loss, $V=0.995$) & $15$ ($7$) & 7 & $\mathcal{G}_3$ & Guarded & --- & 0 & --- & 255/400 & $4$ & $\mathbf{3\times 5}$ \\
+FlowAlgebra Shor-21 ($3\sigma$ + $1\,\%$ loss, $V=0.995$) & $21$ ($2$) & 6 & $\mathcal{G}_3$ & Guarded & --- & 0 & --- & 86/400 & $6$ & $\mathbf{3\times 7}$ \\
+\bottomrule\end{tabular}}
+\caption{Complete end-to-end live 4th-order Compact FDTD Shor factoring audit (\code{scripts/128\_shor\_full\_e2e\_flow\_asic\_fdtd.jl}, \code{results/pramatra/shor\_full\_e2e\_fdtd.json}). All four blind Beauregard circuits run with zero prior knowledge of factors or period on exact $218$-pattern live FDTD Grice tiles ($16$-bit DAC grid $M=65{,}536$) and Stage-\code{07} PNR REM. Note the honest physical boundary: untrimmed $3\sigma$ splitting ($\Delta\kappa=-0.0062$, $p_{\text{err}}=2.86\times 10^{-4}$) begins smearing peaks at $32{,}244$ links, confirming why Stage~\code{02\_CALIBRATION} closed-loop trimming is required at $65{,}000$-link unencoded depth and Stage~\code{03} Bicycle QLDPC is mandatory once $1\,\%$ physical photon loss is active on deep arithmetic circuits.}\label{tab:shor_blind_e2e}
+\end{table}

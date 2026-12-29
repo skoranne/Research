@@ -19,3 +19,7 @@ julia/MetaFD/results/forcefree/models/*_data.jld2
 epic_ocs/out/**/*.gds
 epic_ocs/out/**/*.oas
 epic_ocs/out/**/*.map
+
+# Large blind-Shor binary .qpue event traces (42 MB total; regenerate with scripts/128_shor_full_e2e_flow_asic_fdtd.jl)
+julia/MetaFD/results/pramatra/shor*_blind_e2e.qpue
+julia/MetaFD/results/pramatra/shor_full_e2e_dry.*

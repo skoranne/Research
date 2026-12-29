@@ -1,0 +1,301 @@
+{
+  "blind_uncompiled_shor_e2e": [
+    {
+      "N": 15,
+      "a": 7,
+      "blind_uncompiled": true,
+      "cycles_shot1": 37128,
+      "cyclotomic_dict": "G_3",
+      "factored_exact": true,
+      "factors": [3, 5],
+      "links_shot1": 10205,
+      "m_work": 4,
+      "n_qubits": 11,
+      "period_recovered": 4,
+      "qpue_bytes": 2527880,
+      "qpue_events": 63194,
+      "qpue_file": "shor15_blind_e2e.qpue",
+      "replay_exact_match": true,
+      "shots": 32,
+      "shots_kept": 32,
+      "t_bits": 3,
+      "timing_violations": 0,
+      "top_peaks": [
+        {
+          "count": 12,
+          "y": 6
+        },
+        {
+          "count": 7,
+          "y": 2
+        },
+        {
+          "count": 7,
+          "y": 0
+        },
+        {
+          "count": 6,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "N": 21,
+      "a": 2,
+      "blind_uncompiled": true,
+      "cycles_shot1": 121070,
+      "cyclotomic_dict": "G_4",
+      "factored_exact": true,
+      "factors": [3, 7],
+      "links_shot1": 32244,
+      "m_work": 5,
+      "n_qubits": 13,
+      "period_recovered": 6,
+      "qpue_bytes": 7997320,
+      "qpue_events": 199930,
+      "qpue_file": "shor21_blind_e2e.qpue",
+      "replay_exact_match": true,
+      "shots": 32,
+      "shots_kept": 32,
+      "t_bits": 4,
+      "timing_violations": 0,
+      "top_peaks": [
+        {
+          "count": 8,
+          "y": 8
+        },
+        {
+          "count": 4,
+          "y": 3
+        },
+        {
+          "count": 4,
+          "y": 5
+        },
+        {
+          "count": 4,
+          "y": 13
+        },
+        {
+          "count": 3,
+          "y": 0
+        },
+        {
+          "count": 3,
+          "y": 10
+        }
+      ]
+    },
+    {
+      "N": 33,
+      "a": 5,
+      "blind_uncompiled": true,
+      "cycles_shot1": 245798,
+      "cyclotomic_dict": "G_5",
+      "factored_exact": true,
+      "factors": [3, 11],
+      "links_shot1": 64881,
+      "m_work": 6,
+      "n_qubits": 15,
+      "period_recovered": 10,
+      "qpue_bytes": 16125880,
+      "qpue_events": 403144,
+      "qpue_file": "shor33_blind_e2e.qpue",
+      "replay_exact_match": true,
+      "shots": 16,
+      "shots_kept": 16,
+      "t_bits": 5,
+      "timing_violations": 0,
+      "top_peaks": [
+        {
+          "count": 4,
+          "y": 0
+        },
+        {
+          "count": 2,
+          "y": 13
+        },
+        {
+          "count": 1,
+          "y": 8
+        },
+        {
+          "count": 1,
+          "y": 7
+        },
+        {
+          "count": 1,
+          "y": 10
+        },
+        {
+          "count": 1,
+          "y": 17
+        }
+      ]
+    },
+    {
+      "N": 35,
+      "a": 2,
+      "blind_uncompiled": true,
+      "cycles_shot1": 242194,
+      "cyclotomic_dict": "G_5",
+      "factored_exact": true,
+      "factors": [5, 7],
+      "links_shot1": 63877,
+      "m_work": 6,
+      "n_qubits": 15,
+      "period_recovered": 12,
+      "qpue_bytes": 15860760,
+      "qpue_events": 396516,
+      "qpue_file": "shor35_blind_e2e.qpue",
+      "replay_exact_match": true,
+      "shots": 16,
+      "shots_kept": 16,
+      "t_bits": 5,
+      "timing_violations": 0,
+      "top_peaks": [
+        {
+          "count": 3,
+          "y": 27
+        },
+        {
+          "count": 2,
+          "y": 3
+        },
+        {
+          "count": 2,
+          "y": 29
+        },
+        {
+          "count": 1,
+          "y": 13
+        },
+        {
+          "count": 1,
+          "y": 8
+        },
+        {
+          "count": 1,
+          "y": 22
+        }
+      ]
+    }
+  ],
+  "blind_untrimmed_3sig_fdtd": [
+    {
+      "N": 15,
+      "a": 7,
+      "factored_exact": true,
+      "factors": [3, 5],
+      "kappa_3sig": 0.493759,
+      "kept": 16,
+      "period": 4,
+      "shots": 16
+    },
+    {
+      "N": 21,
+      "a": 2,
+      "factored_exact": true,
+      "factors": [3, 7],
+      "kappa_3sig": 0.493759,
+      "kept": 16,
+      "period": 6,
+      "shots": 16
+    }
+  ],
+  "gdsii_asic": {
+    "bilayer_crossings": 64,
+    "bytes": 53918,
+    "coupler_zones": 44,
+    "extracted_htr_len_um": 240.0,
+    "extracted_wg_width_um": 0.84,
+    "filename": "pramatra_reprog_pg2_q4_x_pg2_q4.gds",
+    "mask_sha256": "ccf5e6a71e8845af28a784ecb076fca9301491f77ca639539e95019a04e2b6de",
+    "polygons": 832,
+    "wg_polys": 304
+  },
+  "live_coupler_fdtd": [
+    {
+      "dkappa": -0.0004266416,
+      "grice_ptm_err": 1.334835e-6,
+      "kappa": 0.4995734,
+      "name": "GDSII-Nominal (dw=0, LER=0)",
+      "tot": 0.999179
+    },
+    {
+      "dkappa": -0.006241009,
+      "grice_ptm_err": 0.0002856052,
+      "kappa": 0.493759,
+      "name": "GDSII-Realistic-3sig (dw=-12nm, LER=2nm)",
+      "tot": 1.000705
+    }
+  ],
+  "live_dac_mzi_fdtd": {
+    "max_err": 0.00093,
+    "rows": [
+      {
+        "R": 8.84e-5,
+        "T_bar": 0.00000,
+        "T_cross": 0.99945,
+        "dac16": 0,
+        "err": 0.00055,
+        "exp_bar": 0.0,
+        "exp_cross": 1.0,
+        "phi_rad": 0.0
+      },
+      {
+        "R": 1.03e-4,
+        "T_bar": 0.14630,
+        "T_cross": 0.85288,
+        "dac16": 8192,
+        "err": 0.00067,
+        "exp_bar": 0.14645,
+        "exp_cross": 0.85355,
+        "phi_rad": 0.7853982
+      },
+      {
+        "R": 6.64e-5,
+        "T_bar": 0.49956,
+        "T_cross": 0.49907,
+        "dac16": 16384,
+        "err": 0.00093,
+        "exp_bar": 0.5,
+        "exp_cross": 0.5,
+        "phi_rad": 1.570796
+      },
+      {
+        "R": 1.90e-4,
+        "T_bar": 0.99703,
+        "T_cross": 0.00000,
+        "dac16": 32768,
+        "err": 0.00000,
+        "exp_bar": 1.0,
+        "exp_cross": 0.0,
+        "phi_rad": 3.141593
+      }
+    ],
+    "time_s": 295.1
+  },
+  "noisy_flowalgebra_shor": [
+    {
+      "N": 15,
+      "a": 7,
+      "factored_exact": true,
+      "factors": [3, 5],
+      "kept": 255,
+      "label": "Shor-15 FlowAlgebra (V=0.995, 1% loss)",
+      "period": 4,
+      "shots": 400
+    },
+    {
+      "N": 21,
+      "a": 2,
+      "factored_exact": true,
+      "factors": [3, 7],
+      "kept": 86,
+      "label": "Shor-21 FlowAlgebra (V=0.995, 1% loss)",
+      "period": 6,
+      "shots": 400
+    }
+  ]
+}
