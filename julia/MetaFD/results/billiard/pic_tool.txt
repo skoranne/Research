@@ -1,0 +1,71 @@
+# tool
+bk> get ID
+0x00 ID         0x424b3032
+     31:0  ID        ro   1112223794  ASCII BK02
+ok  [0.039 ms, 0.00 mJ since the start]
+bk> selftest
+ok  [0.334 ms, 0.00 mJ since the start]
+bk> enroll helper.bin
+208 bytes of helper data in helper.bin
+ok  [13.409 ms, 4.60 mJ since the start]
+bk> auth open door 7
+5c3bd875447813a02c1c0fa21885391591dfc3397ab05602f987b870eb5c8797
+ok  [13.728 ms, 4.60 mJ since the start]
+bk> power
+ok  [13.757 ms, 4.60 mJ since the start]
+bk> ambient 85
+ok  [13.757 ms, 4.60 mJ since the start]
+bk> ! auth open door 7
+no key  [13.866 ms, 4.60 mJ since the start]
+bk> lockdown
+ok  [13.884 ms, 4.60 mJ since the start]
+bk> keygen helper.bin
+ok  [41.886 ms, 8.93 mJ since the start]
+bk> get SCAN_MON
+0x12 SCAN_MON   0x01180008
+      4:0  BEST      ro            8  Setting chosen in the first cavity, HALF is the middle
+     31:16 MISFIT    ro          280  Largest misfit among the cavities
+ok  [41.896 ms, 8.93 mJ since the start]
+bk> trace on
+ok  [41.896 ms, 8.93 mJ since the start]
+bk> auth open door 7
+    MOSI 94 00 00 00 0b  write LEN
+    MOSI 16 00 00 00 00 00  MISO 00 00 00 00  read FIFO_STAT
+    MOSI 95 6e 65 70 6f  write FIFO
+    MOSI 95 6f 6f 64 20  write FIFO
+    MOSI 95 00 37 20 72  write FIFO
+    MOSI 16 00 00 00 00 00  MISO 00 00 00 0c  read FIFO_STAT
+    MOSI 84 ff ff ff ff  write ERR
+    MOSI 85 ff ff ff ff  write IRQ
+    MOSI 82 00 00 00 04  write CMD
+    MOSI 05 00 00 00 00 00  MISO 00 00 00 00  read IRQ
+    MOSI 03 00 00 00 00 00  MISO 00 00 00 11  read STATUS
+    ... 2 more frames while waiting
+    MOSI 04 00 00 00 00 00  MISO 00 00 00 00  read ERR
+    MOSI 16 00 00 00 00 00  MISO 00 20 00 00  read FIFO_STAT
+    MOSI 15 00 00 00 00 00  MISO 75 d8 3b 5c  read FIFO
+    MOSI 15 00 00 00 00 00  MISO a0 13 78 44  read FIFO
+    MOSI 15 00 00 00 00 00  MISO a2 0f 1c 2c  read FIFO
+    MOSI 15 00 00 00 00 00  MISO 15 39 85 18  read FIFO
+    MOSI 15 00 00 00 00 00  MISO 39 c3 df 91  read FIFO
+    MOSI 15 00 00 00 00 00  MISO 02 56 b0 7a  read FIFO
+    MOSI 15 00 00 00 00 00  MISO 70 b8 87 f9  read FIFO
+    MOSI 15 00 00 00 00 00  MISO 97 87 5c eb  read FIFO
+5c3bd875447813a02c1c0fa21885391591dfc3397ab05602f987b870eb5c8797
+ok  [42.215 ms, 8.93 mJ since the start]
+bk> trace off
+ok  [42.215 ms, 8.93 mJ since the start]
+bk> zeroize
+ok  [42.280 ms, 8.93 mJ since the start]
+bk> ! auth open door 7
+no key  [42.389 ms, 8.93 mJ since the start]
+bk> ambient 25
+ok  [42.389 ms, 8.93 mJ since the start]
+bk> chip B
+ok  [42.418 ms, 8.93 mJ since the start]
+bk> ! keygen helper.bin
+reading does not fit the helper data  [55.410 ms, 13.52 mJ since the start]
+bk> get ERR.MISFIT
+0x04 ERR        0x00000008
+      3:3  MISFIT    w1c           1  Best misfit above SCAN.MAX: wrong chip, helper data or temperature
+ok  [55.420 ms, 13.52 mJ since the start]

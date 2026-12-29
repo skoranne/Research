@@ -182,7 +182,7 @@
 #define BK_SCAN_MAX_MSK 0xffff0000u
 #define BK_SCAN_MAX_RST 0x7aeu
 
-/* Result of the last scan. Shows how well the chip fits, not the key */
+/* Result of KEYGEN, set back to 0 by the next command; shows how well the chip fits, not the key */
 #define BK_SCAN_MON 0x12u
 #define BK_SCAN_MON_BEST_POS 0u
 #define BK_SCAN_MON_BEST_MSK 0x0000001fu

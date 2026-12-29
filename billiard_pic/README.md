@@ -9,6 +9,16 @@ python3 check_layout.py out/quad --plant                                 # conne
 python3 draw_layout.py out/quad ../LaTeX/billiards_quad                  # picture for the paper; out/billiard ../LaTeX/billiards_layout for the close-up of a cavity
 ```
 
+Use the device: command line on the simulated chip (needs `iverilog` and `cc`), with every call and every register by name. `help` lists the commands.
+
+```sh
+julia billiard_pic/bk_sim.jl                                             # from the repository root; `quick` reads one cavity instead of four
+julia billiard_pic/bk_sim.jl billiard_pic/tool/session.txt               # commands from a file, some minutes
+julia billiard_pic/bk_sim.jl -build build && build/bk -spi /dev/spidev0.0 # the same tool on a Linux SPI port; compiled there, never used with a chip
+```
+
+In your own program: copy `asic/billiard_key.c`, `asic/billiard_key.h`, `asic/billiard_key_regs.h`, write the two callbacks of `bk_dev` (`tool/bk_spidev.c` is an example). Pins, commands, registers and frames: `LaTeX/billiard_key_datasheet.pdf`.
+
 The whole device, from C to light (needs `iverilog` and `cc`):
 
 ```sh
@@ -35,7 +45,8 @@ Needs `gdstk`, `numpy`, `matplotlib`, and KLayout for the rules (`KLAYOUT` = pat
 | `rtl/bk_params.vh`, `rtl/rom/` | tables, written by `98_billiard_pic.jl roms`; do not edit |
 | `sim/photonics.v`, `chip_sim.v`, `chip_A.txt`, `chip_B.txt` | photonic chip in real numbers (cavity fields from the wave solver; what is assumed is marked A) and the wrapper with two named pipes |
 | `sim/demo.c`, `pipe_spi.c` | example host program and its bus |
-| `asic/regs.toml` | register map, the only source; `julia asic/gen_regs.jl` writes `rtl/bk_regs.v`, `asic/billiard_key_regs.h` and the table of `LaTeX/billiard_key_datasheet.tex` |
+| `asic/regs.toml` | register map, the only source; `julia asic/gen_regs.jl` writes `rtl/bk_regs.v`, `asic/billiard_key_regs.h`, `asic/billiard_key_map.c` (names for tools) and the register tables of data sheet and paper |
 | `asic/billiard_key.h`, `.c` | programming interface in C99 for a host processor (C because firmware is written in it) |
+| `bk_sim.jl`, `tool/bk.c`, `tool/bk_spidev.c`, `tool/session.txt` | launcher of the simulated device, command line, Linux SPI port, example session |
 | `asic/model.jl` | model of the chip at SPI level with a simulated cavity; the C driver runs against it in `test/t_billiard_asic.jl` |
 | `rtl/billiard_channel.v`, `rtl/tb.v` | symbol decision and SP 800-90B health tests of one reading; checked by `98_billiard_pic.jl rtl` and `test/t_billiard_pic.jl` |

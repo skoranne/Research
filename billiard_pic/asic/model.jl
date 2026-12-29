@@ -4,9 +4,9 @@ using SHA, Random
 include(joinpath(@__DIR__, "gen_regs.jl"))
 mutable struct BKChip
     regs; val::Dict{Tuple{String, String}, UInt32}; fin::Vector{UInt8}; fout::Vector{UInt8}; key::Union{Nothing, Vector{UInt8}}
-    field; code::BKCode; miss::Float64; noise::Float64; rng; weak::Bool                        # miss: error of the coarse lock in GHz; noise: relative power; weak: failing random source
+    field; code::BKCode; miss::Float64; noise::Float64; rng; weak::Bool; dark::Bool            # miss: error of the coarse lock in GHz; noise: relative power; weak: failing random source; dark: heater calibration fails
 end
-function BKChip(field::Vector, code; miss = 0.0, noise = 0.0, rng = Random.default_rng()); R = check(regs()); BKChip(R, Dict((r["name"], f["name"]) => UInt32(f["reset"]) for r in R for f in r["fields"]), UInt8[], UInt8[], nothing, field, code, miss, noise, rng, false); end
+function BKChip(field::Vector, code; miss = 0.0, noise = 0.0, rng = Random.default_rng()); R = check(regs()); BKChip(R, Dict((r["name"], f["name"]) => UInt32(f["reset"]) for r in R for f in r["fields"]), UInt8[], UInt8[], nothing, field, code, miss, noise, rng, false, false); end
 bk_get(c, r, f) = c.val[(r, f)]
 bk_set!(c, r, f, v) = (c.val[(r, f)] = UInt32(v))
 bk_fail!(c, e) = (bk_set!(c, "ERR", e, 1); bk_set!(c, "IRQ", "ERR", 1))
@@ -25,6 +25,7 @@ bk_hash(n) = sha256([codeunits("billiard key 2"); reinterpret(UInt8, Int8.(n))])
 function bk_command!(c, op)
     empty!(c.fout); inp = copy(c.fin); empty!(c.fin); n = Int(bk_get(c, "LEN", "N")); nd = length(c.code.s)
     N = bk_cavities(c); head = [UInt8.(codeunits("BKH2")); UInt8[N, nd, 0, 0]]; pad = mod(-N * nd, 4)
+    op in (1, 2) && c.dark && !(op == 1 && bk_get(c, "LOCKDOWN", "ENROLL") == 1) && (c.key = nothing; return bk_fail!(c, "CAL"))
     if op == 1
         bk_get(c, "LOCKDOWN", "ENROLL") == 1 && return bk_fail!(c, "DENIED"); x = [round.(Int, 256 .* bk_place(c.code, bk_reading(c, k, -c.miss))) for k in 1:N]; m = [(y .+ 128) .>> 8 for y in x]; c.key = bk_hash(reduce(vcat, m)); pub = [head; reinterpret(UInt8, Int8.(reduce(vcat, x .- 256 .* m))); zeros(UInt8, pad)]
         append!(c.fout, pub, hmac_sha256(c.key, [codeunits("check"); pub]))

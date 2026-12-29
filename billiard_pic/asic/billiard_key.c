@@ -24,13 +24,28 @@ bk_result bk_read(bk_dev *d, uint8_t reg, uint32_t *v) {
     return BK_OK;
 }
 
+/* Bytes left by a transfer that broke off would be hashed together with the next input: drop them. Command 0 does not exist; the chip refuses it and empties its input. */
+static bk_result fifo_empty(bk_dev *d) {
+    uint32_t w;
+    TRY(bk_read(d, BK_FIFO_STAT, &w));
+    if (FIELD(w, BK_FIFO_STAT_IN) == 0) return BK_OK;
+    TRY(bk_write(d, BK_CMD, 0));
+    TRY(bk_write(d, BK_ERR, 0xffffffffu));
+    TRY(bk_write(d, BK_IRQ, 0xffffffffu));
+    TRY(bk_read(d, BK_FIFO_STAT, &w));
+    return FIELD(w, BK_FIFO_STAT_IN) == 0 ? BK_OK : BK_E_BUSY;
+}
+
 static bk_result fifo_put(bk_dev *d, const uint8_t *p, size_t n) {
+    uint32_t in;
+    TRY(fifo_empty(d));
     for (size_t i = 0; i < n; i += 4) {
         uint32_t w = 0;
         for (size_t k = 0; k < 4 && i + k < n; k++) w |= (uint32_t)p[i + k] << (8 * k);
         TRY(bk_write(d, BK_FIFO, w));
     }
-    return BK_OK;
+    TRY(bk_read(d, BK_FIFO_STAT, &in));
+    return FIELD(in, BK_FIFO_STAT_IN) == ((n + 3) & ~(size_t)3) ? BK_OK : BK_E_BUS;
 }
 
 static bk_result fifo_get(bk_dev *d, uint8_t *p, size_t n) {
@@ -54,7 +69,8 @@ static bk_result error_of(uint32_t e) {
     if (e & BK_ERR_MISFIT_MSK) return BK_E_MISFIT;
     if (e & BK_ERR_KEYCHECK_MSK) return BK_E_KEYCHECK;
     if (e & BK_ERR_HEALTH_MSK) return BK_E_HEALTH;
-    return BK_OK;
+    if (e & BK_ERR_CAL_MSK) return BK_E_CAL;
+    return e ? BK_E_BUS : BK_OK; /* bits this driver does not know */
 }
 
 bk_result bk_run(bk_dev *d, bk_op op) {
@@ -96,9 +112,12 @@ bk_result bk_enroll(bk_dev *d, uint8_t helper[BK_HELPER_MAX], size_t *n) {
 }
 
 bk_result bk_keygen(bk_dev *d, const uint8_t *helper, size_t n) {
+    uint32_t s;
     if (!helper || n == 0 || n > BK_HELPER_MAX || n % 4) return BK_E_ARG;
     TRY(fifo_put(d, helper, n));
-    return bk_run(d, BK_OP_KEYGEN);
+    TRY(bk_run(d, BK_OP_KEYGEN));
+    TRY(bk_read(d, BK_STATUS, &s));
+    return s & BK_STATUS_KEY_VALID_MSK ? BK_OK : BK_E_NOKEY;
 }
 
 static bk_result mac(bk_dev *d, bk_op op, const uint8_t *p, size_t n, uint8_t out[32]) {
@@ -136,6 +155,6 @@ bk_result bk_lockdown(bk_dev *d, int freeze_settings, int forbid_enroll) {
 
 const char *bk_text(bk_result r) {
     static const char *const t[] = {"ok", "bad argument", "bus error", "wrong chip identification", "timeout", "busy", "unknown command", "laser did not lock", "reading does not fit the helper data",
-        "key check failed", "random source failed its health test", "no key", "tamper alarm, key erased", "refused", "unexpected length"};
-    return (r <= 0 && r >= BK_E_LENGTH) ? t[-r] : "?";
+        "key check failed", "random source failed its health test", "no key", "tamper alarm, key erased", "refused", "unexpected length", "phase heater not calibrated or no light"};
+    return (r <= 0 && r >= BK_E_CAL) ? t[-r] : "?";
 }

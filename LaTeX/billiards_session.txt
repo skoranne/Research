@@ -1,0 +1,34 @@
+> enroll helper.bin
+208 bytes of helper data in helper.bin
+ok  [13.409 ms, 4.60 mJ]
+> auth open door 7
+5c3bd875447813a02c1c0fa21885391591dfc3397ab05602f987b870eb5c8797
+ok  [13.728 ms, 4.60 mJ]
+> power
+ok  [13.757 ms, 4.60 mJ]
+> ambient 85
+ok  [13.757 ms, 4.60 mJ]
+> ! auth open door 7
+no key  [13.866 ms, 4.60 mJ]
+> lockdown
+ok  [13.884 ms, 4.60 mJ]
+> keygen helper.bin
+ok  [41.886 ms, 8.93 mJ]
+> get SCAN_MON
+0x12 SCAN_MON  0x01180008
+  4:0  BEST  ro  8  Setting chosen in the first cavity
+  31:16 MISFIT  ro  280  Largest misfit among the cavities
+ok  [41.896 ms, 8.93 mJ]
+> auth open door 7
+5c3bd875447813a02c1c0fa21885391591dfc3397ab05602f987b870eb5c8797
+ok  [42.215 ms, 8.93 mJ]
+> zeroize
+ok  [42.280 ms, 8.93 mJ]
+> ! auth open door 7
+no key  [42.389 ms, 8.93 mJ]
+> ambient 25
+ok  [42.389 ms, 8.93 mJ]
+> chip B
+ok  [42.418 ms, 8.93 mJ]
+> ! keygen helper.bin
+reading does not fit the helper data  [55.410 ms, 13.52 mJ]

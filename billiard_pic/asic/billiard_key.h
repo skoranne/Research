@@ -14,7 +14,8 @@ extern "C" {
 
 typedef enum {
     BK_OK = 0, BK_E_ARG = -1, BK_E_BUS = -2, BK_E_ID = -3, BK_E_TIMEOUT = -4, BK_E_BUSY = -5, BK_E_OPCODE = -6, BK_E_LOCK = -7, BK_E_MISFIT = -8,
-    BK_E_KEYCHECK = -9, BK_E_HEALTH = -10, BK_E_NOKEY = -11, BK_E_TAMPER = -12, BK_E_DENIED = -13, BK_E_LENGTH = -14
+    BK_E_KEYCHECK = -9, BK_E_HEALTH = -10, BK_E_NOKEY = -11, BK_E_TAMPER = -12, BK_E_DENIED = -13, BK_E_LENGTH = -14,
+    BK_E_CAL = -15
 } bk_result;
 
 typedef enum { BK_OP_ENROLL = 1, BK_OP_KEYGEN = 2, BK_OP_DERIVE = 3, BK_OP_AUTH = 4, BK_OP_RANDOM = 5, BK_OP_LOCK = 6, BK_OP_SELFTEST = 7, BK_OP_ZEROIZE = 15 } bk_op;
@@ -39,6 +40,11 @@ bk_result bk_read(bk_dev *d, uint8_t reg, uint32_t *v);
 bk_result bk_write(bk_dev *d, uint8_t reg, uint32_t v);
 bk_result bk_run(bk_dev *d, bk_op op);                                                 /* starts a command, waits, turns ERR into a result */
 const char *bk_text(bk_result r);
+
+/* Names of all registers and fields, for tools and logs; optional, in billiard_key_map.c (written by gen_regs.jl). */
+typedef struct { const char *reg, *field, *access, *desc; uint8_t addr, hi, lo; uint32_t reset; } bk_field;
+extern const bk_field bk_map[];
+extern const size_t bk_map_len;
 #ifdef __cplusplus
 }
 #endif

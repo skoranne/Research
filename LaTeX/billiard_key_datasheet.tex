@@ -112,8 +112,25 @@ Mode 0, most significant bit first, SCLK at most CLKIN/8 (6.25\,MHz). The first 
 15 & ZEROIZE & --- & Key erased, also during another command\\\bottomrule\end{tabularx}\end{center}
 The host sees neither readings nor grid numbers nor the key.
 
+\section{Quick start}
+\textbf{Without a chip} (needs Julia, \texttt{iverilog} and a C compiler). This starts the control chip in Verilog with the model of the photonic chip and opens a prompt; \texttt{help} lists the commands, \texttt{quick} selects one cavity, which simulates faster.
+\begin{lstlisting}[language=]
+julia billiard_pic/bk_sim.jl
+\end{lstlisting}
+\textbf{With a chip on a Linux SPI port.} The tool compiles on Linux; it has never met a chip, since none exists.
+\begin{lstlisting}[language=]
+julia billiard_pic/bk_sim.jl -build build
+build/bk -spi /dev/spidev0.0 5000000
+\end{lstlisting}
+\textbf{In your firmware.} Copy \texttt{billiard\_key.c}, \texttt{billiard\_key.h} and \texttt{billiard\_key\_regs.h} from \texttt{billiard\_pic/asic} and write two functions for your SPI port. \texttt{tool/bk\_spidev.c} shows them for Linux.
+\begin{lstlisting}
+/* one frame: CS_N low, n bytes out and in at the same time (mode 0), CS_N high; 0 = success */
+int  my_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t n);
+void my_wait_us(void *ctx, uint32_t us);         /* sleep, or wait for IRQ_N, at most us */
+\end{lstlisting}
+
 \section{Programming interface}
-C99, two callbacks for the bus and for waiting, no allocation (\texttt{billiard\_pic/asic/billiard\_key.h}, \texttt{.c}). Tested against a register model and against the Verilog of the control chip with a model of the photonic chip. A complete example is \texttt{demo.c} in \texttt{billiard\_pic/sim}.
+C99, no allocation, no global state. Tested against a register model and against the Verilog of the control chip with a model of the photonic chip.
 \begin{lstlisting}
 #include "billiard_key.h"
 
@@ -140,7 +157,24 @@ bk_zeroize(&dev);
 \texttt{bk\_random}, \texttt{bk\_selftest} & Random bytes; health tests\\
 \texttt{bk\_zeroize}, \texttt{bk\_lockdown} & Erases the key; one-way switches until the next reset\\
 \texttt{bk\_run}, \texttt{bk\_read}, \texttt{bk\_write}, \texttt{bk\_text} & Any command; single registers; text of a result\\\bottomrule\end{tabularx}\end{center}
-Results: \texttt{BK\_OK} 0, otherwise negative. \texttt{BK\_E\_LOCK}: no laser lock. \texttt{BK\_E\_MISFIT}: wrong chip, wrong helper data or wrong temperature. \texttt{BK\_E\_KEYCHECK}: helper data changed, or a reading error; one more try is reasonable. \texttt{BK\_E\_TAMPER}: key erased.
+Results: \texttt{BK\_OK} 0, otherwise negative. \texttt{BK\_E\_LOCK}: no laser lock. \texttt{BK\_E\_MISFIT}: wrong chip, wrong helper data or wrong temperature. \texttt{BK\_E\_KEYCHECK}: helper data changed, or a reading error; one more try is reasonable. \texttt{BK\_E\_CAL}: a phase heater did not calibrate, or no light. \texttt{BK\_E\_TAMPER}: key erased. \texttt{BK\_E\_BUS}: a transfer failed; the call can be repeated.
+
+\section{Programming the registers directly}
+Every command follows the same steps, with or without the driver:
+\begin{enumerate}
+\item \texttt{FIFO\_STAT.IN} must be 0. If not, write 0 to \texttt{CMD}: the chip refuses it and empties its input.
+\item Write \texttt{LEN} (DERIVE, AUTH, RANDOM), then the input to \texttt{FIFO}, first byte in bits 7:0. Inputs that are no multiple of 4 end with zeros.
+\item Clear \texttt{ERR} and \texttt{IRQ} by writing ones, then write the code to \texttt{CMD}.
+\item Wait for IRQ\_N or read \texttt{IRQ} until \texttt{DONE} or \texttt{ERR} is set and \texttt{STATUS.BUSY} is 0.
+\item If \texttt{ERR} is not 0, stop. Otherwise read \texttt{FIFO\_STAT.OUT} bytes from \texttt{FIFO}.
+\end{enumerate}
+These are the frames of AUTH with the challenge ``open door 7'' (11 bytes), as the simulated device received and answered them:
+\lstinputlisting[language=,basicstyle=\ttfamily\scriptsize]{billiard_key_frames.txt}
+Settings are changed before \texttt{LOCKDOWN.CFG} is set. The values after a reset are those of the simulations in this data sheet. Enrol and make keys with the same \texttt{OVEN\_SET}, \texttt{RING\_SET}, \texttt{LOCK\_TRIM}, \texttt{CAVITY.N} and \texttt{CAVITY.CAL}; a key enrolled with other values may not come back.
+
+\section{Session at the command line}
+Simulated device, four cavities, \texttt{billiard\_pic/tool/session.txt}. A line with \texttt{!} is expected to fail. The brackets give simulated time and energy of the ovens.
+\lstinputlisting[language=,basicstyle=\ttfamily\scriptsize]{billiards_session.txt}
 
 \section{Registers}
 32 bits each. \texttt{rw} read and write; \texttt{rwl} as rw until \texttt{LOCKDOWN.CFG} is set; \texttt{ro} read only; \texttt{wo} write only; \texttt{w1c} writing 1 clears; \texttt{w1s} writing 1 sets. Addresses count words. Unlisted addresses and bits read 0.

@@ -13,6 +13,7 @@
 \usepackage{cite}
 \usepackage{url}
 \usepackage{graphicx}
+\usepackage{fancyvrb}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17,every axis/.append style={font=\footnotesize,line width=0.5pt,tick label style={font=\scriptsize}}}
 \usetikzlibrary{arrows.meta,positioning,calc}
@@ -58,7 +59,7 @@ Billiards, chaos, device key, entropy source, hardware security, ML-KEM, photoni
 \item \emph{Rays, waves and entropy} (Section~\ref{sec:sim}). A wave solver, checked against exact results, shows how long light follows the rays. We measure how far the billiard can be predicted, and how much entropy is left when the attacker knows the cavity.
 \item \emph{A chip with four cavities} (Section~\ref{sec:chip}). Its parts are simulated in three dimensions, and its layout is extracted and checked.
 \item \emph{Secret bits and repeatability} (Section~\ref{sec:keysec}). We count the bits that the walls hold, find what changes them between $-40$ and $125\degC$, and design an oven and a laser lock against it.
-\item \emph{The complete device} (Section~\ref{sec:system}). Control chip, driver software and photonic chip run together in simulation, from the function call in C to the light.
+\item \emph{The complete device} (Section~\ref{sec:system}). Control chip, driver software and photonic chip run together in simulation, from the function call in C to the light. The simulated device can be used from a command line with all its calls and registers (Section~\ref{sec:api}).
 \end{itemize}
 Section~\ref{sec:sec} states what may be claimed about security.
 
@@ -361,7 +362,7 @@ Prediction is the more serious limit. Two consecutive positions fix a straight l
 \subsection{Wave simulation: method and checks}\label{sec:wave}
 We solve the two-dimensional wave equation for the field normal to the chip, with the effective index of Table~\ref{tab:cavity}, by finite differences in time (FDTD). The interior scheme is of fourth order in space. Walls are not staircases: where a grid edge leaves the cavity it is cut at the true wall~\cite{gibou02}, which keeps the matrix symmetric. Copper enters as a surface impedance and each port as a matched wall segment, of which the lowest mode is read. The Kerr term uses an energy-conserving time average in the spirit of~\cite{bokil17}. The third dimension, the dispersion of the index and scattering at rough walls are not in the model.
 
-Table~\ref{tab:check} lists the checks. They are now regression tests with stored reference values. The older general solver of our package, whose walls are staircases, was run on the same beam and stays within \bwengineErr{} side lengths of the ray bundle up to $t=1$ (new solver: \bwengineTrue), so its accuracy held up as well.
+Table~\ref{tab:check} lists the checks. They are now regression tests with stored reference values. The older general solver of our package, whose walls are staircases, was run on the same beam and stays within \bwengineErr{} side lengths of the ray bundle up to $t=1$ (new solver: \bwengineTrue), so its accuracy held up as well. A later check of that package found one error, in the weight by which it reads guided modes of the other polarisation where the edge of a guide cuts a grid cell. The transmission of a test splitter moved from 0.4894 to 0.4903, and its error against the mode of the grid itself fell from $6.9\times10^{-4}$ to $2.2\times10^{-4}$. No number in this paper uses that routine.
 
 \begin{table}[t]
 \caption{Checks of the wave solver}\label{tab:check}\centering\footnotesize
@@ -703,33 +704,65 @@ The same chip runs the entropy mode. It subtracts the running mean of each quadr
 
 Synthesis gives about \bpcGates\,000 two-input gates and inverters and \bpcFF{} flip-flops, with \bpcRam~kbit of memory and \bpcRom~kbit of constant tables. Most gates belong to multipliers, and we have not optimised the area. Place and route, timing and a target process are open; the assumed clock is 50~MHz\assumed.
 
-\subsection{Programming model}
-The host sees 32-bit registers behind a serial port (SPI) and a small library in C. It never sees a phase shifter. Table~\ref{tab:api} lists the calls. Registers hold the settings, such as oven temperature, waiting times and limits, and can be frozen until the next reset. This is enough against software that runs later, but not against somebody who controls the host and can reset it: every new enrolment, above all with other settings, gives new helper data about the same walls, and the count of Section~\ref{sec:keysec} holds for one enrolment. A product must therefore close enrolment and settings for ever with a fuse. The register file, the header in C and the tables of the data sheet are generated from one description, so they cannot disagree.
+\subsection{Package, registers and programming model}\label{sec:api}
+Fig.~\ref{fig:package} shows the proposed package. The three dies sit in a QFN with 48 pins. A host needs seven of its signals: four wires of the serial port (SPI), interrupt, reset and clock. Behind the port are \bpaRegs{} registers of 32 bits; Table~\ref{tab:regs} lists them. A frame has one byte with the address, whose top bit marks a write, and four bytes of data; a read has one empty byte in between. To run a command, the host writes its input to \texttt{FIFO}, writes the number of the command to \texttt{CMD}, waits until \texttt{IRQ.DONE} or \texttt{IRQ.ERR} is set, looks at \texttt{ERR} and reads the result from \texttt{FIFO}. It never sees a phase shifter.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{billiard_key_package.pdf}
+\caption{Proposed package with the lid removed: QFN-48, 7~mm by 7~mm, names of the pins outside. Top right: photonic chip, the layout of Fig.~\ref{fig:layout}. Below it: laser and control chip. The control chip exists as Verilog and has no layout; its blocks are placed for illustration. Wires for the photodiodes, phase shifters and ovens are not drawn; they need an interposer. No such chip has been made.}
+\label{fig:package}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Registers. Address in words; r: read, w: write, L: frozen by \texttt{LOCKDOWN}, 1: writing 1 clears (c) or sets (s). All fields are in the data sheet}\label{tab:regs}\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllL{4.35cm}@{}}\toprule
+Addr. & Name & Access & Content\\\midrule
+\tabin{billiards_tab_regs.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+A small library in C wraps this (Table~\ref{tab:api}). It needs two functions from its user: one that sends a frame and one that waits. The register file in Verilog, the header in C, the table of names and the tables of the data sheet and of this paper are generated from one description, so they cannot disagree.
 
 \begin{table}[t]
 \caption{Calls of the driver}\label{tab:api}\centering\footnotesize
 \begin{tabular}{@{}L{2.55cm}L{5.6cm}@{}}\toprule
 Call & Effect\\\midrule
+\texttt{bk\_open} & checks the identification, clears old flags\\
 \texttt{bk\_enroll} & once per chip: reads the cavities, makes the key, returns the helper data (\bpcHelper{} bytes, public)\\
 \texttt{bk\_keygen} & after each power-up: takes the helper data, makes the same key again inside the chip\\
 \texttt{bk\_derive} & returns a secret for a given purpose, HMAC of the key and a text\\
 \texttt{bk\_auth} & returns the answer to a challenge, HMAC of the key and the challenge\\
 \texttt{bk\_random} & returns hashed shot noise\\
+\texttt{bk\_selftest} & tests hash and noise source\\
 \texttt{bk\_lockdown} & freezes the settings, forbids a new enrolment, until reset\\
-\texttt{bk\_zeroize} & erases the key\\\bottomrule
+\texttt{bk\_zeroize} & erases the key\\
+\texttt{bk\_read}, \texttt{bk\_write} & one register\\\bottomrule
 \end{tabular}
 \end{table}
 
-A normal start:\par
-{\footnotesize\begin{verbatim}
-bk_open(&dev);
+A normal start:\par\smallskip
+\noindent\begin{minipage}{\columnwidth}\footnotesize\begin{verbatim}
+bk_dev dev = { .transfer = my_spi,
+               .wait = my_wait };
+if (bk_open(&dev) != BK_OK) no_chip();
+bk_lockdown(&dev, 1, 1);
 if (bk_keygen(&dev, helper, n) != BK_OK)
     refuse();       /* wrong chip or data */
-bk_lockdown(&dev, 1, 1);
 bk_derive(&dev, "disk", 4, disk_key);
 bk_zeroize(&dev);   /* key no longer needed */
-\end{verbatim}}
+\end{verbatim}\end{minipage}\par\smallskip
 \noindent Here \texttt{challenge} in \texttt{bk\_auth} means a number that a verifier sends to the control chip. It is hashed with the key and has nothing to do with the optical challenge, which never leaves the device.
+
+\emph{Command line.} All calls, and every register by name, can also be typed. The same program talks to the simulated device or to an SPI port of Linux. The second way compiles but has never met a chip. Fig.~\ref{fig:session} shows a session with the simulated device.
+
+\begin{figure}[t]
+\VerbatimInput[fontsize=\fontsize{6.3}{7.4}\selectfont,frame=lines]{billiards_session.txt}
+\caption{Session at the command line with the simulated device, all four cavities, slightly shortened. In brackets: simulated time and energy of the ovens since the start. A line with \texttt{!} is expected to fail. After a loss of power the key is gone; at $85\degC$ it is made again from the helper data and gives the same answer; another chip is refused.}
+\label{fig:session}
+\end{figure}
+
+\emph{Limits of the lock-down.} Freezing the settings until the next reset is enough against software that runs later, but not against somebody who controls the host and can reset it: every new enrolment, above all with other settings, gives new helper data about the same walls, and the count of Section~\ref{sec:keysec} holds for one enrolment. A product must therefore close enrolment and settings for ever with a fuse.
 
 \subsection{Simulation of the whole device}\label{sec:results}
 The example program calls the driver, the driver sends bits over the serial port to the Verilog, and the Verilog drives the model of the photonic chip. That model contains four cavities from full wave simulations with 5~nm of error in shape and 1~nm of roughness, each at nine frequencies, further the thermal behaviour of ovens and shifters, the ring, and noise. The other imperfections are assumed\assumed: random phases of all guides that drift by up to 0.3~rad/K, heater errors of 4\%, receiver errors of 3\%, converter offsets, and a laser that drifts by 0.2~GHz/K and starts 25~GHz from the right line of the ring. The noise is 0.5 converter steps per frame, more than the shot noise of the budget.
@@ -750,7 +783,7 @@ Another chip with these helper data & refused; misfit \bpcOther{} (limit 0.03)\\
 
 All \bpcSteps{} steps of the program give the expected result (Table~\ref{tab:system}). A key takes \bpcKey~ms. More than a third of this is spent on the 21 laser positions of the first cavity and a fifth on waiting for the four ovens. At $-40\degC$ the ovens take \bpcOven~mJ, the ring heater \bpcRing~mJ, the phase shifters up to \bpcPhase~mJ, and laser, amplifiers and converters about \bpcRest~mJ\assumed, together \bpcEnergy~mJ without the control chip. That is acceptable for a tool, a cartridge or a server module that starts a few times a day, and too much for a chip that runs on harvested power. Silicon thinned to 150$\um$ would settle in 0.45~ms instead of 1.5.
 
-\emph{Tests.} The blocks of the Verilog are compared with independent models in Julia, the fit with one in floating point. The driver is tested against a second, independent model of the registers. We then change the code on purpose, one small error at a time, and require that a test fails.
+\emph{Tests.} The blocks of the Verilog are compared with independent models in Julia, the fit with one in floating point. The driver and the command line are tested against a second, independent model of the registers. These tests also use failures of the device: when we let the calibration of a phase shifter fail, an earlier version of the driver reported success although no key existed. It now returns an error. We then change the code on purpose, one small error at a time, and require that a test fails.
 
 \emph{Not in the model.} Heat that leaks from one phase shifter to the next guide, crosstalk at the crossings (Section~\ref{sec:chip}), noise of the laser wavelength, ageing, and light scattered into the receivers are missing. The model assumes a stabilised laser: a free one would drift by 24~GHz/K, over more than one line of the ring between 25 and $-40\degC$, and finding the right line is not simulated. It also assumes that the oven reaches its set temperature exactly. The simulation covers two chips at $-40$, 25 and $85\degC$. It shows that the parts work together under these assumptions; it does not give a failure rate.
 

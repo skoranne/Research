@@ -1,0 +1,27 @@
+\texttt{0x00} & \texttt{ID} & r & identification, ASCII BK02\\
+\texttt{0x01} & \texttt{CTRL} & rw & oven, laser, lock on between commands\\
+\texttt{0x02} & \texttt{CMD} & w & starts a command: 1 enrol, 2 key, 3 derive, 4 answer, 5 random, 6 lock, 7 self-test, 15 erase\\
+\texttt{0x03} & \texttt{STATUS} & r & ready, busy, locked, key present, step, cavity\\
+\texttt{0x04} & \texttt{ERR} & r, 1c & cause of a failure, ten flags\\
+\texttt{0x05} & \texttt{IRQ} & r, 1c & done, error, lock lost\\
+\texttt{0x06} & \texttt{IRQ\_EN} & rw & which flags pull the pin IRQ\_N low\\
+\texttt{0x08} & \texttt{OVEN\_SET} & rwL & temperature and settling time of the ovens\\
+\texttt{0x09} & \texttt{RING\_SET} & rwL & temperature of the ring\\
+\texttt{0x0A} & \texttt{TEMP\_MON} & r & measured temperatures\\
+\texttt{0x0C} & \texttt{LOCK\_CFG} & rwL & gain, window and count of the laser lock\\
+\texttt{0x0D} & \texttt{LOCK\_TRIM} & rwL & offset of the lock, least light\\
+\texttt{0x0E} & \texttt{LOCK\_START} & rwL & first tuning code, time limit\\
+\texttt{0x0F} & \texttt{LOCK\_MON} & r & present tuning code\\
+\texttt{0x10} & \texttt{PD\_MON} & r & both photodiodes of the ring\\
+\texttt{0x11} & \texttt{SCAN} & rwL & laser positions, largest misfit\\
+\texttt{0x12} & \texttt{SCAN\_MON} & r & best position, misfit found\\
+\texttt{0x13} & \texttt{FRAMES} & rwL & readings summed per setting\\
+\texttt{0x14} & \texttt{LEN} & rw & length of text or random bytes\\
+\texttt{0x15} & \texttt{FIFO} & rw & input and result, 4 bytes at a time\\
+\texttt{0x16} & \texttt{FIFO\_STAT} & r & bytes waiting, bytes ready\\
+\texttt{0x17} & \texttt{CAVITY} & rwL & number of cavities, positions, calibration\\
+\texttt{0x18} & \texttt{HEALTH\_CFG} & rwL & limits of the health tests\\
+\texttt{0x19} & \texttt{SETTLE} & rwL & waiting times of phase shifters and ring\\
+\texttt{0x1A} & \texttt{SYM\_CFG} & rwL & ring limit of the random symbols\\
+\texttt{0x1B} & \texttt{CAL\_MON} & r & largest correction of a phase shifter\\
+\texttt{0x1C} & \texttt{LOCKDOWN} & r, 1s & freezes settings, forbids enrolment\\

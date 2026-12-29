@@ -1,15 +1,17 @@
 # Register map of the control chip of the billiard device key. PROPOSED: no chip exists. This file is the only source: `julia gen_regs.jl` writes ../rtl/bk_regs.v, billiard_key_regs.h and
-# the tables of LaTeX/billiard_key_datasheet.tex from it. All registers have 32 bits; `addr` counts words. Access: rw, ro (set by hardware), wo (reads 0, one pulse per write), w1c (hardware
+# the tables of LaTeX/billiard_key_datasheet.tex from it. All registers have 32 bits; `addr` counts words, `short` is the text in the paper. Access: rw, ro (set by hardware), wo (reads 0, one pulse per write), w1c (hardware
 # sets, writing 1 clears), rwl (rw until LOCKDOWN.CFG is written, then ro until reset), w1s (writing 1 sets, only a reset clears).
 [[reg]]
 name = "ID"
 addr = 0x00
 desc = "Identification"
+short = "identification, ASCII BK02"
 fields = [{ name = "ID", bits = [31, 0], access = "ro", reset = 0x424B3032, desc = "ASCII BK02" }]
 [[reg]]
 name = "CTRL"
 addr = 0x01
 desc = "Switches of the analog parts; the sequencer turns them on by itself during a command"
+short = "oven, laser, lock on between commands"
 fields = [
   { name = "OVEN", bits = [0, 0], access = "rw", reset = 0, desc = "Oven of cavity 0 on between commands" },
   { name = "LASER", bits = [1, 1], access = "rw", reset = 0, desc = "Laser and ring heater on between commands" },
@@ -18,12 +20,14 @@ fields = [
 name = "CMD"
 addr = 0x02
 desc = "Starts a command; ignored with ERR.BUSY while STATUS.BUSY is set"
+short = "starts a command: 1 enrol, 2 key, 3 derive, 4 answer, 5 random, 6 lock, 7 self-test, 15 erase"
 fields = [
   { name = "OP", bits = [3, 0], access = "wo", reset = 0, desc = "1 ENROLL, 2 KEYGEN, 3 DERIVE, 4 AUTH, 5 RANDOM, 6 LOCK, 7 SELFTEST, 15 ZEROIZE" }]
 [[reg]]
 name = "STATUS"
 addr = 0x03
 desc = "State"
+short = "ready, busy, locked, key present, step, cavity"
 fields = [
   { name = "READY", bits = [0, 0], access = "ro", reset = 0, desc = "Accepts a command" },
   { name = "BUSY", bits = [1, 1], access = "ro", reset = 0, desc = "Command running" },
@@ -36,6 +40,7 @@ fields = [
 name = "ERR"
 addr = 0x04
 desc = "Errors; any bit also sets IRQ.ERR"
+short = "cause of a failure, ten flags"
 fields = [
   { name = "BUSY", bits = [0, 0], access = "w1c", reset = 0, desc = "Command while busy" },
   { name = "OPCODE", bits = [1, 1], access = "w1c", reset = 0, desc = "Unknown command" },
@@ -51,6 +56,7 @@ fields = [
 name = "IRQ"
 addr = 0x05
 desc = "Interrupt flags; IRQ_N is low while a flag and its enable bit are set"
+short = "done, error, lock lost"
 fields = [
   { name = "DONE", bits = [0, 0], access = "w1c", reset = 0, desc = "Command finished" },
   { name = "ERR", bits = [1, 1], access = "w1c", reset = 0, desc = "A bit of ERR was set" },
@@ -59,11 +65,13 @@ fields = [
 name = "IRQ_EN"
 addr = 0x06
 desc = "Interrupt enable"
+short = "which flags pull the pin IRQ_N low"
 fields = [{ name = "EN", bits = [2, 0], access = "rw", reset = 0, desc = "One bit per flag of IRQ" }]
 [[reg]]
 name = "OVEN_SET"
 addr = 0x08
 desc = "Temperature of the cavity while a key is read"
+short = "temperature and settling time of the ovens"
 fields = [
   { name = "TEMP", bits = [11, 0], access = "rwl", reset = 2720, desc = "Film temperature, 1/16 K above -40 C (2720: 130 C)" },
   { name = "WAIT", bits = [31, 16], access = "rwl", reset = 1172, desc = "Settling time of oven and silicon, units of 64 clocks (1172: 1.5 ms at 50 MHz)" }]
@@ -71,11 +79,13 @@ fields = [
 name = "RING_SET"
 addr = 0x09
 desc = "Temperature of the reference ring"
+short = "temperature of the ring"
 fields = [{ name = "TEMP", bits = [11, 0], access = "rwl", reset = 2720, desc = "As OVEN_SET.TEMP" }]
 [[reg]]
 name = "TEMP_MON"
 addr = 0x0A
 desc = "Measured temperatures"
+short = "measured temperatures"
 fields = [
   { name = "OVEN", bits = [11, 0], access = "ro", reset = 0, desc = "Cavity" },
   { name = "RING", bits = [27, 16], access = "ro", reset = 0, desc = "Ring" }]
@@ -83,6 +93,7 @@ fields = [
 name = "LOCK_CFG"
 addr = 0x0C
 desc = "Laser lock"
+short = "gain, window and count of the laser lock"
 fields = [
   { name = "SHIFT", bits = [3, 0], access = "rwl", reset = 4, desc = "Loop gain 2^-SHIFT" },
   { name = "WINDOW", bits = [15, 8], access = "rwl", reset = 26, desc = "Locked if |error| < WINDOW/256 of the sum of both diodes" },
@@ -91,6 +102,7 @@ fields = [
 name = "LOCK_TRIM"
 addr = 0x0D
 desc = "Offset of the lock point and least light"
+short = "offset of the lock, least light"
 fields = [
   { name = "TRIM", bits = [12, 0], access = "rwl", reset = 0, desc = "Signed offset added to the error" },
   { name = "PMIN", bits = [28, 16], access = "rwl", reset = 64, desc = "Least sum of both diodes; below it the loop holds" }]
@@ -98,6 +110,7 @@ fields = [
 name = "LOCK_START"
 addr = 0x0E
 desc = "Tuning at the start of a lock, and time limit"
+short = "first tuning code, time limit"
 fields = [
   { name = "CODE", bits = [15, 0], access = "rwl", reset = 0x8000, desc = "Laser tuning code" },
   { name = "TMO", bits = [31, 16], access = "rwl", reset = 4096, desc = "Loop steps before ERR.LOCK_TMO" }]
@@ -105,11 +118,13 @@ fields = [
 name = "LOCK_MON"
 addr = 0x0F
 desc = "Loop monitor"
+short = "present tuning code"
 fields = [{ name = "CODE", bits = [15, 0], access = "ro", reset = 0, desc = "Present tuning code" }]
 [[reg]]
 name = "PD_MON"
 addr = 0x10
 desc = "Diodes of the ring"
+short = "both photodiodes of the ring"
 fields = [
   { name = "DROP", bits = [11, 0], access = "ro", reset = 0, desc = "Drop port" },
   { name = "THRU", bits = [27, 16], access = "ro", reset = 0, desc = "Through port" }]
@@ -117,6 +132,7 @@ fields = [
 name = "SCAN"
 addr = 0x11
 desc = "Fine step of the laser; it goes through 2 HALF + 1 settings around the lock point and stays where the misfit to the helper data is smallest"
+short = "laser positions, largest misfit"
 fields = [
   { name = "STEP", bits = [7, 0], access = "rwl", reset = 40, desc = "Step in units of 0.1 GHz" },
   { name = "HALF", bits = [12, 8], access = "rwl", reset = 10, desc = "Settings on each side, first cavity" },
@@ -124,7 +140,8 @@ fields = [
 [[reg]]
 name = "SCAN_MON"
 addr = 0x12
-desc = "Result of the last scan. Shows how well the chip fits, not the key"
+desc = "Result of KEYGEN, set back to 0 by the next command; shows how well the chip fits, not the key"
+short = "best position, misfit found"
 fields = [
   { name = "BEST", bits = [4, 0], access = "ro", reset = 0, desc = "Setting chosen in the first cavity, HALF is the middle" },
   { name = "MISFIT", bits = [31, 16], access = "ro", reset = 0, desc = "Largest misfit among the cavities" }]
@@ -132,21 +149,25 @@ fields = [
 name = "FRAMES"
 addr = 0x13
 desc = "Averaging"
+short = "readings summed per setting"
 fields = [{ name = "N", bits = [9, 0], access = "rwl", reset = 400, desc = "Frames summed per setting of the phase heaters" }]
 [[reg]]
 name = "LEN"
 addr = 0x14
 desc = "Bytes for RANDOM; bytes of context or challenge in the FIFO for DERIVE and AUTH"
+short = "length of text or random bytes"
 fields = [{ name = "N", bits = [8, 0], access = "rw", reset = 32, desc = "1 to 256" }]
 [[reg]]
 name = "FIFO"
 addr = 0x15
 desc = "Data port, 4 bytes per access, first byte in bits 7:0. Never carries readings, grid numbers or the key"
+short = "input and result, 4 bytes at a time"
 fields = [{ name = "DATA", bits = [31, 0], access = "fifo", reset = 0, desc = "Write: input of the next command. Read: result" }]
 [[reg]]
 name = "FIFO_STAT"
 addr = 0x16
 desc = "Bytes in the FIFO"
+short = "bytes waiting, bytes ready"
 fields = [
   { name = "IN", bits = [9, 0], access = "ro", reset = 0, desc = "Waiting for the next command" },
   { name = "OUT", bits = [25, 16], access = "ro", reset = 0, desc = "Ready to be read" }]
@@ -154,6 +175,7 @@ fields = [
 name = "CAVITY"
 addr = 0x17
 desc = "Cavities that make the key"
+short = "number of cavities, positions, calibration"
 fields = [
   { name = "N", bits = [2, 0], access = "rwl", reset = 4, desc = "Number of cavities, 1 to 4" },
   { name = "HALF", bits = [12, 8], access = "rwl", reset = 2, desc = "Settings on each side of the best one of the first cavity, for all others" },
@@ -162,6 +184,7 @@ fields = [
 name = "HEALTH_CFG"
 addr = 0x18
 desc = "Limits of the SP 800-90B health tests, for all ten readings"
+short = "limits of the health tests"
 fields = [
   { name = "REP", bits = [9, 0], access = "rwl", reset = 11, desc = "Repetition count" },
   { name = "PROP", bits = [25, 16], access = "rwl", reset = 177, desc = "Adaptive proportion, window of 512" }]
@@ -169,6 +192,7 @@ fields = [
 name = "SETTLE"
 addr = 0x19
 desc = "Waiting times, units of 64 clocks"
+short = "waiting times of phase shifters and ring"
 fields = [
   { name = "PHASE", bits = [7, 0], access = "rwl", reset = 33, desc = "After a change of the phase heaters (33: 42 us, 7 time constants)" },
   { name = "RING", bits = [15, 8], access = "rwl", reset = 24, desc = "After a fine step of the ring (24: 31 us)" }]
@@ -176,16 +200,19 @@ fields = [
 name = "SYM_CFG"
 addr = 0x1A
 desc = "Symbols of the random source"
+short = "ring limit of the random symbols"
 fields = [{ name = "R2", bits = [17, 0], access = "rwl", reset = 5678, desc = "Ring limit, 8 ln 2 times the variance of the noise in converter steps" }]
 [[reg]]
 name = "CAL_MON"
 addr = 0x1B
 desc = "Result of the last heater calibration"
+short = "largest correction of a phase shifter"
 fields = [{ name = "WORST", bits = [15, 0], access = "ro", reset = 0, desc = "Largest correction, units of 2^-16" }]
 [[reg]]
 name = "LOCKDOWN"
 addr = 0x1C
 desc = "One-way switches, cleared by a reset only"
+short = "freezes settings, forbids enrolment"
 fields = [
   { name = "CFG", bits = [0, 0], access = "w1s", reset = 0, desc = "Freezes all fields marked rwl" },
   { name = "ENROLL", bits = [1, 1], access = "w1s", reset = 0, desc = "Refuses ENROLL" }]

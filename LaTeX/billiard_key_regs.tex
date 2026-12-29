@@ -59,7 +59,7 @@
  & 7:0 & \texttt{STEP} & rwl, 0x28 & Step in units of 0.1 GHz\\
  & 12:8 & \texttt{HALF} & rwl, 0xA & Settings on each side, first cavity\\
  & 31:16 & \texttt{MAX} & rwl, 0x7AE & Largest accepted misfit, units of 2\textsuperscript{$-$16} of a grid step squared (1966: 0.03; another chip gives 0.06 or more)\\
-\midrule\texttt{0x12} & \multicolumn{4}{l}{\textbf{\texttt{SCAN\_MON}}\enspace Result of the last scan. Shows how well the chip fits, not the key}\\*
+\midrule\texttt{0x12} & \multicolumn{4}{l}{\textbf{\texttt{SCAN\_MON}}\enspace Result of KEYGEN, set back to 0 by the next command}\\*
  & 4:0 & \texttt{BEST} & ro, 0 & Setting chosen in the first cavity, HALF is the middle\\
  & 31:16 & \texttt{MISFIT} & ro, 0 & Largest misfit among the cavities\\
 \midrule\texttt{0x13} & \multicolumn{4}{l}{\textbf{\texttt{FRAMES}}\enspace Averaging}\\*
