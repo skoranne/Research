@@ -1,0 +1,20 @@
+visibility 1.000: Mermin 4.0000 (each herald 4.0000 to 4.0000; bounds 2 and 2.828), CHSH 2.8284 (bound 2)
+visibility 0.995: Mermin 3.9551 (each herald 3.9551 to 3.9551; bounds 2 and 2.828), CHSH 2.8002 (bound 2)
+visibility 0.990: Mermin 3.9106 (each herald 3.9106 to 3.9106; bounds 2 and 2.828), CHSH 2.7722 (bound 2)
+visibility 0.950: Mermin 3.5649 (each herald 3.5649 to 3.5649; bounds 2 and 2.828), CHSH 2.5535 (bound 2)
+visibility 0.900: Mermin 3.1591 (each herald 3.1591 to 3.1591; bounds 2 and 2.828), CHSH 2.2942 (bound 2)
+visibility 0.800: Mermin 2.4328 (each herald 2.4328 to 2.4328; bounds 2 and 2.828), CHSH 1.8215 (bound 2)
+visibility 0.700: Mermin 1.8155 (each herald 1.8155 to 1.8156; bounds 2 and 2.828), CHSH 1.4080 (bound 2)
+visibility 0.600: Mermin 1.3013 (each herald 1.3013 to 1.3013; bounds 2 and 2.828), CHSH 1.0516 (bound 2)
+visibility 0.500: Mermin 0.8839 (each herald 0.8839 to 0.8839; bounds 2 and 2.828), CHSH 0.7500 (bound 2)
+visibility 0.000: Mermin -0.0000 (each herald -0.0000 to 0.0000; bounds 2 and 2.828), CHSH -0.0000 (bound 2)
+announced with probability 0.03159 (ideal 1/32)
+visibility 0.995: 5 standard deviations above 2 sqrt 2 (Mermin) need 2 announced states per setting, 8 in all; with announcement 0.0316 and six detectors of 93.4 % that is 382 six-photon inputs (from three pair sources, each pair heralded)
+CHSH: 80 announced states per setting, 15261 six-photon inputs. Announced events only: the detection loophole stays open.
+one field solution, GHZ and read tiles together, visibility 1.000: Mermin 3.9998 (each herald 3.9998 to 3.9998), largest |<XXX>| 0.0163
+one field solution, GHZ and read tiles together, visibility 0.995: Mermin 3.9550 (each herald 3.9550 to 3.9550), largest |<XXX>| 0.0161
+one field solution, GHZ and read tiles together, visibility 0.000: Mermin 0.0000 (each herald 0.0000 to 0.0000), largest |<XXX>| 0.0000
+source, pump 0.003, 20 points per wavelength: |U|^2 = 1.01654, |V|^2 = 0.01652, |U|^2 - |V|^2 - 1 = 1.7e-05 (commutator; at the larger pump the deviation is pump depletion, not a grid error); PPT eigenvalue 0.7739, 0.7965 at 10 % loss, 0.8869 at 50 % loss (entangled below 1)
+source, pump 0.010, 14 points per wavelength: |U|^2 = 1.19002, |V|^2 = 0.18784, |U|^2 - |V|^2 - 1 = 2.2e-03 (commutator; at the larger pump the deviation is pump depletion, not a grid error); PPT eigenvalue 0.4310, 0.4879 at 10 % loss, 0.7155 at 50 % loss (entangled below 1)
+source, pump 0.010, 20 points per wavelength: |U|^2 = 1.19354, |V|^2 = 0.19135, |U|^2 - |V|^2 - 1 = 2.2e-03 (commutator; at the larger pump the deviation is pump depletion, not a grid error); PPT eigenvalue 0.4278, 0.4850 at 10 % loss, 0.7139 at 50 % loss (entangled below 1)
+source, pump 0.010, 28 points per wavelength: |U|^2 = 1.19437, |V|^2 = 0.19221, |U|^2 - |V|^2 - 1 = 2.2e-03 (commutator; at the larger pump the deviation is pump depletion, not a grid error); PPT eigenvalue 0.4270, 0.4843 at 10 % loss, 0.7135 at 50 % loss (entangled below 1)
