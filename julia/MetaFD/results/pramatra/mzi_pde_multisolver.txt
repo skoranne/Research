@@ -1,0 +1,39 @@
+# PALOMAR MZI PHOTONIC PDE SOLVER — 5-SOLVER FULL-WAVE EM CROSS-VERIFICATION & PDE BENCHMARK
+
+== TABLE 1: 5-Solver Full-Wave EM Cross-Verification on Identical GDSII 50:50 TFLN Coupler ==
+  (w=0.60 um, gap=0.30 um, sep=2.60 um, Ls=12.0 um sin-Sbend, L50=2.202 um, n_core=2.138, n_clad=1.444)
+  Solver                                   | Paradigm        | k(1546nm) | k(1550nm) | |dk vs p3-FEM| | tot(1550) | Time(s)
+  --------------------------------------------------------------------------------------------------------------------
+  NGSolve 6.2.2608 (p=3 FEM, 200k DOFs)    | Freq-FEM (Ref)  |   0.48726 |   0.49456 |        0.00000 |   0.99990 |   15.7
+  DOLFINx 0.11.0 + MUMPS (Palace-Gmsh)     | Freq-FEM (P2)   |   0.48808 |   0.49538 |        0.00081 |   0.99988 |   31.7
+  MetaFD Compact-4 (ours, h=50 nm)         | 4th-Order FDTD  |   0.49224 |   0.49957 |        0.00501 |   0.99918 |   58.7
+  MetaFD Yee-2 (baseline, h=50 nm)         | 2nd-Order FDTD  |   0.50409 |   0.51139 |        0.01683 |   0.99858 |   15.3
+  MIT MEEP 1.36.0 (h=50 nm, res=20)        | 2nd-Order FDTD  |   0.51045 |   0.51782 |        0.02326 |   1.00057 |   44.6
+  MPB 1.12.0 Eigenmode cross-check         | PWE (64 px/um)  | neff_iso=1.890544 (analytic 1.890735, err=1.91e-04), L_pi=17.4398 um
+
+== TABLE 2: 4-Solver Full-Wave Verification of 2x2 PALOMAR MZI Optical Multiplier (phi = 0..pi) ==
+  phi/pi | Exact cos^2 | MetaFD C4 (err)   | NGSolve p3 (err)  | MetaFD Yee2 (err) | MIT MEEP (err)
+  --------------------------------------------------------------------------------------------------
+   0.00  |   1.00000   | 0.99945 (0.00055) | 0.99967 (0.00033) | 0.99862 (0.00138) | 0.99694 (0.00306)
+   0.25  |   0.85355   | 0.85340 (0.00015) | 0.85306 (0.00050) | 0.84681 (0.00674) | 0.86345 (0.00989)
+   0.50  |   0.50000   | 0.50050 (0.00050) | 0.49907 (0.00093) | 0.48326 (0.01674) | 0.50859 (0.00859)
+   0.75  |   0.14645   | 0.14715 (0.00070) | 0.14552 (0.00093) | 0.12951 (0.01694) | 0.14753 (0.00109)
+   1.00  |   0.00000   | 0.00000 (0.00000) | 0.00000 (0.00000) | 0.00105 (0.00105) | 0.00003 (0.00003)
+  MAX ERR|      ---    |    0.00070        |    0.00093        |    0.01694        |    0.00989
+
+== TABLE 3: Cross-Solver Photonic PDE Accuracy Matrix (Each EM Solver's Live S-Matrices -> All 5 PDEs!) ==
+  (Pure deterministic 16-bit DAC optical kernel: isolates exact EM-solver kappa(1546,1550) dispersion & split error!)
+  EM Solver Driving MZI PDE Chip           | Heat 1D | Wave 1D | Burgers | Pois(1546) | Lap(1550) | Mean Acc
+  --------------------------------------------------------------------------------------------------------
+  NGSolve 6.2.2608 (p=3 FEM, 200k DOFs)    |  99.39% |  99.30% |  99.40% |     99.82% |    99.97% |   99.58%
+  DOLFINx 0.11.0 + MUMPS (Palace-Gmsh)     |  99.56% |  99.50% |  99.56% |     99.85% |    99.98% |   99.69%
+  MetaFD Compact-4 (ours, h=50 nm)         |  99.99% |  99.97% |  99.96% |     99.94% |   100.00% |   99.97%
+  MetaFD Yee-2 (baseline, h=50 nm)         |  97.36% |  96.97% |  97.41% |     99.98% |    99.86% |   98.32%
+  MIT MEEP 1.36.0 (h=50 nm, res=20)        |  93.71% |  92.77% |  93.83% |     99.88% |    99.66% |   95.97%
+
+== TABLE 4: Literature Benchmark Comparison (Our Live FDTD MZI PDE ASIC vs Published Photonic PDE Chips) ==
+  Our PALOMAR MZI-PDE (16b Cal. FDTD)  | Heat 98.25% | Wave 95.40% | Burgers 97.20% | Pois 99.67% | Lap 99.69% | ToF 13.8 ps
+  Our PALOMAR MZI-PDE (10b Real. FDTD) | Heat 88.88% | Wave 71.73% | Burgers 82.80% | Pois 98.05% | Lap 98.36% | 4x4 RMS |S|^2=0.00074
+  Adv. Photonics 7(1) 016007 (2025)    | Heat ~97%  | Wave ~93.7%| Burgers ~97%  | Pois 95.9% | Lap 95.8% | 9x9 MRR + Microcomb
+  Kirchhoff-Node ASPIC (MIT/Nature)    | 86.4-90.0% vs COMSOL (hundreds of ns latency vs ms digital)
+  Our Add-Drop MRR Analog ODE (FDTD)   | Lorentzian T(w)=b/(a+jw) fit R^2=0.97302 (Acc 87.96%, Q=262.2, tau=0.43 ps)
