@@ -1,0 +1,74 @@
+# PALOMAR MZI-BASED PHOTONIC PDE SOLVER — GDSII -> LIVE 4TH-ORDER COMPACT FDTD -> 5 PDEs + MRR ODE
+threads = 16
+
+== STAGE 1: Pure-Julia Binary GDSII v6.0 Layout (`palomar_mzi_pde_4x4.gds`) & Independent DRC Audit ==
+  GDSII built & verified : palomar_mzi_pde_4x4.gds (124832 bytes, hdr=000600020258, SHA256=c87378b2df536c9d...)
+  Die footprint          : 1757.6 um x 260.0 um (16 MZIs: 6 V^H + 4 Sigma + 6 U; 4 MRR ODE rings; 0 QRNG)
+  GDSII.read_gds audit   : 485 polys (288 WG, median w=0.600 um; 32 couplers; 4 MRRs; 48 EO; 20 HTR; 36 pads) | DRC=0 | zero_qrng=true
+  SVG & Palace/Gmsh      : palomar_mzi_pde_4x4.svg, tfln_dc_50_50.geo, palace_tfln_dc_50_50.json
+
+== STAGE 2: Live MetaFD Compact-4 vs Yee-2 FDTD on GDSII 50:50 Directional Coupler (1546 nm & 1550 nm) ==
+  MetaFD compact4 (h=50nm, 153x621, 58.7s, res=3.97e-05):
+    Nominal (dw=0, LER=0)                  | lam=1546nm | T_bar=0.50734 T_cross=0.49184 tot=0.99918 | kappa=0.49224 IL=0.0036 dB
+    Nominal (dw=0, LER=0)                  | lam=1550nm | T_bar=0.50001 T_cross=0.49916 tot=0.99918 | kappa=0.49957 IL=0.0036 dB
+    Realistic 3-sigma (dw=-12nm, LER=2nm)  | lam=1546nm | T_bar=0.51400 T_cross=0.48668 tot=1.00068 | kappa=0.48635 IL=-0.0030 dB
+    Realistic 3-sigma (dw=-12nm, LER=2nm)  | lam=1550nm | T_bar=0.50660 T_cross=0.49411 tot=1.00071 | kappa=0.49376 IL=-0.0031 dB
+  MetaFD yee2     (h=50nm, 153x621, 15.3s, res=8.38e-05):
+    Nominal (dw=0, LER=0)                  | lam=1546nm | T_bar=0.49521 T_cross=0.50337 tot=0.99858 | kappa=0.50409 IL=0.0062 dB
+    Nominal (dw=0, LER=0)                  | lam=1550nm | T_bar=0.48792 T_cross=0.51066 tot=0.99858 | kappa=0.51139 IL=0.0062 dB
+    Realistic 3-sigma (dw=-12nm, LER=2nm)  | lam=1546nm | T_bar=0.50251 T_cross=0.49752 tot=1.00003 | kappa=0.49751 IL=-0.0001 dB
+    Realistic 3-sigma (dw=-12nm, LER=2nm)  | lam=1550nm | T_bar=0.49511 T_cross=0.50494 tot=1.00005 | kappa=0.50491 IL=-0.0002 dB
+
+== STAGE 3: Live MetaFD Compact-4 vs Yee-2 FDTD on GDSII 2x2 PALOMAR MZI Multiplier (5 Phases) ==
+  MetaFD compact4 MZI (grid=(141, 1305, 5), 225.7s) | max |T_cross - cos^2(phi/2)| = 0.00070 | mean IL = 0.0068 dB:
+    phi=0.00*pi | T_cross=0.99945 (exact 1.00000, err=0.00055) | T_bar=0.00000 | R=8.85e-05 | T_cross@1546=0.99896
+    phi=0.25*pi | T_cross=0.85340 (exact 0.85355, err=0.00015) | T_bar=0.14579 | R=1.03e-04 | T_cross@1546=0.85220
+    phi=0.50*pi | T_cross=0.50050 (exact 0.50000, err=0.00050) | T_bar=0.49813 | R=6.61e-05 | T_cross@1546=0.49767
+    phi=0.75*pi | T_cross=0.14715 (exact 0.14645, err=0.00070) | T_bar=0.85072 | R=9.50e-05 | T_cross@1546=0.14418
+    phi=1.00*pi | T_cross=0.00000 (exact 0.00000, err=0.00000) | T_bar=0.99703 | R=1.90e-04 | T_cross@1546=0.00002
+  MetaFD yee2     MZI (grid=(141, 1305, 5), 73.1s) | max |T_cross - cos^2(phi/2)| = 0.01694 | mean IL = 0.0083 dB:
+    phi=0.00*pi | T_cross=0.99862 (exact 1.00000, err=0.00138) | T_bar=0.00053 | R=4.45e-05 | T_cross@1546=0.99879
+    phi=0.25*pi | T_cross=0.84681 (exact 0.85355, err=0.00674) | T_bar=0.15213 | R=1.67e-05 | T_cross@1546=0.84590
+    phi=0.50*pi | T_cross=0.48326 (exact 0.50000, err=0.01674) | T_bar=0.51504 | R=7.83e-05 | T_cross@1546=0.48050
+    phi=0.75*pi | T_cross=0.12951 (exact 0.14645, err=0.01694) | T_bar=0.86793 | R=2.37e-04 | T_cross@1546=0.12665
+    phi=1.00*pi | T_cross=0.00105 (exact 0.00000, err=0.00105) | T_bar=0.99557 | R=1.97e-04 | T_cross@1546=0.00147
+
+== STAGE 4: Live FULL-CHIP 4-Port, 3-MZI Clements Unitary Mesh in MetaFD Compact-4 FDTD (All 4 Launches!) ==
+  Full 4-Port 3-MZI Clements Mesh FDTD done in 898.9 s (grid=(245, 2553, 4)):
+    Mean 4-port transmission = 0.99799 (IL = 0.0087 dB) | max R = 1.44e-04 | Unitarity err = 0.00074
+    4x4 Intensity matrix |S_FDTD|^2 vs |U_ideal|^2: max_err = 0.00154, RMS_err = 0.00074 | Complex Fidelity = 0.37796 (37.796%)
+    Full-wave |S_FDTD|^2 (rows=out 1..4, cols=in 1..4) vs |U_ideal|^2:
+      Out 1: FDTD=[0.4997 0.4985 0.0000 0.0000] | Ideal=[0.5000 0.5000 0.0000 0.0000]
+      Out 2: FDTD=[0.2494 0.2498 0.1248 0.3735] | Ideal=[0.2500 0.2500 0.1250 0.3750]
+      Out 3: FDTD=[0.2487 0.2490 0.1249 0.3744] | Ideal=[0.2500 0.2500 0.1250 0.3750]
+      Out 4: FDTD=[0.0000 0.0000 0.7491 0.2501] | Ideal=[0.0000 0.0000 0.7500 0.2500]
+
+== STAGE 5: Live 2D MetaFD Compact-4 FDTD of Add-Drop Microring Resonator (Analog 1st-Order ODE T(w)=b/(a+jw)) ==
+  Live MRR Add-Drop FDTD done in 34.7 s (grid=289x273): lam0=1555.00 nm, peak_drop=0.1334, Q=262.2, tau=0.43 ps
+    1st-Order ODE Lorentzian |T(w)|^2 = |b/(a+jw)|^2 fit across resonance: R^2 = 0.97302, Acc = 87.96%
+
+== STAGE 6: All 5 Canonical Photonic PDEs + MRR ODE Solved on LIVE MetaFD Compact-4 S-Matrices ==
+  (Balanced Clements per-layer optical loss + 4x4 TDM matrix partitioning + WDM 1546/1550 nm parallel solve)
+  [MetaFD-C4 Calibrated (16b DAC, Stage-02 Trim)] (kappa@1550=0.49957, kappa@1546=0.49224, IL=0.0068dB, sigma_phi=0.002rad, 16b DAC):
+    1D Heat    (16x41, 16 blks) : Acc =  98.25% | NRMSE = 1.75%
+    1D Wave    (12x33, 24 blks) : Acc =  95.40% | NRMSE = 4.60%
+    1D Burgers (16x31, 26 blks) : Acc =  97.20% | NRMSE = 2.80%
+    2D Poisson (WDM 1546 nm)    : Acc =  99.67% | NRMSE = 0.33%
+    2D Laplace (WDM 1550 nm)    : Acc =  99.69% | NRMSE = 0.31%
+    MRR Analog ODE1 / ODE2      : Acc =  99.31% /  98.74% (tau=19.7 ps)
+  [MetaFD-C4 Realistic (10b DAC, 1% TIA noise)] (kappa@1550=0.49957, kappa@1546=0.49224, IL=0.0068dB, sigma_phi=0.012rad, 10b DAC):
+    1D Heat    (16x41, 16 blks) : Acc =  88.88% | NRMSE = 11.12%
+    1D Wave    (12x33, 24 blks) : Acc =  71.73% | NRMSE = 28.27%
+    1D Burgers (16x31, 26 blks) : Acc =  82.80% | NRMSE = 17.20%
+    2D Poisson (WDM 1546 nm)    : Acc =  98.05% | NRMSE = 1.95%
+    2D Laplace (WDM 1550 nm)    : Acc =  98.36% | NRMSE = 1.64%
+    MRR Analog ODE1 / ODE2      : Acc =  99.31% /  98.74% (tau=19.7 ps)
+  [MetaFD-C4 Untrimmed 3-sigma (dw=-12nm, LER=2)] (kappa@1550=0.49376, kappa@1546=0.48635, IL=0.0368dB, sigma_phi=0.035rad, 10b DAC):
+    1D Heat    (16x41, 16 blks) : Acc =  67.21% | NRMSE = 32.79%
+    1D Wave    (12x33, 24 blks) : Acc =  14.83% | NRMSE = 85.17%
+    1D Burgers (16x31, 26 blks) : Acc =  42.87% | NRMSE = 57.13%
+    2D Poisson (WDM 1546 nm)    : Acc =  94.41% | NRMSE = 5.59%
+    2D Laplace (WDM 1550 nm)    : Acc =  95.56% | NRMSE = 4.44%
+    MRR Analog ODE1 / ODE2      : Acc =  98.98% /  98.12% (tau=19.7 ps)
+
+  Physical Optical Pass Latency (GDSII Die L=1757.6 um, ng=2.35): 13.78 ps/block (16-block 16x16 MVM TDM @ 25 GHz EO = 0.65 ns vs ~1-10 ms COMSOL!)

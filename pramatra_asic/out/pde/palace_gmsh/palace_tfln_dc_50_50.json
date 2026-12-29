@@ -1,0 +1,41 @@
+{
+  "Problem": {
+    "Type": "Driven",
+    "Verbose": 2,
+    "Output": "postpro/tfln_dc_50_50"
+  },
+  "Model": {
+    "Mesh": "tfln_dc_50_50.msh",
+    "L0": 1.0e-6,
+    "Refinement": { "UniformLevels": 0 }
+  },
+  "Domains": {
+    "Materials": [
+      { "Attributes": [1], "Permittivity": 2.085136, "Permeability": 1.0 },
+      { "Attributes": [2], "Permittivity": 4.571044, "Permeability": 1.0 }
+    ]
+  },
+  "Boundaries": {
+    "WavePort": [
+      { "Index": 1, "Attributes": [10], "Mode": 1, "Excitation": true },
+      { "Index": 2, "Attributes": [11], "Mode": 1, "Excitation": false },
+      { "Index": 3, "Attributes": [12], "Mode": 1, "Excitation": false },
+      { "Index": 4, "Attributes": [13], "Mode": 1, "Excitation": false }
+    ],
+    "Absorbing": { "Attributes": [20], "Order": 2 }
+  },
+  "Solver": {
+    "Order": 3,
+    "Driven": {
+      "MinFreq": 193.41448903225806,
+      "MaxFreq": 193.91491596638656,
+      "FreqStep": 0.5004269341285,
+      "SaveStep": 1
+    },
+    "Linear": {
+      "Type": "MUMPS",
+      "Tol": 1.0e-9,
+      "MaxIts": 100
+    }
+  }
+}

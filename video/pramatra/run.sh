@@ -1,0 +1,3 @@
+# usage: run.sh NN [draft|full] ; renders one session, prints the layout audit
+cd "$(dirname "$0")/talk"; export PATH=$(cd ..; pwd)/env/bin:$PATH; q=-ql; [ "$2" = full ] && q="-qh --fps 30"
+manim $q --media_dir ../.cache/media_${2:-draft}_$1 --progress_bar none -v WARNING s$1.py S$1 2>&1 | grep -v -e cpuinfo -e hwloc -e "Manim Comm" -e "^$" -e "│" -e "╭" -e "╰" | tail -${3:-40}

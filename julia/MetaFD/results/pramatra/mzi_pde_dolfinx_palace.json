@@ -1,0 +1,24 @@
+{
+  "solver": "FEniCSx / DOLFINx 0.11.0 + PETSc MUMPS (Palace-Class Galerkin FEM on shared Gmsh .msh)",
+  "gmsh_msh_path": "/Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/pramatra_asic/out/pde/palace_gmsh/tfln_dc_50_50.msh",
+  "time_s": 31.714492797851562,
+  "ndof": 178522,
+  "rows": [
+    {
+      "lam_nm": 1546.0,
+      "T_bar": 0.5118536683129111,
+      "T_cross": 0.488021246547599,
+      "tot": 0.9998749148605102,
+      "kappa": 0.48808229838997563,
+      "il_dB": 0.0005432718368104692
+    },
+    {
+      "lam_nm": 1550.0,
+      "T_bar": 0.5045629146594326,
+      "T_cross": 0.49531462886549643,
+      "tot": 0.999877543524929,
+      "kappa": 0.4953752907774423,
+      "il_dB": 0.0005318542791315191
+    }
+  ]
+}

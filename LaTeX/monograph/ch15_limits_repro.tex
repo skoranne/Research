@@ -12,6 +12,65 @@ Rigorous verification requires stating clearly what has been proved and what rem
 \item \textbf{Phase-1A (2-photon) vs.\ Phase-1B (4-photon) vs.\ Split-T fault tolerance:} The \$19,350 Phase-1A room-temperature $810$\,nm Si-SPAD system ($65.5\,\%$ link loss, CW VHG pump) is a 2-photon single-pair demonstrator; independent-source 4-photon interference requires the +\$95k Phase-1B sub-ps mode-locked pump upgrade. Fault-tolerant QEC requires moving to $1310$\,nm with remote $2$\,K PNR-SNSPDs and closing the gap between demonstrated $23.45\,\%$ end-to-end loss and aspirational $<10.4\,\%$ (Shor-$(2,2)$ FBQC) / $<2.5\,\%$ (guarded-leaf) budgets.
 \end{enumerate}
 
+\section{Qubit Counts and Error Targets for a Factoring Demonstrator}\label{sec:factoring-targets}
+All counts below are simulated; nothing has been fabricated. A \emph{site} is one photonic lane of a chiplet.
+
+\begin{table}[h]\centering\small
+\caption{Physical and logical qubits of PRAMATRA configurations. At today's simulated errors (visibility $V=0.995$, loss 6.5--12\,\% per photon) every configuration holds \textbf{zero} logical qubits: the unseen sign error is about $25\times$ above threshold.}\label{tab:qubit-counts}
+\begin{tabular}{@{}lll@{}}\toprule
+Configuration & Physical qubits & Logical qubits (at target errors)\\\midrule
+One $4\times4$ chip & 16 sites, 24 links & 1 (Steane, $d=3$), in principle\\
+Studio demo, $4\times(4\times4)$ & 64 sites & 0 (demonstration only)\\
+256-qubit verification & 241--288 sites, 16--18 chips & 1 (surface $d=11$) or 12 (BB $[[144,12,12]]$)\\
+PG(2,9) scale-out & 1456 sites, 91 chiplets & 60 at $d=12$\\
+PG(3,16) scale-out & 69\,904 sites, 4369 chiplets & 2904 at $d=12$\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{No NISQ factoring advantage.} Without error correction a circuit succeeds only if (gate error)$\times$(gate count)$\lesssim1$. Shor's algorithm on an $n$-bit modulus needs $\approx2n$--$3n$ logical qubits and $\sim n^3$ gates. The approximate QFT lowers the QFT cost from $n^2$ to $\sim n\log n$ gates, but modular exponentiation ($\sim n^3$) dominates, so AQFT does not change the scaling. RSA-16 needs 51 logical qubits and $\approx1.2\times10^3$ operations (\texttt{results/pramatra/shor\_pg\_flow\_asic.txt}), i.e.\ a gate error $\approx10^{-4}$ without error correction, yet it is trivial classically. The classical factoring record is RSA-250 (829 bits)~\cite{boudot2020}, so an advantage starts near $n\ge1024$: $10^9$--$10^{10}$ Toffoli gates and a logical error per operation near $10^{-12}$. Only fault-tolerant operation reaches that.
+
+\begin{table}[h]\centering\small
+\caption{Fault-tolerant Shor on PRAMATRA from the project's feasibility study (bicycle QLDPC, assumed threshold $p_{\rm th}=0.0062$; \texttt{results/pramatra/shor\_pg\_flow\_asic.txt}). For comparison, RSA-2048 is estimated at under $10^6$ noisy qubits with $p=10^{-3}$ and about a week of run time~\cite{gidney2025}.}\label{tab:shor-ft}
+\begin{tabular}{@{}lllll@{}}\toprule
+Target & Logical qubits & Physical error & Sites & Verdict\\\midrule
+RSA-256 & 775 & $2.5\times10^{-3}$ & $\approx4.1\times10^5$ & feasible on paper\\
+RSA-512 (classically broken 1999) & 1548 & $10^{-3}$ & $\approx6.1\times10^5$ & feasible on paper, no advantage\\
+any size & -- & $5.5\times10^{-3}$ (pessimistic) & -- & impractical ($d>140$)\\
+any size & -- & $1.1\times10^{-2}$ (raw today) & -- & infeasible (above threshold)\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Error targets for a fault-tolerant factoring machine, against today's simulated values.}\label{tab:error-targets}
+\begin{tabular}{@{}lll@{}}\toprule
+Quantity & Today (simulated) & Needed\\\midrule
+Unseen sign error per merge & $2.5\times10^{-3}$--$7.8\times10^{-3}$ & $\lesssim2\times10^{-4}$ ($V\ge0.9996$, or flagging)\\
+Photon loss per link photon & 6.5--12\,\% & $\lesssim1$\,\%\\
+Effective two-qubit error & $\approx10^{-2}$ & $\le10^{-3}$, ideally $5\times10^{-4}$ ($d\approx25$)\\
+Seams between chips & direct fibre: 99.6\,\% QLDPC failure & heralded or distilled\\
+Decoder speed & CPU $\approx1600\times$ too slow & real time (7\,nm ASIC is only a model)\\\bottomrule
+\end{tabular}\end{table}
+The first honest milestone is one logical qubit below threshold: logical failure that falls as $d=3\to5\to7$ at the error rates actually measured, which the simulations show only at the target numbers, not at today's.
+
+\section{Why Entanglement Across Larger OCS Tori Does Not Yet Work}\label{sec:torus-limits}
+Routing heralded entanglement between chiplets through optical circuit switches (OCS) arranged as a torus or a PG$(n,q)$ incidence fabric gives the algebraic codes their long-range links. Four effects grow with the size of the fabric and defeat it at today's parameters.
+
+\begin{table}[h]\centering\small
+\caption{Fabric insertion loss and the resulting heralded-link success per attempt, $\eta^2 p_{\rm fuse}$ with $p_{\rm fuse}=0.5$--$0.75$ (\texttt{review\_fdtd\_pessimistic\_gfnq.txt}). Facet loss (0.51\,dB) and on-chip loss are extra.}\label{tab:torus-loss}
+\begin{tabular}{@{}lllll@{}}\toprule
+Fabric & Chiplets & Insertion loss & Transmission $\eta$ & Link success per attempt\\\midrule
+PG(2,2) & 7 & 0.78\,dB & 0.84 & 35--53\,\%\\
+PG(2,9) & 91 & 1.15\,dB & 0.77 & 29--44\,\%\\
+PG(3,16) & 4369 & 4.09\,dB & 0.39 & 8--11\,\%\\
+PG(3,16), pessimistic & 4369 & 8.87\,dB & 0.13 & 0.8--1.3\,\%\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Loss, paid twice.} A heralded link needs both photons through the fabric and a successful fusion, so its success falls as $\eta^2$ (Table~\ref{tab:torus-loss}). Each failure is a retry.
+\item \textbf{Waiting costs fidelity.} During retries the local half waits in a fibre delay. Even with modest fabric loss the $[[144,12,12]]$ reservoir underflows 0.92\,\% of the time (\texttt{gates45\_fiber\_rtdec.txt}); longer waits on a larger torus become extra erasures on exactly the long-range links. Fibre (about $10^{-5}$ loss per ns) can buffer microseconds; on-chip SiN (1--5\,\% per ns) cannot.
+\item \textbf{Heralding does not catch the sign error.} A partly distinguishable pair heralds normally. Each crossing link carries the merge sign error ($2.5\times10^{-3}$ for $V=0.995$; $7.8\times10^{-3}$ from the measured fusion fidelity) plus about $2.8\times10^{-3}$ chip to chip (fidelity 99.72\,\%~\cite{psiq2024}), adding per swapped hop. Distillation helps in our simulations only once $V\ge0.9998$.
+\item \textbf{Algebraic codes put most bonds on the worst links.} They send 58--70\,\% of their bonds between chips (surface codes 20--30\,\%). With direct seams QLDPC fails 99.6\,\% of the time; $[[72,12,6]]$ goes from 0.0097 on one chip to 0.73 with seams. Surface codes survive seams ($d=9$: $0.0005\to0.011$) but need about 161 lanes per logical qubit against 12, removing the reason for the torus.
+\end{enumerate}
+The code's threshold is set by its worst links, so a larger torus adds qubits while lowering the effective threshold. The approach becomes viable with end-to-end fabric loss near 1\,dB (or chiplets large enough to keep most bonds local), $V\ge0.9998$ so that distillation works, heralded seams on every crossing link, microsecond-scale low-loss fibre storage, and a placement that maps the Tanner graph onto the torus with the fewest switch stages per bond.
+
 \section{Complete End-to-End Pure-Julia Reproduction Guide}
 Every figure, table, binary GDSII tape-out, statistical $p$-value, website build, and unit/mutation check in this monograph reproduces deterministically in \textbf{100\,\% pure Julia} (plus KLayout batch DRC) from the repository root:
 

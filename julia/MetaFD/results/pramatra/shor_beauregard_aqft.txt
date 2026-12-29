@@ -1,0 +1,41 @@
+== 1. controlled modular multiplier on every basis input (exact phase indices, peephole on) ==
+   N  a  | variant                 | fidelity   | CZ links
+  15  7  | full QFT, ccu1          | 1.00000000 | 1760
+  15  7  | full QFT, shared Toffoli | 1.00000000 | 1172
+  15  7  | AQFT b=6, shared        | 1.00000000 | 1172
+  15  7  | AQFT b=5, shared        | 1.00000000 | 1172
+  15  7  | AQFT b=4, shared        | 0.91013377 | 1100
+  15  7  | AQFT b=3, shared        | 0.54371082 | 956
+  21  2  | full QFT, ccu1          | 1.00000000 | 2556
+  21  2  | full QFT, shared Toffoli | 1.00000000 | 1884
+  21  2  | AQFT b=6, shared        | 1.00000000 | 1884
+  21  2  | AQFT b=5, shared        | 0.92807509 | 1796
+  21  2  | AQFT b=4, shared        | 0.75517628 | 1620
+  21  2  | AQFT b=3, shared        | 0.25862115 | 1356
+  33  5  | full QFT, ccu1          | 1.00000000 | 4176
+  33  5  | full QFT, shared Toffoli | 1.00000000 | 3006
+  33  5  | AQFT b=6, shared        | 0.98908574 | 2902
+  33  5  | AQFT b=5, shared        | 0.93604626 | 2694
+  33  5  | AQFT b=4, shared        | 0.72637467 | 2382
+  33  5  | AQFT b=3, shared        | 0.31336463 | 1966
+  35  2  | full QFT, ccu1          | 1.00000000 | 3816
+  35  2  | full QFT, shared Toffoli | 1.00000000 | 2916
+  35  2  | AQFT b=6, shared        | 0.97511139 | 2812
+  35  2  | AQFT b=5, shared        | 0.92775448 | 2604
+  35  2  | AQFT b=4, shared        | 0.64823342 | 2292
+  35  2  | AQFT b=3, shared        | 0.17900905 | 1876
+
+== 2. order finding for N = 15, a = 7 (8 control bits, deferred measurement = semiclassical feedforward) ==
+   full QFT   total variation to ideal 0.00000, weight on peaks 0/64/128/192: 1.0000
+   AQFT b=4   total variation to ideal 0.00956, weight on peaks 0/64/128/192: 0.9904
+   AQFT b=3   total variation to ideal 0.14125, weight on peaks 0/64/128/192: 0.8588
+   AQFT b=2   total variation to ideal 0.35163, weight on peaks 0/64/128/192: 0.6484
+
+== 3. entangling cost per run (semiclassical, 2n controlled multiplications), CZ links ==
+   bits | baseline ccu1, full QFT | + shared Toffoli | + AQFT b | + exact peephole | qubits | b used
+      4 |                  12736 |            9040 |     9040 |             9040 |     12 | 5
+      5 |                  25560 |           18840 |    18840 |            18840 |     14 | 6
+      6 |                  46080 |           35064 |    33816 |            33816 |     16 | 6
+      8 |                 120960 |           96672 |    83616 |            83616 |     20 | 6
+     12 |                 502848 |          427248 |   326448 |           326448 |     28 | 7
+     16 |                1434880 |         1263424 |   798784 |           798784 |     36 | 7

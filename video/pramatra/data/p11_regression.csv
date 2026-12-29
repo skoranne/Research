@@ -1,0 +1,349 @@
+corpus,name,qubits,status,peak_lanes,links,tries_std,tries_boosted,dev_std,dev_boosted,replay_ok,fdtd_allowed,route44_swaps,route44_dev,note,seconds
+pramatra_ex,bell,2,AGREE,2,2,3,14,2.22e-16,1.11e-16,true,,-1,,,17.52
+static_qasm,bell,2,AGREE,2,2,3,14,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,1.603
+static_qasm,ghz3,3,AGREE,2,4,11,28,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.061
+static_qasm,qft3,3,refused,3,29,62,203,1.78e-15,8.44e-15,true,1.000,-1,,NoReference(),7.828
+static_qasm,qaoa2,2,AGREE,2,7,10,49,4.44e-16,6.66e-16,true,1.000,0,9.99e-16,,3.515
+static_qasm,custom_gate,3,AGREE,3,22,49,154,3.77e-15,6.66e-15,true,1.000,-1,,,0.12
+static_qasm,deutsch_jozsa,3,AGREE,2,6,9,42,2.22e-16,1.11e-15,true,1.000,0,4.44e-16,,1.291
+static_qasm,grover2,2,AGREE,2,6,16,42,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.055
+static_qasm,clifford_t2,2,AGREE,2,2,3,14,8.88e-16,1.78e-15,true,1.000,0,6.66e-16,,0.169
+pramatra_ex,chsh_01,2,AGREE,2,3,10,21,7.77e-16,1.33e-15,true,1.000,0,2.22e-16,,0.04
+pramatra_ex,chsh_00,2,AGREE,2,3,10,21,1.22e-15,1.67e-15,true,1.000,0,4.44e-16,,0.05
+pramatra_ex,chsh_11,2,AGREE,2,4,12,28,1.11e-15,2.66e-15,true,1.000,0,7.77e-16,,0.041
+pramatra_ex,chsh_10,2,AGREE,2,4,12,28,7.77e-16,1.55e-14,true,1.000,0,1.33e-15,,0.041
+static_qpu,shor15,8,AGREE,6,164,318,1148,3.11e-15,9.33e-15,true,1.000,16,3.11e-15,,0.471
+pramatra_ex,qpe_third,5,AGREE,5,61,117,427,1.11e-15,7.11e-15,true,1.000,4,2.66e-15,,0.142
+pramatra_ex,shor15,5,AGREE,5,125,253,875,4.44e-15,1.87e-14,true,1.000,-1,,,0.593
+static_qpu,qpe5,6,AGREE,6,98,240,686,8.10e-15,9.33e-15,true,1.000,7,1.62e-14,,3.777
+pramatra_ex,code422,6,AGREE,5,24,55,168,2.22e-16,9.99e-16,true,1.000,4,1.11e-15,,0.192
+static_qpu,qpe5_iterative,2,AGREE,2,34,66,238,6.55e-15,7.99e-15,true,1.000,-1,,,0.071
+pramatra_ex,shor21,6,AGREE,4,134,238,938,4.88e-15,1.05e-13,true,1.000,-1,,,0.221
+static_qpu,grover5,8,AGREE,8,959,1839,6713,1.28e-16,8.71e-16,true,1.000,-1,,,3.86
+static_qpu,adder32,66,AGREE,66,1475,3026,10325,0.00e+00,0.00e+00,false,1.000,-1,,,3.981
+static_qpu,bv100,101,AGREE,2,177,359,1239,2.22e-14,2.33e-14,false,1.000,-1,,,0.842
+quest_gen,ghz_n8,8,AGREE,2,14,33,98,2.22e-16,4.44e-16,true,1.000,-1,,,0.047
+qasmbench,qrng_n4,4,AGREE,1,0,0,0,0.00e+00,0.00e+00,true,1.000,0,4.44e-16,,0.037
+quest_gen,simon_n8,8,AGREE,2,13,28,91,0.00e+00,1.78e-15,true,1.000,-1,,,0.044
+minspm_qae,wolfram_bell_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.11
+studio_jobs,bell.after,2,AGREE,2,2,3,14,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.051
+studio_jobs,bell_knill.after,2,AGREE,2,2,3,14,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.038
+studio_jobs,bell.before,2,AGREE,2,2,3,14,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.039
+studio_jobs,bell_knill.before,2,AGREE,2,2,3,14,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.039
+qasmbench,deutsch_n2,2,AGREE,2,4,7,28,2.22e-16,1.11e-15,true,1.000,0,8.88e-16,,0.055
+qasmbench,iswap_n2,2,AGREE,2,8,18,56,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.046
+qasmbench,cat_state_n4,4,AGREE,2,6,15,42,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.043
+qasmbench,deutsch_n2,2,AGREE,2,4,6,28,0.00e+00,8.88e-16,true,1.000,0,2.22e-16,,0.044
+studio_jobs,ghz3.after,3,AGREE,2,4,11,28,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.043
+studio_jobs,ghz3.before,3,AGREE,2,4,11,28,2.22e-16,4.44e-16,true,1.000,0,2.22e-16,,0.051
+studio_jobs,clifford_t2.after,2,AGREE,2,2,3,14,8.88e-16,1.78e-15,true,1.000,0,6.66e-16,,0.039
+qasmbench,cat_state_n4,4,AGREE,2,6,15,42,0.00e+00,2.22e-16,true,1.000,0,1.55e-15,,0.045
+qasmbench,teleportation_n3,3,AGREE,2,5,11,35,6.66e-16,6.66e-16,true,1.000,0,3.11e-15,,0.045
+qasmbench,iswap_n2,2,AGREE,2,8,17,56,0.00e+00,0.00e+00,true,1.000,0,4.44e-16,,0.055
+qasmbench,grover_n2,2,AGREE,2,6,15,42,0.00e+00,0.00e+00,true,1.000,0,4.44e-16,,0.044
+studio_jobs,clifford_t2.before,2,AGREE,2,2,3,14,8.88e-16,1.78e-15,true,1.000,0,6.66e-16,,0.039
+studio_jobs,grover2.after,2,AGREE,2,6,16,42,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.05
+studio_jobs,grover2_ralph.after,2,AGREE,2,6,16,42,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.044
+studio_jobs,grover2.before,2,AGREE,2,6,16,42,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.044
+studio_jobs,grover2_ralph.before,2,AGREE,2,6,16,42,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.05
+qasmbench,qrng_n4,4,AGREE,1,0,0,0,0.00e+00,0.00e+00,true,1.000,0,4.44e-16,,0.04
+quest_gen,wstate_n4,4,AGREE,2,31,61,217,7.55e-15,2.89e-15,true,1.000,-1,,,0.065
+qasmbench,grover_n2,2,AGREE,2,6,15,42,0.00e+00,0.00e+00,true,1.000,0,4.44e-16,,0.053
+qasmbench,qft_n4,4,AGREE,4,42,90,294,1.42e-14,1.33e-14,true,1.000,2,1.29e-14,,0.104
+qasmbench,lpn_n5,5,AGREE,2,6,12,42,2.22e-16,1.55e-15,true,1.000,0,2.22e-16,,0.053
+qasmbench,toffoli_n3,3,AGREE,3,21,51,147,0.00e+00,0.00e+00,true,1.000,2,4.44e-16,,0.073
+qasmbench,wstate_n3,3,AGREE,3,32,62,224,3.77e-15,1.02e-14,true,1.000,2,8.22e-15,,0.093
+qasmbench,fredkin_n3,3,AGREE,3,25,37,175,0.00e+00,0.00e+00,true,1.000,3,0.00e+00,,0.079
+qasmbench,teleportation_n3,3,AGREE,2,5,11,35,4.44e-16,3.55e-15,true,1.000,0,4.44e-16,,0.053
+quest_gen,simon_n16,16,AGREE,4,27,52,189,0.00e+00,3.55e-15,true,1.000,-1,,,0.693
+qasmbench,qec_sm_n5,5,AGREE,4,11,17,77,0.00e+00,0.00e+00,true,1.000,-1,,,0.051
+quest_gen,dj_const_n17,17,AGREE,1,18,32,126,2.22e-16,1.22e-15,false,1.000,-1,,,0.037
+quest_gen,aqft2_n6,6,AGREE,6,83,153,581,8.88e-16,8.88e-15,true,1.000,-1,,,0.175
+minspm_qae,wolfram_dj3_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+qasmbench,qec_sm_n5,5,AGREE,4,11,17,77,0.00e+00,0.00e+00,true,1.000,-1,,,0.049
+minspm_qae,bv_n4,5,AGREE,2,9,20,63,2.22e-16,1.11e-15,true,1.000,0,8.88e-16,,0.048
+qasmbench,lpn_n5,5,AGREE,2,4,11,28,0.00e+00,1.33e-15,true,1.000,0,2.22e-16,,0.056
+qasmbench,hs4_n4,4,AGREE,2,16,28,112,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.056
+qasmbench,adder_n4,4,AGREE,4,34,59,238,0.00e+00,2.22e-16,true,1.000,0,2.22e-16,,0.098
+quest_gen,ghz_n24,24,AGREE,2,46,95,322,2.22e-16,4.44e-16,false,1.000,-1,,,0.052
+qasmbench,toffoli_n3,3,AGREE,3,21,51,147,0.00e+00,0.00e+00,true,1.000,2,4.44e-16,,0.086
+qasmbench,fredkin_n3,3,AGREE,3,25,44,175,0.00e+00,0.00e+00,true,1.000,3,4.44e-16,,0.085
+quest_gen,dj_bal_n17,17,AGREE,2,26,49,182,1.11e-15,2.00e-15,false,1.000,-1,,,0.042
+qasmbench,inverseqft_n4,4,AGREE,1,4,9,28,0.00e+00,0.00e+00,true,1.000,-1,,,0.035
+qasmbench,shor_n5,5,AGREE,5,85,164,595,1.78e-15,1.33e-14,true,1.000,-1,,,0.175
+qasmbench,linearsolver_n3,3,AGREE,3,12,26,84,1.11e-15,4.88e-15,true,1.000,0,1.08e-15,,0.061
+qasmbench,linearsolver_n3,3,AGREE,3,12,29,84,1.08e-15,2.25e-15,true,1.000,0,2.47e-15,,0.079
+quest_gen,qft_n6,6,AGREE,6,127,250,889,4.44e-14,2.31e-14,true,1.000,-1,,,0.248
+quest_gen,bv_n17,17,AGREE,2,32,58,224,2.00e-15,2.89e-15,false,1.000,-1,,,0.046
+quest_gen,cuccaro_m4,10,AGREE,10,187,320,1309,0.00e+00,0.00e+00,true,1.000,-1,,,0.43
+qasmbench,hs4_n4,4,AGREE,2,16,28,112,0.00e+00,0.00e+00,true,1.000,0,0.00e+00,,0.068
+qasmbench,adder_n4,4,AGREE,4,34,62,238,0.00e+00,0.00e+00,true,1.000,0,4.44e-16,,0.108
+qasmbench,qec_en_n5,5,AGREE,4,19,35,133,5.27e-16,6.00e-15,true,1.000,0,2.50e-16,,0.079
+quest_gen,simon_n24,24,AGREE,9,46,86,322,1.78e-15,1.07e-14,false,1.000,-1,,,0.076
+minspm_qae,bv_n8,9,AGREE,2,17,39,119,2.22e-16,6.66e-16,true,1.000,1,9.99e-16,,0.063
+qasmbench,qaoa_n3,3,AGREE,3,19,31,133,8.44e-15,1.15e-14,true,1.000,1,8.88e-16,,0.081
+quest_gen,draper_m4,8,AGREE,5,138,269,966,6.66e-16,6.66e-16,true,1.000,-1,,,0.25
+quest_gen,aqft2_n10,10,AGREE,8,153,301,1071,1.60e-14,1.87e-14,true,1.000,-1,,,0.4
+qasmbench,wstate_n3,3,AGREE,3,32,62,224,5.33e-15,1.13e-14,true,1.000,2,8.44e-15,,0.095
+qasmbench,qaoa_n3,3,AGREE,3,19,31,133,7.99e-15,1.02e-14,true,1.000,1,1.60e-14,,0.084
+qasmbench,simon_n6,6,AGREE,3,43,84,301,4.00e-15,3.55e-15,true,1.000,4,1.64e-14,,0.11
+quest_gen,qpe_m6,7,AGREE,7,159,301,1113,1.11e-15,1.11e-15,true,1.000,-1,,,0.33
+minspm_qae,wolfram_qft4_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+qasmbench,inverseqft_n4,4,AGREE,1,4,9,28,0.00e+00,0.00e+00,true,1.000,-1,,,0.047
+quest_gen,wstate_n8,8,AGREE,2,71,123,497,1.47e-14,8.44e-15,true,1.000,-1,,,0.112
+qasmbench,pea_n5,5,AGREE,5,141,275,987,4.44e-16,4.44e-16,true,1.000,3,1.55e-15,,0.273
+qasmbench,quantumwalks_n2,2,AGREE,2,17,35,119,1.23e-15,4.54e-16,true,1.000,0,1.11e-16,,0.063
+qasmbench,adder_n10,10,AGREE,10,187,320,1309,0.00e+00,0.00e+00,true,1.000,15,2.22e-16,,0.512
+minspm_qae,teleport_midcircuit,3,AGREE,3,9,28,63,2.22e-16,1.78e-15,true,1.000,-1,,,0.046
+qasmbench,qec_en_n5,5,AGREE,4,19,35,133,5.27e-16,6.00e-15,true,1.000,0,2.50e-16,,0.082
+qasmbench,bb84_n8,8,AGREE,1,5,14,35,8.88e-16,0.00e+00,true,0.000,-1,,,0.049
+qasmbench,qft_n4,4,AGREE,4,42,91,294,3.55e-15,1.20e-14,true,1.000,2,1.47e-14,,0.114
+minspm_qae,wolfram_doped4_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+qasmbench,bb84_n8,8,AGREE,1,9,22,63,0.00e+00,0.00e+00,true,0.333,-1,,,0.051
+qasmbench,quantumwalks_n2,2,AGREE,2,17,32,119,2.64e-13,2.65e-13,true,1.000,0,2.64e-13,,0.074
+minspm_qae,wolfram_bv4_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+minspm_qae,wolfram_bv1011_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+qasmbench,sat_n7,7,AGREE,7,206,419,1442,6.66e-16,1.29e-14,true,1.000,22,5.77e-15,,0.468
+quest_gen,aqft2_n14,14,AGREE,10,223,442,1561,8.88e-15,2.31e-14,true,1.000,-1,,,1.051
+minspm_qae,doped_rcs_n6_d6_t4,6,AGREE,6,48,88,336,1.33e-14,1.07e-14,true,1.000,0,6.22e-15,,0.137
+minspm_qae,doped_rcs_n6_d6_t0,6,AGREE,6,34,83,238,1.33e-15,1.20e-14,true,1.000,0,7.11e-15,,0.124
+qasmbench,bell_n4,4,AGREE,3,26,61,182,2.66e-15,2.84e-14,true,1.000,0,4.44e-16,,0.095
+minspm_qae,wolfram_qpe3_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+qasmbench,ipea_n2,2,AGREE,2,103,196,721,4.44e-16,4.44e-16,true,1.000,-1,,,0.147
+quest_gen,cuccaro_m8,18,AGREE,18,371,762,2597,0.00e+00,0.00e+00,false,1.000,-1,,,0.357
+qasmbench,bell_n4,4,AGREE,3,26,60,182,8.44e-15,8.88e-15,true,1.000,0,4.88e-15,,0.107
+quest_gen,bv_n33,33,AGREE,2,62,120,434,4.22e-15,5.11e-15,false,1.000,-1,,,0.065
+qasmbench,knn_n25,25,AGREE,3,323,622,2261,1.24e-14,2.49e-14,false,1.000,-1,,,0.338
+qasmbench,swap_test_n25,25,AGREE,3,287,611,2009,3.20e-14,8.35e-14,false,1.000,-1,,,0.282
+quest_gen,shor15_a11_t8,12,AGREE,11,278,548,1946,4.44e-15,8.88e-15,true,1.000,-1,,,1.794
+qasmbench,qec9xz_n17,17,AGREE,10,68,122,476,4.44e-16,2.66e-15,false,1.000,-1,,,0.098
+minspm_qae,wolfram_grover_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+minspm_qae,bv_n16,17,AGREE,2,31,60,217,3.55e-15,4.44e-15,false,1.000,-1,,,0.055
+qasmbench,variational_n4,4,AGREE,3,52,90,364,4.22e-15,1.09e-14,true,1.000,0,4.88e-15,,0.135
+qasmbench,multiply_n13,13,AGREE,7,131,269,917,0.00e+00,0.00e+00,true,1.000,15,1.55e-15,,0.31
+qasmbench,simon_n6,6,AGREE,3,43,84,301,4.00e-15,3.55e-15,true,1.000,4,1.11e-14,,0.125
+minspm_qae,wolfram_toffoli_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+quest_gen,ghz_n64,64,AGREE,2,126,248,882,2.22e-16,4.44e-16,false,1.000,-1,,,0.103
+quest_gen,shor15_a2_t8,12,AGREE,11,428,882,2996,4.44e-16,2.75e-14,true,1.000,-1,,,4.031
+qasmbench,cat_state_n22,22,AGREE,2,42,89,294,2.22e-16,4.44e-16,false,1.000,-1,,,0.06
+quest_gen,aqft2_n18,18,AGREE,12,293,589,2051,1.07e-14,3.02e-14,false,1.000,-1,,,0.316
+qasmbench,cat_state_n22,22,AGREE,2,42,89,294,0.00e+00,9.66e-15,false,1.000,-1,,,0.06
+qasmbench,basis_change_n3,3,AGREE,3,52,87,364,5.55e-16,5.55e-16,true,1.000,0,0.00e+00,,0.142
+qasmbench,ghz_state_n23,23,AGREE,2,44,92,308,2.22e-16,4.44e-16,false,1.000,-1,,,0.052
+qasmbench,knn_n31,31,AGREE,3,404,775,2828,7.11e-15,1.95e-14,false,1.000,-1,,,0.398
+quest_gen,cmul2k_mod2m1_m8,9,AGREE,9,1168,2347,8176,1.55e-15,2.01e-14,true,1.000,-1,,,1.601
+qasmbench,bv_n14,14,AGREE,2,34,82,238,2.22e-16,1.11e-15,true,1.000,7,0.00e+00,,0.09
+qasmbench,ghz_state_n23,23,AGREE,2,44,92,308,0.00e+00,1.01e-14,false,1.000,-1,,,0.053
+quest_gen,dj_const_n65,65,AGREE,1,66,140,462,0.00e+00,1.55e-15,false,1.000,-1,,,0.082
+minspm_qae,shor_N15_a7_m4,8,AGREE,6,176,314,1232,2.66e-15,1.42e-14,true,1.000,15,1.87e-14,,0.359
+qasmbench,bigadder_n18,18,AGREE,10,374,708,2618,0.00e+00,1.11e-16,false,1.000,-1,,,0.384
+minspm_qae,wolfram_qaoa4_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.0
+quest_gen,shor15_a7_t8,12,AGREE,11,456,870,3192,8.88e-16,1.55e-14,true,1.000,-1,,,5.059
+qasmbench,variational_n4,4,AGREE,3,52,90,364,6.44e-15,6.88e-15,true,1.000,0,1.04e-14,,0.118
+minspm_qae,qae_m6_K4_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.001
+quest_gen,qft_n10,10,AGREE,10,351,727,2457,8.88e-15,3.29e-14,true,1.000,-1,,,2.042
+quest_gen,draper_m6,12,AGREE,7,332,718,2324,1.67e-15,1.89e-15,true,1.000,-1,,,0.753
+qasmbench,vqe_n4,4,AGREE,4,47,96,329,4.66e-15,8.66e-15,true,1.000,0,1.82e-14,,0.128
+minspm_qae,bv_n22,23,AGREE,2,43,88,301,5.33e-15,6.22e-15,false,1.000,-1,,,0.055
+minspm_qae,sparse_feistel_16q_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.001
+qasmbench,qpe_n9,9,AGREE,6,148,285,1036,3.06e-14,3.73e-14,true,1.000,10,4.00e-15,,0.293
+quest_gen,aqft2_n22,22,AGREE,14,363,720,2541,1.78e-15,3.20e-14,false,1.000,-1,,,0.47
+quest_gen,simon_n64,64,AGREE,17,118,232,826,1.42e-14,1.42e-14,false,1.000,-1,,,0.284
+qasmbench,shor_n5,5,AGREE,5,84,156,588,2.66e-15,6.22e-15,true,1.000,-1,,,0.173
+qasmbench,basis_change_n3,3,AGREE,3,52,97,364,5.55e-16,5.55e-16,true,1.000,0,0.00e+00,,0.141
+minspm_qae,doped_rcs_n8_d8_t4,8,AGREE,8,73,162,511,1.78e-15,2.13e-14,true,1.000,0,4.00e-15,,0.306
+qasmbench,cc_n12,12,AGREE,12,27,51,210,0.00e+00,1.33e-15,true,,-1,,,41.116
+qasmbench,multiplier_n15,15,AGREE,13,763,1468,5341,0.00e+00,2.22e-16,true,1.000,-1,,,1.09
+qasmbench,error_correctiond3_n5,5,AGREE,5,108,194,756,8.88e-16,1.69e-14,true,1.000,1,5.33e-15,,0.2
+quest_gen,qaoa_maxcut_n12_p1,12,AGREE,5,118,198,826,0.00e+00,1.51e-14,true,1.000,-1,,,0.54
+qasmbench,swap_test_n41,41,AGREE,3,479,987,3353,3.55e-14,8.17e-14,false,1.000,-1,,,0.403
+quest_gen,dj_bal_n65,65,AGREE,2,98,196,686,4.66e-15,5.55e-15,false,1.000,-1,,,0.11
+quest_gen,wstate_n16,16,AGREE,2,151,267,1057,1.51e-14,1.02e-14,true,1.000,-1,,,0.196
+qasmbench,bv_n19,19,AGREE,2,46,113,322,7.55e-15,8.44e-15,false,1.000,-1,,,0.056
+qasmbench,qec9xz_n17,17,AGREE,10,68,126,476,4.44e-16,3.11e-15,false,1.000,-1,,,0.104
+qasmbench,sat_n11,11,AGREE,11,842,1737,5894,4.88e-15,2.31e-14,true,1.000,-1,,,3.618
+minspm_qae,doped_rcs_n10_d8_t6,10,AGREE,9,84,163,588,9.77e-15,1.78e-14,true,1.000,0,1.78e-15,,0.549
+quest_gen,qpe_m10,11,AGREE,11,405,842,2835,2.00e-15,2.89e-15,true,1.000,-1,,,4.382
+qasmbench,ipea_n2,2,AGREE,2,103,188,721,4.44e-16,4.44e-16,true,1.000,-1,,,0.14
+quest_gen,bv_n65,65,AGREE,2,116,238,812,7.33e-15,8.22e-15,false,1.000,-1,,,0.113
+qasmbench,cat_n35,35,AGREE,2,68,148,476,2.22e-16,4.44e-16,false,1.000,-1,,,0.068
+qasmbench,pea_n5,5,AGREE,5,141,260,987,0.00e+00,0.00e+00,true,1.000,3,2.44e-15,,0.264
+qasmbench,seca_n11,11,AGREE,7,237,461,1659,6.66e-16,3.11e-15,true,0.333,-1,,,0.509
+qasmbench,vqe_n4,4,AGREE,4,47,96,329,4.88e-15,4.88e-15,true,1.000,0,1.42e-14,,0.141
+qasmbench,knn_n41,41,AGREE,3,539,1050,3773,4.26e-14,2.84e-14,false,1.000,-1,,,0.471
+qasmbench,qf21_n15,15,AGREE,10,396,775,2772,3.73e-14,4.80e-14,true,1.000,33,7.46e-14,,3.276
+quest_gen,cuccaro_m16,34,AGREE,34,739,1429,5173,0.00e+00,0.00e+00,false,1.000,-1,,,0.594
+qasmbench,bv_n14,14,AGREE,2,34,81,238,0.00e+00,1.11e-15,true,1.000,7,6.66e-16,,0.111
+qasmbench,ghz_n40,40,AGREE,2,78,167,546,2.22e-16,4.44e-16,false,1.000,-1,,,0.074
+qasmbench,qram_n20,20,AGREE,13,434,899,3038,3.33e-16,2.22e-16,false,1.000,-1,,,0.471
+qasmbench,multiply_n13,13,AGREE,7,131,269,917,0.00e+00,0.00e+00,true,1.000,16,6.66e-16,,0.31
+quest_gen,qaoa_maxcut_n16_p1,16,AGREE,8,154,314,1078,7.11e-15,2.66e-14,true,1.000,-1,,,0.587
+minspm_qae,shor_N15_a2_m8,12,AGREE,8,338,672,2366,4.00e-15,1.38e-14,true,1.000,31,1.64e-14,,0.934
+qasmbench,bv_n30,30,AGREE,2,57,132,399,7.55e-15,8.44e-15,false,1.000,-1,,,0.065
+quest_gen,shor15_a11_t12,16,AGREE,15,556,1159,3892,5.55e-15,5.11e-15,true,,-1,,,33.987
+quest_gen,ghz_n128,128,AGREE,2,254,500,1778,2.22e-16,4.44e-16,false,1.000,-1,,,0.178
+quest_gen,esu2_n8,8,AGREE,4,103,215,721,2.93e-14,1.95e-14,true,1.000,-1,,,0.204
+quest_gen,shor15_a2_t12,16,AGREE,15,706,1390,4942,8.88e-16,1.82e-14,true,,-1,,,68.131
+quest_gen,draper_m8,16,AGREE,9,610,1243,4270,2.11e-15,3.11e-15,true,1.000,-1,,,3.002
+qasmbench,adder_n28,28,AGREE,10,559,1142,3913,0.00e+00,2.22e-16,false,1.000,-1,,,0.497
+minspm_qae,qae_m10_K6_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.001
+quest_gen,shor15_a7_t12,16,AGREE,15,734,1375,5138,3.11e-15,1.95e-14,true,,-1,,,83.571
+quest_gen,wstate_n24,24,AGREE,2,231,441,1617,2.62e-14,1.78e-14,false,1.000,-1,,,0.192
+qasmbench,knn_n67,67,AGREE,3,890,1728,6230,1.42e-14,4.62e-14,false,1.000,-1,,,3.282
+qasmbench,qpe_n9,9,AGREE,6,148,287,1036,2.22e-14,1.73e-14,true,1.000,10,1.95e-14,,0.307
+qasmbench,adder_n10,10,AGREE,10,187,320,1309,0.00e+00,0.00e+00,true,1.000,15,0.00e+00,,0.568
+quest_gen,qaoa_maxcut_n20_p1,20,AGREE,10,190,372,1330,1.78e-15,2.66e-14,false,1.000,-1,,,0.264
+quest_gen,simon_n128,128,refused,30,235,466,1645,,,false,,-1,,NoReference(),0.413
+qasmbench,bv_n19,19,AGREE,2,46,109,322,4.44e-16,1.55e-15,false,1.000,-1,,,0.075
+quest_gen,qft_n14,14,AGREE,14,687,1394,4809,3.73e-14,1.07e-14,true,,-1,,,35.764
+qasmbench,wstate_n27,27,AGREE,3,209,411,1463,1.95e-14,2.00e-14,false,1.000,-1,,,0.218
+quest_gen,qaoa_maxcut_n12_p2,12,AGREE,9,214,428,1498,2.66e-14,4.09e-14,true,1.000,-1,,,0.883
+minspm_qae,shor_N21_a2_m6,13,refused,13,4035,8183,28245,,,false,,-1,,replay logp mismatch: 0.0 vs -3.7125959807312725,1.144
+minspm_qae,shor_N15_a7_m12_aqftK6,16,AGREE,12,476,990,3332,1.78e-15,9.33e-15,true,1.000,-1,,,0.755
+qasmbench,cc_n12,12,AGREE,12,27,51,210,2.22e-16,8.88e-16,true,,-1,,,40.412
+qasmbench,swap_test_n83,83,AGREE,3,983,1978,6881,8.53e-14,2.06e-13,false,1.000,-1,,,0.817
+quest_gen,qaoa_maxcut_n24_p1,24,AGREE,16,226,444,1582,3.55e-14,6.75e-14,false,1.000,-1,,,0.723
+qasmbench,cat_n65,65,AGREE,2,128,250,896,2.22e-16,4.44e-16,false,1.000,-1,,,0.131
+minspm_qae,doped_rcs_n16_d10_t4,16,AGREE,11,201,397,1407,8.88e-16,4.09e-14,true,1.000,3,7.11e-15,,4.721
+quest_gen,tfim_n8,8,AGREE,7,260,523,1820,1.18e-14,2.58e-14,true,1.000,-1,,,0.517
+quest_gen,grover_n4,7,AGREE,6,287,601,2009,5.00e-15,1.01e-14,true,1.000,-1,,,0.511
+qasmbench,error_correctiond3_n5,5,AGREE,5,108,194,756,8.88e-16,1.69e-14,true,1.000,1,5.33e-15,,0.297
+quest_gen,qpe_m14,15,AGREE,15,763,1534,5341,2.44e-15,2.78e-15,true,,-1,,,117.102
+qasmbench,vqe_uccsd_n4,4,AGREE,4,224,440,1568,2.22e-15,4.37e-14,true,1.000,0,4.22e-15,repaired register,0.749
+quest_gen,esu2_n12,12,AGREE,4,159,330,1113,2.31e-14,3.64e-14,true,1.000,-1,,,0.272
+quest_gen,hrsmul_m2,9,AGREE,7,1677,3343,11739,2.22e-16,2.22e-16,true,1.000,-1,,,3.397
+quest_gen,bv_n129,129,AGREE,2,235,467,1645,1.55e-14,1.55e-14,false,1.000,-1,,,6.05
+qasmbench,cc_n32,32,too entangled,0,0,0,0,,,false,,-1,,too entangled: 27 lanes alive with 134217728 nonzero amplitudes,3.682
+quest_gen,cuccaro_m32,66,AGREE,66,1475,3026,10325,0.00e+00,0.00e+00,false,1.000,-1,,,1.369
+qasmbench,wstate_n36,36,AGREE,3,281,568,1967,2.44e-14,5.11e-14,false,1.000,-1,,,0.273
+quest_gen,draper_m10,20,AGREE,11,972,1928,6804,3.89e-15,6.88e-15,false,1.000,-1,,,0.964
+qasmbench,wstate_n27,27,AGREE,3,209,411,1463,1.95e-14,3.15e-14,false,1.000,-1,,,0.207
+qasmbench,ghz_n78,78,AGREE,2,154,299,1078,2.22e-16,4.44e-16,false,1.000,-1,,,0.132
+quest_gen,qaoa_maxcut_n16_p2,16,AGREE,14,282,586,1974,4.44e-14,3.55e-14,true,,-1,,,14.147
+qasmbench,ising_n26,26,AGREE,3,150,281,1050,1.42e-14,2.13e-14,false,1.000,-1,,,0.173
+qasmbench,vqe_uccsd_n4,4,AGREE,4,224,438,1568,2.22e-14,2.53e-14,true,1.000,0,4.22e-15,repaired register,0.402
+qasmbench,swap_test_n115,115,AGREE,3,1367,2705,9569,8.53e-14,1.99e-13,false,1.000,-1,,,1.109
+quest_gen,ghz_n256,256,AGREE,2,510,1028,3570,2.22e-16,4.44e-16,false,1.000,-1,,,3.779
+qasmbench,dnn_n2,2,AGREE,2,170,347,1190,1.33e-14,1.29e-14,true,1.000,0,1.56e-14,,0.318
+quest_gen,esu2_n16,16,AGREE,4,215,423,1505,8.88e-15,4.44e-14,true,1.000,-1,,,0.386
+qasmbench,seca_n11,11,AGREE,7,237,455,1659,6.66e-16,1.33e-15,true,0.667,-1,,,0.484
+quest_gen,qft_n18,18,AGREE,18,1135,2308,7945,5.68e-14,7.82e-14,false,1.000,-1,,,4.557
+minspm_qae,doped_rcs_n20_d12_t4,20,AGREE,13,314,602,2198,7.11e-15,3.55e-14,false,1.000,-1,,,0.505
+qasmbench,bv_n70,70,AGREE,2,123,245,861,1.55e-14,1.67e-14,false,1.000,-1,,,0.134
+quest_gen,dj_const_n256,256,AGREE,1,257,535,1799,2.22e-16,1.11e-15,false,1.000,-1,,,0.554
+quest_gen,qaoa_maxcut_n20_p2,20,AGREE,20,348,642,2436,2.84e-14,4.44e-14,false,1.000,-1,,,8.655
+quest_gen,tfim_n12,12,AGREE,7,408,837,2856,4.71e-14,2.84e-14,true,1.000,-1,,,0.922
+qasmbench,bigadder_n18,18,AGREE,10,374,708,2618,0.00e+00,1.11e-16,false,1.000,-1,,,0.37
+quest_gen,cmul2k_mod2m1_m16,17,AGREE,17,5026,10112,35182,2.78e-15,1.69e-14,false,,-1,,,2.539
+qasmbench,ising_n26,26,AGREE,3,150,284,1050,1.07e-14,2.84e-14,false,1.000,-1,,,0.155
+qasmbench,dnn_n2,2,AGREE,2,169,333,1183,6.00e-15,1.17e-14,true,1.000,-1,,,0.258
+qasmbench,adder_n64,64,AGREE,10,1303,2685,9121,4.44e-16,5.55e-16,false,1.000,-1,,,1.112
+qasmbench,knn_n25,25,AGREE,3,323,622,2261,1.24e-14,1.78e-14,false,1.000,-1,,,0.33
+qasmbench,qaoa_n6,6,AGREE,6,213,417,1491,1.78e-15,4.04e-14,true,1.000,-1,,,0.427
+quest_gen,qpe_m18,19,AGREE,19,1232,2459,8624,1.69e-13,1.37e-12,false,,-1,,,7.049
+quest_gen,draper_m12,24,AGREE,13,1418,2765,9926,4.53e-14,2.93e-14,false,1.000,-1,,,1.737
+quest_gen,esu2_n20,20,AGREE,4,271,552,1897,2.31e-14,2.31e-14,false,1.000,-1,,,0.289
+qasmbench,qf21_n15,15,AGREE,10,396,768,2772,2.49e-14,5.24e-14,true,1.000,-1,,,1.413
+quest_gen,qaoa_maxcut_n24_p2,24,refused,22,418,832,2926,,,false,,-1,,NoReference(),13.215
+qasmbench,swap_test_n25,25,AGREE,3,287,611,2009,3.73e-14,8.88e-14,false,1.000,-1,,,0.296
+qasmbench,ghz_n127,127,AGREE,2,252,496,1764,2.22e-16,4.44e-16,false,1.000,-1,,,0.181
+quest_gen,dj_bal_n256,256,AGREE,2,384,807,2688,1.87e-14,1.95e-14,false,1.000,-1,,,0.326
+qasmbench,cat_n130,130,AGREE,2,258,510,1806,2.22e-16,4.44e-16,false,1.000,-1,,,0.264
+qasmbench,qram_n20,20,AGREE,13,434,849,3038,2.22e-16,4.44e-16,false,1.000,-1,,,0.479
+quest_gen,wstate_n64,64,AGREE,2,631,1224,4417,4.17e-14,7.99e-15,false,1.000,-1,,,0.492
+qasmbench,ising_n34,34,AGREE,3,198,375,1386,2.84e-14,4.97e-14,false,1.000,-1,,,0.206
+quest_gen,esu2_n24,24,AGREE,4,327,680,2289,3.55e-15,1.60e-14,false,1.000,-1,,,0.33
+qasmbench,dnn_n33,33,AGREE,18,791,1544,5537,1.24e-14,3.55e-14,false,1.000,-1,,,2.115
+quest_gen,tfim_n16,16,AGREE,7,556,1153,3892,1.49e-14,5.77e-14,true,1.000,-1,,,1.415
+qasmbench,qaoa_n6,6,AGREE,6,213,423,1491,7.55e-15,1.47e-14,true,1.000,-1,,,0.442
+quest_gen,bv_n257,257,AGREE,2,453,929,3171,2.89e-14,2.79e-14,false,,-1,,,6.122
+quest_gen,qft_n22,22,too entangled,0,0,0,0,,,false,,-1,,too entangled: 21 lanes alive with 2097152 nonzero amplitudes,6.435
+qasmbench,ising_n10,10,AGREE,10,298,594,2086,2.26e-14,3.73e-14,true,1.000,-1,,,1.755
+qasmbench,square_root_n18,18,AGREE,17,2854,5624,19978,6.12e-14,5.53e-14,false,,-1,,,4.188
+quest_gen,cuccaro_m64,130,AGREE,130,2947,5937,20629,0.00e+00,0.00e+00,false,,-1,,,1.291
+quest_gen,hrsmul_m3,13,AGREE,9,3739,7605,26173,2.22e-16,2.22e-16,true,,-1,,,1.964
+qasmbench,cc_n64,64,refused,0,0,0,0,,,false,,-1,,OverflowError: overflow parsing "9223372036854775808",0.02
+qasmbench,wstate_n76,76,AGREE,3,601,1200,4207,2.75e-14,4.09e-14,false,1.000,-1,,,0.61
+qasmbench,multiplier_n15,15,AGREE,13,715,1411,5005,0.00e+00,2.22e-16,true,1.000,-1,,,1.154
+quest_gen,qpe_m22,23,too entangled,0,0,0,0,,,false,,-1,,too entangled: 22 lanes alive with 4194304 nonzero amplitudes,6.013
+quest_gen,ghz_n500,500,AGREE,2,998,1957,6986,2.22e-16,4.44e-16,false,1.000,-1,,,4.223
+quest_gen,tfim_n20,20,AGREE,7,704,1472,4928,8.88e-15,4.80e-14,false,1.000,-1,,,0.646
+minspm_qae,sparse_feistel_136q_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.001
+qasmbench,qugan_n39,39,too entangled,0,0,0,0,,,false,,-1,,too entangled: 25 lanes alive with 33554432 nonzero amplitudes,6.096
+qasmbench,ising_n42,42,AGREE,3,246,462,1722,1.42e-14,2.49e-14,false,1.000,-1,,,0.236
+qasmbench,bv_n140,140,AGREE,2,247,519,1729,3.15e-14,3.24e-14,false,1.000,-1,,,0.199
+qasmbench,ising_n10,10,AGREE,10,298,568,2086,2.58e-14,5.24e-14,true,1.000,-1,,,2.868
+qasmbench,sat_n11,11,AGREE,11,842,1731,5894,2.66e-15,2.31e-14,true,1.000,-1,,,4.014
+quest_gen,heis_n8,8,AGREE,7,648,1286,4536,4.31e-14,6.62e-14,true,1.000,-1,,,1.539
+quest_gen,tfim_n24,24,AGREE,7,852,1706,5964,1.42e-14,4.35e-14,false,1.000,-1,,,0.827
+qasmbench,adder_n118,118,AGREE,10,2419,4849,16933,4.44e-16,6.66e-16,false,,-1,,,1.372
+qasmbench,dnn_n51,51,too entangled,0,0,0,0,,,false,,-1,,too entangled: 25 lanes alive with 33554432 nonzero amplitudes,6.103
+quest_gen,grover_n6,11,AGREE,9,1004,2007,7028,3.89e-15,1.38e-14,true,,-1,,,6.033
+qasmbench,wstate_n118,118,AGREE,3,937,1852,6559,4.44e-14,4.26e-14,false,1.000,-1,,,0.963
+qasmbench,hhl_n7,7,AGREE,7,673,1380,4711,7.77e-15,1.92e-14,true,1.000,-1,,,1.362
+qasmbench,qft_n18,18,AGREE,18,1064,2124,7448,0.00e+00,8.88e-15,false,1.000,-1,,,1.635
+qasmbench,ising_n66,66,AGREE,3,390,741,2730,4.26e-14,7.11e-14,false,1.000,-1,,,0.367
+qasmbench,swap_test_n361,361,AGREE,3,4319,8677,30233,2.84e-14,6.25e-13,false,,-1,,,7.355
+qasmbench,cat_n260,260,AGREE,2,518,1045,3626,2.22e-16,4.44e-16,false,1.000,-1,,,0.376
+quest_gen,wstate_n128,128,AGREE,2,1271,2494,8897,6.22e-14,6.22e-14,false,1.000,-1,,,0.978
+qasmbench,qft_n18,18,AGREE,18,1064,2124,7448,3.55e-15,1.07e-14,false,1.000,-1,,,1.634
+quest_gen,bv_n500,500,AGREE,2,877,1770,6139,5.57e-14,5.66e-14,false,1.000,-1,,,1.01
+quest_gen,hrsmul_m4,17,AGREE,11,6617,13299,46319,0.00e+00,0.00e+00,false,,-1,,,4.49
+qasmbench,multiplier_n45,45,AGREE,37,7949,15689,55643,0.00e+00,0.00e+00,false,,-1,,,4.594
+quest_gen,cuccaro_m128,258,AGREE,258,5891,11806,41237,0.00e+00,0.00e+00,false,,-1,,,2.529
+qasmbench,hhl_n7,7,AGREE,7,673,1375,4711,9.55e-15,1.69e-14,true,1.000,-1,,,1.341
+quest_gen,heis_n12,12,AGREE,7,1012,2059,7084,5.60e-14,1.07e-13,true,,-1,,,1.756
+qasmbench,qugan_n71,71,too entangled,0,0,0,0,,,false,,-1,,too entangled: 26 lanes alive with 67108864 nonzero amplitudes,6.996
+qasmbench,ising_n98,98,AGREE,3,582,1089,4074,7.11e-14,8.53e-14,false,1.000,-1,,,0.507
+qasmbench,dnn_n8,8,AGREE,8,780,1599,5460,8.62e-14,6.39e-14,true,,-1,,,2.803
+qasmbench,bv_n280,280,AGREE,2,507,1041,3549,6.71e-14,6.79e-14,false,1.000,-1,,,0.4
+quest_gen,cmul2k_mod2m1_m32,33,AGREE,33,20806,41697,145642,1.33e-15,2.79e-14,false,,-1,,,7.368
+qasmbench,dnn_n8,8,AGREE,8,772,1539,5404,1.87e-14,7.55e-14,true,,-1,,,2.585
+quest_gen,heis_n16,16,AGREE,7,1376,2798,9632,9.33e-14,9.06e-14,true,,-1,,,2.716
+qasmbench,cc_n151,151,refused,0,0,0,0,,,false,,-1,,OverflowError: overflow parsing "1427247692705959881058285969449495136382746624",0.01
+qasmbench,qugan_n111,111,too entangled,0,0,0,0,,,false,,-1,,too entangled: 26 lanes alive with 67108864 nonzero amplitudes,6.903
+quest_gen,heis_n20,20,AGREE,7,1740,3491,12180,1.37e-13,1.01e-13,false,,-1,,,1.504
+qasmbench,basis_trotter_n4,4,AGREE,4,1838,3686,12866,8.66e-15,8.66e-15,true,,-1,,,1.012
+qasmbench,vqe_uccsd_n6,6,refused,6,2432,4834,17024,,,false,,-1,,replay logp mismatch: 0.0 vs -3.01492232936266,0.829
+qasmbench,basis_trotter_n4,4,AGREE,4,1838,3635,12866,5.11e-15,5.11e-15,true,,-1,,,1.009
+quest_gen,grover_n8,15,refused,12,2875,5887,20125,,,false,,-1,,replay logp mismatch: 0.0 vs -0.6932001398589939,0.871
+qasmbench,vqe_uccsd_n6,6,refused,6,2396,4748,16772,,,false,,-1,,replay logp mismatch: 0.0 vs -2.9753558660007866,0.82
+qasmbench,qft_n29,29,refused,29,2828,5679,19796,,,false,,-1,,NoReference(),1.408
+quest_gen,heis_n24,24,AGREE,7,2104,4302,14728,1.53e-13,1.94e-13,false,,-1,,,1.646
+qasmbench,adder_n433,433,AGREE,10,8929,17951,62503,2.22e-16,2.00e-15,false,,-1,,,6.925
+qasmbench,square_root_n18,18,AGREE,17,2854,5632,19978,6.33e-15,5.55e-14,false,,-1,,,4.93
+qasmbench,dnn_n16,16,refused,12,1560,3166,10920,,,false,,-1,,replay logp mismatch: 0.0 vs -5.1616050320146405,0.477
+minspm_qae,qae_m128_K8_qasm3,0,QASM 3,0,0,0,0,,,false,,-1,,,0.001
+qasmbench,multiplier_n75,75,too entangled,0,0,0,0,,,false,,-1,,too entangled: 59 lanes alive with 8388608 nonzero amplitudes,3.87
+qasmbench,wstate_n380,380,AGREE,3,3033,6065,21231,9.24e-14,9.86e-14,false,,-1,,,2.015
+qasmbench,dnn_n16,16,refused,12,1544,3168,10808,,,false,,-1,,replay logp mismatch: 0.0 vs -9.692672705434713,0.88
+qasmbench,cc_n301,301,refused,0,0,0,0,,,false,,-1,,OverflowError: overflow parsing "20370359763344860862684456884093781610514683936,0.071
+qasmbench,ising_n420,420,AGREE,3,2514,4958,17598,1.71e-13,2.84e-13,false,,-1,,,1.739
+quest_gen,grover_n10,19,refused,15,7772,15706,54404,,,false,,-1,,NoReference(),10.421
+quest_gen,cmul2k_mod2m1_m64,65,too long,0,0,0,0,,,false,,-1,,131008 ops,0.275
+qasmbench,qugan_n395,395,too entangled,0,0,0,0,,,false,,-1,,too entangled: 26 lanes alive with 67108864 nonzero amplitudes,7.486
+qasmbench,vqe_uccsd_n8,8,refused,8,12274,24708,85918,,,false,,-1,,replay logp mismatch: 0.0 vs -3.9361038705539775,4.342
+qasmbench,vqe_uccsd_n8,8,refused,8,11866,23921,83062,,,false,,-1,,replay logp mismatch: 0.0 vs -3.40818327179376,4.013
+qasmbench,qft_n63,63,refused,63,12436,25090,87052,,,false,,-1,,NoReference(),4.17
+quest_gen,grover_n12,23,too entangled,0,0,0,0,,,false,,-1,,too entangled: 18 lanes alive with 262144 nonzero amplitudes,6.187
+quest_gen,cmul2k_mod2m1_m128,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,square_root_n45,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+quest_gen,grover_n14,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,multiplier_n350,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,qft_n160,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,multiplier_n400,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,bwt_n21,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,hhl_n10,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,hhl_n10,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,square_root_n60,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,qft_n320,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,bwt_n37,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,bwt_n21,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,factor247_n15,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,bwt_n57,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,vqe_uccsd_n28,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,bwt_n97,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,vqe_n24,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,vqe_n24,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,bwt_n177,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0
+qasmbench,hhl_n14,0,too long,0,0,0,0,,,false,,-1,,file > 250000 B,0.0

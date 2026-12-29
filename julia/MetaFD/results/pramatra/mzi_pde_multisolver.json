@@ -1,0 +1,147 @@
+{
+  "coupler_5solver": [
+    {
+      "dk_vs_ngsolve_p3": 0.0,
+      "kappa_1546": 0.4872647,
+      "kappa_1550": 0.4945613,
+      "paradigm": "Freq-FEM (Ref)",
+      "solver": "NGSolve 6.2.2608 (p=3 FEM, 200k DOFs)",
+      "time_s": 15.74015,
+      "tot_1550": 0.9998986
+    },
+    {
+      "dk_vs_ngsolve_p3": 0.0008139756,
+      "kappa_1546": 0.4880823,
+      "kappa_1550": 0.4953753,
+      "paradigm": "Freq-FEM (P2)",
+      "solver": "DOLFINx 0.11.0 + MUMPS (Palace-Gmsh)",
+      "time_s": 31.71449,
+      "tot_1550": 0.9998775
+    },
+    {
+      "dk_vs_ngsolve_p3": 0.005012185,
+      "kappa_1546": 0.492241,
+      "kappa_1550": 0.4995735,
+      "paradigm": "4th-Order FDTD",
+      "solver": "MetaFD Compact-4 (ours, h=50 nm)",
+      "time_s": 58.72034,
+      "tot_1550": 0.9991775
+    },
+    {
+      "dk_vs_ngsolve_p3": 0.01682738,
+      "kappa_1546": 0.5040871,
+      "kappa_1550": 0.5113887,
+      "paradigm": "2nd-Order FDTD",
+      "solver": "MetaFD Yee-2 (baseline, h=50 nm)",
+      "time_s": 15.34226,
+      "tot_1550": 0.9985832
+    },
+    {
+      "dk_vs_ngsolve_p3": 0.02325768,
+      "kappa_1546": 0.5104466,
+      "kappa_1550": 0.517819,
+      "paradigm": "2nd-Order FDTD",
+      "solver": "MIT MEEP 1.36.0 (h=50 nm, res=20)",
+      "time_s": 44.55786,
+      "tot_1550": 1.000566
+    }
+  ],
+  "full_4port_mesh_fdtd": {
+    "fidelity": 0.3779647,
+    "max_P_err": 0.001535411,
+    "max_R": 0.0001439533,
+    "mean_T": 0.9979882,
+    "mean_il_dB": 0.008745907,
+    "rms_P_err": 0.0007428855,
+    "time_s": 898.9178,
+    "unitarity_err": 0.0007360622
+  },
+  "gdsii": {
+    "bytes": 124832,
+    "coupler_zones": 32,
+    "die_um": [1757.636, 260.0],
+    "drc_violations": 0,
+    "header_hex": "000600020258",
+    "median_wg_width_um": 0.6,
+    "mrr_rings": 4,
+    "optical_tof_ps": 13.77768,
+    "path": "/Users/skoranne/GITHUB/Research/.claude/worktrees/cv-qpu-66c517/pramatra_asic/out/pde/palomar_mzi_pde_4x4.gds",
+    "polys": 485,
+    "sha256": "c87378b2df536c9d1b1d4689040bc49358d7ed388a042a3db1de15a627a808ce",
+    "wg_polys": 288,
+    "zero_qrng": true
+  },
+  "mpb": {
+    "L_50_straight_cmt_um": 8.719922,
+    "L_pi_um": 17.43984,
+    "delta_neff": 0.04443847,
+    "neff_even": 1.914146,
+    "neff_odd": 1.869707,
+    "neff_single_analytic": 1.890735,
+    "neff_single_err": 0.000190926,
+    "neff_single_mpb": 1.890544,
+    "time_s": 0.07401896
+  },
+  "mrr_ode_fdtd": {
+    "Q_fdtd": 262.2251,
+    "lam0_nm": 1555.0,
+    "lorentzian_acc_pct": 87.95654,
+    "lorentzian_r2": 0.9730245,
+    "peak_drop": 0.1333863,
+    "tau_ps": 0.4329464,
+    "time_s": 34.70525
+  },
+  "mzi_4solver_max_err": {
+    "metafd_compact4": 0.0006994677,
+    "metafd_yee2": 0.01693604,
+    "mit_meep_1_36": 0.009892694,
+    "ngsolve_p3_fem": 0.000931034
+  },
+  "pde_cross_solver": [
+    {
+      "burgers_pct": 99.39737,
+      "heat_pct": 99.38923,
+      "laplace_pct": 99.96946,
+      "mean_pct": 99.57646,
+      "poisson_pct": 99.82399,
+      "solver": "NGSolve 6.2.2608 (p=3 FEM, 200k DOFs)",
+      "wave_pct": 99.30226
+    },
+    {
+      "burgers_pct": 99.56203,
+      "heat_pct": 99.55833,
+      "laplace_pct": 99.97814,
+      "mean_pct": 99.68805,
+      "poisson_pct": 99.84593,
+      "solver": "DOLFINx 0.11.0 + MUMPS (Palace-Gmsh)",
+      "wave_pct": 99.49582
+    },
+    {
+      "burgers_pct": 99.96113,
+      "heat_pct": 99.9899,
+      "laplace_pct": 99.99725,
+      "mean_pct": 99.97025,
+      "poisson_pct": 99.93501,
+      "solver": "MetaFD Compact-4 (ours, h=50 nm)",
+      "wave_pct": 99.96796
+    },
+    {
+      "burgers_pct": 97.41028,
+      "heat_pct": 97.3564,
+      "laplace_pct": 99.86289,
+      "mean_pct": 98.31638,
+      "poisson_pct": 99.98228,
+      "solver": "MetaFD Yee-2 (baseline, h=50 nm)",
+      "wave_pct": 96.97006
+    },
+    {
+      "burgers_pct": 93.82764,
+      "heat_pct": 93.70884,
+      "laplace_pct": 99.66302,
+      "mean_pct": 95.97064,
+      "poisson_pct": 99.88174,
+      "solver": "MIT MEEP 1.36.0 (h=50 nm, res=20)",
+      "wave_pct": 92.77194
+    }
+  ]
+}

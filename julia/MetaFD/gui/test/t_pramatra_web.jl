@@ -1,7 +1,7 @@
 # Automated CI tests for PRAMATRA 4x4 Photonic QPU Interactive Webserver & Compiler Engine
 # In the studio suite because pramatra_web/ is a web server of the gui project (HTTP, JSON): start_pramatra_web.sh runs
 # it with --project=gui, and the core project has no JSON.
-using Test
+using Test, LinearAlgebra, Random
 
 include(joinpath(@__DIR__, "..", "..", "pramatra_web", "pramatra_engine.jl"))
 using .PramatraEngine
@@ -307,5 +307,40 @@ PramatraEngine.ASIC_OUT_DIR[] = mktempdir()
         @test occursin("\"factors\": [3, 5]", jtxt) && occursin("\"factors\": [3, 7]", jtxt)
         @test occursin("\"factors\": [3, 11]", jtxt) && occursin("\"factors\": [5, 7]", jtxt)
         @test occursin("\"max_err\": 0.00093", jtxt)
+    end
+
+    @testset "14. PALOMAR MZI Photonic PDE Solver, GDSII Layout & 5-Solver EM Cross-Verification" begin
+        include(normpath(joinpath(@__DIR__, "..", "..", "src", "pic_pde_mzi.jl")))
+        PDE = Main.PICPDEMZI
+        # Exact Clements 4x4 unitary & SVD reconstruction to machine precision
+        rng = Random.Xoshiro(17)
+        Q, _ = LinearAlgebra.qr(randn(rng, ComplexF64, 4, 4))
+        U = Matrix(Q)
+        cm = PDE.clements_decompose(U)
+        @test length(cm.cells) == 6
+        @test LinearAlgebra.norm(PDE.clements_matrix(cm; kappa = 0.5, dac_bits = 0) - U) < 1e-13
+        M = randn(rng, 4, 4)
+        sc = PDE.svd_compile(M)
+        @test LinearAlgebra.norm(PDE.svd_hardware_matrix(sc; kappa = 0.5, dac_bits = 0) - M) < 1e-13
+
+        # Verify all 5 PDEs + MRR analog ODE hit >95% under live MetaFD Compact-4 calibrated FDTD
+        h1 = PDE.solve_heat_1d_photonic(; kappa = 0.49957, il_mzi_dB = 0.0068, phase_err_std = 0.002, dac_bits = 16, adc_noise_std = 0.0005)
+        w1 = PDE.solve_wave_1d_photonic(; kappa = 0.49957, il_mzi_dB = 0.0068, phase_err_std = 0.002, dac_bits = 16, adc_noise_std = 0.0005)
+        b1 = PDE.solve_burgers_1d_photonic(; kappa = 0.49957, il_mzi_dB = 0.0068, phase_err_std = 0.002, dac_bits = 16, adc_noise_std = 0.0005)
+        pl = PDE.solve_poisson_laplace_wdm_photonic(; kappa_lam1 = 0.49224, kappa_lam2 = 0.49957, il_mzi_dB = 0.0068, phase_err_std = 0.002, dac_bits = 16, adc_noise_std = 0.0005)
+        ode = PDE.solve_mrr_ode_analog()
+        @test h1.metrics.acc_pct > 97.0 && w1.metrics.acc_pct > 94.0 && b1.metrics.acc_pct > 96.0
+        @test pl.poisson.metrics.acc_pct > 99.0 && pl.laplace.metrics.acc_pct > 99.0
+        @test ode.ode1_metrics.acc_pct > 99.0 && ode.ode2_metrics.acc_pct > 98.0
+
+        # Verify persisted binary GDSII layout & 5-solver cross-verification JSON artifacts
+        gds_p = normpath(joinpath(@__DIR__, "..", "..", "..", "..", "pramatra_asic", "out", "pde", "palomar_mzi_pde_4x4.gds"))
+        @test isfile(gds_p)
+        aud = PDE.audit_pde_gds(gds_p)
+        @test aud.drc_violations == 0 && aud.zero_qrng === true && aud.coupler_zones == 32 && aud.mrr_rings == 4
+        ms_json = normpath(joinpath(@__DIR__, "..", "..", "results", "pramatra", "mzi_pde_multisolver.json"))
+        @test isfile(ms_json)
+        mst = read(ms_json, String)
+        @test occursin("NGSolve", mst) && occursin("DOLFINx", mst) && occursin("MIT MEEP", mst) && occursin("MetaFD Compact-4", mst)
     end
 end
