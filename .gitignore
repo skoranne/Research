@@ -31,3 +31,7 @@ em_solvers/.venv/
 em_solvers/envs/
 em_solvers/repos/
 em_solvers/bin/
+
+# Large blind-Shor binary .qpue event traces (42 MB total; regenerate with scripts/128_shor_full_e2e_flow_asic_fdtd.jl)
+julia/MetaFD/results/pramatra/shor*_blind_e2e.qpue
+julia/MetaFD/results/pramatra/shor_full_e2e_dry.*

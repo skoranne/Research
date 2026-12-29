@@ -198,14 +198,23 @@ end
 # ------------------------------------------------------------------ state (qubit 1 = lowest bit)
 function apply1!(psi::Array, q, U)
     d = 1 << (q - 1); a, b, c, e = eltype(psi).((U[1, 1], U[1, 2], U[2, 1], U[2, 2]))
-    Threads.@threads for t in 0:Threads.nthreads()-1
-        N = length(psi) >> 1; for k in (N*t÷Threads.nthreads()):(N*(t+1)÷Threads.nthreads()-1); i = ((k >> (q - 1)) << q) | (k & (d - 1)); @inbounds x, y = psi[i+1], psi[i+d+1]; @inbounds psi[i+1] = a * x + b * y; @inbounds psi[i+d+1] = c * x + e * y; end
+    N = length(psi) >> 1
+    if Threads.nthreads() == 1 || length(psi) < 65536
+        for k in 0:(N - 1); i = ((k >> (q - 1)) << q) | (k & (d - 1)); @inbounds x, y = psi[i+1], psi[i+d+1]; @inbounds psi[i+1] = a * x + b * y; @inbounds psi[i+d+1] = c * x + e * y; end
+    else
+        Threads.@threads for t in 0:Threads.nthreads()-1
+            for k in (N*t÷Threads.nthreads()):(N*(t+1)÷Threads.nthreads()-1); i = ((k >> (q - 1)) << q) | (k & (d - 1)); @inbounds x, y = psi[i+1], psi[i+d+1]; @inbounds psi[i+1] = a * x + b * y; @inbounds psi[i+d+1] = c * x + e * y; end
+        end
     end
     psi
 end
 function applyd!(psi::Array, q, r, E)
     e = ntuple(k -> eltype(psi)(E[(k-1)%2+1, (k-1)÷2+1]), 4)
-    Threads.@threads for i in eachindex(psi); @inbounds psi[i] *= e[((i-1)>>(q-1))&1+2*(((i-1)>>(r-1))&1)+1]; end
+    if Threads.nthreads() == 1 || length(psi) < 65536
+        for i in eachindex(psi); @inbounds psi[i] *= e[((i-1)>>(q-1))&1+2*(((i-1)>>(r-1))&1)+1]; end
+    else
+        Threads.@threads for i in eachindex(psi); @inbounds psi[i] *= e[((i-1)>>(q-1))&1+2*(((i-1)>>(r-1))&1)+1]; end
+    end
     psi
 end
 @static if HAS_KA

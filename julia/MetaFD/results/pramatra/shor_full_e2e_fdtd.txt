@@ -1,0 +1,46 @@
+# PRAMATRA TRUE END-TO-END SHOR PIPELINE: FlowAlgebra -> GDSII ASIC -> Live 4th-Order FDTD -> .qpue DAC Control -> Optical Readout -> Prime Factors
+threads = 16
+
+== STAGE 1: Quantum FlowAlgebra -> Blind Uncompiled Beauregard Shor Circuit Synthesis (ZERO Factor Knowledge!) ==
+  N=15 (a=7) | Blind Beauregard: 11 qubits (<=16 -> 1x 4x4 chip!), t=3 bits, Cyclotomic G_3 (8 entries),  2039 QASM ops, 13681 PRAMATRA plan ops
+  N=21 (a=2) | Blind Beauregard: 13 qubits (<=16 -> 1x 4x4 chip!), t=4 bits, Cyclotomic G_4 (16 entries),  6249 QASM ops, 43234 PRAMATRA plan ops
+  N=33 (a=5) | Blind Beauregard: 15 qubits (<=16 -> 1x 4x4 chip!), t=5 bits, Cyclotomic G_5 (32 entries), 11989 QASM ops, 86009 PRAMATRA plan ops
+  N=35 (a=2) | Blind Beauregard: 15 qubits (<=16 -> 1x 4x4 chip!), t=5 bits, Cyclotomic G_5 (32 entries), 11854 QASM ops, 84854 PRAMATRA plan ops
+
+== STAGE 2: FlowAlgebra Project JSON -> Backend Binary GDSII PIC ASIC -> GDSII.read_gds Geometry Extraction ==
+  Binary GDSII readback : pramatra_reprog_pg2_q4_x_pg2_q4.gds (53918 bytes, SHA-256=ccf5e6a71e8845af..., 832 polys)
+  Extracted from .gds   : 304 WG polys (median width=0.840 um), 44 COUPLER zones, 64 bilayer XINGs, 20 HTRs (len=240.0 um)
+
+== STAGE 3: Live 4th-Order Compact FDTD Maxwell Solves (GDSII Coupler & Live Shor 16-Bit DAC Phase Control!) ==
+Running Live 4th-Order Compact FDTD on GDSII Coupler (Stage-02 Calibrated + Realistic 3-sigma Untrimmed) ...
+  Live Coupler FDTD done in 63.8 s (residual=4.34e-05):
+    GDSII-Nominal (dw=0, LER=0)                | kappa=0.49957 (dk=-0.00043) tot=0.99918 | 218-pat Grice PTM err=1.335e-06
+    GDSII-Realistic-3sig (dw=-12nm, LER=2nm)   | kappa=0.49376 (dk=-0.00624) tot=1.00070 | 218-pat Grice PTM err=2.856e-04
+Running Live 4th-Order Compact FDTD on 4 Shor 16-Bit DAC Control Words (0x0000, 0x2000=π/4, 0x4000=π/2, 0x8000=π) ...
+  Live DAC-Driven MZI/Read-Tile FDTD done in 295.1 s | max |T_FDTD - cos^2(phi/2)| = 0.00093:
+    DAC16=0x0000 (phi=0.0000 rad) | FDTD T_cross=0.99945 (Born 1.00000) | FDTD T_bar=0.00000 (Born 0.00000) | R=8.84e-05 | err=0.00055
+    DAC16=0x2000 (phi=0.7854 rad) | FDTD T_cross=0.85288 (Born 0.85355) | FDTD T_bar=0.14630 (Born 0.14645) | R=1.03e-04 | err=0.00067
+    DAC16=0x4000 (phi=1.5708 rad) | FDTD T_cross=0.49907 (Born 0.50000) | FDTD T_bar=0.49956 (Born 0.50000) | R=6.64e-05 | err=0.00093
+    DAC16=0x8000 (phi=3.1416 rad) | FDTD T_cross=0.00000 (Born 0.00000) | FDTD T_bar=0.99703 (Born 1.00000) | R=1.90e-04 | err=0.00000
+
+== STAGES 4–6: Genuine Blind Uncompiled Shor Factoring on Live FDTD 218-Pattern Grice Tiles (16-Bit DAC .qpue) ==
+  N=15 (a=7, 11Q, t=3b) | .qpue= 63194 ev (2527880 B, chk=0, replay=true) | kept=32/32 | peaks=[6:12, 2:7, 0:7, 4:6]
+     -> Stage 07 PNR REM + ⊥(continued_frac): period r= 4 (hit=78.1%) -> FACTORED: 15 = 3 × 5  (exact verify: true)
+     (elapsed 70.3 s on 16 threads)
+  N=21 (a=2, 13Q, t=4b) | .qpue=199930 ev (7997320 B, chk=0, replay=true) | kept=32/32 | peaks=[8:8, 3:4, 5:4, 13:4, 0:3, 10:3]
+     -> Stage 07 PNR REM + ⊥(continued_frac): period r= 6 (hit=59.4%) -> FACTORED: 21 = 3 × 7  (exact verify: true)
+     (elapsed 459.1 s on 16 threads)
+  N=33 (a=5, 15Q, t=5b) | .qpue=403144 ev (16125880 B, chk=0, replay=true) | kept=16/16 | peaks=[0:4, 13:2, 8:1, 7:1, 10:1, 17:1]
+     -> Stage 07 PNR REM + ⊥(continued_frac): period r=10 (hit=68.8%) -> FACTORED: 33 = 3 × 11  (exact verify: true)
+     (elapsed 2522.6 s on 16 threads)
+  N=35 (a=2, 15Q, t=5b) | .qpue=396516 ev (15860760 B, chk=0, replay=true) | kept=16/16 | peaks=[27:3, 3:2, 29:2, 13:1, 8:1, 22:1]
+     -> Stage 07 PNR REM + ⊥(continued_frac): period r=12 (hit=68.8%) -> FACTORED: 35 = 5 × 7  (exact verify: true)
+     (elapsed 2890.3 s on 16 threads)
+
+== STAGE 6B: Untrimmed Realistic 3-Sigma Live FDTD (dw=-12nm, LER=2nm, +25°C) on Blind Uncompiled N=15 & N=21 ==
+  N=15 (Untrimmed 3-sig FDTD, kappa=0.49376) | kept=16/16 | peaks=[0:6, 6:5, 4:3, 2:2] | r=4 -> 15 = 3 × 5 (12.3 s)
+  N=21 (Untrimmed 3-sig FDTD, kappa=0.49376) | kept=16/16 | peaks=[5:2, 7:2, 14:2, 15:2, 11:2] | r=6 -> 21 = 3 × 7 (37.6 s)
+
+== STAGE 7: Realistic Noisy Photonic Hardware Check (Live 3-sigma FDTD + 1% Optical Loss + HOM V=0.995 + PNR REM) ==
+  Shor-15 FlowAlgebra (V=0.995, 1% loss)     | kept=255/400 (63.8%) | r=4 -> 15 = 3 × 5
+  Shor-21 FlowAlgebra (V=0.995, 1% loss)     | kept= 86/400 (21.5%) | r=6 -> 21 = 3 × 7
