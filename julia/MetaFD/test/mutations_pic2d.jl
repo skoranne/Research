@@ -11,3 +11,5 @@ push!(MUTATIONS, ("pic2d: flattened-coupler interference term sign", "src/pic2d.
     "sin(pb)^2 * cos(pa)^2 + cos(pb)^2 * sin(pa)^2 + 2sin(pa)", "sin(pb)^2 * cos(pa)^2 + cos(pb)^2 * sin(pa)^2 - 2sin(pa)", ["pic2d"]))
 push!(MUTATIONS, ("pic2d: arm bump has half a period", "src/pic2d.jl",
     "amp * (1 - cos(2π * s)) / 2, hypot(1.0, amp * π / L * sin(2π * s))", "amp * (1 - cos(π * s)) / 2, hypot(1.0, amp * π / L * sin(2π * s))", ["pic2d"]))
+push!(MUTATIONS, ("pic2d: port weight takes a cut cell as all core or all cladding", "src/pic2d.jl",
+    "wt[t, k] = f_in / n_core^2 + (1.0 - f_in) / n_clad^2", "wt[t, k] = abs(u) <= wd[k] / 2 ? 1 / n_core^2 : 1 / n_clad^2", ["pic2d"]))

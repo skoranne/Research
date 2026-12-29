@@ -40,6 +40,20 @@ addon("fdtd2d_te.jl"); addon("pic2d.jl")
     @test pic_eps_inplane(0.5, 1.0, 4.0, 1.0) ≈ 1.6 && pic_eps_inplane(0.5, 0.0, 4.0, 1.0) ≈ 2.5
 end
 
+@testset "pic2d: port weight is the 1/eps_x of the grid" begin
+    # The modes of the discrete solver are orthogonal with the weight 1/eps_x of its own grid, cells cut by an edge
+    # included. Guides 0.5 um wide at 80 nm: the edges cut cells at 5/8 (centred on a node) and at other fractions.
+    n1 = 2.85; n2 = 1.444; h = 0.08; W = 0.5
+    for shift in (0.0, 0.01, 0.02, 0.04)
+        xc = 20.5h + shift
+        sim = PICSim(:H, [[((x, y) -> abs(x - xc) <= W / 2, n1^2)]], 41h, 20h, h; eps_bg = n2^2, lams = [1.55], npml = 5)
+        rng, phi, wt, ne = pic_port_profile(sim, :y, xc, W, n1, n2, 1.55; halfspan = 1.2)
+        on = phi[:, 1] .!= 0                                                             # nodes within the half span
+        @test wt[on, 1] ≈ 1 ./ sim.st.einfx[rng[on], 10, 1] rtol = 1e-12
+        @test count(x -> 1 / n1^2 + 1e-9 < x < 1 / n2^2 - 1e-9, wt) == 2                 # both edge cells are partly filled
+    end
+end
+
 @testset "pic2d: FDTD mode source and three-plane monitor on straight guides (both solvers)" begin
     # h = 0.04: measured neff within 2.5e-3 of the analytic slab mode (discretisation), lossless to 1e-3,
     # reflection floor of the forward/backward separation below -70 dB, pulse gone at the end.

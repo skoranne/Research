@@ -1,8 +1,14 @@
 # Automated CI tests for PRAMATRA 4x4 Photonic QPU Interactive Webserver & Compiler Engine
+# In the studio suite because pramatra_web/ is a web server of the gui project (HTTP, JSON): start_pramatra_web.sh runs
+# it with --project=gui, and the core project has no JSON.
 using Test
 
-include(joinpath(@__DIR__, "..", "pramatra_web", "pramatra_engine.jl"))
+include(joinpath(@__DIR__, "..", "..", "pramatra_web", "pramatra_engine.jl"))
 using .PramatraEngine
+# The time limits of a web request would make the result depend on the load of the machine and on compilation; the
+# generated layouts go to a scratch directory, not over the tracked files of pramatra_asic/out/studio.
+PramatraEngine.TRACE_SECONDS[] = PramatraEngine.SHOT_SECONDS[] = PramatraEngine.SHOTS_SECONDS[] = 600.0
+PramatraEngine.ASIC_OUT_DIR[] = mktempdir()
 
 @testset "PRAMATRA 4x4 Web Engine — 7-Stage Compiler, Control Replay & Live QEC" begin
     @testset "1. Live architecture & TLS / OCS / QEC physics payload" begin
@@ -268,7 +274,7 @@ using .PramatraEngine
     end
 
     @testset "12. Web UI Zero-QRNG Hygiene Check" begin
-        web_static = normpath(joinpath(@__DIR__, "..", "pramatra_web", "static"))
+        web_static = normpath(joinpath(@__DIR__, "..", "..", "pramatra_web", "static"))
         for fname in ("index.html", "app.js", "flow_asic_ui.js", "animator.js", "scaleout_anim.js")
             txt = read(joinpath(web_static, fname), String)
             @test !occursin("QRNG", uppercase(txt))
@@ -295,7 +301,7 @@ using .PramatraEngine
             @test all(rep.bits[q] == r.bits[q] for q in keys(rep.bits))
         end
         # Verify persisted live FDTD blind Shor JSON artifact reports 100% exact factoring & <0.001 DAC FDTD error
-        res_json = normpath(joinpath(@__DIR__, "..", "results", "pramatra", "shor_full_e2e_fdtd.json"))
+        res_json = normpath(joinpath(@__DIR__, "..", "..", "results", "pramatra", "shor_full_e2e_fdtd.json"))
         @test isfile(res_json)
         jtxt = read(res_json, String)
         @test occursin("\"factors\": [3, 5]", jtxt) && occursin("\"factors\": [3, 7]", jtxt)
