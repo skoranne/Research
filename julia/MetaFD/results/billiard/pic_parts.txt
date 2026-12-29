@@ -7,5 +7,5 @@ Top-view model, E normal to the chip: core index 1.8718, guide 0.38 um, oxide 1.
   split10  step 0.030 um: loss 0.25 dB, strongest over weakest output 0.69 dB, reflection -60 dB, field left 1e-03
   coupler  step 0.030 um: loss 0.08 dB, strongest over weakest output 0.07 dB, reflection -72 dB, field left 3e-03
   coupler  step 0.020 um: loss 0.09 dB, strongest over weakest output 0.06 dB, reflection -63 dB, field left 3e-03
-  step 0.030 um: 90-degree bend 0.016 dB; crossing 0.021 dB, side arm -47 dB, back -44 dB; opening in the wall: reflection 0.0004, overlap with the assumed port mode 0.946
-  step 0.020 um: 90-degree bend 0.012 dB; crossing 0.019 dB, side arm -47 dB, back -45 dB; opening in the wall: reflection 0.0003, overlap with the assumed port mode 0.946
+  step 0.030 um: 90-degree bend 0.016 dB; crossing 0.027 dB, side arm -64 dB, back -54 dB; opening in the wall: reflection 0.0004, overlap with the assumed port mode 0.946
+  step 0.020 um: 90-degree bend 0.012 dB; crossing 0.027 dB, side arm -64 dB, back -53 dB; opening in the wall: reflection 0.0003, overlap with the assumed port mode 0.946

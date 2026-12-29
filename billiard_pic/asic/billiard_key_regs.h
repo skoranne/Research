@@ -6,7 +6,7 @@
 #define BK_ID 0x00u
 #define BK_ID_ID_POS 0u
 #define BK_ID_ID_MSK 0xffffffffu
-#define BK_ID_ID_RST 0x424b3031u
+#define BK_ID_ID_RST 0x424b3032u
 
 /* Switches of the analog parts; the sequencer turns them on by itself during a command */
 #define BK_CTRL 0x01u
@@ -46,6 +46,9 @@
 #define BK_STATUS_STATE_POS 8u
 #define BK_STATUS_STATE_MSK 0x00000700u
 #define BK_STATUS_STATE_RST 0x0u
+#define BK_STATUS_CAV_POS 12u
+#define BK_STATUS_CAV_MSK 0x00003000u
+#define BK_STATUS_CAV_RST 0x0u
 
 /* Errors; any bit also sets IRQ.ERR */
 #define BK_ERR 0x04u
@@ -76,6 +79,9 @@
 #define BK_ERR_DENIED_POS 8u
 #define BK_ERR_DENIED_MSK 0x00000100u
 #define BK_ERR_DENIED_RST 0x0u
+#define BK_ERR_CAL_POS 9u
+#define BK_ERR_CAL_MSK 0x00000200u
+#define BK_ERR_CAL_RST 0x0u
 
 /* Interrupt flags; IRQ_N is low while a flag and its enable bit are set */
 #define BK_IRQ 0x05u
@@ -102,7 +108,7 @@
 #define BK_OVEN_SET_TEMP_RST 0xaa0u
 #define BK_OVEN_SET_WAIT_POS 16u
 #define BK_OVEN_SET_WAIT_MSK 0xffff0000u
-#define BK_OVEN_SET_WAIT_RST 0x161u
+#define BK_OVEN_SET_WAIT_RST 0x494u
 
 /* Temperature of the reference ring */
 #define BK_RING_SET 0x09u
@@ -189,7 +195,7 @@
 #define BK_FRAMES 0x13u
 #define BK_FRAMES_N_POS 0u
 #define BK_FRAMES_N_MSK 0x000003ffu
-#define BK_FRAMES_N_RST 0x64u
+#define BK_FRAMES_N_RST 0x190u
 
 /* Bytes for RANDOM; bytes of context or challenge in the FIFO for DERIVE and AUTH */
 #define BK_LEN 0x14u
@@ -212,6 +218,18 @@
 #define BK_FIFO_STAT_OUT_MSK 0x03ff0000u
 #define BK_FIFO_STAT_OUT_RST 0x0u
 
+/* Cavities that make the key */
+#define BK_CAVITY 0x17u
+#define BK_CAVITY_N_POS 0u
+#define BK_CAVITY_N_MSK 0x00000007u
+#define BK_CAVITY_N_RST 0x4u
+#define BK_CAVITY_HALF_POS 8u
+#define BK_CAVITY_HALF_MSK 0x00001f00u
+#define BK_CAVITY_HALF_RST 0x2u
+#define BK_CAVITY_CAL_POS 16u
+#define BK_CAVITY_CAL_MSK 0x00010000u
+#define BK_CAVITY_CAL_RST 0x1u
+
 /* Limits of the SP 800-90B health tests, for all ten readings */
 #define BK_HEALTH_CFG 0x18u
 #define BK_HEALTH_CFG_REP_POS 0u
@@ -220,6 +238,27 @@
 #define BK_HEALTH_CFG_PROP_POS 16u
 #define BK_HEALTH_CFG_PROP_MSK 0x03ff0000u
 #define BK_HEALTH_CFG_PROP_RST 0xb1u
+
+/* Waiting times, units of 64 clocks */
+#define BK_SETTLE 0x19u
+#define BK_SETTLE_PHASE_POS 0u
+#define BK_SETTLE_PHASE_MSK 0x000000ffu
+#define BK_SETTLE_PHASE_RST 0x21u
+#define BK_SETTLE_RING_POS 8u
+#define BK_SETTLE_RING_MSK 0x0000ff00u
+#define BK_SETTLE_RING_RST 0x18u
+
+/* Symbols of the random source */
+#define BK_SYM_CFG 0x1au
+#define BK_SYM_CFG_R2_POS 0u
+#define BK_SYM_CFG_R2_MSK 0x0003ffffu
+#define BK_SYM_CFG_R2_RST 0x162eu
+
+/* Result of the last heater calibration */
+#define BK_CAL_MON 0x1bu
+#define BK_CAL_MON_WORST_POS 0u
+#define BK_CAL_MON_WORST_MSK 0x0000ffffu
+#define BK_CAL_MON_WORST_RST 0x0u
 
 /* One-way switches, cleared by a reset only */
 #define BK_LOCKDOWN 0x1cu

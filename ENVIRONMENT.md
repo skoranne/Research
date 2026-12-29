@@ -21,8 +21,8 @@ spark and the x86 node are shared with other people and jobs. Log in with an ssh
 | Julia (juliaup) | 1.13.5 | 1.13.4, and 1.10.14 for Khronos.jl | everything |
 | Python 3 with gdstk 1.0, numpy, matplotlib | 3.9 | not usable: no gdstk, and matplotlib fails with the installed NumPy 2.4 | `billiard_pic/`, `epic_ocs/` |
 | KLayout | 0.28.5 | 0.28.16 | design rules, `epic_ocs/` |
-| Icarus Verilog, Yosys | 11.0, 0.35 | not needed | `98_billiard_pic.jl rtl`, `test/t_billiard_asic.jl` (skipped without them) |
-| C compiler (`cc`) | Apple clang | gcc | driver in `billiard_pic/asic`, `test/t_billiard_asic.jl` |
+| Icarus Verilog, Yosys | 11.0, 0.35 | not needed | `98_billiard_pic.jl rtl chip`, `test/t_billiard_{asic,quad,device}.jl` (skipped without them) |
+| C compiler (`cc`) | Apple clang | gcc | driver in `billiard_pic/asic`, example in `billiard_pic/sim`, `test/t_billiard_{asic,device}.jl` |
 | TeX Live | 2022 | not needed | papers |
 | gnuplot | 5.4 | installed | old figures in `Simulation/` |
 | GitHub CLI `gh` | 2.105 | not needed | pull requests |
@@ -79,6 +79,7 @@ julia -t auto --project=. scripts/97_billiard_wave.jl ports            # 5 to 15
 julia -t auto --project=. scripts/98_billiard_pic.jl walls spec
 julia -t auto --project=. scripts/96_billiard.jl memory                # reads the loss found by `walls`
 (cd ../../billiard_pic && python3 gen_billiard.py && python3 check_layout.py out/billiard --plant && python3 draw_layout.py out/billiard ../LaTeX/billiards_layout)
+(cd ../../billiard_pic && python3 gen_quad.py && python3 check_layout.py out/quad --plant && python3 draw_layout.py out/quad ../LaTeX/billiards_quad)
 julia -t auto --project=. scripts/98_billiard_pic.jl parts hybrid fine tolerance heater layer rtl devices
 # the 3D parts, on spark: section 5
 julia -t auto --project=. scripts/98_billiard_pic.jl budget corners
@@ -88,6 +89,8 @@ julia -t auto --project=. scripts/98_billiard_pic.jl sense key
 julia -t 3 --project=. scripts/98_billiard_pic.jl lockruns 1             # also 0 to 8, about 20 min each, results in git
 julia -t auto --project=. scripts/98_billiard_pic.jl lock
 julia ../../billiard_pic/asic/gen_regs.jl                                # after a change of asic/regs.toml
+julia -t auto --project=. scripts/98_billiard_pic.jl roms quad           # tables of the control chip, four cavities; 30 s
+julia --project=. scripts/98_billiard_pic.jl chip                        # C driver, control chip and photonic chip together; 6 to 10 min
 for s in 96_billiard 97_billiard_wave 98_billiard_pic; do julia --project=. scripts/$s.jl tex; done
 ```
 

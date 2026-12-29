@@ -18,7 +18,7 @@
 using LinearAlgebra, SpecialFunctions, Random
 
 "The chosen parts, lengths in um. t: film, wg: guide, R: bend radius, wa: guide width at the boxes, Lt: length of the tapers; boxes (W, L) with their inputs `i` and outputs `o` as numbers of places."
-const BP = (lam = 0.94, t = 0.50, wg = 0.38, R = 20.0, wa = 1.45, Lt = 10.0, n_ox = 1.452, dn_sin = 2.45e-5, dn_ox = 0.95e-5, port = 1.0, taper = 6.0, wall = 0.3, pd = (L = 200.0, W = 6.0), cross = (wc = 1.3, Lb = 5.35, Lt = 3.0),
+const BP = (lam = 0.94, t = 0.50, wg = 0.38, R = 20.0, wa = 1.45, Lt = 10.0, n_ox = 1.452, dn_sin = 2.45e-5, dn_ox = 0.95e-5, port = 1.0, taper = 6.0, wall = 0.3, pd = (L = 200.0, W = 6.0), cross = (wc = 1.5, Lb = 6.9, Lt = 4.0),
     split6 = (W = 10.5, L = 38.4, N = 6), split10 = (W = 17.5, L = 62.2, N = 10), split2 = (W = 3.5, L = 13.3, N = 2), coupler = (W = 6.0, L = 50.3, d = 1.05), hybrid = (W = 8.0, L = 132.0))
 "Inputs and outputs (um from the middle) of the part `k`."
 bp_ends(k::Symbol) = k == :hybrid ? (bp_places(4, BP.hybrid.W)[[1, 3]], bp_places(4, BP.hybrid.W)) : k == :coupler ? ([-BP.coupler.d, BP.coupler.d], [-BP.coupler.d, BP.coupler.d]) : ([0.0], bp_places(BP[k].N, BP[k].W))

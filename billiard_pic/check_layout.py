@@ -6,7 +6,7 @@
 4. path-length matching & passive-off tap bias check.
 5. rules: KLayout with rules.drc (assumed rules), if KLayout is installed.
 --plant repeats the checks on copies with planted faults, which must all be found."""
-import json, os, subprocess, sys, tempfile
+import concurrent.futures, contextlib, io, json, os, subprocess, sys, tempfile
 import gdstk
 import numpy as np
 
@@ -54,7 +54,7 @@ def wiring(P, J):
     for h, (x0, x1, y, p, q) in J["heaters"].items():
         for x, t in ((x0, p), (x1, q)): ok += m1(x, y) == pad[t]; m1(x, y) == pad[t] or err.append(f"heater {h} not on {t}")
     if J.get("lock"):
-        K = J["lock"]; w = J["pd_width"] / 2 + 1; want = [(x, y, t) for (x, y), t in zip(K["heater"], ("LH", "LHG"))] + [(x + x_probe, y + s * w, t) for (x, y), a in ((K["pds"]["drop"], "LD"), (K["pds"]["through"], "LT")) for s, t in ((1, "LB"), (-1, a))] + [(0.0, K["oven"][1], "CH"), (0.0, -K["oven"][1], "CHG")]
+        K = J["lock"]; w = J["pd_width"] / 2 + 1; want = [(x, y, t) for (x, y), t in zip(K["heater"], ("LH", "LHG"))] + [(x + x_probe, y + s * w, t) for (x, y), a in ((K["pds"]["drop"], "LD"), (K["pds"]["through"], "LT")) for s, t in ((1, "LB"), (-1, a))] + [(x, y + s * c, t) for x, y, _, c, p, g in K["ovens"] for s, t in ((1, p), (-1, g))]
         for x, y, t in want: g = m1(x, y); ok += g == pad[t]; g == pad[t] or err.append(f"lock contact at {x:.0f}, {y:.0f} not on {t}")
     return err, ok
 
@@ -78,8 +78,8 @@ def ring(P, J):
         u = lambda q: (x + q * np.cos(t), y + q * np.sin(t))
         if not (where(g, bb, *u(r - w + 0.03)) and where(g, bb, *u(r + w - 0.03))) or where(g, bb, *u(r - w - 0.04)) or where(g, bb, *u(r + w + 0.04)): err.append(f"lock ring broken or displaced at {np.degrees(t):.0f} deg"); break
         if abs(np.degrees(t) - 90) > 32 and not where(hb, hbb, *u(r)): err.append(f"lock ring without heater at {np.degrees(t):.0f} deg"); break
-    q = J["lock"]["oven"][0]
-    if not all(where(hb, hbb, a * (q - 0.5), b * (q - 0.5)) for a in (-1, 0, 1) for b in (-1, 0, 1)) or q < 35: err.append("oven does not cover the cavity")
+    for n, (ox, oy, q, *_) in enumerate(J["lock"]["ovens"]):
+        if not all(where(hb, hbb, ox + a * (q - 0.5), oy + b * (q - 0.5)) for a in (-1, 0, 1) for b in (-1, 0, 1)) or q < 35: err.append(f"oven {n + 1} does not cover the cavity")
     for s in (-1, 1):
         e = x + s * (r + w + J["lock"]["gap"])
         if where(g, bb, e - s * 0.03, y) or not where(g, bb, e + s * 0.03, y): err.append("gap between ring and guide wrong")
@@ -87,7 +87,7 @@ def ring(P, J):
 
 def matching(J):
     err = []; m = J.get("matching")
-    if not m: return err
+    if not m: return [] if J.get("tap_offset_um", 0) > 0.05 else ["tap not dark without power"]
     if m["feed_spread_um"] > 2.0: err.append(f"feed path spread {m['feed_spread_um']} um > 2 um")
     if m["read_spread_um"] > 2.0: err.append(f"readout path spread {m['read_spread_um']} um > 2 um")
     if m["lo_spread_um"] > 2.0: err.append(f"LO path spread {m['lo_spread_um']} um > 2 um")
@@ -104,7 +104,7 @@ def rules(f):
 
 def report(f, J, name, drc=True):
     P = load(f); e1, n1 = optics(P, J); e2, n2 = wiring(P, J); e3 = heaters(P, J); e4 = matching(J) + ring(P, J); r = rules(f) if drc else {}
-    print(f"{name}: optical nets {n1} of {len(J['nets'])}, contacts {n2} of {80 + 2 * len(J['heaters']) + (8 if J.get('lock') else 0)}, faults {len(e1) + len(e2) + len(e3) + len(e4)}, rule violations {'KLayout not found' if r is None else sum(r.values())} {r or ''}")
+    print(f"{name}: optical nets {n1} of {len(J['nets'])}, contacts {n2} of {80 + 2 * len(J['heaters']) + (6 + 2 * len(J['lock']['ovens']) if J.get('lock') else 0)}, faults {len(e1) + len(e2) + len(e3) + len(e4)}, rule violations {'KLayout not found' if r is None else sum(r.values())} {r or ''}")
     for e in (e1 + e2 + e3 + e4)[:4]: print("   ", e)
     return len(e1) + len(e2) + len(e3) + len(e4) + sum((r or {}).values())
 
@@ -112,7 +112,7 @@ def plant(P, J, how):
     Q = {k: list(v) for k, v in P.items()}
     cut = lambda k, x0, y0, x1, y1: Q.__setitem__(k, gdstk.boolean(Q[k], gdstk.rectangle((x0, y0), (x1, y1)), "not", precision=1e-3, layer=k[0], datatype=k[1]))
     add = lambda k, x0, y0, x1, y1: Q[k].append(gdstk.rectangle((x0, y0), (x1, y1), layer=k[0], datatype=k[1]))
-    h_f2 = J["heaters"]["phase.F2"]; h_f3 = J["heaters"]["phase.F3"]; h_f4 = J["heaters"]["phase.F4"]
+    h_f2, h_f3, h_f4 = [J["heaters"][k] for k in J["heaters"]][:3]
     xm = 0.5 * (h_f2[0] + h_f2[1]); pd1 = J["pins"]["pd1.1"]; pd2 = J["pins"]["pd2.1"]; pd_l = J.get("pd_length", 200.0)
     if how == "gap in a guide": cut((1, 0), xm, h_f2[2] - 5, xm + 0.3, h_f2[2] + 5)
     if how == "two guides joined": add((1, 0), xm, min(h_f3[2], h_f4[2]), xm + 0.5, max(h_f3[2], h_f4[2]))
@@ -126,18 +126,22 @@ def plant(P, J, how):
     if how == "guides too close": add((1, 0), xm, h_f2[2] + J["guide_width"] / 2 + 0.4, xm + 40, h_f2[2] + J["guide_width"] / 2 + 0.85)
     if how == "trench too close": add((15, 0), xm, h_f2[2] + 1.0, xm + 30, h_f2[2] + 3.5)
     if how == "ring gap filled": r = J["lock"]["ring"]; w = J["guide_width"] / 2; add((1, 0), r[0] - r[2] - w - J["lock"]["gap"] - 0.01, r[1] - 1, r[0] - r[2] - w + 0.01, r[1] + 1)
-    if how == "oven too small": Q[10, 0] = gdstk.boolean(Q[10, 0], gdstk.rectangle((20, -60), (60, 60)), "not", precision=1e-3, layer=10, datatype=0)
+    if how == "oven too small": Q[10, 0] = gdstk.boolean(Q[10, 0], gdstk.rectangle((J["lock"]["ovens"][-1][0] + 20, J["lock"]["ovens"][-1][1] - 60), (J["lock"]["ovens"][-1][0] + 60, J["lock"]["ovens"][-1][1] + 60)), "not", precision=1e-3, layer=10, datatype=0)
     if how == "ring cut": r = J["lock"]["ring"]; cut((1, 0), r[0] - 0.2, r[1] - r[2] - 1, r[0] + 0.2, r[1] - r[2] + 1)
     if how == "lock diode open": q = J["lock"]["pds"]["drop"]; cut((11, 0), q[0] + 84, q[1] - 6.5, q[0] + 88, q[1] - 2.0); cut((11, 0), q[0] + 40, q[1] - 6.5, q[0] + 44, q[1] - 2.0)
     return Q
 
+def planted(f, h):
+    """Checks a copy with one planted fault; returns the number of faults found and the report."""
+    P = load(f + ".gds"); J = json.load(open(f + ".json")); c = gdstk.Cell("X"); [c.add(p) for v in plant(P, J, h).values() for p in v]; l = gdstk.Library(); l.add(c); g = tempfile.mktemp(suffix=".gds"); l.write_gds(g, max_points=8000); o = io.StringIO()
+    with contextlib.redirect_stdout(o): n = report(g, J, "planted, " + h, drc=h in ("guides too close", "trench too close"))
+    os.remove(g); return n, o.getvalue()
+
 if __name__ == "__main__":
     f = sys.argv[1]; J = json.load(open(f + ".json")); bad = report(f + ".gds", J, "layout")
     if "--plant" in sys.argv:
-        P = load(f + ".gds"); T = tempfile.mkdtemp(); missed = 0
         faults = ("gap in a guide", "two guides joined", "crossing left out", "metal open", "metal short", "missing cut", "heater shifted", "guides too close", "trench too close") + (("ring gap filled", "ring cut", "oven too small", "lock diode open") if J.get("lock") else ())
-        for k, h in enumerate(faults):
-            c = gdstk.Cell("X"); [c.add(p) for v in plant(P, J, h).values() for p in v]; l = gdstk.Library(); l.add(c); g = os.path.join(T, f"{k}.gds"); l.write_gds(g, max_points=8000)
-            missed += report(g, J, "planted, " + h, drc=h in ("guides too close", "trench too close")) == 0; os.remove(g)
-        os.rmdir(T); print(f"planted faults missed: {missed}"); bad += missed
+        with concurrent.futures.ProcessPoolExecutor(4) as X: R = list(X.map(planted, [f] * len(faults), faults))
+        for n, t in R: print(t, end="")
+        missed = sum(n == 0 for n, _ in R); print(f"planted faults missed: {missed}"); bad += missed
     sys.exit(bad != 0)

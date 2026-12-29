@@ -1,0 +1,2 @@
+# roms
+Tables written: 42 numbers per cavity, 64 kbit; chips A (cavities 1 to 4) and B (5 to 8)

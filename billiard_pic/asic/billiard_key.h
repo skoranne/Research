@@ -23,7 +23,7 @@ typedef struct {
     int (*transfer)(void *ctx, const uint8_t *tx, uint8_t *rx, size_t n); /* one SPI frame, mode 0, CS_N low for n bytes; 0 = success */
     void (*wait)(void *ctx, uint32_t us);                                 /* sleep, or wait for IRQ_N, at most us microseconds */
     void *ctx;
-    uint32_t timeout_us;                                                  /* per command; 0 = 20000 */
+    uint32_t timeout_us;                                                  /* per command; 0 = 100000 */
 } bk_dev;
 
 bk_result bk_open(bk_dev *d);                                                          /* checks ID, clears old flags */

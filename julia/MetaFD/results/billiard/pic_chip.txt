@@ -1,0 +1,20 @@
+# chip
+open                                         ok   ok | 0.000 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 0.00 %, ERR 000
+self-test                                    ok   ok | 0.187 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 0.00 %, ERR 000
+enrol at 25 C                                ok   ok | 12.465 ms, 4.60 mJ | setting 0, misfit 0.0000, heater 2.67 %, ERR 000
+helper data: 208 bytes
+answer of the day of enrolment               ok   ok | 0.011 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 2.67 %, ERR 000
+derived key                                  ok   ok | 0.011 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 2.67 %, ERR 000
+answer after power-up without the key        ok   no key | 0.011 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 0.00 %, ERR 040
+key again at 85 C                            ok   ok | 27.390 ms, 4.34 mJ | setting 8, misfit 0.0065, heater 2.98 %, ERR 000
+same answer                                  ok   ok | 0.011 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 2.98 %, ERR 000
+key again at -40 C                           ok   ok | 27.380 ms, 16.37 mJ | setting 12, misfit 0.0039, heater 3.36 %, ERR 000
+same answer                                  ok   ok | 0.011 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 3.36 %, ERR 000
+helper data changed by one bit               ok   key check failed | 27.386 ms, 10.11 mJ | setting 10, misfit 0.0029, heater 2.62 %, ERR 010
+64 random bytes                              ok   ok | 0.196 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 2.62 %, ERR 000
+settings frozen, enrolment closed            ok   ok | 0.196 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 2.62 %, ERR 000
+enrol again                                  ok   refused | 0.196 ms, 0.00 mJ | setting 0, misfit 0.0000, heater 2.62 %, ERR 100
+another chip with these helper data          ok   reading does not fit the helper data | 12.417 ms, 4.59 mJ | setting 16, misfit 0.0754, heater 3.89 %, ERR 008
+all steps as expected
+Energy of a key at -40 C: ovens 16.4 mJ, ring 2.1, phase heaters 12.5 at most, laser, amplifiers and converters 6.6 (assumed); together 37 mJ
+Control chip, yosys, not optimised for area: 249904 two-input gates and inverters, 7562 flip-flops, 24 kbit of memory, 64 kbit of tables

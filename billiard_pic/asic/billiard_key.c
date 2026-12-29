@@ -60,7 +60,7 @@ static bk_result error_of(uint32_t e) {
 bk_result bk_run(bk_dev *d, bk_op op) {
     uint32_t s, e, i, waited = 0, limit;
     if (!d) return BK_E_ARG;
-    limit = d->timeout_us ? d->timeout_us : 20000u;
+    limit = d->timeout_us ? d->timeout_us : 100000u;
     TRY(bk_write(d, BK_ERR, 0xffffffffu));
     TRY(bk_write(d, BK_IRQ, 0xffffffffu));
     TRY(bk_write(d, BK_CMD, (uint32_t)op));

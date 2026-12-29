@@ -21,7 +21,7 @@ end
     @test 10log10(1 / bp_bend(10.0; old...)) ≈ 0.3297 rtol = 0.15                                                         # pic2d.jl: 0.3297 dB
     e = bp_ends(:split2); q = bp_mmi(BP.split2.W, BP.split2.L, e...; h = 0.04); s = abs2.(q.S[:, 1]); m = bp_mmi_map(BP.split2.W, [BP.split2.L], e...)[:, 1, 1]
     @test s[1] ≈ s[2] rtol = 1e-2; @test 0.94 < sum(s) < 1 && abs(sum(s) - sum(abs2, m)) < 0.05 && q.R[1] < 1e-3 && q.residual < 1e-2
-    x = bp_crossing(BP.cross.wc, BP.cross.Lt; BP.cross.Lb, h = 0.04); @test x.through > 0.98 && x.side < 1e-4 && x.back < 1e-3; p = bp_port(; w = 1.0, h = 0.04); @test p.back < 5e-3; @test p.overlap ≈ 0.9463 atol = 1e-3
+    x = bp_crossing(BP.cross.wc, BP.cross.Lt; BP.cross.Lb, h = 0.04); @test x.through > 0.98 && x.side < 2e-6 && x.back < 1e-3; p = bp_port(; w = 1.0, h = 0.04); @test p.back < 5e-3; @test p.overlap ≈ 0.9463 atol = 1e-3
     golden("billiard_pic", "bend5_dB" => b, "split2_sum" => sum(s), "cross_through" => x.through, "port_overlap" => p.overlap; rtol = 1e-6)
 end
 

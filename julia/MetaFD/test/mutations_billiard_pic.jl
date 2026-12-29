@@ -34,11 +34,12 @@ for (n, a, b) in (("phases of the readings count as secret", "[r(im .* o(k, 0) .
                   ("copper scaled at every line", "(k == 1 ? x : 1.0)", "(k == 1 ? 1.0 : x)"),
                   ("silicon edge moves the wrong way", "0.27e-3 * (T - 25) - 940", "-0.27e-3 * (T - 25) - 940"),
                   ("confinement without the field in the well", "u[i]^2 / n3^2 * N * tw", "u[i]^2 / n3 * N * tw"),
-                  ("transfer matrix without the input spectrum", "H[:, f] ./= X", "H[:, f] ./= abs(X)"),
-                  ("further loss of the cavity on the field instead of the power", "w * exp(-loss * τ / 2) .* o[nf+1:end]", "w * exp(-loss * τ) .* o[nf+1:end]"),
+                  ("transfer matrix without the input spectrum", "Hs[k][:, f] ./= X[k]", "Hs[k][:, f] ./= abs(X[k])"),
+                  ("further loss of the cavity on the field instead of the power", "w * exp(-(loss + g) * τ / 2) .* o[nf+1:end]", "w * exp(-(loss + g) * τ) .* o[nf+1:end]"),
                   ("copies keep the disc", "r + s * randn(rng)))", "r))"))
     push!(MUTATIONS, ("billiard chip: " * n, "src/billiard_pic.jl", a, b, ["billiard_pic.jl"]))
 end
 for (n, a, b) in (("disc grows instead of the hole", "(L += rough(0, ", "(L -= rough(0, "), ("rough wall as resistance", "(L += rough(e.wall, s))", "(S += rough(e.wall, s))"))
     push!(MUTATIONS, ("billiard chip: rough walls, " * n, "src/billiard_wave.jl", a, b, ["billiard_pic.jl"]))
 end
+push!(MUTATIONS, ("billiard chip: first crossing, 47 dB", "src/billiard_pic.jl", "cross = (wc = 1.5, Lb = 6.9, Lt = 4.0)", "cross = (wc = 1.3, Lb = 5.35, Lt = 3.0)", ["billiard_pic.jl"]))

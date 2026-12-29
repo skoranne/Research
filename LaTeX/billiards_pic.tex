@@ -4,7 +4,7 @@
 %   julia -t auto --project=. scripts/96_billiard.jl all        (in julia/MetaFD; results in results/billiard)
 %   julia -t auto --project=. scripts/97_billiard_wave.jl all   (waves, \bw... numbers, full NIST suite)
 %   julia -t auto --project=. scripts/98_billiard_pic.jl tex    (chip, \bp... numbers; sections in the header of the script)
-% Layout pictures: billiard_pic/gen_billiard.py, then draw_layout.py out/billiard ../LaTeX/billiards_layout
+% Layout pictures: billiard_pic/gen_quad.py, then draw_layout.py out/quad ../LaTeX/billiards_quad; close-up: gen_billiard.py, then draw_layout.py out/billiard ../LaTeX/billiards_layout
 % Plan of the remaining work: billiards_pic_PLAN.md. \assumed{} marks what is assumed.
 \documentclass[journal]{IEEEtran}
 \usepackage{amsmath,amssymb,amsthm}
@@ -17,7 +17,7 @@
 \pgfplotsset{compat=1.17,every axis/.append style={font=\footnotesize,line width=0.5pt,tick label style={font=\scriptsize}}}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
 \input{billiards_numbers.tex}
@@ -40,39 +40,37 @@
 \maketitle
 
 \begin{abstract}
-A point that bounces in a polygon with a circular obstacle follows a chaotic path that almost never repeats. In 2018 we proposed this Sinai billiard for random numbers, to be built as a photonic integrated circuit (PIC). Here we turn it into the design of a chip that carries its own key: light spreads over a cavity with six inputs and ten outputs, and small errors of the walls, different in every chip, set the pattern that comes out. For the regular hexagon we prove that a centred disc is met by every light ray if and only if its radius is at least $3/4$ of the side; a disc that is too large separates the six corners. These two effects fix the radius at \blrOurs{} of the side. We then ask how much secret the walls hold, for an attacker who knows the design and the statistics of the errors. In simulated chips whose corners and disc are displaced by 5~nm (standard deviation), up to \bppairMaxFive\% of the symbols of two chips agree, and these few numbers hold at most \bpshapeFive{} bits. The roughness of the walls adds more: with 1~nm the limit is \bpkeyOne{} bits per cavity and wavelength, with 2~nm \bpkeyTwo. These are limits. A simple grid code that fails once in a million readings keeps \bpgridOne{} bits at 1~nm, so a key of 128 bits needs \bpcavOne{} cavities. Two conditions are strict. Laser and cavity must agree to about 3~GHz, and the copper walls must not grow by more than a small part of a nanometre. We meet both with a heater that holds the cavity at \bpovenT$\degC$, a ring filter that holds the laser, and a last step guided by the public helper data; eight simulated chips then return their key without an error. And raw readings must never leave the chip, because the cavity is linear and twelve of them reveal it. In a second mode, without signal, the same receiver is a source of entropy from quantum noise, with at least \bpHhot{} of 4 bits per symbol up to $125\degC$. We simulate all parts in two and three dimensions and draw a layout of \bparea~mm$^2$ whose connections are extracted and checked. A threat model covers memory attacks in the setting of ML-KEM and elliptic-curve keys.
+A device key is a secret that a chip measures from its own manufacturing errors instead of storing it. We design a photonic integrated circuit (PIC) that takes such a key from a Sinai billiard: a hexagonal cavity with copper walls and a round obstacle, in which light follows chaotic paths. For the regular hexagon we prove that the obstacle meets every ray if and only if its radius is at least $3/4$ of the side; mixing between the corners favours the smallest such disc, and we take \blrOurs. Six inputs and ten coherent readings give a complex matrix that depends on wall errors of nanometres. For an attacker who knows the design and the statistics of the errors, one cavity holds at most \bpgridLimitOne{} secret bits if its walls are rough by 1~nm and its corners displaced by 5~nm, both assumed. A simple code keeps \bpgridOne{} of them, so a key of 128 bits takes four cavities whose errors are independent. We draw a chip with four cavities on \bpqDieX~mm by \bpqDieY~mm that share one laser and ten receivers, and check its connections and geometry. We also design the control chip in Verilog and a driver in C, and run them together against a model of the photonic chip. In this simulation the device makes the same key again at $-40$ and $85\degC$ in \bpcKey~ms, and rejects another chip and helper data with one changed bit. Two limits are strict: laser and cavity must agree within about 3~GHz, and raw readings must stay inside the chip, because the cavity is linear and its outputs for six inputs reveal it. Without signal, the same receiver is an entropy source based on shot noise. No chip has been made.
 \end{abstract}
 \begin{IEEEkeywords}
 Billiards, chaos, device key, entropy source, hardware security, ML-KEM, photonic integrated circuits, physical unclonable function, silicon nitride.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{} key that is stored in memory can be read from memory. A device key avoids this: it is measured, when needed, from small differences that manufacture leaves between chips, and is not stored at all~\cite{pappu02}. This paper designs such a key from a chaotic light path. It grew out of our proposal of 2018 for random numbers~\cite{poster,isef19}: a particle in a hexagon with a disc in the middle, whose bounce positions along the wall are read as numbers. Sinai showed that dispersing obstacles make such motion chaotic~\cite{sinai70}. Because light travels in straight lines and reflects like the particle, the proposal was to implement it with a laser, mirrors and a scatterer on a processor chip. The same chaos that makes the path unpredictable makes the light sensitive to the exact shape of the walls, and that is what a device key needs.
+\IEEEPARstart{A}{} key that is stored in memory can be read from memory. A \emph{device key} avoids this. The chip measures it, when it is needed, from small differences that manufacture leaves between chips, and can erase it after use~\cite{pappu02}. This paper designs such a key from chaotic light. It grew out of our proposal of 2018 for random numbers~\cite{poster,isef19}: a particle bounces in a hexagon with a disc in the middle, and its positions on the wall are read as numbers. Sinai showed that obstacles which curve outwards make such motion chaotic~\cite{sinai70}. Light travels in straight lines and reflects like the particle, so the proposal was to build the billiard from a laser, mirrors and a scatterer on a chip. What makes the path unpredictable also makes the light sensitive to the exact shape of the walls, and a device key needs just that.
 
-This paper develops that proposal in three parts: the mathematics (Section~\ref{sec:math}), the design of the photonic integrated circuit (Section~\ref{sec:pic}), and simulation with implementation data (Section~\ref{sec:sim}). Section~\ref{sec:sec} treats the security claims. Our contributions are:
+\emph{How the device works.} A laser feeds a flat cavity, 60$\um$ across, through six openings. The light mixes and leaves through ten other openings, where its amplitude and phase are measured. Six inputs and ten outputs give a matrix $H$ of 60 complex numbers. Two chips of the same design have different matrices, because their walls differ by nanometres. When a chip is put into service (\emph{enrolment}), it measures $H$, rounds the result to whole numbers, and hashes these numbers into the key. It gives out only \emph{helper data}, which say how far each value was from its whole number. The helper data are public and are stored outside. After each power-up the chip measures $H$ again and uses the helper data to round every value to the same whole number, so the same key returns. The key itself never leaves the chip.
+
+\emph{Contributions.}
 \begin{itemize}
-\item an exact rule for the obstacle: in a hexagon of side $a$ every ray meets a centred disc if and only if $r\ge\tfrac34a$ (Theorem~\ref{thm:horizon}); no centred disc does this in a square or an equilateral triangle;
-\item to our knowledge the first proposal and the first design of a PIC based on a Sinai billiard;
-\item a second rule from corner-to-corner mixing, which together with the first fixes the design at $r=\blrOurs a$;
-\item measured limits of the billiard as an algorithm: cycle length in finite precision, and prediction from two outputs;
-\item an equiprobable amplitude and phase shift keying of the cavity field, read by balanced detectors;
-\item a wave solver with walls that cut the grid, checked against exact results, which compares light with rays in the same cavity;
-\item the number of secret bits that the walls of one chip hold, from \bpcopies{} simulated cavities and a reciprocity formula that replaces one simulation per chip by one per port;
-\item the conditions under which the chip repeats its key from $-40$ to $125\degC$;
-\item the entropy that is left when the attacker knows the cavity, and the effect of laser pumping on it;
-\item parts simulated in three dimensions, a checked layout, a noise budget and temperature corners of the chip;
-\item an architecture that keeps device key, physical entropy and standard post-processing apart, with a threat model for memory attacks.
+\item \emph{Geometry} (Section~\ref{sec:math}). In a hexagon of side $a$ every ray meets a centred disc if and only if $r\ge\tfrac34a$ (Theorem~\ref{thm:horizon}). No centred disc does this in a square or an equilateral triangle. Mixing between the corners favours the smallest such disc. We take $r=\blrOurs a$, which leaves a margin of 0.3$\um$.
+\item \emph{Photonic design} (Section~\ref{sec:pic}). To our knowledge this is the first proposal and the first design of a PIC based on a Sinai billiard.
+\item \emph{Rays, waves and entropy} (Section~\ref{sec:sim}). A wave solver, checked against exact results, shows how long light follows the rays. We measure how far the billiard can be predicted, and how much entropy is left when the attacker knows the cavity.
+\item \emph{A chip with four cavities} (Section~\ref{sec:chip}). Its parts are simulated in three dimensions, and its layout is extracted and checked.
+\item \emph{Secret bits and repeatability} (Section~\ref{sec:keysec}). We count the bits that the walls hold, find what changes them between $-40$ and $125\degC$, and design an oven and a laser lock against it.
+\item \emph{The complete device} (Section~\ref{sec:system}). Control chip, driver software and photonic chip run together in simulation, from the function call in C to the light.
 \end{itemize}
+Section~\ref{sec:sec} states what may be claimed about security.
 
-\emph{Prior work.} A pseudo-random generator in software, which computes the collisions of a billiard, was published in 2017~\cite{charif17}. It has no optical implementation. Our claim to be first concerns the PIC. Requirements for chaos-based ciphers are collected in~\cite{al06}. Chaotic lasers~\cite{uchida08,kim21} and quantum noise~\cite{hcge17} give physical random bits at high rates. Optical scattering as a device-specific one-way function goes back to~\cite{pappu02}. A chaotic silicon cavity about 30~micrometres wide has been used as a physical unclonable function~\cite{grubel17,bosworth20}, and chaotic waves in silicon for key exchange~\cite{difalco19}. A device key from a chaotic cavity is therefore not new. New here are the billiard with a rule for its obstacle, the coherent reading of the whole matrix, and the count of secret bits against an attacker who knows the design. Wave chaos in cavities is reviewed in~\cite{cw15}.
+\emph{Prior work.} A pseudo-random generator that computes the collisions of a billiard in software was published in 2017~\cite{charif17}. It has no optical implementation, and our claim to be first concerns only the PIC. Requirements for chaos-based ciphers are collected in~\cite{al06}. Chaotic lasers~\cite{uchida08,kim21} and quantum noise~\cite{hcge17} give physical random bits at high rates. Optical scattering as a device-specific one-way function goes back to~\cite{pappu02}. A chaotic silicon cavity about 30$\um$ wide has been used as a physical unclonable function (PUF), the general name for a circuit whose answer depends on its manufacturing errors~\cite{grubel17,bosworth20}. Chaotic waves in silicon have been used for key exchange~\cite{difalco19}. A device key from a chaotic cavity is therefore not new. New here are the billiard with a rule for its obstacle, the coherent reading of the whole matrix, and the count of secret bits against an attacker who knows the design. Wave chaos in cavities is reviewed in~\cite{cw15}.
 
-\emph{Status.} Section~\ref{sec:math} is proved unless marked as a sketch, and the results of Section~\ref{sec:sim} are computed. Entries marked \assumed{} are assumptions. No chip has been fabricated, and there is no process for this chip; the layout follows assumed rules.
+\emph{Status.} No chip has been fabricated, and no process exists for it; the layout follows assumed rules. Theorem~\ref{thm:horizon} is proved; the argument for ergodicity is a sketch. All other results are computed. Values marked \assumed{} are assumptions.
 
 \section{Part 1: Mathematics of the Billiard}\label{sec:math}
 \subsection{The map and its invariant measure}
-Let $Q$ be a convex polygon with perimeter $L$, without an open disc of radius $r$ about its centre. A point moves in $Q$ with speed one and reflects elastically: the angle of reflection equals the angle of incidence and no energy is lost. After a wall collision we record the \emph{Birkhoff coordinates}: $u\in[0,1)$, the arc length along the wall divided by $L$, and $p=\sin\theta\in(-1,1)$, where $\theta$ is the outgoing angle to the wall normal. The next wall collision, with or without a visit to the disc in between, defines the map $T(u,p)=(u',p')$.
+Let $Q$ be a convex polygon with perimeter $L$, without an open disc of radius $r$ about its centre. A point moves in $Q$ with speed one and reflects elastically: the angle of reflection equals the angle of incidence, and the speed does not change. After each wall collision we record the \emph{Birkhoff coordinates}: $u\in[0,1)$, the arc length along the wall divided by $L$, and $p=\sin\theta\in(-1,1)$, where $\theta$ is the outgoing angle to the wall normal. The next wall collision, with or without a visit to the disc in between, defines the map $T(u,p)=(u',p')$.
 
-$T$ preserves the measure $\tfrac12\,du\,dp$~\cite{cm06,tab05}. This is why Birkhoff coordinates, used in our 2018 poster, are the right choice: in the long run $u$ is uniform on $[0,1)$ without any correction, and so is $p$ on $(-1,1)$. Positions in the plane do not have this property at the wall.
+$T$ preserves the measure $\tfrac12\,du\,dp$~\cite{cm06,tab05}. If the motion is ergodic (Section~\ref{sec:ergodic}), $u$ is therefore uniform on $[0,1)$ in the long run, and $p$ on $(-1,1)$, without any correction. This is why our poster of 2018 used these coordinates. The angle $\theta$ itself is not uniform.
 
 The mean distance between collisions, counting wall and disc, is exact~\cite{chernov97}:
 \begin{equation}\label{eq:santalo}
@@ -124,29 +122,29 @@ In a square, orbits that bounce between opposite sides close to a third side sta
 \end{figure*}
 
 \subsection{Lyapunov exponent}
-Two rays a small distance $q$ and a small angle $\alpha$ apart obey a linear rule. A flight of length $\tau$ gives $q\to q+\tau\alpha$; a flat wall only changes signs; a disc collision at angle $\phi$ to the normal gives
+The Lyapunov exponent is the rate at which two neighbouring rays separate. Two rays a small distance $q$ and a small angle $\alpha$ apart obey a linear rule. A flight of length $\tau$ gives $q\to q+\tau\alpha$; a flat wall only changes signs; a disc collision at angle $\phi$ to the normal gives
 \begin{equation}\label{eq:tangent}
 q\to-q,\qquad \alpha\to-\Bigl(\alpha+\frac{2q}{r\cos\phi}\Bigr).
 \end{equation}
-Once $q$ and $\alpha$ have the same sign they keep it, and each visit to the disc increases both. Since almost every orbit visits the disc again and again (a wall-only future would be dense, by the dichotomy above, and so would hit it), the Lyapunov exponent $\lambda$ is positive almost everywhere for every $r>0$; this is the standard cone argument~\cite{cm06}. By Pesin's formula~\cite{pesin77}, $\lambda$ is also the entropy: $\lambda/\ln2$ bits per unit length are the most that the orbit can reveal about its start.
+Once $q$ and $\alpha$ have the same sign they keep it, and each visit to the disc increases both. Almost every orbit visits the disc again and again: one that stopped doing so would from then on be an orbit of the empty hexagon, which is dense for almost every direction and so would hit the disc. Therefore the exponent $\lambda$ is positive almost everywhere for every $r>0$; this is the standard cone argument~\cite{cm06}. By Pesin's formula~\cite{pesin77}, $\lambda$ is also the entropy: $\lambda/\ln2$ bits per unit length are the most that the orbit can reveal about its start.
 
 \subsection{Ergodicity and mixing}\label{sec:ergodic}
 Sinai's theorem~\cite{sinai70} covers tables whose walls all curve inwards. Ours has flat sides and is \emph{semi-dispersing}, for which ergodicity is not known in general~\cite{cs10}. The local theorem of Chernov and Sim\'anyi~\cite{cs10}, which builds on~\cite{sc87}, gives a route.
 
-\begin{proposition}\label{prop:erg}
+\begin{conjecture}\label{prop:erg}
 For $\tfrac34a<r<\tfrac{\sqrt3}2a$ the billiard map of the hexagon with disc is ergodic.
-\end{proposition}
-\begin{proof}[Sketch of proof]
+\end{conjecture}
+\begin{proof}[Supporting argument]
 The local theorem says: a point whose orbit has at most one singularity (a corner or a grazing hit) and meets a curved wall both in the past and in the future has a neighbourhood that belongs, up to measure zero, to one ergodic component. By Theorem~\ref{thm:horizon} every non-singular orbit meets the disc in both time directions. Orbits with two or more singularities come from crossings of countably many curves in the $(u,p)$ plane, no two of which share an arc, and so form a countable set. The collision space of each side is a rectangle, and that of the disc an annulus; removing a countable set leaves them connected, so each belongs to one component. $T$ carries sets of positive measure between all of them, so there is only one.
 \end{proof}
-This argument is ours and should be checked by a specialist, in particular the claim about shared arcs. The simulation of Section~\ref{sec:sim} is consistent with it. Ergodicity means that time averages equal phase-space averages; it does not say how fast. For dispersing tables in which the free path is bounded, correlations of the collision map decay exponentially~\cite{young98,chernov99}. With free orbits present, decay is typically a power law~\cite{cz05}. We expect the first case for $r>\frac34a$ and the second below it, and we measure both.
+The open step is the claim that no two curves share an arc. The simulation of Section~\ref{sec:sim} is consistent with the conjecture, and the device key does not depend on it. Ergodicity means that time averages equal phase-space averages; it does not say how fast. For dispersing tables in which the free path is bounded, correlations of the collision map decay exponentially~\cite{young98,chernov99}. With free orbits present, decay is typically a power law~\cite{cz05}. We expect the first case for $r>\frac34a$ and the second below it, and we measure both.
 
 \subsection{What a computer does to the orbit}
-The theorem that almost every orbit is aperiodic concerns real numbers. A machine with $b$ bits for $u$ and $b$ bits for $p$ has $2^{2b}$ states, so every simulated orbit repeats. If rounding makes the map behave like a random one, the first repetition comes after about $\sqrt{\pi/2}\;2^{b}$ steps~\cite{fo89,goy88}. ``Infinite period'' is therefore not a property of any simulated billiard. A long period is also not what makes a generator secure: a counter has a long period. What matters is that outputs cannot be predicted.
+That almost every orbit is aperiodic is a statement about real numbers. A machine with $b$ bits for $u$ and $b$ bits for $p$ has $2^{2b}$ states, so every simulated orbit repeats. If rounding makes the map behave like a random one, the first repetition comes after about $\sqrt{\pi/2}\;2^{b}$ steps~\cite{fo89,goy88}. ``Infinite period'' is therefore not a property of any simulated billiard. A long period is also not what makes a generator secure: a counter has a long period. What matters is that outputs cannot be predicted.
 
 \section{Part 2: Design of the Photonic Integrated Circuit}\label{sec:pic}
 \subsection{From rays to waves}
-Maxwell's equations in a linear cavity are linear. Two inputs that differ by a small amount give outputs that differ by a small amount for all time, so a linear optical cavity has no Lyapunov exponent. Chaos lives in the ray limit and leaves these traces in the wave:
+Maxwell's equations in a linear cavity are linear. Two inputs that differ by a small amount give outputs that differ by a small amount for all time, so a linear optical cavity has no Lyapunov exponent. Chaos belongs to the rays, that is, to the limit of short waves. It leaves three traces in the wave:
 \begin{enumerate}
 \item A beam follows a ray until diffraction has been stretched to the size of the cavity, after about $\ln(a n/\lambda_0)/\lambda_c$ collisions~\cite{sj05}, with $\lambda_c$ the exponent per collision, $\lambda_0$ the vacuum wavelength and $n$ the effective index.
 \item The resonances repel each other as the eigenvalues of random matrices do; this was found first on a Sinai billiard~\cite{bgs84} and seen in microwave cavities~\cite{ss90}.
@@ -156,7 +154,7 @@ The third point is what the chip uses. The number of resonances below wavenumber
 $N=|Q|k^2/4\pi-|\partial Q|k/4\pi$ for walls on which the field vanishes.
 
 \subsection{Cavity}
-Light is held in a thin core layer; the walls are vertical mirrors around the hexagon and around the disc. \emph{Reflecting cladding} cannot be plain oxide: total reflection holds only for $\sin\theta>n_{\rm ox}/n$, and as $p=\sin\theta$ is uniform in an ergodic cavity, a fraction near $n_{\rm ox}/n$ of all hits leaks. Table~\ref{tab:cavity} gives \bltirC\% loss per hit for nitride and \bltirD\% for silicon. Metal walls reflect at all angles. We use the optical constants of~\cite{rakic98} for bulk-like films and average the Fresnel reflectance over $p$.
+Light is held in a thin film of silicon nitride between oxide; the walls are vertical mirrors around the hexagon and around the disc. Plain oxide cannot serve as mirror: total reflection holds only for $\sin\theta>n_{\rm ox}/n$, and as $p=\sin\theta$ is uniform in an ergodic cavity, a fraction near $n_{\rm ox}/n$ of all hits leaks. Table~\ref{tab:cavity} gives \bltirC\% loss per hit for nitride and \bltirD\% for silicon. Metal walls reflect at all angles. We use the optical constants of~\cite{rakic98} for bulk-like films and average the Fresnel reflectance over $p$.
 
 If each hit loses $1-\bar R$ in the metal and $w/|\partial Q|$ through ports of total width $w$, light lasts
 \begin{equation}\label{eq:life}
@@ -166,7 +164,7 @@ collisions on average, and a fraction $N_c\,w/|\partial Q|$ leaves through the p
 
 \begin{table}[t]
 \caption{Cavity of side \blside$\um$, disc \bldisc$\um$, 16 ports of 1$\um$ (computed; field normal to the chip; walls by Fresnel's formula, corrected in Section~\ref{sec:walls})}
-\label{tab:cavity}\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\label{tab:cavity}\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{lcccc}\toprule
 Core, thickness ($\mu$m) & SiN, 0.40 & SiN, 0.40 & \textbf{SiN, 0.50} & Si, 0.22\\
 Wavelength (nm) & 1550 & 1550 & \textbf{940} & 1550\\
@@ -187,12 +185,12 @@ One line width equals (K) & \bldTA & \bldTB & \bldTC & \bldTD\\\bottomrule
 \end{tabular}
 \end{table}
 
-Three conclusions follow. (i) Light makes only \blbouncesB{} to \blbouncesA{} collisions by this estimate, and about \bpwallNc{} in our cavity after the correction of Section~\ref{sec:walls}. The ``never repeating orbit'' does not exist in the chip; one pulse gives one speckle pattern, and a long sequence needs a new input for each frame. (ii) The estimate lets the spread finish within the lifetime with a margin of less than two; the correction takes most of it. (iii) Many resonances overlap within one line width, which is the regime of Gaussian fields.
+Three conclusions follow. (i) Light makes only \blbouncesB{} to \blbouncesA{} collisions by this estimate, and about \bpwallNc{} in our cavity after the correction of Section~\ref{sec:walls}. The ``never repeating orbit'' does not exist in the chip; one pulse gives one speckle pattern, and a long sequence needs a new input for each frame. (ii) A beam needs \blehrC{} collisions to spread over the cavity. By the estimate light lives about 1.6 times as long, but the correction takes most of this margin. (iii) Many resonances overlap within one line width, which is the regime of Gaussian fields.
 
 We select the 940~nm nitride cavity. The film is thicker than guides alone would need, because a thin film loses too much light at the metal (Section~\ref{sec:walls}). Its photons can be absorbed in silicon, so no germanium is needed as at 1550~nm~\cite{michel10}. The photodiodes must lie in a silicon layer on oxide; those of an ordinary image sensor in bulk silicon absorb too little of the light from a guide (Section~\ref{sec:budget}). Nitride also shifts little with temperature~\cite{arbabi13,komma12}. The indices are from~\cite{luke15}.
 
 \subsection{Feeding the cavity}
-Section~\ref{sec:sim} shows that light from one feed does not reach the six corners evenly within its lifetime. The chip therefore has six feeds, one per corner, behind a $1\times6$ splitter, each with a phase modulator. The six phases are the \emph{challenge}, the input that selects one speckle pattern. Ten further ports lead to detectors.
+Section~\ref{sec:sim} shows that light from one feed does not reach the six corners evenly within its lifetime. The cavity therefore has six feeds, one per corner, behind a $1\times6$ splitter. Each feed has a phase shifter, a heater above the guide. The six phases are called the \emph{challenge}: they select one pattern of light. One sample of all outputs is called a \emph{frame}. Ten further ports lead to detectors (Fig.~\ref{fig:arch}). The complete chip has four such cavities (Section~\ref{sec:chip}).
 
 \begin{figure}[t]
 \centering
@@ -203,13 +201,13 @@ Section~\ref{sec:sim} shows that light from one feed does not reach the six corn
 \fill[white] (0,0) circle (0.76); \draw[line width=1.6pt,cB] (0,0) circle (0.76); \node[align=center] at (0,0) {disc\\$0.76a$};
 \end{scope}
 \node[box] (las) at (0.45,0) {laser\\940 nm}; \node[box] (spl) at (1.75,0) {split\\$1\times6$}; \node[box,fill=cA!10] (mod) at (2.75,0) {6\\phases};
-\node[box,fill=cC!12] (hyb) at (6.35,0) {10 hybrids\\40 diodes}; \node[box] (adc) at (7.95,0) {ring and\\sector};
+\node[box,fill=cC!12] (hyb) at (6.35,0) {10 hybrids\\40 diodes}; \node[box] (adc) at (7.95,0) {digital\\sums};
 \draw[->] (las)--(spl); \draw[->] (spl)--(mod); \draw[->] (mod)--(3.24,0); \draw[->] (5.26,0)--(hyb); \draw[->] (hyb)--(adc);
 \draw[->] (las.north) -- (0.45,1.25) -- node[above,pos=0.45]{reference light} (6.35,1.25) -- (hyb.north);
-\node[box] (ht) at (7.95,-1.65) {health\\tests}; \node[box] (con) at (6.35,-1.65) {conditioner\\(hash)}; \node[box] (drbg) at (4.5,-1.65) {DRBG\\SP 800-90A}; \node[box] (use) at (2.75,-1.65) {key\\generation}; \node[box] (ch) at (0.95,-1.65) {challenge\\counter};
+\node[box] (ht) at (7.95,-1.65) {fit of\\phases}; \node[box] (con) at (6.35,-1.65) {round with\\helper data}; \node[box] (drbg) at (4.5,-1.65) {hash and\\check}; \node[box] (use) at (2.75,-1.65) {key\\memory}; \node[box] (ch) at (0.95,-1.65) {seven\\settings};
 \draw[->] (adc)--(ht); \draw[->] (ht)--(con); \draw[->] (con)--(drbg); \draw[->] (drbg)--(use); \draw[->] (ch.north)--(0.95,-0.85)--(2.75,-0.85)--(mod.south);
 \end{tikzpicture}
-\caption{Architecture. The optical part is a cavity with metal walls (orange), six modulated feeds and ten coherent readings. The electronic part follows the construction of NIST SP 800-90. Conceptual drawing, not to scale; Fig.~\ref{fig:layout} shows the layout.}
+\caption{Path of a key, drawn for one cavity. Top: light passes six phase shifters and a cavity with metal walls (orange), and ten receivers compare it with reference light. Bottom: seven fixed settings of the shifters give the matrix, from which the control chip makes the key. In the entropy mode the challenge light is off, and the readings go through health tests to the hash instead. Not to scale; Fig.~\ref{fig:layout} shows the layout.}
 \label{fig:arch}
 \end{figure}
 
@@ -220,13 +218,13 @@ I_1-I_2\propto |E_{\rm ref}||E|\cos\varphi,\qquad I_3-I_4\propto|E_{\rm ref}||E|
 \end{equation}
 
 \subsection{Equiprobable amplitude and phase shift keying}
-In communication, amplitude and phase shift keying (APSK) puts symbols on rings that are chosen by the sender. Here the field is given and we choose the decision limits. For a circular Gaussian field with mean intensity $\bar I$, intensity is exponential and phase is uniform and independent. With $R$ rings and $P$ sectors, all $RP$ symbols are equally likely if the ring limits are
+This keying turns readings into random symbols. It serves the entropy mode and the comparison of chips; the key itself is formed differently (Section~\ref{sec:lock}). In communication, amplitude and phase shift keying (APSK) puts symbols on rings that are chosen by the sender. Here the field is given and we choose the decision limits. For a circular Gaussian field with mean intensity $\bar I$, intensity is exponential and phase is uniform and independent. With $R$ rings and $P$ sectors, all $RP$ symbols are equally likely if the ring limits are
 \begin{equation}\label{eq:rings}
 |E|_k=\sqrt{-\bar I\,\ln(1-k/R)},\qquad k=1,\dots,R-1,
 \end{equation}
-and the sectors are $2\pi/P$ wide. Each reading then carries $\log_2(RP)$ bits (Fig.~\ref{fig:apsk}). For $2\times8$ the limit is \blringA{} of the root-mean-square amplitude. Simulated symbols of an ideal Gaussian field have a min-entropy of \blHminA{} of 4 bits ($2\times8$) and \blHminB{} of 6 bits ($4\times16$), equal to the ideal within the counting error. Ten readings of $2\times8$ give 40 bits per frame. If only intensity is read, $P=1$ and two rings give one bit. Section~\ref{sec:wave} tests on the simulated field whether it is Gaussian.
+and the sectors are $2\pi/P$ wide. Each reading then carries $\log_2(RP)$ bits (Fig.~\ref{fig:apsk}). For $2\times8$ the limit is \blringA{} of the root-mean-square amplitude. The \emph{min-entropy} of a symbol is $-\log_2$ of the chance that the best guess is right. Simulated symbols of an ideal Gaussian field have a min-entropy of \blHminA{} of 4 bits ($2\times8$) and \blHminB{} of 6 bits ($4\times16$), equal to the ideal within the counting error. Ten readings of $2\times8$ give 40 bits per frame. If only intensity is read, $P=1$ and two rings give one bit. Section~\ref{sec:wave} tests on the simulated field whether it is Gaussian.
 
-The same receiver serves two purposes. With strong signal it reads the speckle pattern. With no signal its two quadratures show the shot noise of the reference light, which is independent for each reading, and \eqref{eq:rings} again gives uniform symbols once $\bar I$ is set to the noise power.
+The same receiver serves two purposes. With strong signal it reads the pattern of the cavity. With no signal its two outputs $I_1-I_2$ and $I_3-I_4$, the \emph{quadratures}, show the shot noise of the reference light, which is independent for each reading, and \eqref{eq:rings} again gives uniform symbols once $\bar I$ is set to the noise power.
 
 \begin{figure}[t]
 \centering
@@ -257,7 +255,7 @@ solves it with gain, up to small terms from the change of the wave number and fr
 \item When $g$ reaches the loss of the best resonance, the cavity lases on that resonance and forgets its input. Local saturation breaks \eqref{eq:gain}, because bright spots are amplified less.
 \item A phase-preserving amplifier of gain $G$ adds at least $(G-1)/2$ quanta of noise per mode to those of the input~\cite{caves82}. For a repeatable device key this is a cost. For an entropy source it is useful: quantum noise is raised above the noise of the electronics.
 \end{enumerate}
-The loss of our cavity corresponds to about \bpwallCm~cm$^{-1}$, walls included as in Section~\ref{sec:walls}. Silicon nitride has no gain at 940~nm. Erbium-doped nitride amplifiers~\cite{liu22} work near 1550~nm and need a waveguide of tens of centimetres, so their gain per length is far too small. A bonded III--V gain layer, as in hybrid lasers~\cite{fang06}, is the candidate. We computed the mode of a membrane with three wells of 8~nm, 20~nm above the film. The cavity uses the field normal to the chip, for which common compressively strained wells have little gain; wells under tension are needed~\cite{ahn88}. With 1500~cm$^{-1}$ in the wells\assumed{}, a membrane of 100~nm gives \bplayerThin~cm$^{-1}$ and one of 150~nm \bplayerThick~cm$^{-1}$, against about \bplayerNeed~cm$^{-1}$ for lasing. On this estimate only the thicker membrane can reach the threshold; gain below it still lengthens the life of the light. The membrane raises the effective index from \bpneff{} to between \bplayerIdxThin{} and \bplayerIdxThick{} and draws the light out of the film, so a pumped cavity needs its own design of walls and openings. The chip below is not pumped.
+The loss of our cavity corresponds to about \bpwallCm~cm$^{-1}$, walls included as in Section~\ref{sec:walls}. Silicon nitride has no gain at 940~nm. Erbium-doped nitride amplifiers~\cite{liu22} work near 1550~nm and need a waveguide of tens of centimetres, so their gain per length is far too small. A bonded III--V gain layer, as in hybrid lasers~\cite{fang06}, is the candidate. We computed the mode of a membrane with three wells of 8~nm, 20~nm above the film. The cavity uses the field normal to the chip, for which common compressively strained wells have little gain; wells under tension are needed~\cite{ahn88}. With 1500~cm$^{-1}$ in the wells\assumed{}, a membrane of 100~nm gives \bplayerThin~cm$^{-1}$ and one of 150~nm \bplayerThick~cm$^{-1}$, against about \bplayerNeed~cm$^{-1}$ for lasing. This is less than the average loss, because the best resonance loses less than the average. On this estimate only the thicker membrane can reach the threshold, but gain below it still lengthens the life of the light. The membrane raises the effective index from \bpneff{} to between \bplayerIdxThin{} and \bplayerIdxThick{} and draws the light out of the film, so a pumped cavity needs its own design of walls and openings. The chip below is not pumped.
 
 \subsection{Three ways to use the chip}
 A passive cavity with fixed input gives a fixed output. Where uncertainty enters decides what the chip is (Table~\ref{tab:modes}). The device key is the main mode. The entropy source uses the same receiver without signal and supplies the random numbers that a protocol needs besides the key.
@@ -266,17 +264,17 @@ A passive cavity with fixed input gives a fixed output. Where uncertainty enters
 \caption{Modes of operation}\label{tab:modes}\centering\footnotesize
 \begin{tabular}{@{}L{1.45cm}L{2.15cm}L{4.2cm}@{}}\toprule
 Mode & Uncertainty from & What it needs\\\midrule
-Device key (PUF) & fabrication variation & repeatable output: wavelength lock, error correction~\cite{dodis08}; the output field of a linear cavity is linear in the input field and can be learned from enough pairs, as other device functions have been~\cite{ruhrmair10}, so nonlinearity or a hidden challenge is required~\cite{bosworth20}; we hide the challenge\\
-Entropy source & shot noise, laser phase noise & noise model, min-entropy estimate (SP 800-90B~\cite{sp90b}), health tests, conditioning\\
-Seeded generator & secret seed only & the same repeatability, and cryptographic post-processing; no advantage over a standard generator in software\\\bottomrule
+Device key (PUF) & errors of manufacture & a repeatable reading: laser lock and helper data~\cite{dodis08}. A linear cavity can be learned from a few pairs of input and output, as other device functions have been~\cite{ruhrmair10}; the remedy is nonlinearity~\cite{bosworth20} or, as here, readings that stay inside the chip\\
+Entropy source & shot noise & noise model, min-entropy estimate (SP 800-90B~\cite{sp90b}), health tests, conditioning\\
+Seeded generator & secret seed only & the same repeatability, and cryptographic post-processing; no advantage over a standard generator in software; not used\\\bottomrule
 \end{tabular}
 \end{table}
 
-The noise-driven symbol flips of Fig.~\ref{fig:apsk} show the conflict between the modes, which Section~\ref{sec:entropy} makes quantitative. At $10^4$ photons per reading, \blerrAk\% of the $2\times8$ symbols and \blerrBk\% of the $4\times16$ symbols change on rereading. That is harmless for an entropy source and must be corrected for a key.
+The noise-driven symbol flips of Fig.~\ref{fig:apsk} show the conflict between the modes, which Section~\ref{sec:entropy} makes quantitative. At $10^4$ photons per reading, \blerrAk\% of the $2\times8$ symbols and \blerrBk\% of the $4\times16$ symbols change on rereading. This is harmless for an entropy source. For a key it would have to be corrected.
 
-\section{Part 3: Simulation and Implementation}\label{sec:sim}
+\section{Part 3: Simulation of the Cavity}\label{sec:sim}
 \subsection{Method}
-The ray code follows straight flights to the exact next collision in double precision, with \eqref{eq:tangent} for the exponent. It was checked against DynamicalBilliards.jl~\cite{dbjl}: the first 16 collisions of six orbits agree to rounding error, amplified as chaos demands, and the exponents agree within the statistical error. All numbers, figures and tables are written by three scripts.
+This section treats the cavity, first with rays and then with waves. The chip around it follows in Section~\ref{sec:chip}. The ray code follows straight flights to the exact next collision in double precision, with \eqref{eq:tangent} for the exponent. It was checked against DynamicalBilliards.jl~\cite{dbjl}: the first 16 collisions of six orbits agree to rounding error, amplified as chaos demands, and the exponents agree within the statistical error. All numbers, figures and tables are written by three scripts.
 
 \subsection{Free orbits and memory}
 Fig.~\ref{fig:memory}(a) counts wall collisions between two visits to the disc over $10^7$ visits. In the poster's table the longest run was \blrunsPoster, with a power-law tail of slope \bltailExp. For $r=\blrOurs a$ no run exceeded \blrunsOurs. Fig.~\ref{fig:memory}(b) shows the consequence. For $r=0.4a$ the angle $|p|$ keeps a correlation of \blmemPoster{} after 64 wall collisions, 20 times the noise level of \blmemFloor. For $r=\blrOurs a$ it is lost in noise after about 16.
@@ -319,11 +317,11 @@ Table~\ref{tab:lyap} lists the exponents. Without the disc the measured value is
 In units of the standard error $\sqrt{\pi(4-\pi)/n}$, the poster's five estimates after 60 collisions give $\chi^2=\blchiSixty$ for 5 values ($p=\blpSixty$), as random numbers should. Those after 10 collisions give \blchiTen{} ($p=\blpTen$), so 10 collisions are too few. The ten values of Julia's generator give \blchiJulia{} for 10 ($p=\blpJulia$). With so few runs, neither generator can be called better. Our own run with $10^7$ points shows how sensitive the use is: pairs of positions taken every 8th wall collision give $\pi\approx\blpiLead$ for $r=\blrOurs a$, wrong by \blzLead{} standard errors, because the corner is remembered; at $0.4a$ the error is \blzPosterLead. After the 8 leading bits are dropped the result is \blpiLow{} (\blzLow{} standard errors).
 
 \subsection{Statistical tests}\label{sec:nist}
-We ran all 15 tests of SP 800-22~\cite{sp22}, 188 results per string, on 1000 strings of $10^6$ bits at the 1\% level, the setting used for the software billiard of~\cite{charif17}. Our program reproduces the values that NIST prints for the first $10^6$ binary digits of $e$ and $\pi$. Table~\ref{tab:nist} gives the results. Bits 9 to 16 of each wall position pass everything: \bwnistOursLow{} of 188 proportions lie below NIST's limit for $\blrOurs a$ and \bwnistPosterLow{} for $0.4a$, and all $p$-values are spread evenly as required. The software generator Xoshiro256++ misses \bwnistXo{} of 188; chance alone gives 0.6 on average for 1000 ideal strings, so this is not unusual. The raw positions (bits 1 to 8) fail \bwnistOursRaw. In shorter runs the hexagon without a disc failed even with bits 9 to 16.
+We ran all 15 tests of NIST SP 800-22~\cite{sp22}, which give 188 results per string, on 1000 strings of $10^6$ bits at the 1\% level, the setting used for the software billiard of~\cite{charif17}. Our program reproduces the values that NIST prints for the first $10^6$ binary digits of $e$ and $\pi$. Table~\ref{tab:nist} gives the results. Bits 9 to 16 of each wall position pass everything: \bwnistOursLow{} of 188 proportions lie below NIST's limit for $\blrOurs a$ and \bwnistPosterLow{} for $0.4a$, and all $p$-values are spread evenly as required. The software generator Xoshiro256++ misses \bwnistXo{} of 188; chance alone gives 0.6 on average for 1000 ideal strings, so this is not unusual. The raw positions (bits 1 to 8) fail \bwnistOursRaw. In shorter runs the hexagon without a disc failed even with bits 9 to 16.
 
-The last two columns belong to the chip. Symbols from noise-free cavity frames with random challenges fail, so the optical signal alone must not be used as random bits without conditioning. Symbols of a model of pure shot noise miss \bwnistNoise{} of 188 with 100 strings, where chance gives 3.5. That column tests the keying rule only: its noise comes from a software generator, not from light.
+The last two columns of the table belong to the chip. Symbols from noise-free cavity frames with random challenges fail, so the optical signal alone must not be used as random bits without conditioning. Symbols of a model of pure shot noise miss \bwnistNoise{} of 188 with 100 strings, where chance gives 3.5. That column tests the keying rule only: its noise comes from a software generator, not from light.
 
-\emph{Key sensitivity.} The start $(u,p)$ takes 104 key bits. We flipped each of them for eight keys, \bwflipN{} flips in all. On average a share of \bwflipMean{} of $10^6$ output bits changed (smallest \bwflipMin, largest \bwflipMax), where $0.5$ is ideal and~\cite{charif17} reports about $0.50$. The two outputs can agree for up to \bwflipFirst{} positions at the start, so the first positions must be discarded.
+\emph{Sensitivity to the start.} This test concerns the billiard as a generator in software. The start $(u,p)$ takes 104 bits. We flipped each of them for eight keys, \bwflipN{} flips in all. On average a share of \bwflipMean{} of $10^6$ output bits changed (smallest \bwflipMin, largest \bwflipMax), where $0.5$ is ideal and~\cite{charif17} reports about $0.50$. The two outputs can agree for up to \bwflipFirst{} positions at the start, so the first positions must be discarded.
 
 \begin{table*}[t]
 \caption{NIST SP 800-22, strings of $10^6$ bits: strings that pass at the 1\% level\,/\,required number. For tests with several results the smallest number is given. Excursion tests apply only to strings with at least 500 cycles. Bold: below the limit.}\label{tab:nist}\centering\footnotesize
@@ -434,7 +432,7 @@ In the open cavity we computed the transfer amplitudes from six feeds to ten rea
 \end{figure}
 
 \subsection{Where the entropy is}\label{sec:entropy}
-We drew $10^5$ random challenges and read the ten ports without noise. The estimators of SP 800-90B that we implemented (five of ten, checked on NIST's worked examples) give \bwmcv{} (most common value), \bwttuple{} (tuples) and \bwlrs{} (repeated substrings) bits per 4-bit symbol. Yet the true entropy for somebody who knows the cavity and the challenge is zero. A black-box estimate cannot see this. In addition, the output is linear in six input phases, so four of the ten readings follow exactly from the other six, and twelve known input--output pairs reveal the whole transfer matrix.
+We drew $10^5$ random challenges and read the ten ports without noise. The estimators of SP 800-90B that we implemented (five of ten, checked on NIST's worked examples) give \bwmcv{} (most common value), \bwttuple{} (tuples) and \bwlrs{} (repeated substrings) bits per 4-bit symbol. Yet the true entropy for somebody who knows the cavity and the challenge is zero. A black-box estimate cannot see this. In addition, the ten readings are linear in the six input fields. Four of the ten therefore follow exactly from the other six, and six known pairs of input and raw output reveal the whole matrix.
 
 What remains against this attacker is noise. Fig.~\ref{fig:cond} gives the min-entropy of a symbol when the noise-free field is known. With no signal, the vacuum noise fills all symbols evenly and gives \bwcondZero{} of 4 bits. With 10 photons per reading \bwcondTen{} bits are left, with $1000$ only \bwcondK. Strong light makes the reading repeatable, which a device key needs; weak or no light makes it random, which an entropy source needs. The two modes want opposite signal levels. The cavity does not create the entropy; it spreads it over readings and binds it to the device.
 
@@ -459,10 +457,15 @@ What remains against this attacker is noise. Fig.~\ref{fig:cond} gives the min-e
 Nonlinearity would break the linear attack. Fig.~\ref{fig:cond}(b) shows how the outputs change with the Kerr effect. The similarity falls to one half at a mean index change of $\Delta n/n=\bwkerrHalf$. With $n_2=2.4\times10^{-19}$~m$^2$/W, measured in nitride~\cite{ikeda08} and assumed to hold at 940~nm, this takes about $\bwkerrW$~W/cm$^2$ in the whole cavity. That is far beyond a CMOS laser, so nitride with continuous light stays linear. A useful nonlinear mode needs another material, saturable gain, or a nonlinear step after detection.
 
 \subsection{Pumping}
-The simulated response with gain agrees with \eqref{eq:gain} to \bwgainId\%. At a gain of \bwgainLast{} per side length (\bwgainLastCm~cm$^{-1}$) light lasts for \bwgainColl{} instead of \bwgainCollZero{} reflections, the mean power at the readings rises by a factor of \bwgainAmp, and the pattern at a fixed frequency keeps a similarity of \bwgainCorr{} with the one without gain. Lasing starts at the latest near the slowest decay we saw, \bwthrCm~cm$^{-1}$. With local saturation the extra energy at the readings drops from a factor of \bwsatGainLow{} to \bwsatGainHigh{} when the input is $1000$ times the saturation level, while the pattern keeps a similarity of \bwsatHigh. These figures hold for walls that reflect by Fresnel's formula; with the walls of Section~\ref{sec:walls} more gain is needed for the same effect. Pumping below lasing therefore does what was hoped for: more light and more reflections with the phases of each path kept. It does not add entropy beyond its own quantum noise.
+The simulated response with gain agrees with \eqref{eq:gain} to \bwgainId\%. At a gain of \bwgainLast{} per side length (\bwgainLastCm~cm$^{-1}$) light lasts for \bwgainColl{} instead of \bwgainCollZero{} reflections, the mean power at the readings rises by a factor of \bwgainAmp, and the pattern at a fixed frequency keeps a similarity of \bwgainCorr{} with the one without gain. By the \emph{similarity} of two sets of readings $x$ and $y$ we mean $|x\cdot y^*|/(|x||y|)$, which is 1 for equal patterns. Lasing starts at the latest near the slowest decay we saw, \bwthrCm~cm$^{-1}$. With local saturation the extra energy at the readings drops from a factor of \bwsatGainLow{} to \bwsatGainHigh{} when the input is $1000$ times the saturation level, while the pattern keeps a similarity of \bwsatHigh. These figures hold for walls that reflect by Fresnel's formula; with the walls of Section~\ref{sec:walls} more gain is needed for the same effect. Pumping below lasing therefore does what was hoped for: more light and more reflections with the phases of each path kept. It does not add entropy beyond its own quantum noise.
 
-\subsection{Parts of the chip}\label{sec:parts}
-All guides must carry the polarisation of the cavity, with the field normal to the chip. In the plane of the chip this is a scalar problem with the film index \bpneff{} as core. We design with mode propagation and check with a finite-difference time-domain (FDTD) code. Its bend losses agree with our independent compact-scheme code within 1\%. This model leaves out light that is lost out of the plane. We therefore repeated every part with the full Maxwell equations in three dimensions (fourth order in space, steps of 0.04$\um$ or less). The guide index of this code agrees with MEEP~\cite{meep} to 0.002. Table~\ref{tab:parts} compares the two models; the budget below uses the three-dimensional figures.
+\section{The Chip with Four Cavities}\label{sec:chip}
+One cavity does not hold enough secret for a key of 128 bits (Section~\ref{sec:lock}). The chip therefore has four cavities of the same design. They share the laser, the laser lock and the ten receivers, which are the expensive parts, and are read one after another. A tree of splitters sends a quarter of the challenge light to each cavity. Two stages of $2\times2$ couplers join the ten readings of the four cavities into ten guides. There is no optical switch: all cavities stay lit, and the light of the three that are not being read is a constant that drops out of the calculation (Section~\ref{sec:reading}).
+
+This choice costs light. Splitting and joining each lose a factor of four, so a reading gets \bpqPhotons{} photons in 2~ns if 1\% of the laser light is used as challenge, instead of \bpphotons{} on a chip with one cavity. Longer averaging makes up for it, because a key is read rarely.
+
+\subsection{Parts}\label{sec:parts}
+All guides must carry the polarisation of the cavity, with the field normal to the chip. In the plane of the chip this is a scalar problem with the film index \bpneff{} as core. We design with mode propagation and check with a finite-difference time-domain (FDTD) code. Its bend losses agree within 1\% with a second code that uses a different scheme. The model in the plane leaves out light that is lost upwards and downwards. We therefore repeated every part with the full Maxwell equations in three dimensions (fourth order in space, steps of 0.04$\um$ or less). The guide index of this code agrees with MEEP~\cite{meep} to 0.002. Table~\ref{tab:parts} compares the two models; the budget below uses the three-dimensional figures.
 
 \begin{table}[t]
 \caption{Parts in two and three dimensions (dB unless noted)}\label{tab:parts}\centering\footnotesize
@@ -495,69 +498,74 @@ The hybrid is a $2\times4$ box, 8.0$\um$ by 132.0$\um$. It loses \bpthybLoss~dB.
 \end{table}
 
 \subsection{Metal walls in three dimensions}\label{sec:walls}
-Fresnel's formula treats the film mode as a plane wave. In fact part of the mode runs in the oxide, where the metal shifts its phase differently, so the reflected field is no longer a pure film mode. We matched the waves of the layer stack to those of the copper at every angle. At normal incidence \bpwallN{} of the power returns to the film mode, not \bpwallF. The three-dimensional FDTD code and a separate code for oblique incidence approach the same values as their grids are refined. In a narrow range near \bpwallDip$^\circ$ the light couples to a wave that is bound to the copper, and the reflectance falls to \bpwallDipR. Averaged over the directions of a chaotic cavity, the reflectance is \bpwallMean{} instead of \bpwallMeanF.
+Fresnel's formula treats the film mode as a plane wave. In fact part of the mode runs in the oxide, where the metal shifts its phase differently, so the reflected field is no longer a pure film mode. We matched the waves of the layer stack to those of the copper at every angle. At normal incidence \bpwallN{} of the power returns to the film mode, not \bpwallF. The three-dimensional FDTD code and a separate code for oblique incidence approach the same values as their grids are refined. In a narrow range of angles near \bpwallDip$^\circ$ the light couples to a wave that is bound to the copper, and the reflectance falls to \bpwallDipR. Averaged over the directions of a chaotic cavity, the reflectance is \bpwallMean{} instead of \bpwallMeanF.
 \begin{enumerate}
 \item \emph{The film must be thick.} Our first design had a film of 0.3$\um$. Its mean reflectance is \bpwallThin, and by \eqref{eq:life} light makes about \bpwallThinNc{} collisions, fewer than the \blehrC{} that a beam needs to spread over the cavity. At 0.5$\um$ it is \bpwallNc{} collisions, just enough; the simple formula had promised \bpwallNcF. At 0.6$\um$ the reflectance rises only to \bpwallMore, so we stay at 0.5$\um$.
 \item \emph{The copper must be taller than the film.} It should reach at least 0.3$\um$ above and below. If it ends after 0.1$\um$, the mean reflectance drops to \bpwallTenth.
 \item \emph{A second wave appears.} Above 0.34$\um$ the film also guides a mode with the field in the plane, into which each collision turns \bpwallOther\% of the power on average. We count this light as lost. Part of it will return and change the pattern, which is linear and repeatable, but our cavity model does not contain it.
 \end{enumerate}
-The figures below include the additional loss, taken as equal for all directions and applied to the simulated pulse responses. The light at the readings falls to \bpwallPower{} of its former value.
+The figures below include the additional loss, taken as equal for all directions and applied to the simulated pulse responses. The power at the readings falls to \bpwallPower{} of the value without it.
 
 \subsection{Layout}
-Fig.~\ref{fig:layout} shows the chip, \bpdieX~mm by \bpdieY~mm with \bppads{} pads. The photonic part is drawn by a program from the same part sizes that were simulated. Challenge guides cross reading guides \bpcrossings{} times. Such crosstalk is linear and becomes part of the transfer matrix. The reference light runs around the outside, reaches the hybrids from the right and crosses no other guide.
+Fig.~\ref{fig:layout} shows the chip, \bpqDieX~mm by \bpqDieY~mm with \bpqPads{} pads. A program draws the photonic part from the same part sizes that were simulated. Guides cross \bpqCross{} times, and the light of one reading passes at most \bpqCrossMost{} crossings. The reference light runs around the outside, reaches the hybrids from the right and crosses no other guide. The longest reading path is \bpqLongest~mm. Apart from the two divisions by four, a challenge path loses at most \bpqSigdB~dB and a reading path at most \bpqReaddB~dB.
+
+\emph{Crosstalk.} At each crossing a little light changes guides. It is linear, but it is not harmless: the two guides have different lengths, so their phases drift apart by several waves between the temperatures, and the phase fit of Section~\ref{sec:reading} cannot remove this. While one cavity is read, its light meets up to \bpqLeakReads{} such places between readings and \bpqLeakFeeds{} between a feed and a reading. We added this light to eight simulated chips and gave it new random phases at the second reading. Our first crossing passed $-47$~dB into the other guide, and \bpqLeakOld{} of \bpqLeakOf{} numbers were wrong. We replaced it by a wider one, 1.5$\um$ in the middle. In three dimensions it passes $-\bpqLeakdB$~dB. The same test then gives \bpqLeakBad{} wrong numbers and a misfit of at most \bpqLeakMisfit, well below the limit of 0.03.
+
+Neighbouring cavities are 640$\um$ apart. When the heater of one of them raises its cavity by 170~K, the next cavity warms by \bpqNeighbour~K.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.66\textwidth]{billiards_layout.png}\hfill\includegraphics[width=0.315\textwidth]{billiards_layout_cavity.png}
-\caption{Layout, \bpdieX~mm by \bpdieY~mm. Left: laser input and tunable tap (bottom left), $1\times6$ splitter and phase shifters, cavity, ten hybrids with four photodiodes each (green), $1\times10$ splitter of the reference light (right). Bottom left of the middle: ring of the laser lock. Red square: heater over the cavity. Grey: metal and pads; guides (blue) are drawn wider than they are. Right: cavity with copper walls (orange) under its heater (pale), six feeds, ten readings and crossings.}
+\includegraphics[width=0.62\textwidth]{billiards_quad.png}\hfill\includegraphics[width=0.355\textwidth]{billiards_layout_cavity.png}
+\caption{Left: layout with four cavities, \bpqDieX~mm by \bpqDieY~mm. The laser enters at the bottom left through a tunable tap. The challenge light (left) is split to four groups of six phase shifters (red bars) and enters the cavities (red squares: their heaters). The readings meet in 30 couplers (centre) and reach ten hybrids with four photodiodes each (right). Bottom centre: ring of the laser lock. Grey: metal and pads. Guides (blue) are drawn wider than they are. Right: one cavity with copper walls (orange) under its heater (pale), six feeds, ten readings and crossings.}
 \label{fig:layout}
 \end{figure*}
 
-The layout is checked from the finished file alone. Guides are traced through the crossings and compared with the netlist (75 optical connections), metal is traced to all photodiodes, heaters and pads (102 contacts), and geometric rules are run in KLayout. There is no process for this chip, so the rules are assumed. The final layout has no error. The tracing found one real mistake during the work, a short between three heater lines, and it finds all 13 faults that we planted, among them a gap, two joined guides, a missing crossing, an open wire and a filled gap at the ring of the laser lock.
+The layout is checked from the finished file alone. Guides are traced through the crossings and compared with the netlist (189 optical connections), metal is traced to all photodiodes, heaters and pads (144 contacts), and geometric rules are run in KLayout. The final layout has no error against these rules, which are assumed. To test the check itself, we planted 13 faults, among them a gap, two joined guides, a missing crossing, an open wire and a filled gap at the ring. It finds all of them. During the design it also found a real short between heater lines.
 
 \subsection{Noise budget and entropy rate}\label{sec:budget}
-We take 10~mW of light in the guide\assumed{} and a guide loss of 1~dB/cm\assumed. The reference path to the diodes loses \bprefdB~dB, and \bpdiode$\,\mu$W reach each diode. A silicon guide of 200$\um$ on oxide absorbs nearly all of it and gives \bpresp~A/W with 90\% internal efficiency\assumed{}~\cite{green08}. The diode must keep the light in a silicon layer: over bulk silicon it leaves the guide downwards and only \bpbulk\% is absorbed within 3$\um$ of the surface, which would leave \bpHbulk{} bits. This is a condition on the process, and an ordinary bulk image sensor does not meet it.
+This budget concerns the entropy mode, in which the receivers see reference light only. We take 10~mW of light in the guide\assumed{} and a guide loss of 1~dB/cm\assumed. The reference path to the diodes loses \bpqRefdB~dB, and \bpqDiode$\,\mu$W reach each diode. The figures below were computed for the slightly shorter path of the chip with one cavity (\bpdiode$\,\mu$W). A silicon guide of 200$\um$ on oxide absorbs nearly all of it and gives \bpresp~A/W with 90\% internal efficiency\assumed{}~\cite{green08}. The diode must keep the light in a silicon layer: over bulk silicon it leaves the guide downwards and only \bpbulk\% is absorbed within 3$\um$ of the surface, which would leave \bpHbulk{} bits. This is a condition on the process, and an ordinary bulk image sensor does not meet it.
 
-With an amplifier of 5~k$\Omega$ and 500~MHz\assumed{} and a laser intensity noise of $-140$~dB/Hz\assumed, shot noise exceeds all other noise by \bpclear~dB. We give the attacker everything except the shot noise, as in vacuum-noise generators~\cite{gabriel10}, and find a min-entropy of \bpH{} of 4 bits per symbol. An 8-bit converter costs little (\bpadcEight{} of 4 bits by itself; \bpadcSix{} with 6 bits). Ten readings at $5\times10^8$ frames per second\assumed{} give \bprate~Gbit/s of min-entropy before hashing, and \bpframesSeed{} frames supply the 320 bits that a full-entropy 256-bit seed needs under SP 800-90B. Correlation between successive frames through the filter is not included.
+With an amplifier of 5~k$\Omega$ and 500~MHz\assumed{} and a laser intensity noise of $-140$~dB/Hz\assumed, shot noise exceeds all other noise by \bpclear~dB. We give the attacker everything except the shot noise, as in vacuum-noise generators~\cite{gabriel10}, and find a min-entropy of \bpH{} of 4 bits per symbol. An 8-bit converter costs little (\bpadcEight{} of 4 bits by itself; \bpadcSix{} with 6 bits). Ten readings at $5\times10^8$ frames per second\assumed{} give \bprate~Gbit/s of min-entropy before hashing. This is the limit of the optical part. Our control chip is far slower: it takes one frame per clock at 50~MHz, hashes byte by byte, and delivers \bpcRandomRate~Mbit/s. With this min-entropy per symbol \bpframesSeed{} frames supply the 320 bits that a full-entropy 256-bit seed needs under SP 800-90B. Correlation between successive frames through the filter is not included.
 
-One effect was not expected. The tap cannot switch the challenge off completely, because its coupler is not perfectly balanced. It weakens the light by \bpext~dB, or by \bpextWidth~dB with width errors of 20~nm; other errors are not included. That still leaves \bpleak{} to \bpleakWidth{} photons per reading. If this constant field is not subtracted, an attacker who knows it can guess most symbols, and only \bpHleak{} to \bpHleakWidth{} bits of entropy are left. The running mean of each quadrature must therefore be subtracted before the ring and sector decision. A remaining offset of 0.1 photon leaves \bpHleakTenth{} bits.
-
-\subsection{Digital part}
-One reading needs a ring comparison, two sign bits, one magnitude comparison and the two health tests of SP 800-90B. For a claimed 2 bits per symbol and one false alarm in $2^{20}$, the limits are \bprep{} equal symbols in a row and \bpprop{} equal to the first in a window of 512. Our Verilog agrees with the integer model on 80\,000 samples, including stuck and biased inputs that raise the alarm. It synthesises to \bpgates{} two-input gates and inverters and \bpff{} flip-flops per reading. Offset subtraction, hash and generator are not included. The control part of the device key, that is registers, serial port, laser lock and sequencer, takes about 6200 gates and inverters and 463 flip-flops. It is checked against a register-level model together with the driver software of a host.
+One effect was not expected. The tap, the tunable coupler that divides the laser between reference and challenge, cannot switch the challenge off completely, because its coupler is not perfectly balanced. It weakens the light by \bpext~dB, or by \bpextWidth~dB with width errors of 20~nm; other errors are not included. With one cavity that still leaves \bpleak{} to \bpleakWidth{} photons per reading; with four cavities it is about a quarter of this. If this constant field is not subtracted, an attacker who knows it can guess most symbols, and only \bpHleak{} to \bpHleakWidth{} bits of entropy are left. The running mean of each quadrature must therefore be subtracted before the ring and sector decision. A remaining offset of 0.1 photon leaves \bpHleakTenth{} bits.
 
 \subsection{Bill of materials}
-Table~\ref{tab:bom} lists the parts. The sum of the assumed electrical figures is \bpmW~mW: \bpmWlaser~mW for the laser, \bpmWamp~mW for the amplifiers and \bpmWadc~mW for the converters, or \bppJ~pJ per bit of min-entropy without the hash. The heaters are off in the entropy mode. In the device-key mode they are a burden: with this field direction, one heater needs \bpheatP~mW for half a wave and warms its guide by \bpheatK~K for a full wave, so six use about \bpheatSix~W on average.
+Table~\ref{tab:bom} lists the parts. In the entropy mode the electrical power is \bpmW~mW, the sum of assumed figures: \bpmWlaser~mW for the laser, \bpmWamp~mW for the amplifiers and \bpmWadc~mW for the converters. That is \bppJ~pJ per bit of min-entropy at the full optical rate, without the hash; with our control chip it is far more. The heaters are off in this mode. When a key is read, heaters dominate. A phase shifter needs \bpheatP~mW for half a turn of the phase, so six of them draw about \bpheatSix~W on average, as much as the heater of a cavity in the cold. Section~\ref{sec:results} gives the energy of a key.
 
 \begin{table}[t]
-\caption{Bill of materials for one chip. Basis: S simulated here, L from the literature, A assumed. No part has a vendor quotation}\label{tab:bom}\centering\footnotesize
+\caption{Bill of materials for one chip with four cavities. Basis: S simulated here, L from the literature, A assumed. No part has a vendor quotation}\label{tab:bom}\centering\footnotesize
 \begin{tabular}{@{}L{2.45cm}cL{3.75cm}c@{}}\toprule
 Part & Count & Data & Basis\\\midrule
 Laser die, 940 nm & 1 & 20 mW, half of it coupled; must feed the field normal to the chip, so tensile wells, a die on its side or a rotator & A\\
 Tunable tap & 1 & \bptsplitTwo{} and \bptcoupler~dB; \bpext~dB extinction & S\\
 $1\times10$ splitter & 1 & \bptsplitTen~dB & S\\
-$1\times6$ splitter & 1 & \bptsplitSix~dB & S\\
-Phase shifter & 6 & heater 500$\um$; \bpheatP~mW for $\pi$; \bpheatTau$\,\mu$s & S\\
-Cavity & 1 & Table~\ref{tab:cavity}, Section~\ref{sec:walls} & S\\
-Copper side walls & 1 & at least 1.1$\um$ high, centred on the film; bulk optical constants~\cite{rakic98}; process & L, A\\
+$1\times2$ splitter, $2\times2$ coupler & 3, 30 & \bptsplitTwo{} and \bptcoupler~dB beyond the division & S\\
+$1\times6$ splitter & 4 & \bptsplitSix~dB & S\\
+Phase shifter & 24 & heater 500$\um$; \bpheatP~mW for $\pi$; \bpheatTau$\,\mu$s & S\\
+Cavity & 4 & Table~\ref{tab:cavity}, Section~\ref{sec:walls} & S\\
+Copper side walls & 4 & at least 1.1$\um$ high, centred on the film; bulk optical constants~\cite{rakic98}; process & L, A\\
 $90^\circ$ hybrid & 10 & \bpthybLoss~dB, \bpthybAngle$^\circ$ & S\\
-Crossing & \bpcrossings & \bptcross~dB & S\\
+Crossing & \bpqCross & \bptcross~dB & S\\
 Silicon photodiode & 40 & \bpresp~A/W, on oxide & L, A\\
 Amplifier & 20 & 5 k$\Omega$, 500 MHz, 5 mW & A\\
 Converter & 20 & 8 bits, 3 mW & A\\
 Symbols, health tests & 10 & \bpgates{} gates, \bpff{} flip-flops & S\\
 Laser lock & 1 & ring of 20$\um$, 2 photodiodes; \bpringmW~mW at $-40\degC$ & S\\
-Cavity heater & 1 & 80$\um$ square, \bpovenT$\degC$; \bpovenW~W at $-40\degC$ & S\\
-Control logic & 1 & registers, serial port, lock, sequencer in Verilog & S\\
-Error correction, hash, DRBG & 1 & standard blocks~\cite{sp90a,sp90b,sp90c} & A\\\bottomrule
+Cavity heater & 4 & 80$\um$ square, \bpovenT$\degC$; \bpovenW~W at $-40\degC$, one on at a time & S\\
+Control chip & 1 & Section~\ref{sec:system}; \bpcGates\,000 gates, \bpcFF{} flip-flops, \bpcRam~kbit of memory & S\\
+Deterministic generator & 1 & standard block~\cite{sp90a,sp90c}, not in our control chip & A\\\bottomrule
 \end{tabular}
 \end{table}
 
+\section{The Key: Secret Bits and Repeatability}\label{sec:keysec}
+A device key must return after every power-up, and its secret must be large. This section treats one cavity, first without and then with means against temperature, and at the end four cavities together.
+
 \subsection{Temperature and process corners}
-Table~\ref{tab:corner} gives both modes from $-40$ to $125\degC$. The cavity is evaluated with the simulated pulse responses at the shifted wavenumber, with the index of film and oxide, the length of the chip and the loss of copper as functions of temperature. The detector follows the band edge of silicon\assumed.
+Table~\ref{tab:corner} gives both modes from $-40$ to $125\degC$ for a chip without temperature control. The cavity is evaluated with the simulated pulse responses at the shifted wavenumber, with the index of film and oxide, the length of the chip and the loss of copper as functions of temperature. The detector follows the band edge of silicon\assumed.
 
 \emph{Entropy mode.} The min-entropy stays between \bpHhot{} and \bpHcold{} bits. The amplifier noise grows with temperature and nothing else matters much. This mode passes at all corners.
 
-\emph{Device-key mode.} With a laser that does not follow the cavity this mode fails at every corner but $25\degC$. If the laser runs free (0.07~nm/K\assumed) few symbols survive. Even at a fixed wavelength only \bplockCold\% are equal at $-40\degC$ and \bplockHot\% at $125\degC$. If the laser follows the cavity exactly, \bptrackCold\% and \bptrackHot\% are equal as far as the loss of the copper goes. But the copper also grows, and that alone destroys the key. Section~\ref{sec:lock} gives the design that avoids both. An error of the lock of 3, 10 and 30~GHz leaves \bplockEqThree\%, \bplockEqTen\% and \bplockEqThirty\% of the symbols equal, and 3~GHz correspond to \bplockK~K at a fixed wavelength.
+\emph{Device-key mode.} We compare the symbols of Section~\ref{sec:pic} at two temperatures. With a laser that does not follow the cavity this mode fails at every corner but $25\degC$. If the laser runs free (0.07~nm/K\assumed), few symbols survive. Even at a fixed wavelength only \bplockCold\% are equal at $-40\degC$ and \bplockHot\% at $125\degC$. If the laser follows the cavity exactly, \bptrackCold\% and \bptrackHot\% are equal if only the loss of the copper changes. But the copper also expands, and that alone destroys the key. Section~\ref{sec:lock} gives the design that avoids both. An error of the lock of 3, 10 and 30~GHz leaves \bplockEqThree\%, \bplockEqTen\% and \bplockEqThirty\% of the symbols equal, and 3~GHz correspond to \bplockK~K at a fixed wavelength.
 
 \begin{table*}[t]
 \caption{Temperature corners. Shift in line widths of the simulated cavity, similarity of the transfer matrix to the one at $25\degC$, and equal symbols for equal challenges (chance: 6\%), without a lock to the cavity; then the entropy mode}\label{tab:corner}\centering\footnotesize
@@ -571,9 +579,9 @@ $^{\circ}$C & shift & similarity & equal (\%) & shift & similarity & equal (\%) 
 \emph{Process.} A film that is 5~nm thicker shifts the cavity by \bpfilmFive{} line widths and leaves \bpfilmFiveEq\% equal symbols at a fixed wavelength. A laser that follows the cavity removes most of this shift, so we do not count film thickness as secret.
 
 \subsection{How much secret the walls hold}\label{sec:key}
-The secret is the $10\times6$ matrix $H$ that takes the six inputs to the ten readings. The guides outside the cavity add a phase to each row and column that drifts with temperature. We remove these phases and the total power, which leaves 104 real numbers. The attacker knows the design, its matrix and the statistics of the errors.
+The secret lies in the $10\times6$ matrix $H$ that takes the six inputs to the ten readings. The guides outside the cavity multiply each row and each column by a phase that drifts with temperature. We remove these 15 independent phases and the total power, which leaves 104 of the 120 real numbers. The attacker knows the design, its matrix and the statistics of the errors.
 
-\emph{Shape.} We simulated 16 chips for each size of error, with the twelve coordinates of the corners and the radius of the disc displaced at random (Table~\ref{tab:copies}). Two chips at 5~nm share \bppairFive\% of their symbols on average and \bppairMaxFive\% in the worst pair, far above the chance level of 6\%. Displacements of 20~nm bring this down to \bppairTwenty\%. The symbols thus differ, but there are only 13 numbers behind them. A rereading measures each to \bpresolve~nm or better, so they hold at most \bpshapeFive{} bits at 5~nm and \bpshapeTwenty{} at 20~nm. Larger errors of the shape hardly help.
+\emph{Shape.} We simulated 16 chips for each size of error, with the twelve coordinates of the corners and the radius of the disc displaced at random (Table~\ref{tab:copies}). Two chips at 5~nm share \bppairFive\% of their symbols on average and \bppairMaxFive\% in the worst pair, far above the chance level of 6\%. Displacements of 20~nm bring this down to \bppairTwenty\%. The symbols thus differ, but only 13 numbers stand behind them. A rereading measures the worst of them to \bpresolve~nm and most of them better, so they hold at most \bpshapeFive{} bits at 5~nm and \bpshapeTwenty{} at 20~nm. Larger errors of the shape hardly help.
 
 \begin{table}[t]
 \caption{Equal symbols of chips with displaced corners and disc, for equal challenges (16 chips each; chance: 6\%), and the most that the 13 displacements can hold}\label{tab:copies}\centering\footnotesize
@@ -592,7 +600,7 @@ Error & chip and & two chips, & two chips, & secret\\
 \end{equation}
 where $g_q$ is the slope of the field at the wall for unit light in port $q$. This follows from reciprocity. Sixteen simulations, one per port, thus give the response to every small displacement. For twelve chips with 2~nm of roughness, simulated directly, \eqref{eq:recip} has the right size (ratio \bpkeyScale) and misses \bpkeyDiff\% of the change. We assume an exponential correlation over 50~nm\assumed{} and count only waves up to twice the wavenumber of the light.
 
-\emph{Bits.} We take the change of $H$ as a Gaussian signal and the error of a rereading as Gaussian noise. The secret then cannot exceed $\sum_k\tfrac12\log_2(1+\lambda_k/v)$ bits, with $\lambda_k$ the variances of the signal along its principal directions and $v$ the noise per direction. The noise contains the error of the lock, the change of the copper loss over the whole temperature range, and the shot and amplifier noise of \bpkeyFrames{} readings per feed at 1\% of the laser power. These \bpkeyAll{} frames take \bpkeyTime$\,\mu$s at the assumed rate. Table~\ref{tab:key} gives the result.
+\emph{Bits.} We take the change of $H$ as a Gaussian signal and the error of a rereading as Gaussian noise. The secret then cannot exceed $\sum_k\tfrac12\log_2(1+\lambda_k/v)$ bits, with $\lambda_k$ the variances of the signal along its principal directions and $v$ the noise per direction. The noise contains the error of the lock, the change of the copper loss over the whole temperature range, and the shot and amplifier noise of \bpkeyFrames{} readings per feed at 1\% of the laser power. The chip with four cavities gets less light per frame but averages 400 frames for each of seven settings, which keeps the noise well below the other errors. Table~\ref{tab:key} gives the result.
 
 \begin{table}[t]
 \caption{Upper limit of the secret bits of one cavity at one wavelength, for a laser that follows the cavity within 1 to 30~GHz}\label{tab:key}\centering\footnotesize\setlength{\tabcolsep}{4pt}
@@ -603,24 +611,27 @@ rms (nm)\assumed & 1 & 3 & 10 & 30 & 1 & 3 & 10 & 30\\\midrule
 \end{tabular}
 \end{table}
 
-With 1~nm of roughness and a lock within 3~GHz the limit is \bpkeyOne{} bits, which is above 128. A key of 256 bits is just within the limit at 2~nm (\bpkeyTwo{} bits), which leaves no reserve. The bits of cavities with independent walls add up. Section~\ref{sec:lock} asks how many cavities a practical code needs. Correlation lengths of 20 and 100~nm change the \bpkeyTwo{} bits to \bpkeyLcShort{} and \bpkeyLcLong.
+With 1~nm of roughness, 5~nm in shape and a lock within 3~GHz the limit is \bpkeyOne{} bits, which is above 128. A key of 256 bits is just within the limit at 2~nm (\bpkeyTwo{} bits), which leaves no reserve. Correlation lengths of 20 and 100~nm change the \bpkeyTwo{} bits to \bpkeyLcShort{} and \bpkeyLcLong.
 
-Four warnings belong to these figures. (i) They are limits for an ideal code; a real code and hash~\cite{dodis08} yield fewer bits, see Table~\ref{tab:lock}. (ii) Displacements of 5~nm are no longer small: for the disc, 1~nm already deviates from \eqref{eq:recip} by \bpkeyDisc\%. (iii) A part of shape and roughness comes from the mask and repeats from chip to chip. If the whole shape is known to the attacker, the columns ``roughness only'' apply. At 1~nm they give \bproughOne{} bits, too few for a key of 128 bits from one cavity. (iv) With 2~nm of roughness alone, two chips still agree in \bpkeyRoughEq\% of the 4-bit symbols. The key must therefore be formed from the measured difference to the design, averaged over the frames, and not from single symbols.
+Four warnings belong to these figures.
+(i) They are limits for an ideal code; a real code and hash~\cite{dodis08} yield fewer bits, see Table~\ref{tab:lock}. (ii) Displacements of 5~nm are no longer small: for the disc, 1~nm already deviates from \eqref{eq:recip} by \bpkeyDisc\%. (iii) A part of shape and roughness comes from the mask and repeats from chip to chip. If the whole shape is known to the attacker, the columns ``roughness only'' apply. At 1~nm they give \bproughOne{} bits, too few for a key of 128 bits from one cavity. (iv) With 2~nm of roughness alone, two chips still agree in \bpkeyRoughEq\% of the 4-bit symbols. The key must therefore be formed from the measured difference to the design, averaged over the frames, and not from single symbols.
 
 \subsection{Reading the same key again}\label{sec:lock}
+A key is useful only if the numbers behind it return exactly. We name what moves, what we do about it, and what remains.
+
 \emph{What moves.} From $25\degC$ to $-40$ and $125\degC$ the resonances of the cavity shift by $+\bpswingCold$ and $-\bpswingHot$~GHz. A ring in the same film shifts by \bpslopeRing~GHz/K, the cavity by \bpslopeCavity~GHz/K, so a laser held by the ring follows the cavity to within about 5\%. This is not enough, for two reasons. The rest is still more than 10~GHz. And a copper wall of 0.3$\um$ that the chip holds along its length grows across it by up to \bpcuHot~nm at $125\degC$ and shrinks by \bpcuCold~nm at $-40\degC$ (expansion of the bulk metal\assumed; an upper limit, since nothing is assumed to push back). Walls that move by such amounts change the matrix as much as another chip would.
 
-\emph{Oven.} We therefore keep the cavity at one temperature while the key is read. A heater sheet of 80$\um$ above it holds the film at \bpovenT$\degC$, just above the highest temperature outside. A heat-flow model gives \bpovenK~mW/K, or \bpovenW~W at $-40\degC$, and \bpovenSettle~ms until the film is within 0.5\% of its final rise. One start costs about \bpovenmJ~mJ. The film is uneven by \bpovenEven\% of the rise. What this does to $H$ follows from a second form of \eqref{eq:recip}, with the relative change of the index in the area in place of the displacement of the walls.
+\emph{Oven.} We therefore keep the cavity at one temperature while the key is read. A heater sheet of 80$\um$ above it holds the film at \bpovenT$\degC$, just above the highest temperature outside. A heat-flow model gives \bpovenK~mW/K, or \bpovenW~W at $-40\degC$, and \bpovenSettle~ms until the film is within 0.5\% of its final rise. The silicon around it takes longer. It shifts the phase in the guides next to the cavity by \bpqPhaseStart~rad in all; after 1.0~ms \bpqPhaseOne~rad are still to come, after 1.5~ms \bpqPhaseWait. We wait 1.5~ms. The film is uneven by \bpovenEven\% of the rise. What this does to $H$ follows from a second form of \eqref{eq:recip}, with the relative change of the index in the area in place of the displacement of the walls.
 
-\emph{Ring.} The laser holds the flank of a ring of 20$\um$ radius that has its own heater. The signal is the difference of the light at its two outputs over the sum, so the laser power cancels. The lock point lies \bpringZero~GHz beside a line that is \bpringWidth~GHz wide; an error of 1\% in one photodiode moves it by \bpringOffset~MHz. A digital integrator, written in Verilog and compared bit by bit with its model, captures the laser from $-\bploopLow$ to $+\bploopHigh$~GHz. The ring lines are \bpringFSR~GHz apart, and the laser must start near the right one.
+\emph{Ring.} The laser is held on the flank of a resonance of a ring filter with 20$\um$ radius and a heater of its own. The signal is the difference of the light at its two outputs over the sum, so the laser power cancels. The lock point lies \bpringZero~GHz beside a line that is \bpringWidth~GHz wide; an error of 1\% in one photodiode moves it by \bpringOffset~MHz. A digital integrator, written in Verilog and compared bit by bit with its model, captures the laser from $-\bploopLow$ to $+\bploopHigh$~GHz. The ring lines are \bpringFSR~GHz apart, and the laser must start near the right one.
 
-\emph{Helper data and fine step.} The difference to the design is projected on the directions in which chips vary most, and each value is rounded on a grid. The whole numbers are the secret; the offsets inside the grid step are public~\cite{linnartz03}. For a value with standard deviation $s$ and a step $q$, the average min-entropy left to somebody who knows the offset is
+\emph{Helper data and fine step.} The difference between $H$ and the design is projected on the directions in which chips vary most. We use \bpgridDims{} of them. Each of these values is rounded to a grid. The whole numbers are the secret; the distances to the grid points are the helper data and are public~\cite{linnartz03}. When the key is read again, subtracting these distances brings every value close to its grid point, and a small error is rounded away. For a value with standard deviation $s$ and a step $q$, the average min-entropy left to somebody who knows the offset is
 \begin{equation}
 -\log_2\operatorname{erf}\!\left(\frac{q}{2\sqrt2\,s}\right)\ \text{bits}.
 \end{equation}
-The step is chosen so that the whole key fails once in $10^6$ readings if the error is Gaussian and equal in all directions. The offsets also serve the lock. If laser and cavity disagree, the readings no longer lie near the grid. The chip steps the laser through a small range and stays where the mean square distance is smallest. This needs no further public data.
+The step is chosen so that the numbers of one cavity fail once in $10^6$ readings if the error is Gaussian and equal in all directions; four cavities then fail about four times as often. The offsets also serve the lock. If laser and cavity disagree, the corrected values no longer lie near grid points. The chip steps the laser through a small range and stays where the mean square distance to the grid, in units of $q^2$, is smallest. We call this distance the \emph{misfit}. A value with no relation to the grid would give $1/12=0.083$.
 
-\emph{Test on simulated chips.} We simulated eight chips with 5~nm in shape and 1~nm of roughness, each for nine laser frequencies and for walls that grew or shrank. With the laser within 3~GHz every chip returned all its \bpgridDims{} numbers, and the mean square distance was at most \bpfitThree{} of $q^2$. At 10~GHz each chip had wrong numbers and the distance was at least \bpfitTen; for helper data of another chip it was at least \bpfitOther. The change of the copper loss alone, without oven, left \bplossKeys{} of eight keys intact at $125\degC$, and walls grown by \bpcuHot~nm left \bpgrownKeys.
+\emph{Test on simulated chips.} We simulated eight chips with 5~nm in shape and 1~nm of roughness, each for nine laser frequencies and for walls that grew or shrank. With the laser within 3~GHz every chip returned all its \bpgridDims{} numbers, with a misfit of at most \bpfitThree. At 10~GHz each chip had wrong numbers and a misfit of at least \bpfitTen; with the helper data of another chip it was at least \bpfitOther. The change of the copper loss alone, without oven, left \bplossKeys{} of eight keys intact at $125\degC$, and walls grown by \bpcuHot~nm left \bpgrownKeys{} of eight.
 
 \begin{table}[t]
 \caption{Key bits of one cavity with oven and lock (error of a rereading $\bperrLock$ of the power: laser 3~GHz off, $\bperrThree$; uneven oven, $\bperrUneven$; noise). Errors of 5~nm in shape. Limit; min-entropy left by the grid; numbers used; cavities for keys of 128 and 256 bits with 64 bits of reserve for the hash}\label{tab:lock}\centering\footnotesize
@@ -631,53 +642,171 @@ rms (nm)\assumed & (bits) & (bits) & & 128 bits & 256 bits\\\midrule
 \end{tabular}
 \end{table}
 
-\emph{Result.} Table~\ref{tab:lock} shows what is left. The grid keeps \bpgridOne{} of at most \bpgridLimitOne{} bits at 1~nm. A key of 128 bits then needs \bpcavOne{} cavities, or \bpcavTwo{} at 2~nm; our layout has one. Better codes can recover part of the difference.
+\emph{Result.} Table~\ref{tab:lock} shows what is left. The limit is higher than in Table~\ref{tab:key}, because the oven removes the change of the copper loss. The grid keeps \bpgridOne{} of at most \bpgridLimitOne{} bits at 1~nm. Hashing a source with $k$ bits of min-entropy gives an $n$-bit key that differs from a uniform one by at most $2^{-(k-n)/2}$, if the hash is universal~\cite{dodis08}. We ask for $2^{-32}$, that is for 64 bits more than the key; for SHA-256 this is a design rule and not a proof. A key of 128 bits then needs \bpcavOne{} cavities, or \bpcavTwo{} at 2~nm. This is why our chip has four. Better codes can recover part of the difference.
 
-\emph{Still open.} The heater rises \bpovenHeater{} times as much as the film, so its resistance alone does not give the temperature of the cavity; the temperature outside must be measured and taken off. How copper and film age at \bpovenT$\degC$ is unknown. The laser itself is assumed: lasers with gain chips and nitride filters exist near this wavelength~\cite{tran22,nejadriahi24}, but none has been shown at 940~nm over this temperature range.
+\begin{table}[t]
+\caption{Min-entropy (bits) that the grid keeps, with oven and lock and 5~nm in shape. Need: 192 for a key of 128 bits}\label{tab:quad}\centering\footnotesize
+\begin{tabular}{@{}ccccc@{}}\toprule
+Roughness & one & one, roughness & four, shape & four, same\\
+rms (nm)\assumed & cavity & only & differs & shape\\\midrule
+\tabin{billiards_tab_quad.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Are four cavities four times as good?} Only if their errors are independent. Roughness is. The shape may not be: a mask error that is the same in all four cavities counts once. Table~\ref{tab:quad} gives both cases. If the shape errors are independent, four cavities hold \bpqFourOne{} bits at 1~nm. If they are equal in all four, only \bpqCommonOne{} bits are left, too few for a key of 128 bits; a roughness of 2~nm would then be needed (\bpqCommonTwo{} bits). The worst case is an attacker who knows the whole shape, for example from other chips of the same mask. Then only the roughness counts, and four cavities hold \bpqRoughFourOne{} bits at 1~nm and \bpqRoughFourTwo{} at 2~nm. Most of the bits at 1~nm thus come from the shape. Which case holds must be measured on real chips.
+
+\emph{Does the key need chaos?} We have not shown it. The rule for the disc comes from the rays. Whether it also gives the largest number of secret bits would need the same count for other discs.
+
+\emph{Still open.} The heater rises \bpovenHeater{} times as much as the film, so its resistance alone does not give the temperature of the cavity; the temperature outside must be measured and taken off. The sensor for this is not designed. The oven can heat but not cool: at $125\degC$ outside only 5~K are left, and the phase shifters alone may warm the chip by more, depending on the package. How copper and film age at \bpovenT$\degC$ is unknown. The laser itself is assumed: lasers with gain chips and nitride filters exist near this wavelength~\cite{tran22,nejadriahi24}, but none has been shown at 940~nm over this temperature range.
+
+\section{The Complete Device in Simulation}\label{sec:system}
+So far the design is a photonic chip with 24 phase shifters, four ovens, a heated ring, a laser and 20 electrical outputs. To obtain a key, something has to run it. This section designs that part, a control chip and the software of its host, and runs everything together. Fig.~\ref{fig:system} shows the parts and which model stands for each.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Latex,box/.style={draw,rounded corners=1pt,align=center,inner sep=3pt,minimum height=0.62cm},x=1cm,y=1cm]
+\node[box] (app) at (0.75,3.3) {application\\(host)}; \node[box] (drv) at (0.75,1.9) {driver\\in C};
+\node[box] (spi) at (2.75,1.9) {serial port,\\registers}; \node[box] (seq) at (4.35,3.3) {sequencer,\\laser lock}; \node[box] (bur) at (4.55,1.9) {settings,\\sums}; \node[box] (fit) at (4.55,0.6) {phase fit,\\rounding}; \node[box] (cry) at (2.75,0.6) {hash, check,\\key memory};
+\node[box,fill=cB!10] (las) at (7.35,3.3) {laser, ring,\\ovens}; \node[box,fill=cB!10] (cav) at (7.35,1.9) {4 cavities,\\24 shifters}; \node[box,fill=cC!12] (rec) at (7.35,0.6) {10 receivers,\\20 converters};
+\draw[<->] (app)--(drv); \draw[<->] (drv)--(spi); \draw[->] (spi.north)|-(seq.west); \draw[->] (seq)--(seq|-bur.north); \draw[->] (bur)--(fit); \draw[->] (fit)--(cry); \draw[<->] (cry)--(spi);
+\draw[<->] (seq)--(las); \draw[->] (bur)--(cav); \draw[->] (las)--(cav); \draw[->] (cav)--(rec); \draw[->] (rec.west)--++(-0.35,0)|-([yshift=-5pt]bur.east);
+\draw[dashed,gray] (1.72,-0.05) rectangle (5.6,3.95); \draw[dashed,gray] (6.2,-0.05) rectangle (8.5,3.95);
+\node at (3.65,-0.3) {control chip: Verilog}; \node at (7.35,-0.3) {photonic chip: model}; \node at (0.75,-0.3) {host: C};
+\end{tikzpicture}
+\caption{The device as simulated. The host program is compiled C code. The control chip is the Verilog that would be synthesised. The photonic chip and its converters are a behavioural model in real numbers, whose cavity fields come from the wave solver.}
+\label{fig:system}
+\end{figure}
+
+\subsection{Reading a cavity}\label{sec:reading}
+The control chip needs the matrix $H$ of one cavity while three others shine on the same receivers. It sets the six phase shifters in seven ways. Let $\phi_{pj}$ be the phase of shifter $j=1,\dots,6$ in setting $p$:
+\begin{equation}\label{eq:patterns}
+\phi_{0j}=\pi,\qquad \phi_{pj}=\frac{2\pi\,pj}{7}\quad(p=1,\dots,6).
+\end{equation}
+If $y_p$ is the vector of the ten readings in setting $p$ and $\omega=e^{2\pi i/7}$, then column $j$ of $H$ is
+\begin{equation}\label{eq:weights}
+H_{\cdot j}=\frac17\sum_{p=0}^{6}w_{pj}\,y_p,\qquad w_{0j}=-\tfrac75,\quad w_{pj}=\omega^{-pj}+\tfrac25 .
+\end{equation}
+The weights of each column add up to zero, so everything that stays constant drops out: the light of the other cavities and the offsets of the converters. The settings have a second useful property. Since 7 is prime, $pj$ modulo 7 runs through $1,\dots,6$ for every $p\ge1$. All seven settings therefore draw the same heater power in total, so the chip as a whole does not warm or cool while it is being read. The heat still moves between the six heaters.
+
+\emph{Calibration of the phase shifters.} The power for a full turn differs between heaters; we assume errors of 4\%\assumed. Uncorrected errors of 3\% would spoil \bpqBadCal{} of \bpqOf{} numbers. Each heater is therefore set to zero, to half a turn and to a full turn. Zero and a full turn must give the same readings; the difference, compared with that of half a turn, gives the error of the heater. No extra part is needed.
+
+\emph{Phase fit.} The guides on the chip have unknown lengths at the scale of a wavelength, so each row and each column of the measured matrix carries an unknown phase. The chip finds the phases that bring the matrix closest to the design. The obvious method, adjusting rows and columns in turn, ends at a wrong solution in \bpqStuck{} of \bpqTrials{} trials with random phases. We start instead from the leading singular vector of the matrix of ratios $H_{pf}/H^{(0)}_{pf}$, where $H^{(0)}$ is the design. If a chip equals the design, this matrix has rank one and its singular vectors are the phases. With this start \bpqStuckNew{} of \bpqTrials{} trials fail. These trials use eight chips with rough walls. For 32 other chips, with 5 or 10~nm of error in shape, \bpqStuckShape{} of \bpqTrialsShape{} trials fail. The iteration for the vector must converge: with 8 rounds instead of 24, a few chips still ended in one of two solutions, depending on the phases.
+
+\emph{Tolerance.} With the errors in our model and the laser within 2~GHz, \bpqBadDrift{} of \bpqOf{} numbers are wrong (eight simulated cavities, \bpgridDims{} numbers, six readings each). Noise four times larger than designed gives \bpqBadNoise{} wrong numbers, and a random phase of 5~mrad between settings gives \bpqBadWander.
+
+\subsection{Control chip}
+The control chip is written in Verilog. Its sequencer handles the cavities one after another. For each, it turns on the oven, waits 1.5~ms, calibrates the six shifters, and then reads the cavity at several positions of the laser around the lock point: 21 for the first cavity and five for each other one, because the first fixes the common offset. For each position it fits the phases, projects the matrix on the \bpgridDims{} stored directions and calculates the misfit to the helper data. The best position counts.
+
+The whole numbers of all cavities are hashed with SHA-256 into the key. The helper data end with a keyed checksum over themselves, made with the key. It tells the chip whether the key is right and whether anybody has changed the helper data. Three rules protect the key. Raw readings, whole numbers and the key have no path to the serial port. A cavity whose matrix is empty is refused; otherwise somebody could block the light, supply helper data of zeros and obtain a known key. And a tamper input erases the key at once.
+
+The same chip runs the entropy mode. It subtracts the running mean of each quadrature, turns the readings of shot noise into symbols (Section~\ref{sec:pic}), runs the two health tests of SP 800-90B on each of the ten channels, and hashes 640 raw bits into 256. For a claimed 2 bits per symbol and one false alarm in $2^{20}$, the limits are \bprep{} equal symbols in a row and \bpprop{} equal to the first in a window of 512.
+
+Synthesis gives about \bpcGates\,000 two-input gates and inverters and \bpcFF{} flip-flops, with \bpcRam~kbit of memory and \bpcRom~kbit of constant tables. Most gates belong to multipliers, and we have not optimised the area. Place and route, timing and a target process are open; the assumed clock is 50~MHz\assumed.
+
+\subsection{Programming model}
+The host sees 32-bit registers behind a serial port (SPI) and a small library in C. It never sees a phase shifter. Table~\ref{tab:api} lists the calls. Registers hold the settings, such as oven temperature, waiting times and limits, and can be frozen until the next reset. This is enough against software that runs later, but not against somebody who controls the host and can reset it: every new enrolment, above all with other settings, gives new helper data about the same walls, and the count of Section~\ref{sec:keysec} holds for one enrolment. A product must therefore close enrolment and settings for ever with a fuse. The register file, the header in C and the tables of the data sheet are generated from one description, so they cannot disagree.
+
+\begin{table}[t]
+\caption{Calls of the driver}\label{tab:api}\centering\footnotesize
+\begin{tabular}{@{}L{2.55cm}L{5.6cm}@{}}\toprule
+Call & Effect\\\midrule
+\texttt{bk\_enroll} & once per chip: reads the cavities, makes the key, returns the helper data (\bpcHelper{} bytes, public)\\
+\texttt{bk\_keygen} & after each power-up: takes the helper data, makes the same key again inside the chip\\
+\texttt{bk\_derive} & returns a secret for a given purpose, HMAC of the key and a text\\
+\texttt{bk\_auth} & returns the answer to a challenge, HMAC of the key and the challenge\\
+\texttt{bk\_random} & returns hashed shot noise\\
+\texttt{bk\_lockdown} & freezes the settings, forbids a new enrolment, until reset\\
+\texttt{bk\_zeroize} & erases the key\\\bottomrule
+\end{tabular}
+\end{table}
+
+A normal start:\par
+{\footnotesize\begin{verbatim}
+bk_open(&dev);
+if (bk_keygen(&dev, helper, n) != BK_OK)
+    refuse();       /* wrong chip or data */
+bk_lockdown(&dev, 1, 1);
+bk_derive(&dev, "disk", 4, disk_key);
+bk_zeroize(&dev);   /* key no longer needed */
+\end{verbatim}}
+\noindent Here \texttt{challenge} in \texttt{bk\_auth} means a number that a verifier sends to the control chip. It is hashed with the key and has nothing to do with the optical challenge, which never leaves the device.
+
+\subsection{Simulation of the whole device}\label{sec:results}
+The example program calls the driver, the driver sends bits over the serial port to the Verilog, and the Verilog drives the model of the photonic chip. That model contains four cavities from full wave simulations with 5~nm of error in shape and 1~nm of roughness, each at nine frequencies, further the thermal behaviour of ovens and shifters, the ring, and noise. The other imperfections are assumed\assumed: random phases of all guides that drift by up to 0.3~rad/K, heater errors of 4\%, receiver errors of 3\%, converter offsets, and a laser that drifts by 0.2~GHz/K and starts 25~GHz from the right line of the ring. The noise is 0.5 converter steps per frame, more than the shot noise of the budget.
+
+\begin{table}[t]
+\caption{The complete device in simulation: C driver, Verilog control chip, model of the photonic chip}\label{tab:system}\centering\footnotesize
+\begin{tabular}{@{}L{4.6cm}L{3.5cm}@{}}\toprule
+Step & Result\\\midrule
+Enrolment at $25\degC$ & \bpcEnrol~ms\\
+Answer to a challenge & \bpcAuth$\,\mu$s\\
+Key again at 85 and $-40\degC$, after loss of power & same answers; \bpcKey~ms; misfit at most \bpcMisfit\\
+One bit of the helper data changed & refused by the check\\
+64 random bytes & \bpcRandom$\,\mu$s\\
+Enrolment after \texttt{bk\_lockdown} & refused\\
+Another chip with these helper data & refused; misfit \bpcOther{} (limit 0.03)\\\bottomrule
+\end{tabular}
+\end{table}
+
+All \bpcSteps{} steps of the program give the expected result (Table~\ref{tab:system}). A key takes \bpcKey~ms. More than a third of this is spent on the 21 laser positions of the first cavity and a fifth on waiting for the four ovens. At $-40\degC$ the ovens take \bpcOven~mJ, the ring heater \bpcRing~mJ, the phase shifters up to \bpcPhase~mJ, and laser, amplifiers and converters about \bpcRest~mJ\assumed, together \bpcEnergy~mJ without the control chip. That is acceptable for a tool, a cartridge or a server module that starts a few times a day, and too much for a chip that runs on harvested power. Silicon thinned to 150$\um$ would settle in 0.45~ms instead of 1.5.
+
+\emph{Tests.} The blocks of the Verilog are compared with independent models in Julia, the fit with one in floating point. The driver is tested against a second, independent model of the registers. We then change the code on purpose, one small error at a time, and require that a test fails.
+
+\emph{Not in the model.} Heat that leaks from one phase shifter to the next guide, crosstalk at the crossings (Section~\ref{sec:chip}), noise of the laser wavelength, ageing, and light scattered into the receivers are missing. The model assumes a stabilised laser: a free one would drift by 24~GHz/K, over more than one line of the ring between 25 and $-40\degC$, and finding the right line is not simulated. It also assumes that the oven reaches its set temperature exactly. The simulation covers two chips at $-40$, 25 and $85\degC$. It shows that the parts work together under these assumptions; it does not give a failure rate.
 
 \section{Security}\label{sec:sec}
 \subsection{What may be claimed}
-A device key is judged by three questions. Is it different in every chip? Section~\ref{sec:key} bounds the secret: up to \bpkeyOne{} bits per cavity with walls rough by 1~nm. Does it repeat? In simulation yes, if the cavity is held at one temperature and the laser within about 3~GHz of it, and not otherwise. Can it be learned? The cavity is linear, so whoever sees twelve pairs of input and raw output knows the matrix and every later answer. The chip is therefore a device key only, not a circuit that answers public challenges. The challenge is fixed inside the chip, the readings go through error correction and a hash, and only results of operations with the key leave it. Helper data for the error correction are public and cost secret bits.
+A device key is judged by three questions.
+\begin{enumerate}
+\item \emph{Is it different in every chip, and by how much?} Section~\ref{sec:keysec} bounds the secret: at most \bpgridLimitOne{} bits per cavity with walls rough by 1~nm and 5~nm in shape, of which our code keeps \bpgridOne. Four cavities reach a key of 128 bits if their shape errors are independent.
+\item \emph{Does it repeat?} In simulation yes, if the cavity is held at one temperature and the laser within about 3~GHz of it, and not otherwise.
+\item \emph{Can it be learned?} The cavity is linear. Whoever sees the raw outputs for six independent inputs knows the matrix and with it the key. The chip is therefore a device key only, not a circuit that answers public challenges with raw readings. The optical challenge is fixed inside the chip, and only results of operations with the key leave it.
+\end{enumerate}
+Helper data are public. They cost secret bits, and the numbers above already allow for one enrolment.
 
-The entropy source is judged separately. We follow SP 800-90B for the noise source, SP 800-90A for the deterministic generator, and SP 800-90C~\cite{sp90c} for their combination. Here the cavity adds no entropy. In neither mode does it give computational security by itself.
+The entropy source is judged separately. The control chip contains the health tests of SP 800-90B and a hash. A deterministic generator under SP 800-90A, its combination with the source under SP 800-90C~\cite{sp90c}, and an entropy assessment on a real chip are missing. In this mode the cavity adds no entropy. In neither mode does it give computational security by itself.
 
 \subsection{Cold boot and other memory attacks}
 DRAM keeps its contents for seconds to minutes without power, longer when cooled, and keys can be read from it~\cite{halderman09}; memory scrambling did not stop this~\cite{yitbarek17}. Table~\ref{tab:threat} states where secrets are in our design.
 
 \begin{table}[t]
 \caption{Threat model for the device key and the random source. Basis as in Table~\ref{tab:bom}}\label{tab:threat}\centering\footnotesize
-\begin{tabular}{@{}L{1.55cm}L{2.8cm}L{2.75cm}c@{}}\toprule
+\begin{tabular}{@{}L{1.5cm}L{2.75cm}L{2.75cm}c@{}}\toprule
 Attack & What helps & What remains & Basis\\\midrule
 Cold boot of DRAM & light in the cavity is gone in less than 1~ps; no seed file or entropy pool in DRAM; keys can be drawn when needed & keys that software copies to DRAM are as exposed as before & S, L\\
-Read-out of on-chip registers & raw symbols overwritten each frame; generator reseeded often & registers of ADC, hash and generator hold secrets for some cycles & A\\
-Disk or firmware theft & device key is not stored & helper data are public; the reading circuit can be used by whoever holds the chip & A\\
-Model building & challenge and readings never leave the chip; output is hashed & twelve leaked raw pairs reveal the key for ever & S\\
+Read-out of on-chip registers & sums and whole numbers are erased after each command, all of it on tamper & the key is in registers from \texttt{bk\_keygen} to \texttt{bk\_zeroize} or power-off & S, A\\
+Disk or firmware theft & device key is not stored & whoever holds the chip and the helper data can use the key, though not read it & S\\
+Model building & readings never leave the chip; output is hashed & raw outputs for six inputs, once leaked, reveal the key for ever & S\\
+Repeated enrolment & settings and enrolment are closed until the next reset & a reset opens them again; needs a fuse & S\\
+False helper data, blocked light & keyed checksum; an empty matrix is refused & the misfit can be read; it depends only on what the public distances already show & S\\
 Making a copy & walls would have to match to about \bpresolve~nm in shape and also in roughness & chips of one mask share a part of their errors & S, A\\
 Constant light in the cavity (entropy mode) & mean of each quadrature is subtracted & offset below 0.1 photon must be shown & S\\
 Light injection, cooling, supply & health tests, power monitor; entropy holds from $-40$ to $125\degC$, the key only with oven and lock & injection needs a test on hardware & S, A\\
-Electrical side channel & few digital steps before hashing & detectors and converters leak as other circuits do & A\\\bottomrule
+Electrical side channel & nothing yet & phase fit, projection and rounding work on secret values at every start and need masking or a leakage test & A\\\bottomrule
 \end{tabular}
 \end{table}
 
-The advantage is real but narrow. With the power off the key exists only as the shape of the walls. The optical state cannot be frozen and read later, and nothing about it needs to be kept in memory. After detection, the numbers are electronic and need the usual protection. A complete defence keeps the whole key operation inside the chip.
+The advantage is real but narrow. With the power off, the key exists only as the shape of the walls. Light in the cavity cannot be frozen and read later. After detection the numbers are electronic and need the usual protection. A complete defence keeps every operation with the key inside the chip.
 
 \subsection{Use in ML-KEM, elliptic curves and key sharing}
-The device key can wrap other keys, so that these are stored only in encrypted form, or it can serve as the fixed secret from which a private key is derived. This fits ML-KEM, whose private key can be rebuilt from a 64-byte seed. That seed must come from an approved generator, so the device key should protect it and not replace it. ML-KEM~\cite{fips203} draws two 32-byte values for key generation and one for encapsulation from an approved generator, whose strength must match the parameter set. A few hundred bits per key are needed, so rate is no obstacle: one seed takes \bpframesSeed{} frames, or about 20~ns at the assumed frame rate.
+The device key can wrap other keys, so that these are stored only in encrypted form, or it can serve as the fixed secret from which another key is derived. For ML-KEM, the standard for key exchange that is meant to resist quantum computers, only the first is suitable. Its private key can be rebuilt from a 64-byte seed, and that seed must come from an approved generator. The device key should therefore encrypt the stored seed and not replace it. A device key of 128 bits matches the smallest parameter set only. ML-KEM~\cite{fips203} draws two 32-byte values for key generation and one for encapsulation from an approved generator, whose strength must match the parameter set. A few hundred bits per key are needed, so rate is no obstacle: our simulated chip delivers 64 bytes in \bpcRandom$\,\mu$s.
 
 Elliptic-curve schemes need secret scalars and, for signatures, nonces, where a small bias can reveal the key. A good source removes that weakness. It does not protect against a quantum computer, which breaks the discrete logarithm itself~\cite{shor97}. Better random numbers do not change this, and long-lived secrets call for ML-KEM.
 
 For key sharing, two chips cannot produce the same key from their cavities, since no two cavities are alike. They share a key through an encapsulation protocol. The device key protects the private key that authenticates each chip, and the entropy mode supplies the random input.
 
 \subsection{From concept to product}
-Five questions decide whether this becomes a commercial chip. (i) \emph{Geometry.} The horizon rule and the corner rule fixed one shape. The space of polygons with obstacles is large, and the algebraic geometry behind Section~\ref{sec:math} organises it: orbit closures of translation surfaces are defined by linear equations in natural coordinates~\cite{emm15}, so special tables such as ours form a list that can be searched for better mixing at a given loss. (ii) \emph{Light source.} A bonded gain layer could serve as laser and as pump (Section~\ref{sec:pump}). (iii) \emph{Nonlinearity.} It would allow public challenges, because it could defeat the linear attack of Section~\ref{sec:entropy}; the hidden challenge used here does without it. (iv) \emph{Qualification.} The key needs measured statistics of real walls, over many chips, wafers and years; no simulation replaces them. For the entropy mode, health tests, a noise model and an entropy assessment under SP 800-90B are required for validation. (v) \emph{Laser.} It must reach the right line of the ring over $165$~K, and the oven must repeat its temperature. These are directions, not results.
+Five questions decide whether this becomes a commercial chip. (i) \emph{Geometry.} The horizon rule and the corner rule fixed one shape. The space of polygons with obstacles is large, and the algebraic geometry behind Section~\ref{sec:math} organises it: orbit closures of translation surfaces are defined by linear equations in natural coordinates~\cite{emm15}, so special tables form a list that can be searched for better mixing at a given loss. (ii) \emph{Light source.} A bonded gain layer could serve as laser and as pump (Section~\ref{sec:pump}). (iii) \emph{Nonlinearity.} It would allow public challenges, because it could defeat the linear attack of Section~\ref{sec:entropy}; the hidden challenge used here does without it. (iv) \emph{Qualification.} The key needs measured statistics of real walls, over many chips, wafers and years; no simulation replaces them. For the entropy mode, health tests, a noise model and an entropy assessment under SP 800-90B are required for validation. (v) \emph{Laser.} It must reach the right line of the ring over $165$~K, and the oven must repeat its temperature. These are directions, not results.
 
 \subsection{Other possible advantages}
-The mixing takes about a picosecond and no switching energy, and the ten readings are parallel. Removing or probing the metal walls changes the pattern, which may reveal tampering. The total cost is likely set by laser, converters and hash. In the budget of Section~\ref{sec:budget} the power goes to the laser, the amplifiers and the converters; the cavity needs none. Detection of tampering has not been quantified.
+The mixing takes about a picosecond and no switching energy, and the ten readings are parallel. Removing or probing the metal walls changes the pattern, which may reveal tampering. We have not quantified this. The cost of a product is likely set by the laser and by the assembly of laser, photonic chip and control chip.
 
 \section{Conclusion}
-A Sinai billiard in a hexagon can serve as a device key on a photonic chip, within limits that we can state. The disc must have at least three quarters of the side as radius, or some light never meets it; it should not be much larger, or the corners separate. Light then lasts for about \bpwallNc{} reflections, just enough to reach all corners. The matrix that takes the inputs to the outputs differs from chip to chip, but fewer secrets are behind it than its 60 complex entries suggest. Errors in the shape give at most \bpshapeFive{} bits at 5~nm. Rough walls raise the limit to \bpkeyOne{} bits at 1~nm, of which \bproughOne{} remain if chips of one mask share their shape. A simple code keeps \bpgridOne{} of them, so a key of 128 bits takes \bpcavOne{} cavities. The key repeats from $-40$ to $125\degC$ only if a heater holds the cavity at one temperature and the laser is locked, and it stays secret only if raw readings never leave the chip, because the cavity is linear.
+A Sinai billiard in a hexagon can serve as a device key on a photonic chip, within limits that we can state. The disc must have at least three quarters of the side as radius, or some light never meets it. It should not be much larger, or the corners separate. Light then lasts for about \bpwallNc{} reflections. This is just enough for a beam to spread but not to fill all corners evenly, so each corner has a feed of its own.
 
-Without signal the same receiver is an entropy source, whose randomness comes from quantum noise and not from the cavity. Together the two modes supply what ML-KEM and elliptic-curve protocols need inside the chip, and with the power off no secret is left in memory. The next steps are a layout with several cavities, a better code, measured roughness of real walls, the whole cavity in three dimensions, a process and a test chip.
+The walls of one cavity hold at most \bpgridLimitOne{} secret bits at 1~nm of roughness and 5~nm in shape, and a simple code keeps \bpgridOne. We therefore designed a chip with four cavities that share one laser and ten receivers. With 1~nm of roughness it carries a key of 128 bits if the errors of shape differ between the cavities, and not if the mask makes them equal or the attacker knows them. A control chip in Verilog and a driver in C run this photonic chip in simulation. They make the same key again at $-40$ and $85\degC$ in \bpcKey~ms, and refuse another chip and a changed bit in the helper data. The key repeats only because a heater holds the cavity at one temperature and the laser is locked. It stays secret only if raw readings never leave the device, because the cavity is linear. Without signal, the same receivers are an entropy source, whose randomness comes from quantum noise and not from the cavity.
+
+The next steps are measurements that no simulation replaces, above all of the roughness and shape of real walls. A better code, the whole cavity in three dimensions, a process and a test chip follow.
 
 \section*{Acknowledgment}
 The authors used an AI system for programming, simulation and drafting.

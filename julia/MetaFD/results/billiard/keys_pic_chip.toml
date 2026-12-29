@@ -1,0 +1,17 @@
+auth_us = 11.0
+bad = 0
+done = true
+enrol_ms = 12.465
+ff = 7562
+gates = 249904
+helper = 208
+hot_mJ = 4.34
+key_mJ = 16.37
+key_ms = 27.38
+mJ = [16.37, 2.0702534527975627, 12.49252041181108, 6.566011287353916]
+misfit = 0.0065
+misfit_other = 0.0754
+ram_kbit = 24.184
+random_ms = 0.196
+rom_kbit = 64.32
+steps = 15

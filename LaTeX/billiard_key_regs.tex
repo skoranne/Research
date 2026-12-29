@@ -1,8 +1,8 @@
 % written by billiard_pic/asic/gen_regs.jl from regs.toml; do not edit
 \midrule\texttt{0x00} & \multicolumn{4}{l}{\textbf{\texttt{ID}}\enspace Identification}\\*
- & 31:0 & \texttt{ID} & ro, 0x424B3031 & ASCII BK01\\
+ & 31:0 & \texttt{ID} & ro, 0x424B3032 & ASCII BK02\\
 \midrule\texttt{0x01} & \multicolumn{4}{l}{\textbf{\texttt{CTRL}}\enspace Switches of the analog parts}\\*
- & 0 & \texttt{OVEN} & rw, 0 & Cavity heater on between commands\\
+ & 0 & \texttt{OVEN} & rw, 0 & Oven of cavity 0 on between commands\\
  & 1 & \texttt{LASER} & rw, 0 & Laser and ring heater on between commands\\
  & 2 & \texttt{LOCK} & rw, 0 & Laser lock closed between commands\\
 \midrule\texttt{0x02} & \multicolumn{4}{l}{\textbf{\texttt{CMD}}\enspace Starts a command}\\*
@@ -13,7 +13,8 @@
  & 2 & \texttt{OVEN\_OK} & ro, 0 & Oven has settled\\
  & 3 & \texttt{LOCKED} & ro, 0 & Laser on the flank of the ring\\
  & 4 & \texttt{KEY\_VALID} & ro, 0 & A key is held in the key memory\\
- & 10:8 & \texttt{STATE} & ro, 0 & Sequencer: 0 idle, 1 oven, 2 lock, 3 scan, 4 engine, 5 finish\\
+ & 10:8 & \texttt{STATE} & ro, 0 & Sequencer: 0 idle, 1 oven, 2 lock, 3 heater calibration, 4 scan, 5 engine, 6 finish\\
+ & 13:12 & \texttt{CAV} & ro, 0 & Cavity being read\\
 \midrule\texttt{0x04} & \multicolumn{4}{l}{\textbf{\texttt{ERR}}\enspace Errors}\\*
  & 0 & \texttt{BUSY} & w1c, 0 & Command while busy\\
  & 1 & \texttt{OPCODE} & w1c, 0 & Unknown command\\
@@ -24,6 +25,7 @@
  & 6 & \texttt{NOKEY} & w1c, 0 & DERIVE or AUTH without a key\\
  & 7 & \texttt{TAMPER} & w1c, 0 & TAMPER\_N went low; the key was erased\\
  & 8 & \texttt{DENIED} & w1c, 0 & ENROLL after LOCKDOWN.ENROLL\\
+ & 9 & \texttt{CAL} & w1c, 0 & A phase heater is off by more than 12 \%, or no light\\
 \midrule\texttt{0x05} & \multicolumn{4}{l}{\textbf{\texttt{IRQ}}\enspace Interrupt flags}\\*
  & 0 & \texttt{DONE} & w1c, 0 & Command finished\\
  & 1 & \texttt{ERR} & w1c, 0 & A bit of ERR was set\\
@@ -32,7 +34,7 @@
  & 2:0 & \texttt{EN} & rw, 0 & One bit per flag of IRQ\\
 \midrule\texttt{0x08} & \multicolumn{4}{l}{\textbf{\texttt{OVEN\_SET}}\enspace Temperature of the cavity while a key is read}\\*
  & 11:0 & \texttt{TEMP} & rwl, 0xAA0 & Film temperature, 1/16 K above $-40\,^\circ$C (2720: 130\,$^\circ$C)\\
- & 31:16 & \texttt{WAIT} & rwl, 0x161 & Settling time, units of 64 clocks (353: 0.45 ms at 50 MHz, 1.5 times the simulated time to 0.5 \%)\\
+ & 31:16 & \texttt{WAIT} & rwl, 0x494 & Settling time of oven and silicon, units of 64 clocks (1172: 1.5 ms at 50 MHz)\\
 \midrule\texttt{0x09} & \multicolumn{4}{l}{\textbf{\texttt{RING\_SET}}\enspace Temperature of the reference ring}\\*
  & 11:0 & \texttt{TEMP} & rwl, 0xAA0 & As OVEN\_SET.TEMP\\
 \midrule\texttt{0x0A} & \multicolumn{4}{l}{\textbf{\texttt{TEMP\_MON}}\enspace Measured temperatures}\\*
@@ -55,13 +57,13 @@
  & 27:16 & \texttt{THRU} & ro, 0 & Through port\\
 \midrule\texttt{0x11} & \multicolumn{4}{l}{\textbf{\texttt{SCAN}}\enspace Fine step of the laser}\\*
  & 7:0 & \texttt{STEP} & rwl, 0x28 & Step in units of 0.1 GHz\\
- & 12:8 & \texttt{HALF} & rwl, 0xA & Settings on each side\\
+ & 12:8 & \texttt{HALF} & rwl, 0xA & Settings on each side, first cavity\\
  & 31:16 & \texttt{MAX} & rwl, 0x7AE & Largest accepted misfit, units of 2\textsuperscript{$-$16} of a grid step squared (1966: 0.03; another chip gives 0.06 or more)\\
 \midrule\texttt{0x12} & \multicolumn{4}{l}{\textbf{\texttt{SCAN\_MON}}\enspace Result of the last scan. Shows how well the chip fits, not the key}\\*
- & 4:0 & \texttt{BEST} & ro, 0 & Setting chosen, HALF is the middle\\
- & 31:16 & \texttt{MISFIT} & ro, 0 & Its misfit\\
+ & 4:0 & \texttt{BEST} & ro, 0 & Setting chosen in the first cavity, HALF is the middle\\
+ & 31:16 & \texttt{MISFIT} & ro, 0 & Largest misfit among the cavities\\
 \midrule\texttt{0x13} & \multicolumn{4}{l}{\textbf{\texttt{FRAMES}}\enspace Averaging}\\*
- & 9:0 & \texttt{N} & rwl, 0x64 & Readings per feed\\
+ & 9:0 & \texttt{N} & rwl, 0x190 & Frames summed per setting of the phase heaters\\
 \midrule\texttt{0x14} & \multicolumn{4}{l}{\textbf{\texttt{LEN}}\enspace Bytes for RANDOM}\\*
  & 8:0 & \texttt{N} & rw, 0x20 & 1 to 256\\
 \midrule\texttt{0x15} & \multicolumn{4}{l}{\textbf{\texttt{FIFO}}\enspace Data port, 4 bytes per access, first byte in bits 7:0. Never carries readings, grid numbers or the key}\\*
@@ -69,9 +71,20 @@
 \midrule\texttt{0x16} & \multicolumn{4}{l}{\textbf{\texttt{FIFO\_STAT}}\enspace Bytes in the FIFO}\\*
  & 9:0 & \texttt{IN} & ro, 0 & Waiting for the next command\\
  & 25:16 & \texttt{OUT} & ro, 0 & Ready to be read\\
+\midrule\texttt{0x17} & \multicolumn{4}{l}{\textbf{\texttt{CAVITY}}\enspace Cavities that make the key}\\*
+ & 2:0 & \texttt{N} & rwl, 4 & Number of cavities, 1 to 4\\
+ & 12:8 & \texttt{HALF} & rwl, 2 & Settings on each side of the best one of the first cavity, for all others\\
+ & 16 & \texttt{CAL} & rwl, 1 & Calibrate the phase heaters of each cavity before it is read\\
 \midrule\texttt{0x18} & \multicolumn{4}{l}{\textbf{\texttt{HEALTH\_CFG}}\enspace Limits of the SP 800-90B health tests, for all ten readings}\\*
  & 9:0 & \texttt{REP} & rwl, 0xB & Repetition count\\
  & 25:16 & \texttt{PROP} & rwl, 0xB1 & Adaptive proportion, window of 512\\
+\midrule\texttt{0x19} & \multicolumn{4}{l}{\textbf{\texttt{SETTLE}}\enspace Waiting times, units of 64 clocks}\\*
+ & 7:0 & \texttt{PHASE} & rwl, 0x21 & After a change of the phase heaters (33: 42 us, 7 time constants)\\
+ & 15:8 & \texttt{RING} & rwl, 0x18 & After a fine step of the ring (24: 31 us)\\
+\midrule\texttt{0x1A} & \multicolumn{4}{l}{\textbf{\texttt{SYM\_CFG}}\enspace Symbols of the random source}\\*
+ & 17:0 & \texttt{R2} & rwl, 0x162E & Ring limit, 8 ln 2 times the variance of the noise in converter steps\\
+\midrule\texttt{0x1B} & \multicolumn{4}{l}{\textbf{\texttt{CAL\_MON}}\enspace Result of the last heater calibration}\\*
+ & 15:0 & \texttt{WORST} & ro, 0 & Largest correction, units of 2\textsuperscript{$-$16}\\
 \midrule\texttt{0x1C} & \multicolumn{4}{l}{\textbf{\texttt{LOCKDOWN}}\enspace One-way switches, cleared by a reset only}\\*
  & 0 & \texttt{CFG} & w1s, 0 & Freezes all fields marked rwl\\
  & 1 & \texttt{ENROLL} & w1s, 0 & Refuses ENROLL\\

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pictures of the layout for the paper:   python3 draw_layout.py out/billiard ../LaTeX/billiards_layout   -> <...>.png (whole die), <...>_cavity.png"""
+"""Pictures of the layout for the paper:   python3 draw_layout.py out/billiard ../LaTeX/billiards_layout   -> <...>.png (whole die) and, for one cavity, <...>_cavity.png"""
 import sys
 import gdstk, matplotlib
 matplotlib.use("Agg")
@@ -21,6 +21,7 @@ def pic(box, size, name, lw, cu_lw, htr=1.0):
 d = P[(99, 0)][0]
 dx, dy = d[:, 0].max() - d[:, 0].min(), d[:, 1].max() - d[:, 1].min()
 pic((d[:, 0].min(), d[:, 1].min(), d[:, 0].max(), d[:, 1].max()), (7.2, round(7.2 * dy / dx, 2)), sys.argv[2] + ".png", 0.65, 0.9)
+if len(P[(5, 0)]) > 20: sys.exit()                                                       # four cavities: the whole die only
 cu_pts = [pt for poly in P[(5, 0)] for pt in poly]
 r_cav = max(abs(x) for x, _ in cu_pts)
 span = max(130.0, r_cav + 95.0)

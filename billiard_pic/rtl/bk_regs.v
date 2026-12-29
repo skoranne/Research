@@ -6,12 +6,15 @@ module bk_regs (
     output reg ctrl_oven,
     output reg [3:0] cmd_op,
     output reg cmd_op_stb,
+    input [1:0] status_cav,
     input [2:0] status_state,
     input status_key_valid,
     input status_locked,
     input status_oven_ok,
     input status_busy,
     input status_ready,
+    output reg err_cal,
+    input err_cal_set,
     output reg err_denied,
     input err_denied_set,
     output reg err_tamper,
@@ -65,15 +68,22 @@ module bk_regs (
     output [31:0] fifo_data_w,
     input [9:0] fifo_stat_out,
     input [9:0] fifo_stat_in,
+    output reg cavity_cal,
+    output reg [4:0] cavity_half,
+    output reg [2:0] cavity_n,
     output reg [9:0] health_cfg_prop,
     output reg [9:0] health_cfg_rep,
+    output reg [7:0] settle_ring,
+    output reg [7:0] settle_phase,
+    output reg [17:0] sym_cfg_r2,
+    input [15:0] cal_mon_worst,
     output reg lockdown_enroll,
     output reg lockdown_cfg);
-    wire [31:0] r_id = {32'd1112223793};
+    wire [31:0] r_id = {32'd1112223794};
     wire [31:0] r_ctrl = {29'd0, ctrl_lock, ctrl_laser, ctrl_oven};
     wire [31:0] r_cmd = {28'd0, 4'd0};
-    wire [31:0] r_status = {21'd0, status_state, 3'd0, status_key_valid, status_locked, status_oven_ok, status_busy, status_ready};
-    wire [31:0] r_err = {23'd0, err_denied, err_tamper, err_nokey, err_health, err_keycheck, err_misfit, err_lock_tmo, err_opcode, err_busy};
+    wire [31:0] r_status = {18'd0, status_cav, 1'd0, status_state, 3'd0, status_key_valid, status_locked, status_oven_ok, status_busy, status_ready};
+    wire [31:0] r_err = {22'd0, err_cal, err_denied, err_tamper, err_nokey, err_health, err_keycheck, err_misfit, err_lock_tmo, err_opcode, err_busy};
     wire [31:0] r_irq = {29'd0, irq_unlock, irq_err, irq_done};
     wire [31:0] r_irq_en = {29'd0, irq_en_en};
     wire [31:0] r_oven_set = {oven_set_wait, 4'd0, oven_set_temp};
@@ -91,7 +101,11 @@ module bk_regs (
     assign fifo_data_we = we && addr == 7'h15, fifo_data_re = re && addr == 7'h15, fifo_data_w = wdata;
     wire [31:0] r_fifo = {fifo_data};
     wire [31:0] r_fifo_stat = {6'd0, fifo_stat_out, 6'd0, fifo_stat_in};
+    wire [31:0] r_cavity = {15'd0, cavity_cal, 3'd0, cavity_half, 5'd0, cavity_n};
     wire [31:0] r_health_cfg = {6'd0, health_cfg_prop, 6'd0, health_cfg_rep};
+    wire [31:0] r_settle = {16'd0, settle_ring, settle_phase};
+    wire [31:0] r_sym_cfg = {14'd0, sym_cfg_r2};
+    wire [31:0] r_cal_mon = {16'd0, cal_mon_worst};
     wire [31:0] r_lockdown = {30'd0, lockdown_enroll, lockdown_cfg};
     always @* case (addr)
         7'h00: rdata = r_id;
@@ -115,7 +129,11 @@ module bk_regs (
         7'h14: rdata = r_len;
         7'h15: rdata = r_fifo;
         7'h16: rdata = r_fifo_stat;
+        7'h17: rdata = r_cavity;
         7'h18: rdata = r_health_cfg;
+        7'h19: rdata = r_settle;
+        7'h1a: rdata = r_sym_cfg;
+        7'h1b: rdata = r_cal_mon;
         7'h1c: rdata = r_lockdown;
         default: rdata = 32'd0;
     endcase
@@ -125,6 +143,7 @@ module bk_regs (
         ctrl_oven <= 1'd0;
         cmd_op <= 4'd0;
         cmd_op_stb <= 1'b0;
+        err_cal <= 1'd0;
         err_denied <= 1'd0;
         err_tamper <= 1'd0;
         err_nokey <= 1'd0;
@@ -138,7 +157,7 @@ module bk_regs (
         irq_err <= 1'd0;
         irq_done <= 1'd0;
         irq_en_en <= 3'd0;
-        oven_set_wait <= 16'd353;
+        oven_set_wait <= 16'd1172;
         oven_set_temp <= 12'd2720;
         ring_set_temp <= 12'd2720;
         lock_cfg_count <= 8'd64;
@@ -151,10 +170,16 @@ module bk_regs (
         scan_max <= 16'd1966;
         scan_half <= 5'd10;
         scan_step <= 8'd40;
-        frames_n <= 10'd100;
+        frames_n <= 10'd400;
         len_n <= 9'd32;
+        cavity_cal <= 1'd1;
+        cavity_half <= 5'd2;
+        cavity_n <= 3'd4;
         health_cfg_prop <= 10'd177;
         health_cfg_rep <= 10'd11;
+        settle_ring <= 8'd24;
+        settle_phase <= 8'd33;
+        sym_cfg_r2 <= 18'd5678;
         lockdown_enroll <= 1'd0;
         lockdown_cfg <= 1'd0;
     end else begin
@@ -162,6 +187,7 @@ module bk_regs (
         if (we && addr == 7'h01) ctrl_laser <= wdata[1];
         if (we && addr == 7'h01) ctrl_oven <= wdata[0];
         cmd_op_stb <= we && addr == 7'h02; if (we && addr == 7'h02) cmd_op <= wdata[3:0];
+        err_cal <= (err_cal & ~((we && addr == 7'h04) ? wdata[9] : 1'd0)) | err_cal_set;
         err_denied <= (err_denied & ~((we && addr == 7'h04) ? wdata[8] : 1'd0)) | err_denied_set;
         err_tamper <= (err_tamper & ~((we && addr == 7'h04) ? wdata[7] : 1'd0)) | err_tamper_set;
         err_nokey <= (err_nokey & ~((we && addr == 7'h04) ? wdata[6] : 1'd0)) | err_nokey_set;
@@ -190,8 +216,14 @@ module bk_regs (
         if (we && addr == 7'h11 && !lockdown_cfg) scan_step <= wdata[7:0];
         if (we && addr == 7'h13 && !lockdown_cfg) frames_n <= wdata[9:0];
         if (we && addr == 7'h14) len_n <= wdata[8:0];
+        if (we && addr == 7'h17 && !lockdown_cfg) cavity_cal <= wdata[16];
+        if (we && addr == 7'h17 && !lockdown_cfg) cavity_half <= wdata[12:8];
+        if (we && addr == 7'h17 && !lockdown_cfg) cavity_n <= wdata[2:0];
         if (we && addr == 7'h18 && !lockdown_cfg) health_cfg_prop <= wdata[25:16];
         if (we && addr == 7'h18 && !lockdown_cfg) health_cfg_rep <= wdata[9:0];
+        if (we && addr == 7'h19 && !lockdown_cfg) settle_ring <= wdata[15:8];
+        if (we && addr == 7'h19 && !lockdown_cfg) settle_phase <= wdata[7:0];
+        if (we && addr == 7'h1a && !lockdown_cfg) sym_cfg_r2 <= wdata[17:0];
         if (we && addr == 7'h1c) lockdown_enroll <= lockdown_enroll | wdata[1];
         if (we && addr == 7'h1c) lockdown_cfg <= lockdown_cfg | wdata[0];
     end

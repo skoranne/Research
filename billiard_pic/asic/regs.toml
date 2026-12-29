@@ -5,13 +5,13 @@
 name = "ID"
 addr = 0x00
 desc = "Identification"
-fields = [{ name = "ID", bits = [31, 0], access = "ro", reset = 0x424B3031, desc = "ASCII BK01" }]
+fields = [{ name = "ID", bits = [31, 0], access = "ro", reset = 0x424B3032, desc = "ASCII BK02" }]
 [[reg]]
 name = "CTRL"
 addr = 0x01
 desc = "Switches of the analog parts; the sequencer turns them on by itself during a command"
 fields = [
-  { name = "OVEN", bits = [0, 0], access = "rw", reset = 0, desc = "Cavity heater on between commands" },
+  { name = "OVEN", bits = [0, 0], access = "rw", reset = 0, desc = "Oven of cavity 0 on between commands" },
   { name = "LASER", bits = [1, 1], access = "rw", reset = 0, desc = "Laser and ring heater on between commands" },
   { name = "LOCK", bits = [2, 2], access = "rw", reset = 0, desc = "Laser lock closed between commands" }]
 [[reg]]
@@ -30,7 +30,8 @@ fields = [
   { name = "OVEN_OK", bits = [2, 2], access = "ro", reset = 0, desc = "Oven has settled" },
   { name = "LOCKED", bits = [3, 3], access = "ro", reset = 0, desc = "Laser on the flank of the ring" },
   { name = "KEY_VALID", bits = [4, 4], access = "ro", reset = 0, desc = "A key is held in the key memory" },
-  { name = "STATE", bits = [10, 8], access = "ro", reset = 0, desc = "Sequencer: 0 idle, 1 oven, 2 lock, 3 scan, 4 engine, 5 finish" }]
+  { name = "STATE", bits = [10, 8], access = "ro", reset = 0, desc = "Sequencer: 0 idle, 1 oven, 2 lock, 3 heater calibration, 4 scan, 5 engine, 6 finish" },
+  { name = "CAV", bits = [13, 12], access = "ro", reset = 0, desc = "Cavity being read" }]
 [[reg]]
 name = "ERR"
 addr = 0x04
@@ -44,7 +45,8 @@ fields = [
   { name = "HEALTH", bits = [5, 5], access = "w1c", reset = 0, desc = "SP 800-90B health test failed" },
   { name = "NOKEY", bits = [6, 6], access = "w1c", reset = 0, desc = "DERIVE or AUTH without a key" },
   { name = "TAMPER", bits = [7, 7], access = "w1c", reset = 0, desc = "TAMPER_N went low; the key was erased" },
-  { name = "DENIED", bits = [8, 8], access = "w1c", reset = 0, desc = "ENROLL after LOCKDOWN.ENROLL" }]
+  { name = "DENIED", bits = [8, 8], access = "w1c", reset = 0, desc = "ENROLL after LOCKDOWN.ENROLL" },
+  { name = "CAL", bits = [9, 9], access = "w1c", reset = 0, desc = "A phase heater is off by more than 12 %, or no light" }]
 [[reg]]
 name = "IRQ"
 addr = 0x05
@@ -64,7 +66,7 @@ addr = 0x08
 desc = "Temperature of the cavity while a key is read"
 fields = [
   { name = "TEMP", bits = [11, 0], access = "rwl", reset = 2720, desc = "Film temperature, 1/16 K above -40 C (2720: 130 C)" },
-  { name = "WAIT", bits = [31, 16], access = "rwl", reset = 353, desc = "Settling time, units of 64 clocks (353: 0.45 ms at 50 MHz, 1.5 times the simulated time to 0.5 %)" }]
+  { name = "WAIT", bits = [31, 16], access = "rwl", reset = 1172, desc = "Settling time of oven and silicon, units of 64 clocks (1172: 1.5 ms at 50 MHz)" }]
 [[reg]]
 name = "RING_SET"
 addr = 0x09
@@ -117,20 +119,20 @@ addr = 0x11
 desc = "Fine step of the laser; it goes through 2 HALF + 1 settings around the lock point and stays where the misfit to the helper data is smallest"
 fields = [
   { name = "STEP", bits = [7, 0], access = "rwl", reset = 40, desc = "Step in units of 0.1 GHz" },
-  { name = "HALF", bits = [12, 8], access = "rwl", reset = 10, desc = "Settings on each side" },
+  { name = "HALF", bits = [12, 8], access = "rwl", reset = 10, desc = "Settings on each side, first cavity" },
   { name = "MAX", bits = [31, 16], access = "rwl", reset = 1966, desc = "Largest accepted misfit, units of 2^-16 of a grid step squared (1966: 0.03; another chip gives 0.06 or more)" }]
 [[reg]]
 name = "SCAN_MON"
 addr = 0x12
 desc = "Result of the last scan. Shows how well the chip fits, not the key"
 fields = [
-  { name = "BEST", bits = [4, 0], access = "ro", reset = 0, desc = "Setting chosen, HALF is the middle" },
-  { name = "MISFIT", bits = [31, 16], access = "ro", reset = 0, desc = "Its misfit" }]
+  { name = "BEST", bits = [4, 0], access = "ro", reset = 0, desc = "Setting chosen in the first cavity, HALF is the middle" },
+  { name = "MISFIT", bits = [31, 16], access = "ro", reset = 0, desc = "Largest misfit among the cavities" }]
 [[reg]]
 name = "FRAMES"
 addr = 0x13
 desc = "Averaging"
-fields = [{ name = "N", bits = [9, 0], access = "rwl", reset = 100, desc = "Readings per feed" }]
+fields = [{ name = "N", bits = [9, 0], access = "rwl", reset = 400, desc = "Frames summed per setting of the phase heaters" }]
 [[reg]]
 name = "LEN"
 addr = 0x14
@@ -149,12 +151,37 @@ fields = [
   { name = "IN", bits = [9, 0], access = "ro", reset = 0, desc = "Waiting for the next command" },
   { name = "OUT", bits = [25, 16], access = "ro", reset = 0, desc = "Ready to be read" }]
 [[reg]]
+name = "CAVITY"
+addr = 0x17
+desc = "Cavities that make the key"
+fields = [
+  { name = "N", bits = [2, 0], access = "rwl", reset = 4, desc = "Number of cavities, 1 to 4" },
+  { name = "HALF", bits = [12, 8], access = "rwl", reset = 2, desc = "Settings on each side of the best one of the first cavity, for all others" },
+  { name = "CAL", bits = [16, 16], access = "rwl", reset = 1, desc = "Calibrate the phase heaters of each cavity before it is read" }]
+[[reg]]
 name = "HEALTH_CFG"
 addr = 0x18
 desc = "Limits of the SP 800-90B health tests, for all ten readings"
 fields = [
   { name = "REP", bits = [9, 0], access = "rwl", reset = 11, desc = "Repetition count" },
   { name = "PROP", bits = [25, 16], access = "rwl", reset = 177, desc = "Adaptive proportion, window of 512" }]
+[[reg]]
+name = "SETTLE"
+addr = 0x19
+desc = "Waiting times, units of 64 clocks"
+fields = [
+  { name = "PHASE", bits = [7, 0], access = "rwl", reset = 33, desc = "After a change of the phase heaters (33: 42 us, 7 time constants)" },
+  { name = "RING", bits = [15, 8], access = "rwl", reset = 24, desc = "After a fine step of the ring (24: 31 us)" }]
+[[reg]]
+name = "SYM_CFG"
+addr = 0x1A
+desc = "Symbols of the random source"
+fields = [{ name = "R2", bits = [17, 0], access = "rwl", reset = 5678, desc = "Ring limit, 8 ln 2 times the variance of the noise in converter steps" }]
+[[reg]]
+name = "CAL_MON"
+addr = 0x1B
+desc = "Result of the last heater calibration"
+fields = [{ name = "WORST", bits = [15, 0], access = "ro", reset = 0, desc = "Largest correction, units of 2^-16" }]
 [[reg]]
 name = "LOCKDOWN"
 addr = 0x1C
