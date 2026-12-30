@@ -1,0 +1,8 @@
+final/
+sheets/
+*.mp4
+.cache/
+data/field_movie.bin
+talk/voice/
+talk/meta/
+talk/__pycache__/

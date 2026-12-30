@@ -70,6 +70,7 @@ cd julia/MetaFD && julia -t auto --project=. test/runtests.jl compact
 | Validation script | `cd julia/MetaFD && julia -t auto --project=. scripts/NN_name.jl SECTION` |
 | Simulated device key, command line | `julia billiard_pic/bk_sim.jl` (`help`, `quick`) |
 | Paper | `cd LaTeX && pdflatex NAME && bibtex NAME && pdflatex NAME && pdflatex NAME` |
+| Film on the billiard paper (Manim, on spark) | `video/billiards/README.md`; wave frames first: `julia -t 4 --project=julia/MetaFD julia/MetaFD/scripts/99_billiard_video.jl` |
 
 Billiard chip, in this order because each step reads files of earlier ones:
 
