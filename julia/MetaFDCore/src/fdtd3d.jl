@@ -36,9 +36,8 @@
 #              + sum Pd^2/(2 de) + sum_nodes ( (3/4) chi3 |a|^4 + 2 Psi(a) ) ]
 #   exact for lossless Lorentz + chi3 :energy; chi2 contributes an O(dt^2) defect (as in 1D).
 
-using KernelAbstractions, LinearAlgebra
-import MetaFD: step!, step_composed!, update_H!, electric_energy, magnetic_cross
-using MetaFD: STAGGERED, stability_rho, Material
+# Part of MetaFDCore (moved from julia/MetaFD/src/fdtd3d.jl). The generic functions step!, step_composed!,
+# update_H!, electric_energy and magnetic_cross are owned by MetaFDCore and extended by MetaFD's 1D/2D solvers.
 const KA3 = KernelAbstractions
 todev3(backend, ::Type{T}, v::AbstractArray) where {T} = (d = KA3.allocate(backend, T, size(v)); copyto!(d, T.(v)); d)
 
@@ -55,7 +54,7 @@ function AxisOp3(backend, T, n::Int, s, h, periodic::Bool, fwd::Bool)
         expl = fwd ? [1, n - 1, n] : [1, 2, n]
         for r in expl; a[r] = 1 / h; b[r] = 0; end
     end
-    F = MetaFD.TriFactor(n, s.α; periodic = periodic, explicit_rows = expl)
+    F = TriFactor(n, s.α; periodic = periodic, explicit_rows = expl)
     AxisOp3(todev3(backend, T, a), todev3(backend, T, b), s.b != 0, s.α != 0,
             todev3(backend, T, F.lower), todev3(backend, T, F.cprime), todev3(backend, T, F.invden),
             F.periodic, todev3(backend, T, F.z), F.vn, F.den)
@@ -141,7 +140,7 @@ function FDTD3D(backend, ::Type{T}, n::NTuple{3, Int}, h; scheme = :compact4, pe
     pml = ntuple(a -> !periodic[a] && npml[a] > 0, 3)
     fop = ntuple(a -> AxisOp3(backend, T, n[a], s, h, periodic[a], true), 3)
     bop = ntuple(a -> AxisOp3(backend, T, n[a], s, h, periodic[a], false), 3)
-    prof(a, half) = MetaFD.cpml_profile(n[a], periodic[a] ? 0 : npml[a], h, dt; half = half)
+    prof(a, half) = cpml_profile(n[a], periodic[a] ? 0 : npml[a], h, dt; half = half)
     bE = ntuple(a -> todev3(backend, T, prof(a, false)[1]), 3); aE = ntuple(a -> todev3(backend, T, prof(a, false)[2]), 3)
     bH = ntuple(a -> todev3(backend, T, prof(a, true)[1]), 3);  aH = ntuple(a -> todev3(backend, T, prof(a, true)[2]), 3)
     ψH = [(pml[b] && a != b) ? Z() : D1() for a in 1:3, b in 1:3]
@@ -1235,7 +1234,7 @@ function step_composed!(st::FDTD3D{T}, ws, dt = st.dt) where {T}
     st.t += dt
     st
 end
-synchronize(st::FDTD3D) = KA3.synchronize(st.backend)
+KA3.synchronize(st::FDTD3D) = KA3.synchronize(st.backend)
 
 # ------------------------------------------------------------------ initial data / energy
 "Physical coordinates of E_a / H_a samples (0-based node grid)."

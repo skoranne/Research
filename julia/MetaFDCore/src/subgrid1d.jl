@@ -20,7 +20,7 @@
 # fine block to a unit interface field (2x2 linear system per coarse step, no iteration).
 module SubGrid1D
 using LinearAlgebra, Printf
-using MetaFD: STAGGERED
+using ..MetaFDCore: STAGGERED
 
 export SGBlock, SGProblem, SGUniform, sg_step!, sg_energy, rho_eff, xE, xH, set_pulse!, l2err, block_energy_now
 
