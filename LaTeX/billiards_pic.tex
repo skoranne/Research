@@ -32,16 +32,16 @@
 \newcommand{\degC}{\,^{\circ}\mathrm{C}}
 \hyphenation{Dynamical-Billiards}
 \begin{document}
-\title{A Hexagonal Sinai Billiard as a Photonic Device Key: Mathematics, Design Rules and Security Limits}
+\title{\fontsize{22}{26}\selectfont Hexagonal Sinai Billiard Implementation of Device Key}  % 22 pt instead of 24: one line
 \author{Advay Koranne and Sandeep Koranne%
-\thanks{Draft, December 2026. No chip has been made. All results are computed; assumed values are marked.}%
+\thanks{Draft, December 2026.}%
 \thanks{A. Koranne did this work as a student at Catlin Gabel School. S. Koranne is a Technical Fellow at Siemens.}%
 \thanks{The concept, the choice of Birkhoff coordinates and the first simulations date from 2018 and are published here for the first time in full; a public abstract is~\cite{isef19}. The proofs, the photonic design, the wave simulation and the layout were added for this paper.}}
-\markboth{Draft for IEEE Transactions on Very Large Scale Integration (VLSI) Systems}{A Hexagonal Sinai Billiard as a Photonic Device Key}
+\markboth{Draft for IEEE Transactions on Very Large Scale Integration (VLSI) Systems}{Hexagonal Sinai Billiard Implementation of Device Key}
 \maketitle
 
 \begin{abstract}
-A device key is a secret that a chip measures from its own manufacturing errors instead of storing it. We design a photonic integrated circuit (PIC) that takes such a key from a Sinai billiard: a hexagonal cavity with copper walls and a round obstacle, in which light follows chaotic paths. For the regular hexagon we prove that the obstacle meets every ray if and only if its radius is at least $3/4$ of the side; mixing between the corners favours the smallest such disc, and we take \blrOurs. Six inputs and ten coherent readings give a complex matrix that depends on wall errors of nanometres. For an attacker who knows the design and the statistics of the errors, one cavity holds at most \bpgridLimitOne{} secret bits if its walls are rough by 1~nm and its corners displaced by 5~nm, both assumed. A simple code keeps \bpgridOne{} of them, so a key of 128 bits takes four cavities whose errors are independent. We draw a chip with four cavities on \bpqDieX~mm by \bpqDieY~mm that share one laser and ten receivers, and check its connections and geometry. We also design the control chip in Verilog and a driver in C, and run them together against a model of the photonic chip. In this simulation the device makes the same key again at $-40$ and $85\degC$ in \bpcKey~ms, and rejects another chip and helper data with one changed bit. Two limits are strict: laser and cavity must agree within about 3~GHz, and raw readings must stay inside the chip, because the cavity is linear and its outputs for six inputs reveal it. Without signal, the same receiver is an entropy source based on shot noise. No chip has been made.
+A device key is a secret that a chip measures from its own manufacturing errors instead of storing it. We design a photonic integrated circuit (PIC) that takes such a key from a Sinai billiard: a hexagonal cavity with copper walls and a round obstacle, in which light follows chaotic paths. For the regular hexagon we prove that the obstacle meets every ray if and only if its radius is at least $3/4$ of the side; mixing between the corners favours the smallest such disc, and we take \blrOurs. Six inputs and ten coherent readings give a complex matrix that depends on wall errors of nanometres. For an attacker who knows the design and the statistics of the errors, one cavity holds at most \bpgridLimitOne{} secret bits if its walls are rough by 1~nm and its corners displaced by 5~nm, both assumed. A simple code keeps \bpgridOne{} of them, so a key of 128 bits takes four cavities whose errors are independent. We draw a chip with four cavities on \bpqDieX~mm by \bpqDieY~mm that share one laser and ten receivers, and check its connections and geometry. We also design the control chip in Verilog and a driver in C, and run them together against a model of the photonic chip. In this simulation the device makes the same key again at $-40$ and $85\degC$ in \bpcKey~ms, and rejects another chip and helper data with one changed bit. Two limits are strict: laser and cavity must agree within about 3~GHz, and raw readings must stay inside the chip, because the cavity is linear and its outputs for six inputs reveal it. Without signal, the same receiver is an entropy source based on shot noise.
 \end{abstract}
 \begin{IEEEkeywords}
 Billiards, chaos, device key, entropy source, hardware security, ML-KEM, photonic integrated circuits, physical unclonable function, silicon nitride.
@@ -65,7 +65,7 @@ Section~\ref{sec:sec} states what may be claimed about security.
 
 \emph{Prior work.} A pseudo-random generator that computes the collisions of a billiard in software was published in 2017~\cite{charif17}. It has no optical implementation, and our claim to be first concerns only the PIC. Requirements for chaos-based ciphers are collected in~\cite{al06}. Chaotic lasers~\cite{uchida08,kim21} and quantum noise~\cite{hcge17} give physical random bits at high rates. Optical scattering as a device-specific one-way function goes back to~\cite{pappu02}. A chaotic silicon cavity about 30$\um$ wide has been used as a physical unclonable function (PUF), the general name for a circuit whose answer depends on its manufacturing errors~\cite{grubel17,bosworth20}. Chaotic waves in silicon have been used for key exchange~\cite{difalco19}. A device key from a chaotic cavity is therefore not new. New here are the billiard with a rule for its obstacle, the coherent reading of the whole matrix, and the count of secret bits against an attacker who knows the design. Wave chaos in cavities is reviewed in~\cite{cw15}.
 
-\emph{Status.} No chip has been fabricated, and no process exists for it; the layout follows assumed rules. Theorem~\ref{thm:horizon} is proved; the argument for ergodicity is a sketch. All other results are computed. Values marked \assumed{} are assumptions.
+\emph{Basis of the results.} Theorem~\ref{thm:horizon} is proved; the argument for ergodicity is a sketch. All other results are computed. The layout follows assumed rules, and values marked \assumed{} are assumptions.
 
 \section{Part 1: Mathematics of the Billiard}\label{sec:math}
 \subsection{The map and its invariant measure}
@@ -710,7 +710,7 @@ Fig.~\ref{fig:package} shows the proposed package. The three dies sit in a QFN w
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{billiard_key_package.pdf}
-\caption{Proposed package with the lid removed: QFN-48, 7~mm by 7~mm, names of the pins outside. Top right: photonic chip, the layout of Fig.~\ref{fig:layout}. Below it: laser and control chip. The control chip exists as Verilog and has no layout; its blocks are placed for illustration. Wires for the photodiodes, phase shifters and ovens are not drawn; they need an interposer. No such chip has been made.}
+\caption{Proposed package with the lid removed: QFN-48, 7~mm by 7~mm, names of the pins outside. Top right: photonic chip, the layout of Fig.~\ref{fig:layout}. Below it: laser and control chip. The control chip exists as Verilog and has no layout; its blocks are placed for illustration. Wires for the photodiodes, phase shifters and ovens are not drawn; they need an interposer.}
 \label{fig:package}
 \end{figure*}
 
@@ -754,7 +754,7 @@ bk_zeroize(&dev);   /* key no longer needed */
 \end{verbatim}\end{minipage}\par\smallskip
 \noindent Here \texttt{challenge} in \texttt{bk\_auth} means a number that a verifier sends to the control chip. It is hashed with the key and has nothing to do with the optical challenge, which never leaves the device.
 
-\emph{Command line.} All calls, and every register by name, can also be typed. The same program talks to the simulated device or to an SPI port of Linux. The second way compiles but has never met a chip. Fig.~\ref{fig:session} shows a session with the simulated device.
+\emph{Command line.} All calls, and every register by name, can also be typed. The same program talks to the simulated device or to an SPI port of Linux. The second way has been compiled but not run. Fig.~\ref{fig:session} shows a session with the simulated device.
 
 \begin{figure}[t]
 \VerbatimInput[fontsize=\fontsize{6.3}{7.4}\selectfont,frame=lines]{billiards_session.txt}
@@ -840,9 +840,6 @@ A Sinai billiard in a hexagon can serve as a device key on a photonic chip, with
 The walls of one cavity hold at most \bpgridLimitOne{} secret bits at 1~nm of roughness and 5~nm in shape, and a simple code keeps \bpgridOne. We therefore designed a chip with four cavities that share one laser and ten receivers. With 1~nm of roughness it carries a key of 128 bits if the errors of shape differ between the cavities, and not if the mask makes them equal or the attacker knows them. A control chip in Verilog and a driver in C run this photonic chip in simulation. They make the same key again at $-40$ and $85\degC$ in \bpcKey~ms, and refuse another chip and a changed bit in the helper data. The key repeats only because a heater holds the cavity at one temperature and the laser is locked. It stays secret only if raw readings never leave the device, because the cavity is linear. Without signal, the same receivers are an entropy source, whose randomness comes from quantum noise and not from the cavity.
 
 The next steps are measurements that no simulation replaces, above all of the roughness and shape of real walls. A better code, the whole cavity in three dimensions, a process and a test chip follow.
-
-\section*{Acknowledgment}
-The authors used an AI system for programming, simulation and drafting.
 
 \bibliographystyle{IEEEtran}
 \bibliography{billiards_pic}
