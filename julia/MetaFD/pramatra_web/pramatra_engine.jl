@@ -25,7 +25,13 @@ const _LOADED = Set{String}()
 function _load_once(path::AbstractString)
     p = normpath(path)
     p in _LOADED && return nothing
-    Base.include(Main, p)
+    # Under the test harness, MetaFD add-ons go through Main.addon so each module is defined once per process
+    # (a second include would replace e.g. Main.QPUQEC and make later `using .QPUQEC` ambiguous).
+    if isdefined(Main, :addon) && dirname(p) == normpath(joinpath(@__DIR__, "..", "src"))
+        Main.addon(basename(p))
+    else
+        Base.include(Main, p)
+    end
     push!(_LOADED, p)
     nothing
 end
