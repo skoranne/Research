@@ -16,9 +16,15 @@ using KernelAbstractions
 using Adapt
 using FFTW
 
+# The operator, material and 3D-FDTD core lives in MetaFDCore (julia/MetaFDCore). MetaFD imports every
+# name of the moved files so `MetaFD.x` and `using MetaFD` behave exactly as before.
+import MetaFDCore
+import MetaFDCore: step!, step_composed!, update_H!, electric_energy, magnetic_cross
+for _n in (MetaFDCore.COMPACT_NAMES..., MetaFDCore.MATERIALS_NAMES..., :cpml_profile)
+    @eval import MetaFDCore: $_n
+end
+
 include("kink.jl")
-include("materials.jl")
-include("compact.jl")
 include("nlmaxwell1d.jl")
 include("fdtd2d.jl")
 include("unitcell.jl")

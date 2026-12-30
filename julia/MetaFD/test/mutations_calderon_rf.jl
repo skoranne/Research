@@ -33,7 +33,7 @@ push!(MUTATIONS, (
 
 push!(MUTATIONS, (
     "rf60_rollett_delta_sign",
-    "src/rf60ghz_radar.jl",
+    "../MetaFDCore/src/rf60ghz_radar.jl",
     "Δ = s11 * s22 - s12 * s21",
     "Δ = s11 * s22 + s12 * s21",
     ["calderon_rf"],
@@ -41,7 +41,7 @@ push!(MUTATIONS, (
 
 push!(MUTATIONS, (
     "rf60_lna_neut_sign",
-    "src/rf60ghz_radar.jl",
+    "../MetaFDCore/src/rf60ghz_radar.jl",
     "y_gd_fb = im * ω * (tr.Cgd - C_neut)",
     "y_gd_fb = im * ω * (tr.Cgd + C_neut)",
     ["calderon_rf"],
@@ -49,7 +49,7 @@ push!(MUTATIONS, (
 
 push!(MUTATIONS, (
     "rf60_twmzm_walkoff_drop",
-    "src/rf60ghz_radar.jl",
+    "../MetaFDCore/src/rf60ghz_radar.jl",
     "u_p = ComplexF64(-α, -ω * (n_rf - n_opt) / C0_RF) * L_m",
     "u_p = ComplexF64(-α, -ω * (n_rf + n_opt) / C0_RF) * L_m",
     ["calderon_rf"],
@@ -57,7 +57,7 @@ push!(MUTATIONS, (
 
 push!(MUTATIONS, (
     "rf60_gdn_decay_gate",
-    "src/rf60ghz_radar.jl",
+    "../MetaFDCore/src/rf60ghz_radar.jl",
     "g = alpha[t, h] * (1.0 - beta[t, h])",
     "g = alpha[t, h] * (1.0 + beta[t, h])",
     ["calderon_rf"],
