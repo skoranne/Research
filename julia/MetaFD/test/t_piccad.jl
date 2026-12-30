@@ -86,7 +86,7 @@ if tier_on(:full)
         @test m.T1 ≈ m.T2 rtol = 2e-3
         @test all(m.T1 .+ m.T2 .< 1.0001)
         @test m.best == 2                                                       # 7.9 um, as on the 20 nm grid of scripts/88_pic_cad.jl
-        @test m.excess_dB[1, 2] < 1.5 < m.excess_dB[1, 1]                       # 1.03 dB at 80 nm cells; far lengths lose several dB
+        @test m.excess_dB[1, 2] < 1.5 < m.excess_dB[1, 1]                       # 0.89 dB at 80 nm cells; far lengths lose several dB
         golden("piccad", "mmi_h08_excess_L7p9" => m.excess_dB[1, 2]; rtol = 1e-4)
         c = pcad_crossing(h = 0.08, lams = [1.31])
         @test 0.5 < c.T[1] < 1.0001 && c.X[1] < 0.02 && c.R[1] < 0.02

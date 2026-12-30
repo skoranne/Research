@@ -54,7 +54,7 @@ function bk_warming(; a = 45.0, rc = 31.0, t_box = 2.0, t_film = 0.5, t_clad = 1
 end
 
 "Grid bits of `n` cavities: with independent errors, and if the shape (columns `Js`) is the same in all and only the roughness (columns `Jr`) differs, so that the shape counts once."
-bk_quad_bits(H0, Js, Jr, err, n) = (a = BKCode(H0, [Js Jr], err); b = BKCode(H0, Jr, err); (independent = n * a.bits, common = a.bits + (n - 1) * b.bits, one = a.bits, rough = b.bits))
+bk_quad_bits(H0, Js, Jr, err, n; chips = nothing) = (a = BKCode(H0, [Js Jr], err); b = BKCode(H0, Jr, err); x = chips === nothing ? a.bits : bk_bits_checked(a, Js, Jr, chips).bits; (independent = n * x, common = x + (n - 1) * b.bits, one = x, rough = b.bits))
 
 """
 Flaws of a chip that a reading meets. `heater`: relative errors of the six phase shifters; `row`: relative gains of the ten receivers; `out`, `in`: phases of the guides behind and before the cavity;
@@ -101,9 +101,25 @@ function bk_roms(C::BKCode)
     q(x, b) = round.(Int, x .* (2^(b - 1) - 1) ./ maximum(abs, x)); c(z, b) = (y = q([real(vec(z)); imag(vec(z))], b); n = length(z); [(y[i], y[n+i]) for i in 1:n]); um = maximum(abs, C.U); g = 256 * norm(C.H0) / C.q * um / 2047; cs = 14 - ceil(Int, log2(g))
     (h0 = c(conj.(C.H0), 16), ratio = c(1 ./ C.H0, 16), u = round.(Int, C.U .* 2047 ./ um), w = [(round(Int, 7168real(z)), round(Int, 7168imag(z))) for z in bk_patterns().W], cq = round(Int, g * 2.0^cs), cs = cs)
 end
+"""
+What a host learns from the misfit if it may try helper data of its choice (the chip before the lock-down). `X[:, j]` are the coordinates of one cavity, in steps, at laser position `j`; the chip answers
+a set of offsets with the position of the smallest misfit and that misfit in 2^-16, as SCAN_MON does, with an error `noise` of each coordinate. The host starts from random offsets, changes one offset at a
+time by an eighth of a step up and down, and takes the difference of the two misfits as the slope. Returns the offsets found for each position that came out best at some start, and the number of
+requests. Offsets are in 1/256 of a step, as in the helper data.
+"""
+function bk_oracle(X; noise = 0.01, rng = Random.default_rng(), limit = 20000, d = 0.125)
+    K, P = size(X); m1(v) = v .- round.(v); q8(w) = round.(Int, 256 .* w) ./ 256; n = 0; est = Dict{Int, Vector{Float64}}()
+    chip(w) = (n += 1; m = [mean(abs2, m1(X[:, j] .+ noise .* randn(rng, K) .- w)) for j in 1:P]; j = argmin(m); (j, min(65535, round(Int, 65536m[j]))))
+    slope(w, j) = (r = zeros(K); for k in 1:K; a = copy(w); a[k] += d; b = copy(w); b[k] -= d; (ja, p) = chip(a); (jb, q) = chip(b); (j == 0 || (ja == j && jb == j)) || return nothing; r[k] = (q - p) / 65536 * K / 4d; end; r)
+    while length(est) < P && n < limit; w = q8(rand(rng, K) .- 0.5); j = chip(w)[1]; haskey(est, j) && continue; r = slope(w, j); r === nothing || (est[j] = w .+ r); end
+    for j in collect(keys(est)); w = q8(est[j]); for _ in 1:2; w = q8(w .+ slope(w, 0)); end; est[j] = w; end
+    (offsets = est, requests = n, error = isempty(est) ? NaN : sqrt(mean(mean(abs2, m1(w .- X[:, j])) for (j, w) in est)))
+end
+"Largest misfit that the control chip accepts whatever the register SCAN.MAX says, in 2^-16 of a grid step squared: 0.05. A fitting chip stays below 0.02, another chip gives 0.06 or more, a reading without light the largest value."
+const BK_MISFIT_MAX = 3277
 "Writes the tables of `bk_roms` as rom/*.hex and the constants as bk_params.vh into the folder `dir` of the Verilog."
 function bk_write_roms(dir, C::BKCode)
     R = bk_roms(C); h(v, d) = string(mod(v, 16^d); base = 16, pad = d); mkpath(joinpath(dir, "rom")); put(n, L) = write(joinpath(dir, "rom", n), join(L, "\n") * "\n"); K = size(R.u, 2)
     put("h0.hex", [h(a, 4) * h(b, 4) for (a, b) in R.h0]); put("ratio.hex", [h(a, 4) * h(b, 4) for (a, b) in R.ratio]); put("u.hex", [h(R.u[m, l], 3) * h(R.u[m+60, l], 3) for l in 1:K for m in 1:60])
-    write(joinpath(dir, "bk_params.vh"), "// Written by julia/MetaFD/scripts/98_billiard_pic.jl roms; do not edit. Numbers per cavity, scale of the coordinates, 65536 / numbers.\n`define BK_K $K\n`define BK_CQ $(R.cq)\n`define BK_CS $(R.cs)\n`define BK_RK $(round(Int, 65536 / K))\n"); R
+    write(joinpath(dir, "bk_params.vh"), "// Written by julia/MetaFD/scripts/98_billiard_pic.jl roms; do not edit. Numbers per cavity, scale of the coordinates, 65536 / numbers, fixed limit of the misfit.\n`define BK_K $K\n`define BK_CQ $(R.cq)\n`define BK_CS $(R.cs)\n`define BK_RK $(round(Int, 65536 / K))\n`define BK_MISFIT_MAX $BK_MISFIT_MAX\n"); R
 end

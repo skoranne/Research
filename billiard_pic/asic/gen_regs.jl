@@ -1,4 +1,4 @@
-# Writes ../rtl/bk_regs.v, billiard_key_regs.h and ../../LaTeX/billiard_key_regs.tex from regs.toml:   julia gen_regs.jl [output folder]
+# Writes ../rtl/bk_regs.v, billiard_key_regs.h, billiard_key_map.c and ../../LaTeX/{billiard_key_regs,billiards_tab_regs}.tex from regs.toml:   julia gen_regs.jl [output folder]
 using TOML
 const HERE = @__DIR__
 regs() = TOML.parsefile(joinpath(HERE, "regs.toml"))["reg"]
@@ -50,6 +50,13 @@ function header(R)
         for f in r["fields"]; n = "BK_$(r["name"])_$(f["name"])"; push!(o, "#define $(n)_POS $(f["bits"][2])u", "#define $(n)_MSK 0x$(string(mask(f); base = 16, pad = 8))u", "#define $(n)_RST 0x$(string(f["reset"]; base = 16))u"); end; push!(o, ""); end
     join([o; "#endif"], "\n") * "\n"
 end
+cstr(s) = "\"" * escape_string(s) * "\""
+"Table of names for tools, `bk_map` of billiard_key.h."
+function cmap(R)
+    o = ["/* Written by billiard_pic/asic/gen_regs.jl from regs.toml; do not edit. */", "#include \"billiard_key.h\"", "const bk_field bk_map[] = {"]
+    for r in R, f in r["fields"]; hi, lo = f["bits"]; push!(o, "    {$(cstr(r["name"])), $(cstr(f["name"])), $(cstr(f["access"])), $(cstr(f["desc"])), 0x$(string(r["addr"]; base = 16, pad = 2)), $hi, $lo, 0x$(string(f["reset"]; base = 16))u},"); end
+    join([o; "};"; "const size_t bk_map_len = sizeof bk_map / sizeof bk_map[0];"], "\n") * "\n"
+end
 esc(s) = replace(s, "_" => "\\_", "%" => "\\%", "^-SHIFT" => "\\textsuperscript{\$-\$SHIFT}", "^-16" => "\\textsuperscript{\$-\$16}", "+-" => "\$\\pm\$", " -40 C" => " \$-40\\,^\\circ\$C", "130 C" => "130\\,\$^\\circ\$C", "|error|" => "\$|\$error\$|\$", "<" => "\$<\$")
 function latex(R)
     o = String["% written by billiard_pic/asic/gen_regs.jl from regs.toml; do not edit"]; hx(v) = v < 10 ? "$v" : "0x" * uppercase(string(v; base = 16))
@@ -57,5 +64,9 @@ function latex(R)
         for f in r["fields"]; hi, lo = f["bits"]; push!(o, " & $(hi == lo ? "$hi" : "$hi:$lo") & \\texttt{$(esc(f["name"]))} & $(f["access"]), $(hx(f["reset"])) & $(esc(f["desc"]))\\\\"); end; end
     join(o, "\n") * "\n"
 end
-function generate(rtl = joinpath(HERE, "..", "rtl"), inc = HERE, tex = joinpath(HERE, "..", "..", "LaTeX")); R = check(regs()); write(joinpath(rtl, "bk_regs.v"), verilog(R)); write(joinpath(inc, "billiard_key_regs.h"), header(R)); write(joinpath(tex, "billiard_key_regs.tex"), latex(R)); R; end
+"Short table for LaTeX/billiards_pic.tex: one line per register."
+function short(R)
+    how(r) = (A = unique(f["access"] for f in r["fields"]); a = A == ["fifo"] ? "rw" : join(replace.(A, "rwl" => "rwL", "w1c" => "r, 1c", "w1s" => "r, 1s", "ro" => "r", "wo" => "w"), "/")); join("\\texttt{0x$(uppercase(string(r["addr"]; base = 16, pad = 2)))} & \\texttt{$(esc(r["name"]))} & $(how(r)) & $(esc(r["short"]))\\\\\n" for r in R)
+end
+function generate(rtl = joinpath(HERE, "..", "rtl"), inc = HERE, tex = joinpath(HERE, "..", "..", "LaTeX")); R = check(regs()); write(joinpath(rtl, "bk_regs.v"), verilog(R)); write(joinpath(inc, "billiard_key_regs.h"), header(R)); write(joinpath(inc, "billiard_key_map.c"), cmap(R)); write(joinpath(tex, "billiard_key_regs.tex"), latex(R)); write(joinpath(tex, "billiards_tab_regs.tex"), short(R)); R; end
 abspath(PROGRAM_FILE) == @__FILE__() && (isempty(ARGS) ? generate() : generate(ARGS[1], ARGS[1], ARGS[1]); println("registers written"))

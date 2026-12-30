@@ -15,10 +15,15 @@ end
     @test er(true) < 0.02 && er(false) > 0.05; f2 = BKFlaws(; noise = 0.02); d = reduce(hcat, [bk_burst(QH[3], f2; rng = Xoshiro(k), cal = false) .- QH[3] for k in 1:40]); @test 0.93 < sqrt(mean(abs2, d) / 2) / (0.02 * norm(QH[3]) / sqrt(60) * sqrt(sum(abs2, bk_patterns().W[:, 1]))) < 1.07
 end
 
+@testset "quad: the misfit as an oracle" begin
+    g = Xoshiro(21); X = 6 .* randn(g, 12, 3); r = bk_oracle(X; rng = Xoshiro(22), noise = 0.005); m1(v) = v .- round.(v); @test length(r.offsets) == 3 && r.requests < 5000 && r.error < 0.03; @test all(maximum(abs, m1(w .- X[:, j])) < 0.08 for (j, w) in r.offsets)      # offsets of every position from the misfit alone
+    @test all(all(isinteger, 256 .* w) for w in values(r.offsets)); @test bk_oracle(X; rng = Xoshiro(22), noise = 0.005, limit = 10).requests < 80                                                                                  # as fine as helper data are; the limit of requests holds
+end
+
 @testset "quad: heat and key bits" begin
     w = bk_warming(; h = 1.0, dt = 2e-5, t_end = 2.5e-3, Rmax = 2500.0); @test abs(w.phase(2.5e-3)) < 0.1abs(w.phase(1e-3)) && w.phase(2e-5) > w.phase(5e-4) > w.phase(1e-3) > 0; i = findall(<(31.0), w.r); re = [0.0; cumsum(2 .* diff([0.0; w.r]))]; A = w.r[i]; @test abs(sum(A .* w.final[i]) / sum(A) - 1) < 0.02
     j = argmin(abs.(w.r .- 640)); t = bk_warming(; h = 1.0, dt = 2e-5, t_end = 1e-3, Rmax = 2500.0, t_si = 150.0); @test t.phase(1e-3) < 0.05w.phase(1e-3); golden("billiard_quad", "phase_1ms" => 1e4w.phase(1e-3); rtol = 1e-6); golden("billiard_quad", "neighbour" => 1e4w.final[j]; rtol = 1e-6); golden("billiard_quad", "oven_mW_K" => 1e3w.power; rtol = 1e-6)
-    r = 0.02 .* complex.(randn(Xoshiro(5), 60, 30), randn(Xoshiro(6), 60, 30)) .* norm(QH[1]) ./ 8; b = bk_quad_bits(QH[1], 5.0 .* QJ, r, 5e-5, 4); @test b.independent ≈ 4b.one && b.common ≈ b.one + 3b.rough && b.rough < b.one; golden("billiard_quad", "bits_common" => b.common; rtol = 1e-6)
+    r = 0.02 .* complex.(randn(Xoshiro(5), 60, 30), randn(Xoshiro(6), 60, 30)) .* norm(QH[1]) ./ 8; b = bk_quad_bits(QH[1], 5.0 .* QJ, r, 5e-5, 4); @test b.independent ≈ 4b.one && b.common ≈ b.one + 3b.rough && b.rough < b.one; c = bk_quad_bits(QH[1], 5.0 .* QJ, r, 5e-5, 4; chips = zeros(120, 3)); @test c.one ≈ c.rough rtol = 0.25; @test c.rough == b.rough && c.independent ≈ 4c.one && c.one < b.one;     # chips whose shape does not vary: only the roughness counts golden("billiard_quad", "bits_common" => b.common; rtol = 1e-6)
 end
 
 "Runs the test bench `tb` (text) with the files of the control chip in a folder that holds `files`; returns the lines it prints."

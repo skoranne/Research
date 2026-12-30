@@ -22,19 +22,26 @@ const ApiError = Main.ApiError
 
 # Idempotent loader into Main for MetaFD add-ons (keeps module identities single in Julia 1.13)
 const _LOADED = Set{String}()
+# MetaFD Studio (gui/serve.jl) loads these files itself: in one process with it, use its copies instead of replacing them
+const _DEFINES = Dict("qc_qasm.jl" => :qc_parse, "qpu22.jl" => :QPU22, "oneway.jl" => :OneWay,
+                      "qpuclock.jl" => :QPUClock, "qpuclock_qasm.jl" => :qasm_plan)
 function _load_once(path::AbstractString)
     p = normpath(path)
     p in _LOADED && return nothing
-    # Under the test harness, MetaFD add-ons go through Main.addon so each module is defined once per process
-    # (a second include would replace e.g. Main.QPUQEC and make later `using .QPUQEC` ambiguous).
-    if isdefined(Main, :addon) && dirname(p) == normpath(joinpath(@__DIR__, "..", "src"))
-        Main.addon(basename(p))
-    else
-        Base.include(Main, p)
+    if haskey(_DEFINES, basename(p)) && isdefined(Main, _DEFINES[basename(p)])
+        push!(_LOADED, p); return nothing
     end
+    Base.include(Main, p)
     push!(_LOADED, p)
     nothing
 end
+
+# Wall-clock limits (s) that keep one web request short: the traced run, one more shot, all shots together.
+const TRACE_SECONDS = Ref(8.0)
+const SHOT_SECONDS  = Ref(2.0)
+const SHOTS_SECONDS = Ref(5.0)
+# Generated GDSII and project files; serve.jl offers the default directory for download.
+const ASIC_OUT_DIR = Ref(normpath(joinpath(METAFD_ROOT, "..", "..", "pramatra_asic", "out", "studio")))
 
 function init_modules!()
     # Ensure stdlib/JSON bindings expected in Main by qc_qasm.jl and MetaFD add-ons are present
@@ -703,11 +710,11 @@ function pramatra_compile_and_run(req::AbstractDict)
 
     # Trace one valid run (retry seed on loss/shortage up to 20 tries just like hardware heralding)
     run_seed = seed
-    tr = QC.run_clocked(pl, tiles; clock = clk, M = M, seed = run_seed, trace = true, noise = noise, limit = 8.0)
+    tr = QC.run_clocked(pl, tiles; clock = clk, M = M, seed = run_seed, trace = true, noise = noise, limit = TRACE_SECONDS[])
     tries_used = 1
     while !tr.stats.ok && tries_used < 20
         run_seed += 1; tries_used += 1
-        tr = QC.run_clocked(pl, tiles; clock = clk, M = M, seed = run_seed, trace = true, noise = noise, limit = 8.0)
+        tr = QC.run_clocked(pl, tiles; clock = clk, M = M, seed = run_seed, trace = true, noise = noise, limit = TRACE_SECONDS[])
     end
     st = tr.stats
 
@@ -785,15 +792,15 @@ function pramatra_compile_and_run(req::AbstractDict)
     kept_shots = 0
     discarded_shots = 0
     t0 = time()
-    # Multi-threaded shot sampling with 5s cap
+    # Multi-threaded shot sampling, capped at SHOTS_SECONDS
     batch = min(shots, 2000)
     results_w = Vector{Union{Nothing,String}}(undef, batch)
     Threads.@threads for k in 1:batch
-        if time() - t0 > 5.0
+        if time() - t0 > SHOTS_SECONDS[]
             results_w[k] = nothing
             continue
         end
-        rk = QC.run_clocked(pl, tiles; clock = clk, M = M, seed = seed + 1000 + k, trace = false, noise = noise, limit = 2.0)
+        rk = QC.run_clocked(pl, tiles; clock = clk, M = M, seed = seed + 1000 + k, trace = false, noise = noise, limit = SHOT_SECONDS[])
         results_w[k] = rk.stats.ok ? extract_word(rk) : ""
     end
     for w in results_w
@@ -1387,7 +1394,7 @@ function pramatra_asic_build(req::AbstractDict)
     CAD = Main.QPUReprogCAD
     comp = pramatra_flow_compile(req)
     proj = comp["project"]
-    cad  = CAD.build_reprogrammable_pic_asic(proj)
+    cad  = CAD.build_reprogrammable_pic_asic(proj; out_dir = ASIC_OUT_DIR[])
     tid  = cad["asic_template_id"]
     STUDIO_ASIC_CACHE[tid] = cad
     LAST_ASIC_ID[] = tid

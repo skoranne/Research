@@ -109,6 +109,18 @@ probability erf(q / (2 sqrt(2) s)), averaged over the offset.
 """
 bk_grid_bits(q, s) = -log2(erf(q / (2sqrt(2) * s)))
 bk_coord(C::BKCode, H) = (b = bp_align(C.H0, H); C.U' * bk_vec(b .* (norm(C.H0) / norm(b)) .- C.H0) ./ C.q)
+"Change of the matrix of a chip against the design, as `bk_coord` sees it before the projection: phases of rows and columns fitted, power made equal."
+bk_change(H0, H) = (b = bp_align(H0, H); bk_vec(b .* (norm(H0) / norm(b)) .- H0))
+"""
+Min-entropy of the grid of `C` when a part of its model is checked against simulated chips. `Jm`: the columns of the model that are checked, `Jr`: those that are kept (both as in `BKCode`, one
+standard deviation each); the columns of `D` are the changes `bk_change` of simulated chips that vary only in what `Jm` describes. Along each direction of the grid the variance of the checked part
+is the smaller one of model and chips, so nothing is counted that the model does not have: what the chips show beyond the model follows from the same few numbers and is no new secret.
+Returns the bits and `ratio`, the root mean square of the standard deviations of chips over model in the directions where the checked part is the larger one.
+"""
+function bk_bits_checked(C::BKCode, Jm, Jr, D)
+    v(J) = size(J, 2) == 0 ? zeros(size(C.U, 2)) : vec(sum(abs2, C.U' * [real(J); imag(J)]; dims = 2)); m = v(Jm); r = v(Jr); d = vec(mean(abs2, C.U' * D; dims = 2))
+    (bits = sum(bk_grid_bits.(C.q, sqrt.(r .+ min.(m, d)))), ratio = sqrt(mean(d[k] / m[k] for k in eachindex(m) if m[k] > r[k])))
+end
 "Enrolment: secret whole numbers `n` (to be hashed) and public offsets `w` within half a step."
 bk_enrol(C::BKCode, H) = (x = bk_coord(C, H); n = round.(Int, x); (n = n, w = x .- n))
 "Reading with the public offsets: the numbers and the misfit, mean square distance to the grid in units of the step (1/12 for a wrong chip or wavelength)."

@@ -1,0 +1,2 @@
+# oracle
+Offsets from the misfit alone, 21 laser positions 4 GHz apart, eight chips: found at 21 to 21 positions with 5940 to 8065 requests (median 6470, 177 s at the time of one key), error 0.030 to 0.042 of a step (rms)

@@ -4,7 +4,7 @@
 // Helper data: "BKH2", number of cavities, numbers per cavity, 0, 0, offsets (one byte each), zeros up to a multiple of 4, check value.
 `include "bk_params.vh"
 module bk_crypt (
-    input clk, input rst_n, input zeroize, input drop, input begin_op, input start, input [3:0] op, input [2:0] ncav, input [8:0] len, output reg done, output reg key_ok, output reg [1:0] err, output head_ok,       // err: 1 check, 2 health
+    input clk, input rst_n, input zeroize, input drop, input begin_op, input start, input [3:0] op, input [2:0] ncav, input [8:0] len, input unfit, output reg done, output reg key_ok, output reg [1:0] err, output head_ok,       // err: 1 check or unfit, 2 health
     input fifo_we, input fifo_re, input [31:0] fifo_w, output [31:0] fifo_r, output reg [9:0] fifo_in, output reg [9:0] fifo_out,
     input [1:0] cav, input [6:0] l, output signed [7:0] w_in, input we, input [6:0] wl, input signed [7:0] n, input signed [7:0] w, input keep,                                                          // keep: the numbers just written are the best so far
     output adc_en, input adc_valid, input [159:0] adc, input [17:0] r2, input [9:0] h_rep, input [9:0] h_prop);
@@ -56,7 +56,7 @@ module bk_crypt (
             TAG: begin tc <= tc + 1'b1;
                 if (o == 2) bad <= bad | (hi != be);
                 if (tc == 7) begin if (o == 5 && {bc, 5'd0} + 10'd32 < len) begin bc <= bc + 1'b1; st <= RAW; h_init <= 1; p <= 0; fed <= 0; rn <= 0; end else st <= WAITD; if (o == 1) key_ok <= 1; if (o != 2) fifo_out <= tag + 10'd32; end end
-            WAITD: begin st <= IDLE; done <= 1; fifo_in <= 0; tmp <= 0; if (o == 2) begin if (bad) begin key <= 0; err[0] <= 1; end else key_ok <= 1; end end
+            WAITD: begin st <= IDLE; done <= 1; fifo_in <= 0; tmp <= 0; if (o == 2) begin if (bad || unfit) begin key <= 0; err[0] <= 1; end else key_ok <= 1; end end                            // unfit: a cavity did not fit the helper data; no key, whatever the check value says
             ABC: if (h_done && fed) begin if (dg != 256'hba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad) err[1] <= 1; st <= WARM; wc <= 0; end
             WARM: begin if (adc_valid) wc <= wc + 1'b1; hrst <= wc < 8192; if (wc >= 8192 && |al && !hrst) begin err[1] <= 1; st <= WAITD; end                                                             // means settle, then 1024 frames for the health tests alone
                 else if (wc == 9216) begin if (o == 7) st <= WAITD; else begin st <= RAW; h_init <= 1; p <= 0; fed <= 0; rn <= 0; end end end

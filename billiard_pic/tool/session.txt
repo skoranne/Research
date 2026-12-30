@@ -1,0 +1,22 @@
+# A chip from the factory to a refused copy. Run: julia billiard_pic/bk_sim.jl billiard_pic/tool/session.txt
+get ID
+selftest
+enroll helper.bin
+auth open door 7
+# the next morning, outside, 85 C: the key is not there until the chip has read its cavities again
+power
+ambient 85
+! auth open door 7
+lockdown
+keygen helper.bin
+get SCAN_MON
+trace on
+auth open door 7
+trace off
+zeroize
+! auth open door 7
+# another chip of the same layout cannot use these helper data
+ambient 25
+chip B
+! keygen helper.bin
+get ERR.MISFIT

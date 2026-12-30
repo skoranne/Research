@@ -20,7 +20,7 @@ Light that changes guides at the crossings (15 from feeds, 90 from readings on o
 Heat: with 300 um of silicon a guide that runs out and back still has to gain, for a rise of 170 K, 0.35 rad at the start, 0.0571 at 0.45 ms, 0.0124 at 1.0, 0.0034 at 1.5, 0.0009 at 2.0 ms; with 150 um 0.0039 at 0.45, 0.0000 at 1.0 ms. The cavity 640 um away warms by 0.10 K
 Layout 3.53 x 3.19 mm, 59 pads, 195 crossings, at most 21 on one reading. Reference path 1.49 dB, 178 uW per diode. Without the divisions by 4: challenge path 1.5 to 1.7 dB, reading path 1.3 to 2.0 dB; with 1 % of the laser as challenge a reading gets 644 photons per frame from one cavity
 Key bits on the grid: one cavity | roughness only | four, shape different in each | four, same shape in all
-  0.5 nm: 52 | 1 | 209 | 55
-  1.0 nm: 61 | 13 | 246 | 99
-  2.0 nm: 93 | 51 | 373 | 247
-  3.0 nm: 127 | 90 | 510 | 399
+  0.5 nm: 44 | 1 | 175 | 46
+  1.0 nm: 53 | 13 | 212 | 91
+  2.0 nm: 85 | 51 | 340 | 239
+  3.0 nm: 119 | 90 | 477 | 391
