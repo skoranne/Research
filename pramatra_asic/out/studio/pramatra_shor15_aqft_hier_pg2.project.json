@@ -8,7 +8,7 @@
     "reprogrammable_planes": ["Tori/PG(n,q) WINC-MZI OCS", "Photonic Register & Spiral Bank", "PRAMATRA Control Bitstream"],
     "wavelength_nm": 1310
   },
-  "created_utc": "2026-12-28T21:39:46Z",
+  "created_utc": "2026-12-30T01:21:10Z",
   "error_aware_scaleout": {
     "alg_fail_est": 0.04513144,
     "chiplets_4x4": 22,
