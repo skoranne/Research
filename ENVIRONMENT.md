@@ -91,6 +91,7 @@ julia -t 3 --project=. scripts/98_billiard_pic.jl lockruns 1             # also 
 julia -t auto --project=. scripts/98_billiard_pic.jl lock
 julia ../../billiard_pic/asic/gen_regs.jl                                # after a change of asic/regs.toml
 julia -t auto --project=. scripts/98_billiard_pic.jl roms quad           # tables of the control chip, four cavities; 30 s
+julia -t auto --project=. scripts/98_billiard_pic.jl oracle              # what the misfit tells a host that may try helper data; 30 s
 julia --project=. scripts/98_billiard_pic.jl chip                        # C driver, control chip and photonic chip together; 6 to 10 min
 julia --project=. scripts/98_billiard_pic.jl tool                        # session at the command line, quoted in paper and data sheet; some minutes
 for s in 96_billiard 97_billiard_wave 98_billiard_pic; do julia --project=. scripts/$s.jl tex; done

@@ -31,4 +31,4 @@ ok  [42.389 ms, 8.93 mJ]
 > chip B
 ok  [42.418 ms, 8.93 mJ]
 > ! keygen helper.bin
-reading does not fit the helper data  [55.410 ms, 13.52 mJ]
+reading does not fit the helper data  [70.290 ms, 19.02 mJ]

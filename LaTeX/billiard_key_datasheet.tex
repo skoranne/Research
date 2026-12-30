@@ -157,7 +157,7 @@ bk_zeroize(&dev);
 \texttt{bk\_random}, \texttt{bk\_selftest} & Random bytes; health tests\\
 \texttt{bk\_zeroize}, \texttt{bk\_lockdown} & Erases the key; one-way switches until the next reset\\
 \texttt{bk\_run}, \texttt{bk\_read}, \texttt{bk\_write}, \texttt{bk\_text} & Any command; single registers; text of a result\\\bottomrule\end{tabularx}\end{center}
-Results: \texttt{BK\_OK} 0, otherwise negative. \texttt{BK\_E\_LOCK}: no laser lock. \texttt{BK\_E\_MISFIT}: wrong chip, wrong helper data or wrong temperature. \texttt{BK\_E\_KEYCHECK}: helper data changed, or a reading error; one more try is reasonable. \texttt{BK\_E\_CAL}: a phase heater did not calibrate, or no light. \texttt{BK\_E\_TAMPER}: key erased. \texttt{BK\_E\_BUS}: a transfer failed; the call can be repeated.
+Results: \texttt{BK\_OK} 0, otherwise negative. \texttt{BK\_E\_LOCK}: no laser lock. \texttt{BK\_E\_MISFIT}: wrong chip, wrong helper data or wrong temperature. \texttt{BK\_E\_KEYCHECK}: helper data changed, or a reading error; one more try is reasonable. After \texttt{bk\_lockdown} has frozen the settings, \texttt{bk\_keygen} gives \texttt{BK\_E\_KEYCHECK} for both, \texttt{SCAN\_MON} reads 0 unless a key was made, and \texttt{LOCK\_MON} and \texttt{PD\_MON} read 0 while a command runs. The reason: the misfit of helper data chosen by the host would tell the offsets of the key, number by number. The largest accepted misfit is 0.05 whatever \texttt{SCAN.MAX} says; the register can only lower it. \texttt{BK\_E\_CAL}: a phase heater did not calibrate, or no light. \texttt{BK\_E\_TAMPER}: key erased. \texttt{BK\_E\_BUS}: a transfer failed; the call can be repeated.
 
 \section{Programming the registers directly}
 Every command follows the same steps, with or without the driver:
@@ -184,7 +184,7 @@ Simulated device, four cavities, \texttt{billiard\_pic/tool/session.txt}. A line
 \section{Open before a test chip}
 \begin{itemize}
 \item Roughness of real copper walls, and whether the shape errors of neighbouring cavities are independent; all key lengths rest on assumed values
-\item A fuse that closes ENROLL and the settings for ever. \texttt{bk\_lockdown} holds only until the next reset, and the key lengths above count one enrolment per chip
+\item A fuse that closes ENROLL, the settings and the read-out of the misfit for ever. \texttt{bk\_lockdown} holds only until the next reset, and the key lengths above count one enrolment per chip
 \item Protection of the phase fit and the rounding against side channels: they work on secret values at every start
 \item If an attacker knows the shape of all cavities, for example from other chips of one mask, four cavities hold only \bpqRoughFourOne{} bits at 1\,nm and \bpqRoughFourTwo{} at 2\,nm
 \item An error-correcting code that comes closer to the limit of \bpgridLimitOne{} bits per cavity
