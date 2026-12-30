@@ -64,8 +64,8 @@ ok  [42.389 ms, 8.93 mJ since the start]
 bk> chip B
 ok  [42.418 ms, 8.93 mJ since the start]
 bk> ! keygen helper.bin
-reading does not fit the helper data  [55.410 ms, 13.52 mJ since the start]
+reading does not fit the helper data  [70.290 ms, 19.02 mJ since the start]
 bk> get ERR.MISFIT
 0x04 ERR        0x00000008
-      3:3  MISFIT    w1c           1  Best misfit above SCAN.MAX: wrong chip, helper data or temperature
-ok  [55.420 ms, 13.52 mJ since the start]
+      3:3  MISFIT    w1c           1  Best misfit above SCAN.MAX or above the fixed limit: wrong chip, helper data or temperature, or no light. After LOCKDOWN.CFG, KEYGEN sets KEYCHECK instead
+ok  [70.300 ms, 19.02 mJ since the start]

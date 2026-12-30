@@ -45,8 +45,8 @@ fields = [
   { name = "BUSY", bits = [0, 0], access = "w1c", reset = 0, desc = "Command while busy" },
   { name = "OPCODE", bits = [1, 1], access = "w1c", reset = 0, desc = "Unknown command" },
   { name = "LOCK_TMO", bits = [2, 2], access = "w1c", reset = 0, desc = "Laser did not lock in LOCK_TMO steps" },
-  { name = "MISFIT", bits = [3, 3], access = "w1c", reset = 0, desc = "Best misfit above SCAN.MAX: wrong chip, helper data or temperature" },
-  { name = "KEYCHECK", bits = [4, 4], access = "w1c", reset = 0, desc = "Key check value wrong" },
+  { name = "MISFIT", bits = [3, 3], access = "w1c", reset = 0, desc = "Best misfit above SCAN.MAX or above the fixed limit: wrong chip, helper data or temperature, or no light. After LOCKDOWN.CFG, KEYGEN sets KEYCHECK instead" },
+  { name = "KEYCHECK", bits = [4, 4], access = "w1c", reset = 0, desc = "Key check value wrong; after LOCKDOWN.CFG also a reading that does not fit" },
   { name = "HEALTH", bits = [5, 5], access = "w1c", reset = 0, desc = "SP 800-90B health test failed" },
   { name = "NOKEY", bits = [6, 6], access = "w1c", reset = 0, desc = "DERIVE or AUTH without a key" },
   { name = "TAMPER", bits = [7, 7], access = "w1c", reset = 0, desc = "TAMPER_N went low; the key was erased" },
@@ -117,13 +117,13 @@ fields = [
 [[reg]]
 name = "LOCK_MON"
 addr = 0x0F
-desc = "Loop monitor"
+desc = "Loop monitor; reads 0 while a command runs after LOCKDOWN.CFG"
 short = "present tuning code"
 fields = [{ name = "CODE", bits = [15, 0], access = "ro", reset = 0, desc = "Present tuning code" }]
 [[reg]]
 name = "PD_MON"
 addr = 0x10
-desc = "Diodes of the ring"
+desc = "Diodes of the ring; read 0 while a command runs after LOCKDOWN.CFG"
 short = "both photodiodes of the ring"
 fields = [
   { name = "DROP", bits = [11, 0], access = "ro", reset = 0, desc = "Drop port" },
@@ -136,11 +136,11 @@ short = "laser positions, largest misfit"
 fields = [
   { name = "STEP", bits = [7, 0], access = "rwl", reset = 40, desc = "Step in units of 0.1 GHz" },
   { name = "HALF", bits = [12, 8], access = "rwl", reset = 10, desc = "Settings on each side, first cavity" },
-  { name = "MAX", bits = [31, 16], access = "rwl", reset = 1966, desc = "Largest accepted misfit, units of 2^-16 of a grid step squared (1966: 0.03; another chip gives 0.06 or more)" }]
+  { name = "MAX", bits = [31, 16], access = "rwl", reset = 1966, desc = "Largest accepted misfit, units of 2^-16 of a grid step squared (1966: 0.03; another chip gives 0.06 or more). Values above 3277 (0.05) change nothing: that limit is fixed in the chip" }]
 [[reg]]
 name = "SCAN_MON"
 addr = 0x12
-desc = "Result of KEYGEN, set back to 0 by the next command; shows how well the chip fits, not the key"
+desc = "Result of KEYGEN, set back to 0 by the next command; shows how well the chip fits, not the key. After LOCKDOWN.CFG it reads 0 unless KEYGEN made a key"
 short = "best position, misfit found"
 fields = [
   { name = "BEST", bits = [4, 0], access = "ro", reset = 0, desc = "Setting chosen in the first cavity, HALF is the middle" },

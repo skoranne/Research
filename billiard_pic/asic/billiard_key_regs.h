@@ -155,13 +155,13 @@
 #define BK_LOCK_START_TMO_MSK 0xffff0000u
 #define BK_LOCK_START_TMO_RST 0x1000u
 
-/* Loop monitor */
+/* Loop monitor; reads 0 while a command runs after LOCKDOWN.CFG */
 #define BK_LOCK_MON 0x0fu
 #define BK_LOCK_MON_CODE_POS 0u
 #define BK_LOCK_MON_CODE_MSK 0x0000ffffu
 #define BK_LOCK_MON_CODE_RST 0x0u
 
-/* Diodes of the ring */
+/* Diodes of the ring; read 0 while a command runs after LOCKDOWN.CFG */
 #define BK_PD_MON 0x10u
 #define BK_PD_MON_DROP_POS 0u
 #define BK_PD_MON_DROP_MSK 0x00000fffu
@@ -182,7 +182,7 @@
 #define BK_SCAN_MAX_MSK 0xffff0000u
 #define BK_SCAN_MAX_RST 0x7aeu
 
-/* Result of KEYGEN, set back to 0 by the next command; shows how well the chip fits, not the key */
+/* Result of KEYGEN, set back to 0 by the next command; shows how well the chip fits, not the key. After LOCKDOWN.CFG it reads 0 unless KEYGEN made a key */
 #define BK_SCAN_MON 0x12u
 #define BK_SCAN_MON_BEST_POS 0u
 #define BK_SCAN_MON_BEST_MSK 0x0000001fu

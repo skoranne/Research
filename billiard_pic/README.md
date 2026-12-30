@@ -39,7 +39,7 @@ Needs `gdstk`, `numpy`, `matplotlib`, and KLayout for the rules (`KLAYOUT` = pat
 | `gen_quad.py`, `gen_billiard.py` | floor plan and routing with four cavities and with one |
 | `check_layout.py` | netlist from the GDS alone, compared with the intended one |
 | `rules.drc` | assumed rules for KLayout |
-| `rtl/bk_top.v`, `bk_spi.v`, `bk_lock.v`, `bk_regs.v` | control chip: sequencer, SPI, laser lock, registers. Size: `results/billiard/pic_chip.txt`. Converters and heater drivers are not designed |
+| `rtl/bk_top.v`, `bk_spi.v`, `bk_lock.v`, `bk_regs.v` | control chip: sequencer, SPI, laser lock, registers. Size: `results/billiard/pic_chip.txt`. Converters and heater drivers are not designed. The largest accepted misfit is fixed in the chip (`BK_MISFIT_MAX`, 0.05), the register can only lower it. After `LOCKDOWN.CFG`, KEYGEN reports a reading that does not fit as a failed check, shows no misfit and takes the same steps either way: the misfit of chosen helper data tells the offsets (`98_billiard_pic.jl oracle`) |
 | `rtl/bk_burst.v`, `bk_fit.v`, `bk_math.v` | seven settings of the phase heaters and their calibration; phases of rows and columns, grid numbers, misfit; divider, root, CORDIC |
 | `rtl/bk_crypt.v`, `bk_sha256.v` | key, helper data, HMAC, random numbers |
 | `rtl/bk_params.vh`, `rtl/rom/` | tables, written by `98_billiard_pic.jl roms`; do not edit |

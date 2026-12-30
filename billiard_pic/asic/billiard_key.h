@@ -29,7 +29,9 @@ typedef struct {
 
 bk_result bk_open(bk_dev *d);                                                          /* checks ID, clears old flags */
 bk_result bk_enroll(bk_dev *d, uint8_t helper[BK_HELPER_MAX], size_t *n);              /* once per chip; store the helper data anywhere, it is public */
-bk_result bk_keygen(bk_dev *d, const uint8_t *helper, size_t n);                       /* after each power-up: the key is made again inside the chip */
+bk_result bk_keygen(bk_dev *d, const uint8_t *helper, size_t n);                       /* after each power-up: the key is made again inside the chip. Once bk_lockdown has frozen
+                                                                                           the settings, a reading that does not fit gives BK_E_KEYCHECK, not BK_E_MISFIT, and
+                                                                                           SCAN_MON stays 0: the misfit of helper data that gave no key is not told */
 bk_result bk_derive(bk_dev *d, const uint8_t *context, size_t n, uint8_t key[32]);     /* HMAC-SHA-256 of a context, for use outside */
 bk_result bk_auth(bk_dev *d, const uint8_t *challenge, size_t n, uint8_t tag[32]);     /* answer to a challenge */
 bk_result bk_random(bk_dev *d, uint8_t *out, size_t n);

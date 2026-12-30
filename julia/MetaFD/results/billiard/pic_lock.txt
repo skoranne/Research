@@ -4,11 +4,12 @@ Oven: heater sheet of 80 um over the cavity, film held at 130 C: 3.52 mW/K (half
 Ring of 20 um radius, gap 0.40 um: coupling 0.044, lines every 1108 GHz, 16.8 GHz wide, drop 0.88, through 0.004. Tap 0.89 % of the reference light. Lock point 7.9 GHz beside the line, slope -0.126 /GHz, 27.6 uA per diode, noise 0.2 MHz in 100 kHz, 40 MHz if one diode reads 1 % too much
 Loop with 12-bit converters and 16-bit tuning over 600 GHz (integer model of rtl/bk_lock.v): locks from -7 to +300 GHz beside the line; with a drift of 1 MHz per step the error stays below 4 MHz
 Error of a rereading (relative power), eight chips with 5 nm in shape and 1 nm of roughness: laser 3 GHz off 3.6e-05, unevenness of the oven between -40 and 125 C outside 3.5e-05, noise of 100 readings per feed 8.7e-07; together 7.2e-05. Index change by reciprocity against the detuned runs: difference 0.07
-Key bits per cavity, 5 nm in shape: upper limit; min-entropy left by a plain grid whose key fails once in a million; numbers stored; cavities for a key of 128 and of 256 bits with 64 bits of reserve for the hash
-  0.5 nm rms: 144 | 52 | 14 | 4, 7
-  1.0 nm rms: 206 | 61 | 42 | 4, 6
-  2.0 nm rms: 286 | 93 | 76 | 3, 4
-  3.0 nm rms: 337 | 127 | 101 | 2, 3
+Model of the shape (13 runs with 1 nm, times 5) against 16 simulated chips with 5 nm: the model has 2.23 times their power; 42 % of their change lies outside its 13 directions; in the directions of the grid where the shape counts they spread 0.78 times as far as the model says (rms)
+Key bits per cavity, 5 nm in shape: upper limit; min-entropy left by a plain grid whose key fails once in a million, by the model and with the spread of the simulated chips where it is smaller; numbers stored; cavities for a key of 128 and of 256 bits with 64 bits of reserve for the hash
+  0.5 nm rms: 144 | 52, 44 | 14 | 5, 8
+  1.0 nm rms: 206 | 61, 53 | 42 | 4, 7
+  2.0 nm rms: 286 | 93, 85 | 76 | 3, 4
+  3.0 nm rms: 337 | 127, 119 | 101 | 2, 3
 Eight simulated chips read with their helper data (grid for 1 nm): wrong numbers of 42 per chip | mean misfit, smallest, largest (1/12 = 0.083 for no relation)
   f0       0 0 0 0 0 0 0 0 | 0.000, 0.000, 0.000
   f3       0 0 0 0 0 0 0 0 | 0.007, 0.004, 0.015
