@@ -1,0 +1,20 @@
+# LEGO table for Shor: BB [[144,12,12]] blocks on 18 identical 16-lane modules each (index-4 tiling of Z12 x Z6), fixed wiring
+# Logical qubits Q and Toffolis from results/pramatra/shor_pg_flow_asic.txt (script 127). Assumptions: 2x blocks for routing + magic-state factories,
+# code cycles = 10 x Toffolis, success budget 10 % -> needed p_L per block per cycle = 0.1 / (blocks x cycles). Simulated p_L: best measured point of lego_maps
+# best measured BB144 points (upper 95 % bound used, a zero-failure point is only bounded by ~3/N):
+  today: eps=0.065             mode=direct    dB=1.02  p=1.0000 [0.9962, 1.0000] (N=1000)
+  eps=0.01 V=0.999 F=0.9972    mode=heralded  dB=2.02  p=0.9950 [0.9883, 0.9979] (N=1000)
+  eps=0.01 V=0.9999 F=0.9972   mode=heralded  dB=1.02  p=0.0110 [0.0062, 0.0196] (N=1000)
+  eps=0.01 V=0.9999 F=0.9999   mode=heralded  dB=1.02  p=0.0000 [0.0000, 0.0038] (N=1000)
+
+target        Q  blocks  modules    lanes    fibres   need p_L | today: eps=0.065 | eps=0.01 V=0.999 F=0.9972 | eps=0.01 V=0.9999 F=0.9972 | eps=0.01 V=0.9999 F=0.9999
+RSA-16       51      10      180     2880      4320    8.1e-07 | x1e+06 | x1e+06 | x2e+04 | x5e+03
+RSA-64      196      34      612     9792     14688    3.7e-09 | x3e+08 | x3e+08 | x5e+06 | x1e+06
+RSA-128     389      66     1188    19008     28512    2.4e-10 | x4e+09 | x4e+09 | x8e+07 | x2e+07
+RSA-256     775     130     2340    37440     56160    1.5e-11 | x7e+10 | x7e+10 | x1e+09 | x3e+08
+RSA-512    1548     258     4644    74304    111456    9.5e-13 | x1e+12 | x1e+12 | x2e+10 | x4e+09
+RSA-1024   3095     516     9288   148608    222912    5.9e-14 | x2e+13 | x2e+13 | x3e+11 | x6e+10
+RSA-2048   6192    1032    18576   297216    445824    3.7e-15 | x3e+14 | x3e+14 | x5e+12 | x1e+12
+# xF = measured upper bound exceeds the need by factor F. No row is demonstrated: the required 1e-7..1e-15 per block-cycle lies far below what
+# 1e3-1e4 Monte Carlo blocks can resolve, and every measured point with F_seam = 0.9972 (today's chip-to-chip target) fails at the 1e-2..1e-1 level.
+# Module growth: 18 modules per BB144 block; PG growth 7 -> 31 -> 91 modules per lifted block (lego_tiling.txt); ports per module = distinct translations.

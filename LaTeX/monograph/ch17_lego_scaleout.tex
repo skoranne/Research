@@ -1,0 +1,92 @@
+% Chapter 17: LEGO scale-out with identical modules and fixed translation wiring (scripts/129_lego_scaleout.jl, src/qpulego.jl)
+\chapter[LEGO Scale-Out]{LEGO Scale-Out: Identical 16-Lane Modules, Fixed Translation Wiring, and What Still Fails}
+\label{ch:lego}
+
+\section{Idea and prior work}
+Chapter~\ref{ch:limits} showed that direct fibre seams break algebraic QLDPC codes when the code is cut into chips by breadth-first search, because 58--70\,\% of the bonds then cross chips.
+Bivariate bicycle (BB) codes~\cite{bravyi} and generalized bicycle / lifted-product codes~\cite{panteleev2021} are Cayley-graph codes: every node is labelled (type, $g$) with $g$ in an abelian group $G=\mathbb{Z}_l\times\mathbb{Z}_m$, and translation by any $h\in G$ is an automorphism of the Tanner graph.
+IBM's modular bicycle architecture~\cite{yoder2025} uses the same structure with long-range microwave couplers.
+Karmarkar's projective-geometry machine~\cite{karmarkar1991,dhillon1991,sapre2011} wires processors and memories along the lines of PG$(2,q)$, using the Singer cycle $\mathbb{Z}_{q^2+q+1}$ and its perfect difference set~\cite{singer1938}, so that the interconnect is a fixed and conflict-free pattern.
+Photonic fusion-based architectures~\cite{psiq2024} need inter-module links in any case.
+This chapter combines these ideas for PRAMATRA and tests the result in simulation.
+
+\section{Translation tilings give identical modules}
+Let $K<G$ have index $r$.
+A \emph{prototile} $T$ holds, for each of the 4 node types (left data, right data, $X$ check, $Z$ check), one representative of each coset of $K$, which gives $4r$ lanes ($r=4$: 16 lanes, one PRAMATRA $4\times4$ chip).
+The modules are the translates $T+k$, $k\in K$.
+Since translations are automorphisms, every module has the same internal bonds and the same external bonds up to translation, and each external bond joins module $k$ to module $k+\delta$ for $\delta$ in a fixed set $\Delta\subset K$.
+The inter-module fabric is therefore a static patch panel with $|\Delta|$ fibre bundles per module.
+A slow OCS is needed only to remap around modules that fail yield, never for per-photon switching.
+\code{QPULEGO.lego\_tiling} searches all subgroups of index 4 and all choices of representatives by coordinate descent.
+\code{modules\_identical} checks the claim directly: it compares the bond sets of all modules after translating each back by its own $k$.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrccc}\toprule
+code & $n$ & $k$ & modules & cut (LEGO / BFS / mincut) & ports & identical\\\midrule
+BB $[[72,12,6]]$ & 72 & 12 & 9 & 50.0 / 63.0 / 57.9\,\% & 8 & yes\\
+BB $[[144,12,12]]$ & 144 & 12 & 18 & 50.0 / 64.1 / 60.9\,\% & 10 & yes\\
+PG(2,2) lift, $\mathbb{Z}_{28}$, $d\le 8$ & 56 & 6 & 7 & 45.8 / 61.3 / 51.8\,\% & 6 & yes\\
+PG(2,5) lift, $\mathbb{Z}_{124}$, $d\le 16$ & 248 & 10 & 31 & 50.0 / 63.4 / 60.6\,\% & 12 & yes\\
+PG(2,9) lift, $\mathbb{Z}_{364}$ & 728 & 6 & 91 & 58.3 / 64.1 / 62.2\,\% & 24 & yes\\\bottomrule
+\end{tabular}
+\caption{Index-4 translation tilings (\code{results/pramatra/lego\_tiling.txt}). ``cut'' is the share of Tanner bonds between modules. BFS and mincut are the earlier, non-identical 16-lane partitions. Distances of the lifted codes are random-information-set \emph{upper} bounds. The value $d\le72$ found for $\mathbb{Z}_{364}$ comes from only 100 tries and should not be trusted. With $|G|=4(q^2+q+1)$ the module count follows the PG growth path $7\to31\to91$.}
+\label{tab:lego-tiling}
+\end{table}
+
+The LEGO tiling cuts fewer bonds than either earlier partition, and its modules are identical.
+It does \emph{not} make the seams rare: about half of all bonds still cross modules.
+The gain is in manufacturability and wiring (one mask, a fixed patch panel, 6--24 ports per module), not in seam count.
+
+\section{OCS / patch-panel seam model}
+\code{ocs\_link} gives the loss of one seam crossing: two facets at 0.51\,dB (the FDTD trident facet of Chapter~\ref{ch:limits}), MZI stages at 0.025\,dB (real) or 0.045--0.055\,dB (pessimistic), connector loss, and fibre at 0.2\,dB/km.
+A patch panel has 0 stages, and a switch-and-select OCS of radix $P$ has $2\lceil\log_2P\rceil$ stages.
+Heralded chip-to-chip Bell pairs succeed with $p_\text{BSM}(1-\ell)^2$ per attempt, and each attempt costs one fibre round trip of storage at $10^{-5}$ loss per ns.
+The sign error of the pair is $1-F$, with $F=0.9972$ (this repo's chip-to-chip target) or a hypothetical $0.9999$.
+These values enter \code{logical\_failure\_noisy} as \code{seam\_loss}, \code{seam\_sign} and \code{seam\_storage}, in either \code{:direct} or \code{:heralded} mode.
+The on-chip sign error per merge is $(1-V)/2$.
+
+\section{Threshold maps}
+Table~\ref{tab:lego-map} lists the 1.02\,dB heralded points at 1\,\% on-chip loss (BP+OSD-2, $T=d$ rounds, one CSS sector, Wilson 95\,\% intervals).
+The full maps, which also cover direct seams, 2--4\,dB seams and 6.5\,\% loss, are in \code{results/pramatra/lego\_maps.txt}.
+They used 4000 blocks per point (1000 for $[[144,12,12]]$) and ran on spark-bc08.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lrr|cccc}\toprule
+code & lanes/$k$ & $F$ & $V=0.995$ & $0.999$ & $0.9995$ & $0.9999$\\\midrule
+BB72 LEGO & 12 & 0.9972 & 1.00 & 0.84 & 0.40 & 0.070\,[0.063,0.079]\\
+BB72 LEGO & 12 & 0.9999 & 1.00 & 0.73 & 0.24 & 0.019\,[0.015,0.024]\\
+BB144 LEGO & 24 & 0.9972 & 1.00 & 1.00 & 0.48 & 0.011\,[0.006,0.020]\\
+BB144 LEGO & 24 & 0.9999 & 1.00 & 0.96 & 0.15 & 0\,[0,0.0038]\\
+Fano28 LEGO & 28 & 0.9999 & 0.99 & 0.71 & 0.19 & 0.0073\,[0.005,0.010]\\
+surface $d=5$ & 49 & 0.9999 & 0.49 & 0.15 & 0.060 & 0.012\,[0.009,0.016]\\
+surface $d=7$ & 97 & 0.9999 & 0.51 & 0.18 & 0.044 & 0.0022\,[0.0012,0.0043]\\\bottomrule
+\end{tabular}
+\caption{Block failure (all $k$ logicals) with a heralded seam of 1.02\,dB and 1\,\% photon loss on chip.}
+\label{tab:lego-map}
+\end{table}
+
+Findings:
+\begin{enumerate}[nosep]
+\item Per logical qubit, BB144 on 18 identical modules beats the surface code only at $V=0.9999$: at most $3.2\times10^{-4}$ per logical with 24 lanes per logical, against $2.2\times10^{-3}$ with 97 lanes for $d=7$.
+\item At $V\le0.9995$ the larger code of each family fails more often than the smaller one (BB144 $>$ BB72, surface $d=7$ $>$ $d=5$ at $V\le0.999$), so every code is above threshold. $V=0.995$, the visibility demonstrated today, is far outside the working region.
+\item At $V=0.9999$ the seam fidelity $F=0.9972$ costs BB144 about a factor of 3 or more. The seam sign error is now the dominant seam effect, because heralding converts loss into waiting.
+\item At today's on-chip loss of 6.5\,\% per photon, every code fails in every seam mode, even with $V=F=0.9999$.
+\end{enumerate}
+
+\section{Shor viability: the LEGO table}
+\code{lego\_shor.txt} takes logical-qubit and Toffoli counts from Chapter~\ref{ch:flow_reprog_asic} (script 127) and assumes BB144 blocks on 18 identical modules, twice the data blocks for routing and factories, $10\times$ Toffolis code cycles, and a 10\,\% total failure budget.
+RSA-2048 then needs 1,032 blocks: 18,576 identical modules, 297k lanes and about 446k module-to-module fibres on a fixed patch panel.
+The required $p_L\approx4\times10^{-15}$ per block-cycle is about $10^{12}$ times below the best measured upper bound (and about $5\times10^{3}$ times below it already for RSA-16).
+\textbf{No RSA size is demonstrated.}
+A Monte Carlo of $10^3$ blocks cannot resolve such rates, and the operating point would need $V\ge0.9999$, $F\ge0.9999$ and on-chip loss $\le1\,\%$ at the same time, all well beyond today's simulated hardware.
+The LEGO structure removes the switching problem of Chapter~\ref{ch:limits}: the wiring is fixed, a few ports per module suffice, and yield remapping is slow.
+It does not remove the physical-error problem.
+
+\section{Reproduction}
+\begin{lstlisting}
+cd julia/MetaFD
+julia -t auto --project=. scripts/129_lego_scaleout.jl tiling
+julia -t auto --project=. scripts/129_lego_scaleout.jl maps 4000   # heavy: run on spark
+julia --project=. scripts/129_lego_scaleout.jl shor
+julia -t auto --project=. test/runtests.jl qpulego
+\end{lstlisting}
