@@ -17,13 +17,27 @@ for f in sort(readdir(@__DIR__))
 end
 
 function copy_tree(dst)
-    for d in ("src", "test", "scripts")
-        cp(joinpath(MF, d), joinpath(dst, d); force = true)
+    for d in ("src", "test", "scripts", "designs")
+        isdir(joinpath(MF, d)) && cp(joinpath(MF, d), joinpath(dst, d); force = true)
     end
-    mkpath(joinpath(dst, "gui", "server")); cp(joinpath(MF, "gui", "server", "qc_qasm.jl"), joinpath(dst, "gui", "server", "qc_qasm.jl"); force = true)   # QASM reader, used by t_oneway.jl
-    o = joinpath("results", "billiard", "copies"); mkpath(joinpath(dst, o)); for f in readdir(joinpath(MF, o)); startswith(f, r"lock_|shape_|s5_12") && cp(joinpath(MF, o, f), joinpath(dst, o, f); force = true); end       # simulated chips, used by t_billiard_lock.jl and t_billiard_asic.jl
-    root = normpath(joinpath(dst, "..", "..")); for d in ("asic", "rtl", "sim", "tool", "bk_sim.jl"); mkpath(joinpath(root, "billiard_pic")); cp(joinpath(MF, "..", "..", "billiard_pic", d), joinpath(root, "billiard_pic", d); force = true); end
-    mkpath(joinpath(root, "LaTeX")); for f in ("billiard_key_regs.tex", "billiards_tab_regs.tex"); cp(joinpath(MF, "..", "..", "LaTeX", f), joinpath(root, "LaTeX", f); force = true); end
+    qasm = joinpath(MF, "gui", "server", "qc_qasm.jl")
+    isfile(qasm) && (mkpath(joinpath(dst, "gui", "server")); cp(qasm, joinpath(dst, "gui", "server", "qc_qasm.jl"); force = true))   # QASM reader, used by t_oneway.jl
+    o = joinpath("results", "billiard", "copies")
+    if isdir(joinpath(MF, o))
+        mkpath(joinpath(dst, o))
+        for f in readdir(joinpath(MF, o))
+            startswith(f, r"lock_|shape_|s5_12") && cp(joinpath(MF, o, f), joinpath(dst, o, f); force = true)
+        end
+    end
+    root = normpath(joinpath(dst, "..", ".."))
+    for d in ("asic", "rtl", "sim", "tool", "bk_sim.jl")
+        s = joinpath(MF, "..", "..", "billiard_pic", d)
+        ispath(s) && (mkpath(joinpath(root, "billiard_pic")); cp(s, joinpath(root, "billiard_pic", d); force = true))
+    end
+    for f in ("billiard_key_regs.tex", "billiards_tab_regs.tex")
+        s = joinpath(MF, "..", "..", "LaTeX", f)
+        isfile(s) && (mkpath(joinpath(root, "LaTeX")); cp(s, joinpath(root, "LaTeX", f); force = true))
+    end
     for f in ("Project.toml", "Manifest.toml")
         isfile(joinpath(MF, f)) && cp(joinpath(MF, f), joinpath(dst, f))
     end
