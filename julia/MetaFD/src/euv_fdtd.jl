@@ -21,22 +21,30 @@
 #    symbol is eps_inf + i sigma cos(ws dt/2)/Omega; we set sigma = eps'' Omega / cos(ws dt/2), which
 #    reproduces eps(w0) EXACTLY at the discrete level.  Real coefficients => unconditionally stable for
 #    sigma >= 0 under the CFL limit computed with min eps_inf (< 1).  (Not KK-consistent away from w0.)
-#  * Subpixel smoothing: per-component laminate (anisotropic) average over the h^3 cell around each E
-#    component: arithmetic mean over the two transverse directions, harmonic mean along the component.
-#    For a planar interface this is exactly Kottke's tensor (eps_par = <eps>, eps_perp = <1/eps>^-1);
-#    for axis-aligned rectangles it handles any number of materials per cell.
+#  * Interfaces: per-component laminate (anisotropic) average around each E component, arithmetic mean over the two
+#    transverse directions, harmonic mean along the component, with a cubic weight that keeps the scattering at
+#    interfaces accurate to 4th order at first order in the contrast (`smoothed_eps`; a plain cell average is 2nd
+#    order).  Exact for axis-aligned rectangles at any position.
 #  * Source: total-field/scattered-field plane at the top (exact discrete TFSF: the incident field is the
 #    discrete plane wave of the scheme, and the compact correction is applied to the right-hand side of
 #    the tridiagonal system, v = B(s_in U) - A(s_out D U), so leakage is round-off).
 #  * Multilayer: NOT gridded.  The FDTD domain ends inside the top Si layer of the ML (homogeneous Si).
 #    A second TFSF plane at z_ref inside that Si injects the upward wave U = Gamma(k_par) * (downward wave),
-#    where the downward wave is measured on the scattered-field plane just below z_ref (2D FFT per step,
-#    split into s/p with the discrete wave vector) and Gamma_s,p(k_par) is the exact TMM reflection of
+#    where the downward wave is measured on the scattered-field plane just below z_ref (windowed DFT over the
+#    last `win_periods` periods, 2D FFT once per period, split into s/p with the discrete wave vector) and
+#    Gamma_s,p(k_par) is the exact TMM reflection of
 #    (rest of Si + 40 x [Mo/Si] + substrate) referenced at z_ref, for EVERY Floquet order including
-#    evanescent ones.  Below z_ref the field is scattered (downward only) and is absorbed by a CPML.  With
-#    complex fields and e^{-i ws t} the phasor of the downward wave at step n is the instantaneous value, so
-#    the boundary is a memoryless per-order complex gain; at steady state it is exactly the impedance
-#    boundary of the ML.  The solve is still a time-domain FDTD solve: the absorber, cap and top of the Si
+#    evanescent ones.  Below z_ref the field is scattered (downward only) and is absorbed by a CPML.  At the
+#    steady state this is exactly the impedance boundary of the ML.  On the way there it is a feedback loop with
+#    memory: Γ is right at the source frequency only, while the window also passes waves a few percent away from
+#    it, and for near-grazing orders (k_par ≈ k0) the loop gain at those frequencies can exceed 1.  Fed back
+#    undamped (relax = 1) the loop diverges for most lateral periods, on CPU and GPU, in Float32 and Float64.
+#    The injection is therefore under-relaxed, Q <- (1 - β) Q + β Q_new with β = `relax` = 0.1: the fixed point
+#    is the same and the gain away from the source frequency is reduced.  This is an empirical fix (see
+#    results/euv_fdtd/stability.txt), so every period checks max|Q| and throws when it grows (`check_growth`).
+#    `steady!` (the default of `solve_euv`) avoids the loop: it holds the injection fixed while stepping and solves for
+#    the steady state of field and injection together by GMRES.
+#    The solve is still a time-domain FDTD solve: the absorber, cap and top of the Si
 #    are time-stepped; only the laterally homogeneous ML is replaced by its exact Floquet-order response.
 #  * Output: reflected orders from a 2D FFT of tangential E on a scattered-field plane above the TFSF
 #    plane, de-embedded to z = habs with the discrete vacuum kz.  r_s = E.e_s, r_p = (E_t.k^) k0/kz with
@@ -47,7 +55,7 @@ using KernelAbstractions, LinearAlgebra, FFTW, Printf
 using MetaFD: STAGGERED, stability_rho, TriFactor, cpml_profile
 const KA = KernelAbstractions
 
-export read_json, spec_problem, spec_sines, read_fmmax_ref, rsp_from_Et, inc_s, Rect, Layer, EUVProblem, Incidence, EUVSim, run!, tmm_gamma, stack_reflection, euv_problem,
+export read_json, spec_problem, spec_sines, read_fmmax_ref, rsp_from_Et, inc_s, Rect, Layer, EUVProblem, Incidence, EUVSim, run!, steady!, tmm_gamma, stack_reflection, euv_problem,
        solve_euv, orders_table, kpar
 
 # ======================================================================= geometry & materials
@@ -94,6 +102,8 @@ function layer_eps(l::Layer, x, y, Lx, Ly)
     end
     e
 end
+"All permittivities of the gridded region."
+eps_values(p::EUVProblem) = vcat(p.eps_above, p.ml[1][1], [l.bg for l in p.layers], [e for l in p.layers for (_, e) in l.shapes])
 "eps at a point (used for checks and for the unsmoothed staircase option)."
 function eps_point(p::EUVProblem, x, y, z)
     for l in p.layers
@@ -148,28 +158,34 @@ function dmwc(s, θ)
     N = 2s.a * sin(θ / 2) + (2s.b / 3) * sin(3θ / 2); Dn = 1 + 2s.α * cos(θ)
     ((s.a * cos(θ / 2) + s.b * cos(3θ / 2)) * Dn + N * 2s.α * sin(θ)) / Dn^2
 end
-"Solve mw(θ) = target (complex) for the physical branch (Im θ >= 0). Returns (θ, ok)."
-function solve_theta(s, target::Complex; guesses = nothing)
-    gs = guesses === nothing ? (target, complex(π, imag(target)), complex(real(target), abs(imag(target))),
-                                complex(π, 1.0), complex(π, 3.0)) : guesses
-    best = (0.0im, Inf)
-    for g in gs
-        θ = complex(g)
-        for _ in 1:100
-            f = mwc(s, θ) - target
-            θn = θ - f / dmwc(s, θ)
-            if !isfinite(θn); break; end
-            # stay on the decaying half plane
-            θ = θn
-            abs(f) < 1e-15 * max(1, abs(target)) && break
-        end
-        r = abs(mwc(s, θ) - target)
-        if isfinite(r) && imag(θ) > -1e-12 && r < best[2]
-            best = (θ, r)
-        end
-        best[2] < 1e-13 * max(1, abs(target)) && break
+"""
+    solve_theta(s, target) -> (θ, ok)
+Root of mwc(s, θ) = target on the decaying branch (Im θ >= 0), nearest to `target`.  With u = sin(θ/2) the relation is
+the polynomial 2(a + b) u - (8b/3) u³ = target (1 + 2α - 4α u²): linear (yee2), quadratic (compact4) or cubic, so all roots
+are known and none is missed.  Beyond the largest wave number of the stencil the root leaves the imaginary axis as a pair
+±Re θ; the member with Re θ >= 0 is returned.
+"""
+function solve_theta(s, target::Complex)
+    t = ComplexF64(target)
+    c3 = -8s.b / 3; c2 = 4s.α * t; c1 = complex(2s.a + 2s.b); c0 = -t * (1 + 2s.α)
+    us = if c3 != 0
+        eigvals(ComplexF64[0 0 -c0/c3; 1 0 -c1/c3; 0 1 -c2/c3])
+    elseif c2 != 0
+        d = sqrt(c1^2 - 4c2 * c0); q = -(c1 + (real(conj(c1) * d) >= 0 ? d : -d)) / 2      # no cancellation
+        [c0 / q, q / c2]
+    else
+        [-c0 / c1]
     end
-    best[1], best[2] < 1e-10 * max(1, abs(target))
+    best = 0.0im; dist = Inf; tol = 1e-10 * max(1, abs(t))
+    for u in us, θ in (2asin(complex(u)), 2π - 2asin(complex(u)), -2π - 2asin(complex(u)))
+        for _ in 1:2                                                # polish (round-off of the roots)
+            θn = θ - (mwc(s, θ) - t) / dmwc(s, θ); isfinite(θn) && (θ = θn)
+        end
+        (isfinite(θ) && imag(θ) > -1e-12 && abs(mwc(s, θ) - t) < tol) || continue
+        d = abs(θ - t) + (real(θ) < 0 && real(t) >= 0 ? 1e-9 : 0.0)      # tie between ±Re θ
+        d < dist && (best = θ; dist = d)
+    end
+    best, isfinite(dist)
 end
 
 # ======================================================================= device kernels
@@ -320,6 +336,12 @@ end
 @kernel function addrows!(out, @Const(P), @Const(rows), s)
     i, j, r = @index(Global, NTuple)
     @inbounds out[i, j, rows[r]] += s * P[i, j, r]
+end
+@kernel function gather!(U, @Const(A), @Const(idx))
+    i = @index(Global); @inbounds U[i] = A[idx[i]]
+end
+@kernel function addat!(A, @Const(U), @Const(coef), @Const(idx), tf)
+    i = @index(Global); @inbounds A[idx[i]] += coef[i] * U[i] * tf
 end
 @kernel function takeplane!(S, @Const(Ex), @Const(Ey), @Const(dr), k)
     i, j = @index(Global, NTuple)
@@ -702,77 +724,69 @@ function ZOp(backend, T, n, s, h, fwd)
         todev(backend, T, F.cprime), todev(backend, T, F.invden))
 end
 
-# ---------------------------------------------------------------- subpixel smoothing (host, Float64)
+# ---------------------------------------------------------------- material averaging (host, Float64)
+"∫_0^u of the cardinal function of 4-point cubic interpolation (1 at 0, 0 at the other integers, support [-2, 2])"
+function cardinal_int(u)
+    a = abs(u)
+    v = a >= 2 ? 0.5 : a <= 1 ? a - a^2 / 4 - a^3 / 3 + a^4 / 8 : 1 / 6 + a - 11a^2 / 12 + a^3 / 3 - a^4 / 24
+    copysign(v, u)
+end
+"The same for the box of width 1."
+box_int(u) = clamp(u, -0.5, 0.5)
+"Weights at the nodes `x` (spacing h) of the intervals between the breakpoints `b` (b[end] = b[1] + L, periodic with L)."
+function periodic_weights(x, b, L, h, I)
+    W = zeros(length(x), length(b) - 1); s = -ceil(Int, 2h / L)-1:ceil(Int, 2h / L)+1
+    for a in 1:length(b)-1, i in eachindex(x), q in s
+        W[i, a] += I((b[a+1] + q * L - x[i]) / h) - I((b[a] + q * L - x[i]) / h)
+    end
+    W
+end
+
 """
-Per-component smoothed permittivity on the grid. Component c ∈ 1:3 sits at lateral offsets
-(δx, δy) = (c==1 ? 1/2 : 0, c==2 ? 1/2 : 0) and z offset (c==3 ? 1/2 : 0).  Laminate rule:
-ε_aa = 1 / < 1 / <ε>_⊥ >_a.  `S` sub-samples per lateral axis; z-layer fractions are exact.
+Permittivity of each E component on the grid.  Component c ∈ 1:3 sits at lateral offsets (δx, δy) = (c==1 ? 1/2 : 0, c==2 ? 1/2 : 0)
+and z offset (c==3 ? 1/2 : 0).  Laminate rule: arithmetic mean over the two transverse directions, then harmonic mean along the
+component: ε_aa = 1 / < 1 / <ε>_⊥ >_a.  The integrals over the rectangles and layers are exact.
+
+`average`: weight function of the means in each direction.
+ `:box`    mean over one cell.  A wave scattered at an interface with wave number change K gets the factor sin(Kh/2)/(Kh/2), and an
+           edge that is not on a cell boundary adds an error of the same order: second order in h, whatever the stencil.
+ `:cubic`  weight = cardinal function of 4-point cubic interpolation.  Then Σ_n ε_n f(x_n) h = ∫ ε f dx up to O(h⁴) for smooth f and
+           any edge position, so to first order in the contrast (small for EUV materials) scattering at interfaces is as accurate as
+           the 4th-order stencil.  Second-order errors remain at second order in the contrast.  The weight is negative between 1 and 2 cells
+           from the node: ε overshoots by up to 4.2 % of the contrast next to an interface, including a slightly negative ε'',
+           which `EUVSim` takes out of the time stepping.
+`smooth = false`: value at the node (staircase).
 """
-function smoothed_eps(p::EUVProblem, nx, ny, h, z::Vector{Float64}, yinv::Bool; S = 16, smooth = true)
-    nz = length(z)
-    out = ntuple(_ -> zeros(ComplexF64, nx, ny, nz), 3)
-    zt = ztop(p); zbt = zbot(p)
-    # slabs: (z0, z1, kind) kind = 0 above, -1 below, l>0 layer index
+function smoothed_eps(p::EUVProblem, nx, ny, h, z::Vector{Float64}, yinv::Bool; average = :cubic, smooth = true)
+    average in (:cubic, :box) || error("average must be :cubic or :box (got $average)")
+    nz = length(z); out = ntuple(_ -> zeros(ComplexF64, nx, ny, nz), 3); nl = length(p.layers)
+    zt = ztop(p); zbt = zbot(p); buf = p.ml[1][1]
+    node(c, d) = c == d ? 0.5 : 0.0
+    xs(c) = [(i - 1 + node(c, 1)) * h for i in 1:nx]; ys(c) = yinv ? [0.0] : [(j - 1 + node(c, 2)) * h for j in 1:ny]
+    if !smooth
+        for c in 1:3, k in 1:nz, (j, y) in enumerate(ys(c)), (i, x) in enumerate(xs(c)); out[c][i, yinv ? (:) : j, k] .= eps_point(p, x, y, z[k] + node(c, 3) * h); end
+        return out
+    end
+    I = average == :cubic ? cardinal_int : box_int
+    # the absorber as a tensor grid of the rectangle edges
+    breaks(L, v) = (q = sort(unique(round.(mod.(v, L); digits = 9))); isempty(q) && push!(q, 0.0); vcat(q, q[1] + L))
+    bx = breaks(p.Lx, [e for l in p.layers for (r, _) in l.shapes for e in (r.x0, r.x1)])
+    by = yinv ? [0.0, 1.0] : breaks(p.Ly, [e for l in p.layers for (r, _) in l.shapes for e in (r.y0, r.y1) if isfinite(e)])
+    mid(b) = (b[1:end-1] .+ b[2:end]) ./ 2
+    ε = [layer_eps(l, x, yinv ? 0.0 : y, p.Lx, p.Ly) for x in mid(bx), y in mid(by), l in p.layers]
+    wz(zc, z0, z1) = I((z1 - zc) / h) - I((z0 - zc) / h)
     for c in 1:3
-        δx = c == 1 ? 0.5 : 0.0; δy = (c == 2 && !yinv) ? 0.5 : 0.0; δz = c == 3 ? 0.5 : 0.0
-        xs(i) = (i - 1 + δx) * h; ys(j) = yinv ? 0.0 : (j - 1 + δy) * h
-        sub = smooth ? [(-0.5 + (s - 0.5) / S) * h for s in 1:S] : [0.0]
-        Ssub = length(sub)
-        # lateral tables per layer: Lx[i,j,s] (mean over y-subsamples at x-sub s), Ly[i,j,s], Lm[i,j]
-        tabs = Dict{Int, Tuple{Array{ComplexF64, 3}, Array{ComplexF64, 3}, Matrix{ComplexF64}}}()
-        for (li, l) in enumerate(p.layers)
-            Lx = zeros(ComplexF64, nx, ny, Ssub); Ly = zeros(ComplexF64, nx, ny, Ssub); Lm = zeros(ComplexF64, nx, ny)
-            if isempty(l.shapes)
-                Lx .= l.bg; Ly .= l.bg; Lm .= l.bg
-            else
-                ysub = yinv ? [0.0] : sub
-                for j in 1:ny, i in 1:nx
-                    vals = [layer_eps(l, xs(i) + dx, ys(j) + dy, p.Lx, p.Ly) for dx in sub, dy in ysub]
-                    for s in 1:Ssub
-                        Lx[i, j, s] = sum(@view vals[s, :]) / size(vals, 2)
-                        Ly[i, j, s] = yinv ? sum(vals) / length(vals) : sum(@view vals[:, s]) / size(vals, 1)
-                    end
-                    Lm[i, j] = sum(vals) / length(vals)
-                end
-            end
-            tabs[li] = (Lx, Ly, Lm)
-        end
+        Wx = periodic_weights(xs(c), bx, p.Lx, h, I); Wy = yinv ? ones(ny, 1) : periodic_weights(ys(c), by, p.Ly, h, I)
         for k in 1:nz
-            zc = z[k] + δz * h
-            z0 = zc - (smooth ? h / 2 : 0.0); z1 = zc + (smooth ? h / 2 : 0.0)
-            # weights
-            ws = Tuple{Float64, Int}[]
-            if smooth
-                wa = max(0.0, z1 - max(z0, zt)) / h; wa > 0 && push!(ws, (wa, 0))
-                wb = max(0.0, min(z1, zbt) - z0) / h; wb > 0 && push!(ws, (wb, -1))
-                for (li, l) in enumerate(p.layers)
-                    w = max(0.0, min(z1, l.z1) - max(z0, l.z0)) / h
-                    w > 1e-14 && push!(ws, (w, li))
-                end
+            zc = z[k] + node(c, 3) * h; wa = wz(zc, zt, Inf); wb = wz(zc, -Inf, zbt); w = [wz(zc, l.z0, l.z1) for l in p.layers]
+            if c == 3
+                M = fill(wa / p.eps_above + wb / buf, nx, ny)
+                for l in 1:nl; w[l] == 0 || (M .+= w[l] ./ (Wx * ε[:, :, l] * transpose(Wy))); end
+                out[3][:, :, k] .= 1 ./ M
             else
-                kind = zc >= zt ? 0 : (zc < zbt ? -1 : findfirst(l -> l.z0 <= zc < l.z1, p.layers))
-                push!(ws, (1.0, kind))
-            end
-            unif(kind) = kind == 0 ? p.eps_above : p.ml[1][1]
-            for j in 1:ny, i in 1:nx
-                if c == 3
-                    acc = 0.0im
-                    for (w, kind) in ws
-                        e = kind <= 0 ? unif(kind) : tabs[kind][3][i, j]
-                        acc += w / e
-                    end
-                    out[c][i, j, k] = 1 / acc
-                else
-                    acc = 0.0im
-                    for s in 1:Ssub
-                        m = 0.0im
-                        for (w, kind) in ws
-                            m += w * (kind <= 0 ? unif(kind) : tabs[kind][c][i, j, s])
-                        end
-                        acc += 1 / m
-                    end
-                    out[c][i, j, k] = Ssub / acc
-                end
+                m = fill(wa * p.eps_above + wb * buf, length(bx) - 1, length(by) - 1)
+                for l in 1:nl; w[l] == 0 || (m .+= w[l] .* ε[:, :, l]); end
+                out[c][:, :, k] .= c == 1 ? 1 ./ (Wx * (1 ./ (m * transpose(Wy)))) : yinv ? (Wx * m) * transpose(Wy) : 1 ./ ((1 ./ (Wx * m)) * transpose(Wy))
             end
         end
     end
@@ -818,15 +832,23 @@ end
 
 # ---------------------------------------------------------------- constructor
 """
-    EUVSim(backend, T, prob, incs; h, scheme=:compact4, npml=16, cfl=0.95, smooth=true, S=16, zshift=0.0,
-           gap_top=nothing)
+    EUVSim(backend, T, prob, incs; h, scheme=:compact4, npml=24, pml_R, cfl=0.95, smooth=true, average, zshift=0.0,
+           relax=0.1, relax_after=20)
 `incs`: incidences.  For a 2D mask (prob.Ly === nothing) they form the batch (ny = length(incs)); for a 3D
 mask exactly one incidence.  Lateral grid nx = round(Lx/h) (h is adjusted so that nx h = Lx exactly).
+`average`: material averaging at interfaces, `:cubic` or `:box` (`smoothed_eps`); the default is `:box` for the 2nd-order scheme.
+`npml`, `pml_R`: cells of the absorbing layers and their theoretical amplitude reflection at normal incidence.  At angle θ it is
+pml_R^cos θ, so orders near grazing are reflected; by default pml_R falls with npml (10^(-npml/2)).  Orders just beyond
+grazing decay slowly and need thickness in nm.  Either error shows up at 1e-4 or below in the other orders; raise npml for less.
+`relax`: under-relaxation β of the multilayer injection after the first `relax_after` periods (full feedback before, which
+shortens the start-up).  1 is the undamped loop, which diverges for most lateral periods; 0.2 is not enough for some.
 """
 function EUVSim(backend, ::Type{T}, prob::EUVProblem, incs::Vector{Incidence}; h = 0.5, scheme = :compact4,
-                npml = 16, cfl = 0.95, smooth = true, S = 16, zshift = 0.0, ramp_periods = 6,
-                zgap_top = 0.0, zgap_bot = 0.0, feedback = true, incident = true, win_periods = 6, dispcomp = true) where {T}
+                npml = 24, pml_R = exp10(-npml / 2), cfl = 0.95, smooth = true, average = scheme == :yee2 ? :box : :cubic, zshift = 0.0, ramp_periods = 6,
+                zgap_top = 0.0, zgap_bot = 0.0, feedback = true, incident = true, win_periods = 6, dispcomp = true,
+                relax = 0.1, relax_after = 20) where {T}
     C = Complex{T}
+    0 < relax <= 1 || error("relax must be in (0, 1] (got $relax)")
     s = STAGGERED[scheme]
     yinv = prob.Ly === nothing
     nx = round(Int, prob.Lx / h); hx = prob.Lx / nx
@@ -853,7 +875,7 @@ function EUVSim(backend, ::Type{T}, prob::EUVProblem, incs::Vector{Incidence}; h
     nz = ke + 2 + npml
     z = [zshift * h + (m1 + k - 1) * h for k in 1:nz]
     # ---- materials
-    εc = smoothed_eps(prob, nx, ny, h, z, yinv; S = S, smooth = smooth)
+    εc = smoothed_eps(prob, nx, ny, h, z, yinv; average, smooth)
     # optional dispersion compensation: eps -> eps (mw(θ)/θ)^2, θ = w0 sqrt(eps) h, so that a wave travelling
     # along a grid axis has the exact phase velocity in every material (the residual spatial error is the
     # angular anisotropy of the stencil and the interface error).  Applied to every eps of the discrete model.
@@ -861,8 +883,12 @@ function EUVSim(backend, ::Type{T}, prob::EUVProblem, incs::Vector{Incidence}; h
     dispcomp && (εc = map(a -> epsd.(a), εc))
     εabove_d = epsd(prob.eps_above); εbuf_d = epsd(εbuf)
     εinf_min = minimum(minimum(real.(e)) for e in εc)
-    minimum(minimum(imag.(e)) for e in εc) >= -1e-12 || error("negative eps''")
-    # ---- time step: stability (max discrete wavenumbers) with min eps_inf
+    minimum(imag, eps_values(prob)) >= 0 || error("negative eps''")
+    # Negative loss next to interfaces (`:cubic` weights) would make the stepping grow: step with ε'' >= 0 and give the rest to
+# `steady!`, which adds it as a source, fixed within a block, that is part of the linear system.
+rest = map(e -> (i = findall(x -> imag(x) < 0, e); (i, imag.(e[i]))), εc)
+εc = map(e -> complex.(real.(e), max.(imag.(e), 0.0)), εc)
+# ---- time step: stability (max discrete wavenumbers) with min eps_inf
     ρ = stability_rho(s)
     kmax2 = (2ρ / h)^2 * (yinv ? 2 : 3)
     if yinv
@@ -883,7 +909,10 @@ function EUVSim(backend, ::Type{T}, prob::EUVProblem, incs::Vector{Incidence}; h
         e = εc[c]; σ = imag.(e) .* Ω ./ cfac; ei = real.(e)
         todev(backend, T, 1 ./ (ei .+ σ .* dt ./ 2))
     end
-    # ---- operators
+    lin = LinearIndices((nx, ny, nz))
+late = [(c = c, idx = todev(backend, Int32, Int32.(lin[i])), coef = todev(backend, C, ComplexF64.(-dt * Ω .* v .* cis(-ws * dt / 2) ./ (real.(εc[c][i])))),
+         U = KA.zeros(backend, C, length(i))) for (c, (i, v)) in enumerate(rest) if !isempty(i)]
+# ---- operators
     kx0 = [kpar(incs[yinv ? j : 1], k0)[1] for j in 1:ny]
     ky0 = [kpar(incs[yinv ? j : 1], k0)[2] for j in 1:ny]
     φx = kx0 .* prob.Lx
@@ -895,8 +924,8 @@ function EUVSim(backend, ::Type{T}, prob::EUVProblem, incs::Vector{Incidence}; h
     end
     kyv = todev(backend, C, ComplexF64.(ky0))
     zf = ZOp(backend, T, nz, s, h, true); zb = ZOp(backend, T, nz, s, h, false)
-    bE, aE = cpml_profile(nz, npml, h, dt; half = false)
-    bH, aH = cpml_profile(nz, npml, h, dt; half = true)
+    bE, aE = cpml_profile(nz, npml, h, dt; half = false, R = pml_R)
+    bH, aH = cpml_profile(nz, npml, h, dt; half = true, R = pml_R)
     Zc() = KA.zeros(backend, C, nx, ny, nz)
     ψ = ntuple(_ -> KA.zeros(backend, C, nx, ny, 2npml), 4)
     # ---- per-order lateral data (FFT index p, q)
@@ -1045,7 +1074,8 @@ function EUVSim(backend, ::Type{T}, prob::EUVProblem, incs::Vector{Incidence}; h
     # pad Ptop rows
     info = Dict{Symbol, Any}(:nx => nx, :ny => ny, :nz => nz, :drem => drem, :zref => zref, :rowsT => rowsT,
                              :rowsB => rowsB, :kept_orders => count(keep), :epsinf_min => εinf_min, :dims => dims, :N => N,
-                             :zabs => zabs, :tops => tops)
+                             :zabs => zabs, :tops => tops, :relax => Float64(relax), :relax_after => Int(relax_after),
+                             :feedback => any(keep), :late => late, :qmax => Float64[])
     rowcheck(r) = (isempty(r) || r == collect(r[1]:r[end])) || error("TFSF rows not contiguous: $r")
     foreach(rowcheck, rowsT); foreach(rowcheck, rowsB)
     info[:rowsT_rng] = [(isempty(r) ? 0 : r[1], length(r)) for r in rowsT]
@@ -1116,12 +1146,28 @@ function ramp(st::EUVSim, t)
 end
 
 """
+    check_growth(q; from = 60, lag = 10, ratio = 1.05, jump = 5)
+Throw if the history `q` (max|Q| after each period) shows a diverging multilayer loop: a non-finite value, more than `jump` times
+the largest value of periods 20 to 40, or growth by more than `ratio` over each of the last three stretches of `lag` periods.
+A stable run is flat to about 1 % after period 60.
+"""
+function check_growth(q; from = 60, lag = 10, ratio = 1.05, jump = 5)
+    n = length(q); n == 0 && return
+    bad = !isfinite(q[n]) || (n > 40 && q[n] > jump * maximum(@view q[20:40])) ||
+          (n >= from && all(q[n-j*lag] > ratio * q[n-(j+1)*lag] for j in 0:2))
+    bad && error("EUV FDTD diverges: the multilayer injection max|Q| = $(q[n]) after $n periods and grows. " *
+                 "The result is not usable; lower `relax` (EUVSim keyword) or use RCWA for this mask.")
+    nothing
+end
+
+"""
 End of a period.  Monitors: the planes are accumulated in quarter-period DFT blocks (ring of 4W blocks);
 the phasor is the Blackman-Harris-weighted sum over the last W periods.  This rejects static fields,
 negative frequencies and the long-lived near-cutoff Bloch waves (w ≈ c|k_par|, offset ~0.9 ws at 6 deg)
 to ~1e-5, which a one-period DFT (sinc sidelobes, 0.11 at that offset) does not.
 Top -> reflected orders; bottom -> downward-wave phasor D -> new injection profile Q = ramp * bfft(W ⊙ D)
-(Q1 <- Q2, Q2 <- new; the injected amplitude is interpolated linearly from Q1 to Q2 over the next period).
+(Q1 <- Q2, Q2 <- (1 - β) Q2 + β new; the injected amplitude is interpolated linearly from Q1 to Q2 over the next period).
+Throws when the injection grows (`check_growth`).
 """
 function period_update!(st::EUVSim{T}) where {T}
     bk = st.backend
@@ -1141,7 +1187,11 @@ function period_update!(st::EUVSim{T}) where {T}
     bottom_spec!(bk)(st.Pb, st.S, st.W1, st.W2, one(eltype(st.S)); ndrange = size(st.Pb))
     st.bfftP * st.Pb
     ramp4!(bk)(st.Pb, st.ramp; ndrange = size(st.Pb))
-    copyto!(st.Q2, st.Pb)
+    β = st.nstep <= st.info[:relax_after] * st.Nper ? 1.0 : st.info[:relax]
+    β == 1 ? copyto!(st.Q2, st.Pb) : (st.Q2 .= T(1 - β) .* st.Q1 .+ T(β) .* st.Pb)
+    if st.info[:feedback]
+        push!(st.info[:qmax], maximum(abs, st.Q2)); check_growth(st.info[:qmax])
+    end
     st.tq = st.t
     wsum!(bk)(st.S, st.acc, st.wslot, 0, nb; ndrange = size(st.S))
     st.fftS * st.S
@@ -1228,29 +1278,163 @@ function extract(st::EUVSim, Sh)
     res
 end
 
+"Largest change of any reflected amplitude between two results of `period_update!`."
+maxchange(a, b) = maximum(max(abs(a[k][1] - b[k][1]), abs(a[k][2] - b[k][2])) for k in keys(a))
+
 """
-    run!(st; tol=1e-7, maxper=400, minper=8) -> orders Dict (batch, m, n) => (r_s, r_p)
-Time-step period by period (exact one-period DFT monitors) until the reflected orders change by < tol
-(absolute, unit incidence) between consecutive periods.
+    tail_error(past) -> estimated distance of the last result in `past` from the steady state
+Three times the largest distance between the last result and any of the results of the last max(20, n/4) periods (`past`: one
+result per period from the first on, n = length(past)).  Waves near a Bloch cutoff leave an oscillating tail that falls very
+slowly, so the change between two periods says little: it can be 100 times smaller than the error.  An estimate, not a
+bound: on 31 line pitches (64 to 424 nm, 12 incidence-polarisations), against runs of 800 periods, the true error was below it in
+99 % of the periods 40 to 400 and at most 1.48 times it (results/euv_fdtd/stability.txt).
 """
-function run!(st::EUVSim; tol = 1e-7, maxper = 400, minper = 8, verbose = false)
-    prev = nothing; hist = Float64[]; res = nothing
-    t0 = time()
+function tail_error(past)
+    n = length(past); w = max(20, n ÷ 4)
+    n > w || return Inf
+    3 * maximum(maxchange(past[n], past[m]) for m in n-w:n-1)
+end
+
+"""
+    run!(st; tol=1e-4, maxper=600, minper=25) -> orders Dict (batch, m, n) => (r_s, r_p)
+Time-step period by period until the estimated distance of every reflected order from its steady state (`tail_error`; absolute,
+unit incidence) is below `tol`, or, in single precision, until it is down to round-off.  `st.info` gets `:converged`, `:err` (the
+estimate), `:periods` and `:hist` (change per period).  Warns when `maxper` is reached first; throws when the run diverges.
+"""
+function run!(st::EUVSim{T}; tol = 1e-4, maxper = 600, minper = 25, verbose = false) where {T}
+    isempty(st.info[:late]) || error("run! cannot step the negative loss of average = :cubic: use steady! or average = :box")
+    past = Any[]; hist = Float64[]; res = nothing; err = Inf; conv = false
+    t0 = time(); noise = T == Float64 ? 0.0 : 12 * Float64(eps(T))
     for per in 1:maxper
         for _ in 1:st.Nper; step!(st); end
         res = period_update!(st)
-        if prev !== nothing
-            d = maximum(max(abs(res[k][1] - prev[k][1]), abs(res[k][2] - prev[k][2])) for k in keys(res))
-            push!(hist, d)
-            verbose && @printf("  period %3d  max|Δr| = %.3e\n", per, d)
-            (per >= minper && d < tol) && break
-        end
-        prev = res
+        any(v -> !(isfinite(v[1]) && isfinite(v[2])), values(res)) && error("EUV FDTD: non-finite result after $per periods")
+        isempty(past) || push!(hist, maxchange(res, past[end]))
+        push!(past, res); n = length(past); n - max(20, n ÷ 4) > 1 && (past[n-max(20, n ÷ 4)-1] = nothing)      # out of the window
+        err = tail_error(past); conv = err < max(tol, noise)
+        verbose && per > 1 && @printf("  period %3d  max|Δr| = %.3e  estimated error %.3e\n", per, hist[end], err)
+        per >= minper && conv && break
     end
     KA.synchronize(st.backend)
     st.info[:wall] = time() - t0; st.info[:steps] = st.nstep; st.info[:hist] = hist
-    st.info[:periods] = st.nstep / st.Nper
-    any(!isfinite, (abs(v[1]) for v in values(res))) && error("non-finite result")
+    st.info[:periods] = st.nstep / st.Nper; st.info[:err] = err; st.info[:converged] = conv
+    conv || @warn "EUV FDTD: not converged to tol = $tol after $maxper periods; estimated error of the orders $(round(err; sigdigits = 2))"
+    res
+end
+
+# ---------------------------------------------------------------- steady state without a feedback loop in time
+# State vector u = (E, H, ψ) as phasors at t = 0 (E on integer, H half a step earlier): one column per batch entry.
+fields(st) = (st.E..., st.H..., st.ψ...)
+nbatch(st) = st.yinv ? st.ny : 1
+"Pairs (field array, its part of the state matrix `u`)."
+function state_blocks(st, u)
+    out = Any[]; o = 0
+    for a in fields(st)
+        if st.yinv
+            m = size(a, 3); v = view(reshape(u, st.nx, :, st.ny), :, o+1:o+m, :); push!(out, (a, PermutedDimsArray(v, (1, 3, 2)))); o += m
+        else
+            push!(out, (a, reshape(view(u, o+1:o+length(a), 1), size(a)))); o += length(a)
+        end
+    end
+    out
+end
+load_state!(st, u) = foreach(((a, v),) -> a .= v, state_blocks(st, u))
+"Lateral spectrum of the tangential E in the field arrays at plane k, in the slots of `st.S`."
+function plane_spec!(st, k)
+    for c in 1:2; view(st.S, :, :, c) .= st.deramp .* view(st.E[c], :, :, k); end
+    st.fftS * st.S
+end
+state_orders(st) = (plane_spec!(st, st.ke); extract(st, Array(st.S)))
+
+"""
+    block_map!(out, st, k, incident)
+`out` = Π(u) for the state u in the field arrays: fix the multilayer injection Q = Γ × (downward wave of u) and the source for the
+negative part of the loss, -iω (i min(ε'', 0)) u, step k periods with them (and with the incident wave if `incident`), and take the DFT of the state at the source frequency over the last period.  A steady
+state is a fixed point of Π.  Within a block neither changes, so there is no feedback and no gain in the time stepping.
+"""
+function block_map!(out, st::EUVSim{T}, k, incident) where {T}
+    plane_spec!(st, st.kb - 1)
+    bottom_spec!(st.backend)(st.Pb, st.S, st.W1, st.W2, one(eltype(st.S)); ndrange = size(st.Pb))
+    st.bfftP * st.Pb
+    ramp4!(st.backend)(st.Pb, st.ramp; ndrange = size(st.Pb))
+    copyto!(st.Q1, st.Pb); copyto!(st.Q2, st.Pb)
+    for l in st.info[:late]; gather!(st.backend)(l.U, st.E[l.c], l.idx; ndrange = length(l.idx)); end
+    ramp_T = st.ramp_T; st.ramp_T = incident ? 0.0 : Inf           # no turn-on: the DFT removes the static field it leaves
+    st.t = 0.0; st.tq = 0.0; st.nstep = 0; fill!(out, 0); B = state_blocks(st, out)
+    for n in 0:k*st.Nper-1
+        if n >= (k - 1) * st.Nper
+            c = Complex{T}(cis(2π * n / st.Nper) / st.Nper)
+            for (a, v) in B; v .+= c .* a; end
+        end
+        tf = Complex{T}(cis(-st.ws * st.t)); step!(st)
+        for l in st.info[:late]; addat!(st.backend)(st.E[l.c], l.U, l.coef, l.idx, tf; ndrange = length(l.idx)); end
+    end
+    st.ramp_T = ramp_T
+    out
+end
+colnorms(w) = [Float64(norm(view(w, :, b))) for b in axes(w, 2)]
+
+"""
+    steady!(st; tol=1e-4, maxper=600, block=8, basis) -> orders Dict (batch, m, n) => (r_s, r_p)
+Steady state by restarted GMRES on u - Π(u) = 0 (`block_map!`), `block` periods per iteration, `basis` iterations per restart (default
+25, fewer if the basis would need more than 16 GB; one vector is the whole field).
+
+Why it cannot diverge: inside a block the injection is fixed, so the stepping is the FDTD without the multilayer loop, and the
+multilayer enters only through the linear system, whose residual GMRES never increases, whatever the loop gain.  What can go wrong
+is that it stalls or that the system is singular; then `st.info[:converged]` is false.
+
+Stops when the estimated distance of every reflected order from the steady state is below `tol`: 3 times the largest distance to the
+results of the last 4 iterations.  An estimate, not a bound; measured in results/euv_fdtd/stability.txt.
+`st.info` gets `:converged`, `:err`, `:periods`, `:hist` (change per iteration), `:resid` (relative residual, after each iteration),
+`:wall`.  The fields are left at the steady state (phasors at t = 0).
+"""
+function steady!(st::EUVSim{T}; tol = 1e-4, maxper = 600, block = 8, basis = nothing, verbose = false) where {T}
+    block >= 1 || error("block must be at least 1 (got $block)")
+    C = Complex{T}; nb = nbatch(st); n = sum(length, fields(st)) ÷ nb; new(k...) = KA.zeros(st.backend, C, k...)
+    m = basis === nothing ? clamp(floor(Int, 16e9 / (n * nb * sizeof(C))), 8, 25) : Int(basis); m >= 1 || error("basis must be at least 1 (got $m)")
+    x = new(n, nb); w = new(n, nb); V = [new(n, m + 1) for _ in 1:nb]
+    past = Any[]; hist = Float64[]; resid = Float64[]; err = Inf; conv = false; per = 0; b0 = Float64[]; res = nothing; t0 = time()
+    while !conv && per + 2block <= maxper
+        load_state!(st, x); base = state_orders(st)
+        block_map!(w, st, block, true); per += block; w .-= x
+        β = colnorms(w); all(isfinite, β) || error("EUV FDTD: non-finite field after $per periods")
+        isempty(b0) && (b0 = β)
+        live = [β[b] > 4eps(T) * b0[b] for b in 1:nb]               # false: solved to round-off (or nothing incident)
+        res === nothing && (res = base)
+        any(live) || (conv = true; err = isempty(past) ? 0.0 : min(err, tol); break)
+        for b in 1:nb; live[b] ? (view(V[b], :, 1) .= view(w, :, b) ./ T(β[b])) : fill!(view(V[b], :, 1), 0); end
+        Hb = [zeros(ComplexF64, m + 1, m) for _ in 1:nb]; Y = [ComplexF64[] for _ in 1:nb]; L = Any[]; rel = zeros(nb)
+        for j in 1:m
+            per + block <= maxper || break
+            for b in 1:nb; copyto!(view(w, :, b), view(V[b], :, j)); end
+            load_state!(st, w); push!(L, state_orders(st))
+            block_map!(w, st, block, false); per += block
+            for b in 1:nb
+                live[b] || continue
+                wb = view(w, :, b); Vb = view(V[b], :, 1:j); wb .= view(V[b], :, j) .- wb
+                for _ in 1:2; h = Vb' * wb; mul!(wb, Vb, h, -one(C), one(C)); Hb[b][1:j, j] .+= Array(h); end      # Gram-Schmidt, twice
+                η = Float64(norm(wb)); isfinite(η) || error("EUV FDTD: non-finite field after $per periods")
+                Hb[b][j+1, j] = η
+                A = Hb[b][1:j+1, 1:j]; e = zeros(ComplexF64, j + 1); e[1] = β[b]; Y[b] = qr(A) \ e; rel[b] = norm(e - A * Y[b]) / b0[b]
+                if η <= 4eps(T) * norm(view(Hb[b], 1:j, j)); live[b] = false; fill!(view(V[b], :, j + 1), 0)       # invariant subspace: exact
+                else; view(V[b], :, j + 1) .= wb ./ T(η); end
+            end
+            # orders of the present iterate: linear in the state
+            res = Dict(k => ntuple(c -> base[k][c] + sum(Y[k[1]][i] * L[i][k][c] for i in eachindex(Y[k[1]]); init = 0.0im), 2) for k in keys(base))
+            isempty(past) || push!(hist, maxchange(res, past[end]))
+            push!(past, res); length(past) > 5 && popfirst!(past); push!(resid, maximum(rel))
+            length(past) == 5 && (err = 3 * maximum(maxchange(res, q) for q in past[1:4]))
+            conv = err < tol || !any(live)
+            verbose && @printf("  period %3d  relative residual %.2e  estimated error %.2e\n", per, resid[end], err)
+            conv && break
+        end
+        for b in 1:nb; isempty(Y[b]) || mul!(view(x, :, b), view(V[b], :, 1:length(Y[b])), todev(st.backend, C, Y[b]), one(C), one(C)); end
+    end
+    load_state!(st, x); KA.synchronize(st.backend)
+    res === nothing && error("maxper = $maxper is below two blocks of $block periods")
+    st.info[:wall] = time() - t0; st.info[:steps] = per * st.Nper; st.info[:hist] = hist; st.info[:resid] = resid
+    st.info[:periods] = Float64(per); st.info[:err] = err; st.info[:converged] = conv
+    conv || @warn "EUV FDTD: not converged to tol = $tol after $per periods; estimated error of the orders $(round(err; sigdigits = 2))"
     res
 end
 
@@ -1277,10 +1461,16 @@ function euv_problem(; Lx, Ly = nothing, shapes = Tuple{Rect, ComplexF64}[], abs
     EUVProblem(λ = λ, Lx = Lx, Ly = Ly, habs = habs, layers = layers, ml = ml, eps_sub = nsub^2)
 end
 
-"Convenience: build, run and return (orders, sim)."
-function solve_euv(backend, T, prob, incs; tol = 1e-7, maxper = 400, minper = 8, kw...)
-    st = EUVSim(backend, T, prob, incs; kw...)
-    res = run!(st; tol = tol, maxper = maxper, minper = minper)
+"""
+    solve_euv(backend, T, prob, incs; method=:gmres, tol=1e-4, maxper, kw...) -> (orders, sim)
+Build and solve.  `:gmres` is `steady!` (keywords `block`, `basis`), `:march` is `run!` (time stepping with the relaxed multilayer
+loop, keyword `minper`; it needs `average = :box`, which is then the default).  Other keywords go to `EUVSim`.
+"""
+function solve_euv(backend, T, prob, incs; method = :gmres, tol = 1e-4, maxper = 600, minper = 25, block = 8,
+                   basis = nothing, kw...)
+    method in (:gmres, :march) || error("method must be :gmres or :march (got $method)")
+    st = method == :march ? EUVSim(backend, T, prob, incs; average = :box, kw...) : EUVSim(backend, T, prob, incs; kw...)
+    res = method == :march ? run!(st; tol, maxper, minper) : steady!(st; tol, maxper, block, basis)
     res, st
 end
 

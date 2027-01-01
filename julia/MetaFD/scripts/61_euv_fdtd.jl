@@ -164,7 +164,7 @@ function sec_ls()
             end
             push!(results, (h = h, fd = fd, st = st, t = t))
             say(@sprintf("  %s %s h=%.4f grid %dx%dx%d  periods=%.0f  steps=%d  wall=%.2fs (%.3fs per incidence-polarisation)",
-                         case, sch, h, st.nx, st.ny, st.nz, st.info[:periods], st.nstep, t, t / length(incs)))
+                         case, sch, h, st.nx, st.ny, st.nz, st.info[:periods], st.info[:steps], t, t / length(incs)))
             if refs !== nothing
                 for (ri, rr) in enumerate(refs)
                     (ri == length(refs) || ri % 2 == 0) || continue      # highest truncation of each family
@@ -237,7 +237,7 @@ function sec_ls3d()
                     fd[(ib, pol, m, n)] = v
                 end
                 say(@sprintf("  %s h=%.3f %-6s %s grid %dx%dx%d periods=%.0f steps=%d wall=%.1fs", case, h, nm, pol == 1 ? "s" : "p",
-                             st.nx, st.ny, st.nz, st.info[:periods], st.nstep, t))
+                             st.nx, st.ny, st.nz, st.info[:periods], st.info[:steps], t))
             end
         end
         push!(results, (h = h, fd = fd))

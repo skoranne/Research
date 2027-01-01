@@ -1,0 +1,72 @@
+# Accuracy of the EUV FDTD against RCWA (src/euv_fdtd.jl)   2026-12-31
+# Error = largest amplitude error over the reflected orders, incident amplitude 1.  "all": every propagating order; "pupil": sin θ < 0.25.
+# Reference: RCWA with Li's factorization, largest order set in euv_bench/refs.  compact4, GPU; lines Float64, tol 1e-5; 3D Float32.
+
+WHAT LIMITED THE ACCURACY (lines, pitch 64 nm, 6 incidences x s,p)
+ 1. The mean of ε over one cell.  A wave scattered at an interface with wave number change K gets the factor sin(Kh/2)/(Kh/2): 2nd
+    order, for any stencil.  Replaced by a cubic weight (`average = :cubic`), exact integrals.
+ 2. The absorbing layers.  They reflect pml_R^cos θ, so orders near grazing come back.  That was the floor near 3e-4.
+    16 cells, R = 1e-8 -> 24 cells, R = 1e-12.
+ Not the cause: the RCWA reference (Li M240 against M480: 1.8e-8; against extrapolated Laurent: 4.9e-8), the number of subpixel samples
+ (exact integrals gave the same), the position of the edge on the grid.
+
+ h (nm)            1.0       0.5       0.25
+ before, all     4.42e-3   1.29e-3   3.18e-4
+ now, all        9.25e-4   6.44e-5   6.9e-5  (48 cells; one order at sin 0.80, absorbing layer)
+ now, pupil      9.25e-4   6.44e-5   8.1e-6
+ edges off the grid (width 29.3, h = 0.5): 6.7e-5; box average 1.36e-3.  compact6 instead of compact4: 5.2e-5.
+ Flat absorber film against TMM: 2.8e-4 at h = 1, 1.9e-5 at 0.5: order 3.88 (box average, yee2: order 1.99).
+ yee2, h = 1 and 0.5: box 1.59e-2, 4.38e-3; cubic 1.36e-2, 3.15e-3.  Little gain, so yee2 keeps the box average.
+ The remaining error at an interface is of 2nd order in h at second order in the contrast; EUV contrast is low, so it is not visible here.
+
+SPEC CASES                 all      sin<0.98   pupil     periods    s
+ ls64_11   h 1    24     9.3e-4    9.3e-4    9.3e-4     168       20
+           h 0.5  24     6.4e-5    6.4e-5    6.4e-5     160       29
+ ls64_13   h 1    24     1.3e-3    1.3e-3    1.3e-3     184       11
+           h 0.5  24     8.8e-5    8.8e-5    8.8e-5     168       31
+ ls88_11   h 1    24     9.1e-4    9.1e-4    9.1e-4     248       14
+           h 0.5  24     1.2e-4    5.9e-5    5.9e-5     248       68
+           h 0.5  48     6.1e-5    6.1e-5    6.1e-5     328      109
+ ls88_13   h 1    24     1.3e-3    1.3e-3    1.3e-3     296       16
+           h 0.5  24     1.6e-4    1.2e-4    8.5e-5     296       77
+           h 0.5  48     8.7e-5    8.7e-5    8.7e-5     352      133
+           h 0.25 48     1.5e-4    1.5e-4    1.1e-5     600     1080     (absorbing layer: 48 cells are only 12 nm here)
+ ls128_11  h 1    24     9.1e-4    9.1e-4    9.1e-4     168       11
+           h 0.5  24     5.9e-5    5.9e-5    5.9e-5     160       56
+ ls128_13  h 1    24     1.3e-3    1.3e-3    1.3e-3     168       13
+           h 0.5  24     8.6e-5    8.6e-5    8.6e-5     168       57
+           h 0.5  48     8.9e-5    8.9e-5    8.9e-5     184       81
+ ch128     h 1    24     4.9e-4    4.8e-4    4.8e-4     312      199     (4 incidences x s,p, tol 1e-4; before: 2.0e-3 to 3.0e-3)
+           h 0.5  24     6.4e-5    3.9e-5    3.9e-5     304      451     (C033 s, tol 5e-5; before: 5.5e-4)
+ pl128     h 1    24     1.3e-3    1.3e-3    1.3e-3     352      275     (4 incidences x s,p, tol 1e-4; before: 4.3e-3 to 4.7e-3)
+           h 0.5  24     1.4e-4    8.6e-5    8.6e-5     448     1007     (C033 s, tol 5e-5)
+           h 0.5  24     6.0e-5    6.0e-5    4.1e-5     160      235     (N s, tol 5e-5)
+ clip400   h 1    24     1.3e-3    1.3e-3    1.3e-3     488     1349     (C033 p, tol 1e-4; before: 4.3e-3)
+ The third column is the number of absorbing cells (npml).  Times on a GPU and CPU shared with other jobs: rough
+ (the 3D runs took 1.3 to 2.3 times longer on a busier day).
+ Uncertainty of the reference (largest against second largest order set): lines 1e-8 to 3e-8; ch128, pl128 2e-5; clip400 1.2e-3 over all
+ orders and 4.6e-4 in the pupil.  The clip400 error is therefore about as large as what its reference can resolve.
+
+ORDERS NEAR GRAZING, h = 0.5 (6 incidences x s,p; RCWA M320)
+ pitch 136, order at sin 0.998:    24 cells 8.2e-4, 48 cells 6.8e-5, 96 cells 1.8e-4; pupil 6e-5 for all three
+ pitch 196, order at sin 0.99994:  24 cells 2.8e-3, 48 cells 2.1e-3, 96 cells 2.4e-3; pupil 6e-5 for all three
+                                   (the runs with 48 and 96 cells stopped at 600 periods, estimated error 9e-5 and 1.3e-4)
+ pml_R was 1e-24 for both 48 and 96 cells.  An order this close to grazing is not accurate with this absorbing layer; the pupil orders are.
+
+PRECISION AND DEVICE (pitch 64, h = 1, N and Y6, s,p; largest difference of an order)
+ GPU - CPU, Float64 1.8e-16;  GPU - CPU, Float32 6.6e-8;  Float32 - Float64 8.7e-7
+
+NEGATIVE LOSS NEXT TO EDGES
+ The cubic weight is negative between 1 and 2 cells from the node, so ε'' is slightly negative at some nodes (-0.004 lines, -0.007 contact).
+ Stepped as it is, a random start without the multilayer loop grows: |E| x 7e6 (h = 1) and x 9e6 (h = 0.5) between periods 1000 and
+ 3000 for the lines, x 3e6 between 100 and 1000 for the contact (h = 1).  EUVSim therefore steps with ε'' >= 0 and `steady!` adds the rest as a source that is held fixed within a block and
+ solved for together with the field.  The result is the solution with the full ε.  `run!` cannot do this and needs average = :box.
+ Random start with the fix, period: |E|, size of the change of E over one time step (the total ends flat because a static field remains):
+  lines 64    h 1    10: 1.26e2, 8.7e1 | 100: 8.94e1, 1.4e1 | 300: 8.80e1, 7.1 | 600: 8.77e1, 3.4 | 1000: 8.74e1, 1.9
+  lines 64    h 0.5  10: 2.02e2, 1.3e2 | 100: 1.55e2, 2.2e1 | 300: 1.53e2, 1.0e1 | 600: 1.52e2, 6.3 | 1000: 1.52e2, 5.0
+  contact 32  h 1    10: 3.18e2, 1.9e2 | 100: 2.18e2, 4.1e1 | 300: 2.12e2, 2.3e1 | 600: 2.11e2, 1.5e1
+  contact 32  h 0.5  10: 6.71e2, 4.0e2 | 100: 4.98e2, 6.4e1 | 300: 4.91e2, 3.3e1 | 600: 4.89e2, 1.5e1
+
+REGRESSION DATA
+ test/fixtures/euv_fdtd: orders of all spec cases, FDTD and RCWA.  test/t_euv.jl checks the stored errors in the fast tier and recomputes the
+ line cases and one contact case in the gpu tier.

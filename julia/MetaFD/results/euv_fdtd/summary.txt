@@ -38,6 +38,8 @@ PLANAR STACK (Ru+ML, Y6, F64 CPU, |r - r_TMM|)        h=0.5      h=0.25     orde
  Error per GPU-second at max|dr| ~3.2e-4: compact4 40 s vs yee2 214 s -> compact4 5.3x cheaper.
  Convergence: oblique incidences never reach 3e-7 period-to-period change (trapped near-cutoff Bloch waves through the
    feedback loop); in F64 the planar tests converge to <1e-9 in ~50 periods.  Fixed 80 periods is adequate.
+   [Correction 2026-12-30: it is not.  The loop as used here diverges for most pitches; damped, an error of 1e-3 takes 62 to 431
+    periods depending on the pitch.  See stability.txt.]
 
 FMMAX accuracy on ls64_11 (max |E_t - E_t,Li M320| over orders with |E|>1e-3, incl. evanescent):
  M10 1.3e-3, M20 7.0e-4, M40 3.6e-4, M80 1.8e-4  (O(1/M); zeroth order M80 vs Li M320 agree to 2e-7)
@@ -52,8 +54,12 @@ SPEED (GB10).  FDTD per incidence-polarisation at 80 periods (batched along y):
    vs Li R19 -0.11993-0.14190i (|dr| 3.0e-3), vs FMMAX C49 -0.11949-0.13785i (|dr| 3.5e-3); ref spread 1.2e-2.
  GPU 3D runs (ls3d_ch128_gpu_UNSTABLE.txt) DIVERGED at h=1 and h=0.5 although the identical CPU run is stable:
    unresolved GPU-specific defect in the 3D (non-y-invariant) path.  h=0.5 is also above the 2^20-cell budget.
+   [Correction 2026-12-30: not GPU-specific.  The CPU run had only 36 periods; run longer it diverges in the same way.  The cause is
+    the undamped multilayer feedback loop, now under-relaxed.  See stability.txt.]
 
 VERDICT
+ [Correction 2026-12-31: the numbers below are for the box average and 16 absorbing cells.  With the cubic average and 24 cells the error at
+  h = 0.5 nm is 6e-5 to 1.6e-4 over all orders on the line cases, and the interfaces no longer limit it to O(h^2).  See accuracy.txt.]
  For thin stratified EUV masks RCWA wins on accuracy: FDTD reaches ~3e-4 (orders) / ~1e-4 (zeroth) with h=0.25 nm,
  O(h^2)-limited by interfaces; 1e-4 efficiency / 1e-3 rad is met for the zeroth order only (phase met after Richardson:
  2.6e-5 rad).  Speed is comparable to FMMAX at ~3e-4 and FDTD wins for large pupil batches (incidences share the run)

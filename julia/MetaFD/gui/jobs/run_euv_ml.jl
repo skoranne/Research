@@ -53,7 +53,8 @@ run_job(job, out) do R
                       abs(rs_t - rs_p), abs(rp_t - rp_p)))
     rows = Any[]
     for h in hs
-        t = @elapsed (res, st) = EUVFDTD.solve_euv(CPU(), Float64, mkprob(h), incs; h = h, scheme = sch, tol = tol, maxper = maxper, minper = 20)
+        t = @elapsed (res, st) = EUVFDTD.solve_euv(CPU(), Float64, mkprob(h), incs; h = h, scheme = sch, tol = tol, maxper = maxper,
+                                                  average = :box, npml = 16)       # the settings of the pinned validation table (guide, golden)
         rs = res[(1, 0, 0)][1]; rp = res[(2, 0, 0)][2]
         progress(@sprintf("h = %.4f: nz = %d, %.0f periods, %.1f s: R_s = %.6f (TMM %.6f), R_p = %.6f (TMM %.6f), |Δr| = %.2e / %.2e",
                           h, st.nz, st.info[:periods], t, abs2(rs), abs2(rs_t), abs2(rp), abs2(rp_t), abs(rs - rs_t), abs(rp - rp_t)))
